@@ -1,6 +1,8 @@
 # 升级、恢复和离线迁移
 
-`1.0.0-beta.2` 以数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1 为起点。首次安装使用新目录和空库，**无需任何升级参数**。核对 `SHA256SUMS`、`build.properties` 和原 JAR，在隔离环境验证保护、经济、地图与跨服。
+`1.0.0-beta.2` 以数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1 为起点。首次安装使用新目录和空库，**无需任何升级参数**。保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
+
+从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.2.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.2.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
 
 ## 升级窗口
 

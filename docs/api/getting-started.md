@@ -6,7 +6,7 @@
 
 ## 取得 API
 
-在 YiyunDomain 仓库根目录执行（Windows 使用 `.\gradlew.bat`）：
+[GitHub Releases](https://github.com/Chun2919089965/YiyunDomain/releases) 仅提供服主安装的通用插件 JAR。附属开发请检出与目标服务器一致的版本标签（如 `v1.0.0-beta.2`），或解压该版本的 `Source code (zip)`，在源码根目录执行（Windows 使用 `.\gradlew.bat`）：
 
 ```sh
 ./gradlew :yiyundomain-api:build :yiyundomain-api:publishApiPublicationToLocalBuildRepository

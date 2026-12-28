@@ -20,6 +20,8 @@
 
 `/yd version` 查询版本和 API 级别。通用 JAR 的清单记录 `Build-Revision` 和 `Build-Run`，本地构建标记为 `local`。匹配版本的标签触发构建、数据库与 Redis 集成测试及发行包校验，通过后只创建发行草稿。正式发布前需单独完成[实服验收](../CONTRIBUTING.md#准备发布)。
 
+[全部发行版本](https://github.com/Chun2919089965/YiyunDomain/releases)中每版只附一个通用 JAR，SHA-256 见发行正文。Alpha、Beta 和 RC 标记为预发布版，不占用 Latest；发布正式版时，工作流按版本号将最高的已发布正式版设为 Latest。插件的[更新通道](CONFIGURATION.md#版本检查)从发行列表筛选，不依赖 Latest。附属作者可从对应标签[构建 API](api/getting-started.md)。
+
 ## 兼容性分别管理
 
 | 对象 | `1.0.0-beta.2` 基线 | 变更规则 |

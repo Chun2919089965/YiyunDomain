@@ -21,6 +21,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 final class DocumentationTest {
+    private static final String RELEASES = "https://github.com/Chun2919089965/YiyunDomain/releases";
+    private static final Pattern DOWNLOAD = Pattern.compile(Pattern.quote(RELEASES)
+            + "/download/v(\\d+\\.\\d+\\.\\d+(?:-(?:alpha|beta|rc)\\.\\d+)?)/YiyunDomain-\\1\\.jar");
     private static final Map<String, String> pages = new HashMap<>();
     private static final Set<String> files = new HashSet<>();
 
@@ -143,6 +146,20 @@ final class DocumentationTest {
     }
 
     @Test
+    void homepagesLinkToTheSamePublishedJarAndReleaseList() {
+        var versions = new HashSet<String>();
+        for (String name : List.of("README.md", "README.en.md")) {
+            String page = pages.get(name);
+            assertTrue(page.contains("href=\"" + RELEASES + "\""), name);
+            var link = DOWNLOAD.matcher(page);
+            assertTrue(link.find(), name);
+            assertTrue(page.contains("href=\"" + link.group() + "\""), name);
+            versions.add(link.group(1));
+        }
+        assertEquals(1, versions.size());
+    }
+
+    @Test
     void guidesMatchCurrentBuildAndNetwork() {
         String version = System.getProperty("pluginVersion");
         for (String name : List.of("README.md", "README.en.md", "docs/API.md", "docs/api/getting-started.md")) {
@@ -152,7 +169,7 @@ final class DocumentationTest {
         var protocol = Pattern.compile("协议(?:版本)?(?:为|至)?\\s*[*`]*(\\d+)");
         pages.forEach((name, text) -> {
             if (name.equals("CHANGELOG.md")) { return; }
-            artifact.matcher(text).results().forEach(match -> assertEquals(version, match.group(1), name));
+            artifact.matcher(DOWNLOAD.matcher(text).replaceAll("")).results().forEach(match -> assertEquals(version, match.group(1), name));
             protocol.matcher(text).results().forEach(match -> assertEquals(EnvelopeCodec.PROTOCOL, Integer.parseInt(match.group(1)), name));
         });
         assertTrue(pages.get("docs/api/integration.md").contains("协议 " + EnvelopeCodec.PROTOCOL));

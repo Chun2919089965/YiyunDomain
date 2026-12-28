@@ -10,7 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/build-1.0.0--beta.2-126b74" alt="测试版 1.0.0-beta.2" height="18"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.2/YiyunDomain-1.0.0-beta.2.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.2-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.2 通用 JAR"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
+</p>
+
+<p align="center">
   <a href="docs/GETTING-STARTED.md"><img src="https://img.shields.io/badge/Minecraft-26.1.2%2B-227960" alt="Minecraft 26.1.2+" height="18"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/plugin-GPLv3-31577d" alt="插件本体 GPLv3" height="18"></a>
   <a href="yiyundomain-api/LICENSE"><img src="https://img.shields.io/badge/API-MIT-31577d" alt="公共 API MIT" height="18"></a>
@@ -50,7 +54,7 @@
 
 **Beta 测试版**：数据库从 V1 起步。首次安装请使用新目录和空库；早期测试数据不支持原地升级，请先完整备份，详见[升级与恢复指南](docs/UPGRADE.md)。服主可用 `/yd admin config check` 校验配置、`/yd admin doctor` 检查运行状态。网页、收藏推荐和新手引导由[第三方附属](docs/api/addons.md)按需实现。
 
-**单服安装**：将[构建](#构建)出的 `YiyunDomain-1.0.0-beta.2.jar` 放入 `plugins/`，启动服务器。首次启动会下载缺少的运行库，默认使用 SQLite。数据库与跨服设置集中在 [storage.yml](yiyundomain-paper/src/main/resources/storage.yml)，修改后重启。执行 `/yd` 打开主菜单，按[快速开始](docs/GETTING-STARTED.md#用金锄圈地)完成第一次圈地。
+**单服安装**：在[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)查看已知问题并核对 SHA-256，只需将通用插件 JAR 放入 `plugins/`，无需自行编译。首次启动会下载缺少的运行库，默认使用 SQLite。数据库与跨服设置集中在 [storage.yml](yiyundomain-paper/src/main/resources/storage.yml)，修改后重启。执行 `/yd` 打开主菜单，按[快速开始](docs/GETTING-STARTED.md#用金锄圈地)完成第一次圈地。
 
 | 可选集成 | 用途 |
 | --- | --- |
@@ -76,7 +80,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。通用插件生成在 `build/libs/`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.2.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

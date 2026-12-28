@@ -2,6 +2,8 @@ name: release-candidate
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 permissions:
   contents: read
 concurrency:
@@ -9,7 +11,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.notes.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
       - name: Check tag and database test environment
@@ -35,10 +40,36 @@ jobs:
           cd "build/release/$VERSION"
           sha256sum -c SHA256SUMS
           unzip -t maven-repository.zip
+      - name: Prepare Chinese release notes
+        id: notes
+        shell: bash
+        run: |
+          cd "build/release/$VERSION"
+          jar="YiyunDomain-$VERSION.jar"
+          digest=$(sha256sum "$jar" | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          summary=$(awk -v heading="## $VERSION" '
+            /^## / { selected = ($0 == heading); next }
+            selected && /^### / { exit }
+            selected && NF { started = 1 }
+            selected && started { print }
+          ' CHANGELOG.md)
+          test -n "$summary" || { echo "缺少 $VERSION 的发行摘要" >&2; exit 1; }
+          repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          docs="$repo/blob/$GITHUB_SHA"
+          {
+            printf '%s\n\n' "$summary"
+            printf '**[下载通用插件 JAR](%s/releases/download/%s/%s)** · [全部版本](%s/releases)\n\n' "$repo" "$GITHUB_REF_NAME" "$jar" "$repo"
+            printf '将 `%s` 放入 `plugins/`。群组服的代理和后端使用同一份 JAR。\n\n' "$jar"
+            printf '[快速开始](%s/docs/GETTING-STARTED.md) · [升级与恢复](%s/docs/UPGRADE.md) · [完整日志](%s/CHANGELOG.md) · [开发者 API](%s/docs/api/getting-started.md)\n\n' "$docs" "$docs" "$docs" "$docs"
+            printf 'SHA-256：`%s` · [构建记录](%s/actions/runs/%s)\n' "$digest" "$repo" "$GITHUB_RUN_ID"
+          } > release-notes.md
       - uses: actions/upload-artifact@v4
         with:
           name: verified-release
-          path: build/release/${{ env.VERSION }}/
+          path: |
+            build/release/${{ env.VERSION }}/YiyunDomain-${{ env.VERSION }}.jar
+            build/release/${{ env.VERSION }}/release-notes.md
           if-no-files-found: error
   draft:
     needs: verify
@@ -53,9 +84,36 @@ jobs:
       - name: Create draft without publishing
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA256: ${{ needs.verify.outputs.sha256 }}
+        shell: bash
         run: |
           cd release
-          sha256sum -c SHA256SUMS
+          version=${GITHUB_REF_NAME#v}
+          jar="YiyunDomain-$version.jar"
+          printf '%s  %s\n' "$SHA256" "$jar" | sha256sum -c -
+          grep -Fq "$SHA256" release-notes.md
           flags=()
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes "${flags[@]}" ./*
+          title="YiyunDomain $version · 逸云领地"
+          if [[ "$version" == *-* ]]; then
+            flags+=(--prerelease)
+            title+="（预发布版）"
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "$title" --notes-file release-notes.md "${flags[@]}" "$jar"
+  latest:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Mark the newest published stable version as Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          stable='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          [[ "$TAG" =~ $stable ]] || exit 0
+          latest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | grep -E "$stable" | sort -V | tail -n 1)
+          gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --latest
