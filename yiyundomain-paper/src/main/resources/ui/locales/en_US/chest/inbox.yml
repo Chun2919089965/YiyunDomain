@@ -1,0 +1,18 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.inbox.title: "Inbox"
+  ui.inbox.count: "Notices"
+  ui.inbox.empty: "No notices"
+  ui.inbox.time: "Time"
+  ui.inbox.status: "Status"
+  ui.inbox.clear: "Clear"
+  ui.inbox.clear.desc: "Unanswered requests are kept"
+  ui.inbox.cleared: "Inbox cleared"
+  ui.inbox.kind.rent: "Rental"
+  ui.inbox.kind.upkeep: "Upkeep"
+  ui.inbox.kind.inactive: "Inactivity"
+  ui.inbox.kind.request: "Request"
+  ui.inbox.kind.admin: "Administration"
+  ui.inbox.kind.sale: "Trade"

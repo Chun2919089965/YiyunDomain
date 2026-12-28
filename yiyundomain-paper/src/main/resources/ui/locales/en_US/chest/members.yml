@@ -1,0 +1,20 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.members.query: "Find member"
+  ui.members.query.desc: "Search by player name"
+  ui.members.search: "Search"
+  ui.members.no_matches: "No matching members"
+  ui.members.count: "Members"
+  ui.members.empty: "No members yet, use the button below to add some"
+  ui.members.add: "Add a member"
+  ui.members.add.desc: "Pick an online player or type a name"
+  ui.members.joined: "Joined"
+  ui.members.expires: "Ends"
+  ui.members.roles: "Member roles"
+  ui.members.roles.desc: "Set what friends, builders and others can do, or create your own. Shared by all your domains"
+  ui.members.roles.owner: "Roles are set up by the owner of the domain"
+  ui.members.title: "Members: <domain>"
+  ui.members.added: "<player> is now a member of <domain>"
+  ui.members.asleep: "Rented out: only the tenant and invited friends can use it, these members return when the lease ends"

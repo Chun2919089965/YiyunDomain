@@ -1,0 +1,64 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview create chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#.r.f.w.#"
+  - "#aaaaaaa#"
+  - "#aaaaaaa#"
+  - "+b##c#x#+"
+
+symbols:
+  "r":
+    - radius
+    - name
+  "f": use
+  "w":
+    - wand
+    - adjust
+  "c":
+    - around
+    - create
+  "x": discard
+
+# /yd ui preview create chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.create.add: "继续添加区域"
+  ui.create.cuboid: "三维圈地 · 最多 <limit> 个区域"
+  ui.create.flat: "平面圈地 · 高度不限 · 最多 <limit> 个区域"
+  ui.create.bottom: "三维子领地下界 Y（含）"
+  ui.create.top: "三维子领地上界 Y（含）"
+  ui.create.bounded: "按填写的高度改为三维子领地"
+  ui.create.unbounded: "改为平面子领地（高度不限）"
+  ui.create.cut: "切除一块区域"
+  ui.create.regions: "管理区域草稿"
+  ui.create.clip: "裁掉父领地以外的部分（可撤销）"
+  ui.create.extend: "改为扩展「<domain>」"
+  ui.create.subtract: "改为从「<domain>」切除此范围"
+  ui.create.title: "创建领地"
+  ui.create.start: "选好大小，以你为中心圈一块地"
+  ui.create.radius: "半径"
+  ui.create.radius.desc: "从你脚下往四周各多少格"
+  ui.create.around: "圈这块地"
+  ui.create.around.desc: "从脚下向上、向下预留高度，下一步可调整范围并确认价格和名称"
+  ui.create.around.flat: "按水平范围圈地，高度不限。下一步确认价格和名称，不会马上创建"
+  ui.create.wand: "用<wand>自己选"
+  ui.create.wand.desc: "左键第一个角，右键第二个角，潜行 + 右键确认"
+  ui.create.price: "价格"
+  ui.create.problem: "<red>现在不能创建：<reason></red>"
+  ui.create.name: "名称"
+  ui.create.name.desc: "以后可以改"
+  ui.create.use: "用途"
+  ui.create.use.desc: "决定访客一开始能做什么"
+  ui.create.use.none: "自己住（访客不能使用）"
+  ui.create.create: "创建"
+  ui.create.create.desc: "用上面的名称和用途创建"
+  ui.create.adjust: "调整范围"
+  ui.create.adjust.desc: "推拉各个面，或填写坐标"
+  ui.create.discard: "重新选"
+  ui.create.discard.desc: "确认后放弃整份创建草稿"
+  ui.create.done: "领地已创建，现在可以添加成员或设置权限"

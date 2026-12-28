@@ -1,0 +1,40 @@
+# YiyunDomain 在 Velocity 上的设置：给子服转发消息，提供 /ydnet 命令。
+#
+# 这个文件里的改动都要重启代理才生效【重启】。
+schema-version: 1
+
+# 只允许玩家进入有在线心跳的指定后端，填写 Velocity 服务器名。空列表关闭。
+guarded-servers: []
+
+# 控制台和日志的语言：zh_CN / en_US。玩家看到的跟着他自己的客户端
+language: zh_CN
+
+# 密钥，第一次启动时随机生成，不要告诉别人
+# 复制到每台子服的 plugins/YiyunDomain/storage.yml 的 network.secret
+secret: '{secret}'
+
+# 服务器之间怎样传消息，和子服的 storage.yml 中的 network.transport 选同一种：
+#   PROXY  由这里转发，不用装别的
+#   REDIS  最快，要先装好 Redis
+transport: PROXY
+
+# transport 是 PROXY 时：在哪个地址等子服连接
+proxy:
+  # 子服在别的机器上时改成内网地址，不要对公网开放
+  host: 127.0.0.1
+  port: 25580
+  # 加密：true / false。子服要经过不受信任的网络时开启，再把日志里的指纹填进每台子服 storage.yml 的 network.proxy.fingerprint
+  tls: false
+
+# transport 是 REDIS 时：Redis 的地址
+redis:
+  host: localhost
+  port: 6379
+  tls: false
+  username: ''
+  password: ''
+  # 和子服的 storage.yml 中的 network.redis.channel 写一样的
+  channel: yiyundomain
+
+# 子服多久没有消息就当作离线，单位秒，和子服的 timing.offline-seconds 一样
+offline-seconds: 45

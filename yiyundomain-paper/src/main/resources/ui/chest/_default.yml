@@ -1,0 +1,46 @@
+# 箱子界面的布局。改完后执行 /yd ui reload，用 /yd ui preview _default chest 查看效果。
+# 配色、边框、物品描述的样式在 theme.yml，只影响箱子界面；对话框的在 ui/dialog。
+#
+# 窗口可用 1～6 行，layout 每行 9 个符号。预留的符号：
+#   #  边框         +  角落         .  空格         i  页首信息
+#   l  列表         a  自动排列没有指定位置的元素
+#   b  返回         <  上一页       >  下一页
+# theme.yml 的 decorations 里可以再加自己的装饰。
+# 其他符号在 symbols 里对应一个元素；也可以写几个，放第一个有的：
+#   "m":
+#     - members
+#     - join
+# 这次没有出现的按钮，在边上时补上边框，在中间时留空。没有写进布局的元素会自动出现在空位上，不会丢失功能。
+#
+# 自带的页面都这样分区：顶栏放筛选和切换，中间放内容，底栏从左到右是返回、翻页、主要操作、有风险的操作。
+schema-version: 1
+
+# 边框的配色，在 theme.yml 的 frames 里定义：default、rules、trade、admin、danger
+frame: default
+
+layout:
+  - "+###i###+"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#aaaaaaa#"
+  - "+b#<#>##+"
+
+# 不显示的元素
+hidden:
+
+# 可选：标题，<title> 是默认标题。背景图在 theme.yml 的 frames 里设置
+# title: "<dark_green><title>"
+
+# 可选：单独修改这一页里某个元素的外观，没有写的项保持默认。要在所有页面生效就写进 theme.yml 的 items。
+# 可以用的项：
+#   extends material item-model custom-model-data tooltip-style hide-tooltip glint amount head name lore sound states
+#   material 可以写 CraftEngine 物品：craftengine:default:topaz
+# 页面 texts 改原始文案。name 里可插入 <label>；lore 单独一行 <lines> 插入默认说明。
+# extends 引用 theme.yml 的 components。states.blocked 可单独配置不可用时的外观。
+# 动态列表使用 items.entry，条件示例见 regions.yml。
+# items:
+#   back:
+#     material: ARROW
+#     item-model: "myserver:back"
+items:

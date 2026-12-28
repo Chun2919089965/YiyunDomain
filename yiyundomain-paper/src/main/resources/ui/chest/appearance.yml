@@ -1,0 +1,41 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview appearance chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.n.t.d.#"
+  - "#.......#"
+  - "#..e.x..#"
+  - "#..g.m..#"
+  - "+b##s###+"
+
+symbols:
+  "n": name
+  "t": display_name
+  "d": description
+  "e": enter_message
+  "x": leave_message
+  "g": icon
+  "m": webmap
+  "s": save
+
+# /yd ui preview appearance chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.appearance.name: "名称"
+  ui.appearance.name.desc: "用在命令里，不能重复"
+  ui.appearance.display_name: "显示名"
+  ui.appearance.display_name.desc: "可以带颜色，例如 \\<gold>我的领地"
+  ui.appearance.description: "简介"
+  ui.appearance.enter_message: "进入时的消息"
+  ui.appearance.enter_message.desc: "可以用 {player} {owner} {domain}"
+  ui.appearance.leave_message: "离开时的消息"
+  ui.appearance.icon: "图标"
+  ui.appearance.icon.desc: "显示在领地列表里"
+  ui.appearance.preview: "显示效果"
+  ui.appearance.info: "留空表示使用默认"
+  ui.appearance.save: "保存"
+  ui.appearance.webmap: "网页地图"
+  ui.appearance.title: "名称和外观：<domain>"

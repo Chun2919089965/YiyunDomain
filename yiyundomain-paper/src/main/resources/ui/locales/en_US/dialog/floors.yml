@@ -1,0 +1,19 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.floors.title: "Divide <domain> into floors"
+  ui.floors.hint: "{n} is the floor number, starting at 1. All floors are created together or none are charged"
+  ui.floors.bottom: "Starting Y"
+  ui.floors.height: "Blocks per floor"
+  ui.floors.gap: "Empty blocks between floors"
+  ui.floors.count: "Number of floors"
+  ui.floors.pattern: "Name pattern (include {n})"
+  ui.floors.members: "Inherit members"
+  ui.floors.rules: "Inherit rules"
+  ui.floors.preview: "Check areas and price"
+  ui.floors.total: "<count> floors · total <price>"
+  ui.floors.edit: "Change settings"
+  ui.floors.world: "Preview floors in the world"
+  ui.floors.confirm: "Create all floors"
+  ui.floors.done: "All floors created"

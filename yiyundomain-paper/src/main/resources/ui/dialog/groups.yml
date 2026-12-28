@@ -1,0 +1,27 @@
+schema-version: 1
+
+# /yd ui preview groups dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.groups.title: "领地组合"
+  ui.groups.name: "组合名称"
+  ui.groups.empty: "暂无组合或领地"
+  ui.groups.count: "已关联 <count> 块领地"
+  ui.groups.create: "创建组合"
+  ui.groups.save: "保存组合"
+  ui.groups.delete: "删除组合"
+  ui.groups.keep: "只解除关联，不删除领地"
+  ui.groups.hint: "点击领地切换关联，批量操作以已保存的组合为准"
+  ui.groups.inside: "已加入，点击移出"
+  ui.groups.outside: "未加入，点击添加"
+  ui.groups.member: "玩家名"
+  ui.groups.invite: "批量添加成员"
+  ui.groups.remove: "批量移除成员"
+  ui.groups.templates: "批量应用访客模板"
+  ui.groups.batch: "确认批量操作"
+  ui.groups.preview: "将逐个尝试修改 <count> / <total> 块领地，失败不撤销已完成项"
+  ui.groups.result: "已完成 <count> / <total> 块领地的修改"
+  ui.groups.error: "组合可能已变化、重名或超限，请重新打开核对"
+  ui.groups.target: "<action>: <player>"

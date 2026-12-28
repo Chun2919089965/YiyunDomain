@@ -1,0 +1,28 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.main.groups: "Domain groups"
+  ui.main.groups.desc: "Organize domains across servers and apply shared settings"
+  ui.main.title: "Domain menu"
+  ui.main.count: "Domains"
+  ui.main.area: "Total area"
+  ui.main.balance: "Balance"
+  ui.main.domains: "My domains"
+  ui.main.domains.desc: "Domains you own, manage, joined or rent"
+  ui.main.create: "Create a domain"
+  ui.main.create.desc: "Claim the land around you, or pick two corners yourself"
+  ui.main.inbox: "Inbox"
+  ui.main.inbox.empty: "Nothing to take care of"
+  ui.main.inbox.pending: "<yellow><count> waiting for you</yellow>"
+  ui.main.preferences: "Preferences"
+  ui.main.preferences.desc: "Interface style, borders, greetings"
+  ui.main.admin: "Administration"
+  ui.main.admin.desc: "All domains, bypass mode, reload"
+  ui.main.market: "Market"
+  ui.main.market.desc: "Buy or rent domains from other players"
+  ui.main.nearby: "Here and nearby"
+  ui.main.nearby.desc: "Whose land is under your feet and around you"
+  ui.main.nearby.inside: "<yellow>You are in <domain></yellow>"
+  ui.main.now: "You are in"
+  ui.main.now.wilderness: "the wilderness"

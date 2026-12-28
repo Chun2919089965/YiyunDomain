@@ -1,0 +1,6 @@
+schema-version: 1
+
+texts:
+  ui.choice.selected: "Selected"
+  ui.hint.choose: "Click to choose"
+  ui.none: "None"

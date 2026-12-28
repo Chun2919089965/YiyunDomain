@@ -1,0 +1,52 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview rules chest
+schema-version: 1
+
+frame: rules
+
+layout:
+  - "+#k#i#p#+"
+  - "#l.l.l.l#"
+  - "#l.l.l.l#"
+  - "#l.l.l.l#"
+  - "#.......#"
+  - "+b#<q>c#+"
+
+symbols:
+  "k": kind
+  "p": preset
+  "q": query
+  "c": clear
+
+hidden:
+  - search
+
+# /yd ui preview rules chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.rules.title: "权限：<subject>"
+  ui.rules.domain: "领地"
+  ui.rules.guest: "没有加入领地的人能做什么"
+  ui.rules.member: "只对这个人生效。没有单独设置的，按他的身份和访客权限"
+  ui.rules.environment: "爆炸、火焰、生物等在这里能不能起作用"
+  ui.rules.to_guest: "访客权限"
+  ui.rules.to_environment: "环境权限"
+  ui.rules.none: "没有符合的权限"
+  ui.rules.preset: "套用预设"
+  ui.rules.preset.desc: "用现成的组合或自己的模板"
+  ui.rules.changed: "单独设置"
+  ui.rules.query: "搜索权限"
+  ui.rules.query.desc: "例如：箱子、门"
+  ui.rules.search: "搜索"
+  ui.rules.clear: "全部恢复默认"
+  ui.rules.clear.desc: "清除这里的所有单独设置"
+  ui.rules.clear.empty: "没有单独设置"
+  ui.rules.clear.confirm: "清除 <count> 项单独设置？"
+  ui.rules.category: "<flag> <gray><allowed>/<count></gray>"
+  ui.rules.open: "已允许 <green><allowed></green> / <count> 项"
+  ui.rules.all.allow: "全部允许：<flag>"
+  ui.rules.all.deny: "全部拒绝：<flag>"
+  ui.rules.all.inherit: "恢复默认：<flag>"
+  ui.rules.all.confirm: "其中有 <count> 项是你单独设置的，会被一起改掉"
+  ui.rules.other: "其他"

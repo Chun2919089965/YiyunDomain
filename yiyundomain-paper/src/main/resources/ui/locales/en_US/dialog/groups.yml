@@ -1,0 +1,24 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.groups.title: "Domain groups"
+  ui.groups.name: "Group name"
+  ui.groups.empty: "No groups or domains"
+  ui.groups.count: "Linked domains: <count>"
+  ui.groups.create: "Create group"
+  ui.groups.save: "Save group"
+  ui.groups.delete: "Delete group"
+  ui.groups.keep: "Unlink only. Domains will not be deleted"
+  ui.groups.hint: "Click to toggle. Batch actions use saved links"
+  ui.groups.inside: "Included · click to unlink"
+  ui.groups.outside: "Not included · click to link"
+  ui.groups.member: "Player name"
+  ui.groups.invite: "Add member to group domains"
+  ui.groups.remove: "Remove member from group domains"
+  ui.groups.templates: "Apply guest template"
+  ui.groups.batch: "Confirm batch"
+  ui.groups.preview: "Try <count> of <total> domains. Successful edits are not rolled back"
+  ui.groups.result: "Updated <count> of <total> domains"
+  ui.groups.error: "Check the group name, ownership and limits, then reload"
+  ui.groups.target: "<action>: <player>"

@@ -1,0 +1,17 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.upkeep.exempt: "This domain pays no upkeep"
+  ui.upkeep.cost: "Upkeep"
+  ui.upkeep.daily: "<price> per day"
+  ui.upkeep.weekly: "<price> per week"
+  ui.upkeep.cost_line: "Upkeep of <domain>: <gold><price></gold>"
+  ui.upkeep.next: "Due"
+  ui.upkeep.arrears: "<red>Owed</red>"
+  ui.upkeep.arrears_line: "<red>Owed: <price>"
+  ui.upkeep.deadline: "<red>Will be archived <time></red>"
+  ui.upkeep.pay: "Pay what is owed"
+  ui.upkeep.pay.desc: "Unfreezes the domain at once"
+  ui.upkeep.paid: "Paid"
+  ui.upkeep.title: "Upkeep: <domain>"

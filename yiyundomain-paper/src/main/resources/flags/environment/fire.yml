@@ -1,0 +1,58 @@
+# 火。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: fire
+  material: FLINT_AND_STEEL
+  order: 120
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 火势蔓延
+  fire.spread:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FLINT_AND_STEEL
+
+  # 火烧毁方块
+  fire.burn:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FIRE_CHARGE
+
+  # 闪电起火
+  fire.lightning:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LIGHTNING_ROD
+
+  # 其他原因起火
+  fire.other:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CAMPFIRE
+
+  # 非敌对生物受到火焰伤害
+  fire.entity_burn:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CAMPFIRE
+
+  # 非敌对生物受到熔岩和热地板伤害
+  fire.entity_lava:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: MAGMA_BLOCK

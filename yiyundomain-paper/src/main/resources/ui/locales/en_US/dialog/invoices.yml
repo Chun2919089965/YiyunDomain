@@ -1,0 +1,20 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.invoices.title: "Contract invoices"
+  ui.invoices.empty: "No rental invoices"
+  ui.invoices.help: "Billed amounts, not proof of settlement. Times are UTC"
+  ui.invoices.newer: "100 newer"
+  ui.invoices.older: "100 older"
+  ui.invoices.first: "Already at the newest batch"
+  ui.invoices.last: "No older invoices"
+  ui.invoices.paid: "<name> #<number> Due: <amount>"
+  ui.invoices.received: "<name> #<number> Receivable: <amount>"
+  ui.invoices.counterparty: "Counterparty"
+  ui.invoices.from: "From"
+  ui.invoices.until: "Until"
+  ui.invoices.status: "Payment state"
+  ui.invoices.free: "Free lease"
+  ui.invoices.unknown: "Unavailable"
+  ui.invoices.end: "Closed by"

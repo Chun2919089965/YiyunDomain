@@ -1,0 +1,22 @@
+schema-version: 1
+
+# /yd ui preview role dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.role.title: "身份：<role>"
+  ui.role.everywhere: "对你所有领地里有这个身份的人生效"
+  ui.role.uses: "有这个身份的成员"
+  ui.role.empty: "没有设置任何权限，和访客一样"
+  ui.role.name: "名称"
+  ui.role.rename: "改名"
+  ui.role.icon: "换图标"
+  ui.role.icon.desc: "显示在成员页和身份列表里"
+  ui.role.newcomer: "作为新成员的身份"
+  ui.role.newcomer.desc: "添加成员时默认选中，接受邀请的人也是这个身份"
+  ui.role.delete: "删除身份"
+  ui.role.delete.desc: "成员会保留，但和访客一样"
+  ui.role.delete.confirm: "删除身份 <role>？<count> 个成员会变得和访客一样"
+  ui.role.clear: "全部恢复默认"
+  ui.role.clear.desc: "清除这个身份的所有权限设置"

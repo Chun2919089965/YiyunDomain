@@ -1,0 +1,71 @@
+# 默认限制。没有匹配到其他档案的玩家使用这里的设置。
+# 本目录只设置额度和行为。圈地、维护费、卖家手续费优惠和传送价格请到 economy.yml 的 profiles 设置。
+# 用 /yd admin limits create vip 新建 limitations/vip.yml；未写的选项继承这里。
+# /yd admin limits check 只检查；/yd admin reload 生效；/yd admin limits 玩家名 查看最终额度。
+# 例子：下面的四行去掉 #，单独放进 vip.yml，不要复制整份默认档案。
+# priority: 10
+# domains:
+#   max: 10
+#   max-total-area: 200000
+#
+# 文件名就是档案名。vip.yml 默认匹配 yiyundomain.limit.vip。
+# permission: myserver.vip 可以改为自定义权限；多个可选权限用 permissions 列表：
+# permissions:
+#   - group.vip
+#   - myserver.vip
+# extends: vip 可继承另一个档案。权限和优先级不会继承，不能循环继承。
+# 同时匹配时只用 priority 最大的一份（默认 0），同分时按档案名升序选择。
+# -1 只用于写明“不限”的上限；0 是零额度，不等于不限。
+schema-version: 1
+
+domains:
+  # 领地名额。-1 不限；0 没有基础名额。额外额度由 /yd admin quota 发放。
+  max: 5
+  # SERVER 本服合计；NETWORK 全网合计；WORLD 每个世界分开数，面积仍按本服。
+  scope: SERVER
+  # 每个世界另设的上限，和上面的名额同时生效。-1 不限。
+  per-world: -1
+  # 子领地是否占用名额。关闭时不影响子领地自身的数量和层级限制。
+  count-subdomains: false
+  # 全部顶层领地的底面积之和（长乘宽），-1 不限。
+  max-total-area: 65536
+
+size:
+  # 每个方向最少和最多几格。min 至少为 1；max 填 -1 不限。
+  # x 东西、y 上下、z 南北。平面领地忽略 y 和 y-range；三维子领地及楼层仍受高度限制。
+  x:
+    min: 4
+    max: 256
+  y:
+    min: 4
+    max: -1
+  z:
+    min: 4
+    max: 256
+  # WORLD 跟随世界高度；也可改成下列写法，包含两端。坐标 -1 就是负一层。
+  # y-range:
+  #   min: -64
+  #   max: 319
+  y-range: WORLD
+  # 与其他玩家的顶层领地至少相隔几格，0 可紧挨，最多 4096 格。
+  min-distance: 0
+
+subdomains:
+  # 最多嵌套几层。0 禁止，-1 只受服务器安全上限限制。
+  max-depth: 3
+  # 一个领地内能直接划出多少块子领地。0 禁止，-1 不限。
+  max-count: 16
+
+members:
+  # 每块领地的成员上限，-1 不限，0 不可新增。
+  max-members: 50
+  # 每人可有多少种成员身份（含内置身份），-1 不限，0 不可新增。
+  max-roles: 10
+
+teleport:
+  # 是否允许使用领地传送（仍须拥有传送权限）。
+  enabled: true
+  # 两次传送之间的冷却秒数；0 不冷却。
+  cooldown: 10
+  # 传送前需要站着不动几秒；0 不等待。
+  warmup: 3

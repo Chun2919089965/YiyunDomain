@@ -1,0 +1,7 @@
+schema-version: 1
+enabled: true
+daily: "04:00"
+keep-daily: 7
+keep-weekly: 4
+keep-monthly: 3
+include-settings: true

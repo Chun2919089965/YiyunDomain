@@ -1,0 +1,114 @@
+# 生物。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: mob
+  material: ZOMBIE_HEAD
+  order: 160
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 怪物生成
+  mob.spawn_monster:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ZOMBIE_SPAWN_EGG
+
+  # 动物生成
+  mob.spawn_animal:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SHEEP_SPAWN_EGG
+
+  # 刷怪笼生成
+  mob.spawner:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SPAWNER
+
+  # 怪物进入
+  mob.monster_enter:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SKELETON_SKULL
+
+  # 动物和村民进入
+  mob.animal_enter:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: OAK_FENCE_GATE
+
+  # 动物和村民离开
+  mob.animal_leave:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: LEAD
+
+  # 生物攻击玩家
+  mob.attack_player:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: IRON_SWORD
+
+  # 生物伤害动物、村民和摆设
+  mob.attack:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ROTTEN_FLESH
+
+  # 村民生成
+  mob.spawn_villager:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: EMERALD
+
+  # 试炼刷怪笼生成
+  mob.trial_spawner:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: TRIAL_SPAWNER
+
+  # 召唤凋灵
+  mob.spawn_wither:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WITHER_SKELETON_SKULL
+
+  # 建造傀儡
+  mob.spawn_golem:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: IRON_BLOCK
+
+  # 生物繁殖
+  mob.breed:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WHEAT

@@ -1,0 +1,21 @@
+schema-version: 1
+
+# /yd ui preview inbox dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.inbox.title: "收件箱"
+  ui.inbox.count: "通知"
+  ui.inbox.empty: "没有通知"
+  ui.inbox.time: "时间"
+  ui.inbox.status: "处理结果"
+  ui.inbox.clear: "清空"
+  ui.inbox.clear.desc: "没有处理的申请会保留"
+  ui.inbox.cleared: "收件箱已清空"
+  ui.inbox.kind.rent: "租赁"
+  ui.inbox.kind.upkeep: "维护费"
+  ui.inbox.kind.inactive: "长期不上线"
+  ui.inbox.kind.request: "申请和邀请"
+  ui.inbox.kind.admin: "管理员操作"
+  ui.inbox.kind.sale: "买卖"

@@ -1,0 +1,9 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.save_template.title: "Save as template"
+  ui.save_template.info: "It will contain:"
+  ui.save_template.name: "Template name"
+  ui.save_template.save: "Save"
+  ui.save_template.done: "Saved template <name>"

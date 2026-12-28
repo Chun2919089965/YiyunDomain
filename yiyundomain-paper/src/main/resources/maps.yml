@@ -1,0 +1,99 @@
+# 网页地图与公开地图 API。修改后 /yd admin map reload。未安装地图时不会自动发布。
+schema-version: 1
+enabled: true
+adapters:
+  bluemap: true
+  squaremap: true
+  dynmap: true
+  pl3xmap: true
+  # BlueMap：AUTO 跟随各领地实际维度、FLAT 平面、VOLUME 立体、HYBRID 顶层平面/子领地立体
+  mode: AUTO
+  plane-y: 64
+  # BlueMap 立体范围是否受地形遮挡。默认关闭，地下和低于地表的扩展区域也可见。
+  volume-depth-test: false
+
+# 网页地图面向所有访客，默认只描外轮廓。启用后同时显示同一领地的区域分界。
+region-divider:
+  enabled: false
+  color: "#C084FC"
+  width: 1
+
+# LOCAL 仅本服；NETWORK 全网（远端世界需映射）；CUSTOM 仅显式映射
+scope: LOCAL
+# 每个目标一行，例如 - "survival 00000000-0000-0000-0000-00000000aaaa squaremap:minecraft:overworld"
+mappings: []
+display:
+  subdomains: true
+  frozen: true
+  owner: true
+  description: true
+  member-count: false
+  market: true
+  custom-colors: true
+  allow-hide: false
+
+# hidden 只表示图层初始折叠，不能用于保密。颜色为 #RRGGBB。
+layers:
+  domain:
+    title: 逸云领地
+    hidden: false
+    priority: 10
+    fill: "#55AAFF"
+    opacity: 0.2
+    stroke: "#3388FF"
+    stroke-opacity: 0.85
+    width: 2
+  subdomain:
+    title: 子领地
+    hidden: true
+    priority: 20
+    fill: "#55DDCC"
+    opacity: 0.15
+    stroke: "#33BBAA"
+    stroke-opacity: 0.9
+    width: 2
+  frozen:
+    title: 冻结领地
+    hidden: false
+    priority: 15
+    fill: "#94A3B8"
+    opacity: 0.2
+    stroke: "#64748B"
+    stroke-opacity: 0.9
+    width: 2
+  sale:
+    title: 出售市场
+    hidden: false
+    priority: 30
+    fill: "#FBBF24"
+    opacity: 0.25
+    stroke: "#F59E0B"
+    stroke-opacity: 1.0
+    width: 2
+  rent:
+    title: 出租市场
+    hidden: false
+    priority: 31
+    fill: "#4ADE80"
+    opacity: 0.25
+    stroke: "#22C55E"
+    stroke-opacity: 1.0
+    width: 2
+  label:
+    title: 领地标注
+    hidden: true
+    priority: 40
+    fill: "#FFFFFF"
+    opacity: 0.9
+    stroke: "#17304A"
+    stroke-opacity: 1.0
+    width: 2
+
+# 纯文本，空字段所在行自动略过。玩家输入不作为 HTML 或二次模板处理。
+templates:
+  domain: "{label}\n领主：{owner}\n占地：{area} 格² · 高度：{minY} ~ {maxY}\n区域：{regions}\n成员：{members}\n{description}\n/yd tp {name}"
+  sale: "出售：{price}"
+  rent: "出租：{price} / {period}"
+interval-ms: 500
+batch-size: 256
+queue-capacity: 16384

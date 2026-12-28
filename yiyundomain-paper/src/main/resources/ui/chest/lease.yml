@@ -1,0 +1,69 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview lease chest
+schema-version: 1
+
+frame: trade
+
+layout:
+  - "+###i###+"
+  - "#.r.u.g.#"
+  - "#p.ehxs.#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "+b#<#>q#+"
+
+symbols:
+  "r": renew
+  "p": periods
+  "e": limited
+  "h": budget
+  "x": reserve
+  "s": save_limit
+  "u": auto_renew
+  "g": add_guest
+  "q":
+    - quit
+    - reclaim
+
+# /yd ui preview lease chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.lease.landlord: "出租人"
+  ui.lease.tenant: "租客"
+  ui.lease.grace: "<red>租金没有付上，<time>收回</red>"
+  ui.lease.guests: "朋友"
+  ui.lease.no_guests: "没有邀请朋友"
+  ui.lease.remove_hint: "点击移除"
+  ui.lease.renew: "确认续租"
+  ui.lease.renew.desc: "<price>，延长 <period>"
+  ui.lease.renewed: "已续租"
+  ui.lease.auto_renew: "自动续租"
+  ui.lease.auto_renew.desc: "到期时自动扣租金"
+  ui.lease.add_guest: "邀请朋友"
+  ui.lease.add_guest.desc: "和你有一样的权限"
+  ui.lease.quit: "退租"
+  ui.lease.quit.desc: "马上搬走"
+  ui.lease.quit.confirm: "退租 <domain>？你会马上失去这里的权限"
+  ui.lease.left: "已退租"
+  ui.lease.reclaim: "提前收回"
+  ui.lease.reclaim.desc: "退还剩余租期的租金 <price>"
+  ui.lease.reclaim.confirm: "让 <player> 搬走，并退还 <price>？"
+  ui.lease.reclaimed: "已收回"
+  ui.lease.title: "租约：<domain>"
+  ui.lease.contract: "合约编号"
+  ui.lease.signed: "签约时间（UTC）"
+  ui.lease.invoice: "已生成账单数"
+  ui.lease.move_out: "正在搬离，<time>收回；禁止建造及续租"
+  ui.lease.periods: "续租期数"
+  ui.lease.periods.desc: "点击续租后核对金额与新到期时间"
+  ui.lease.renew_confirm: "续租 <count> 期，共 <price>，付费至 <until>"
+  ui.lease.limited: "限制自动续租总预算"
+  ui.lease.limited.desc: "开启后每次自动续费都会扣减剩余预算；手动续租不计入"
+  ui.lease.budget: "剩余自动续租预算"
+  ui.lease.budget.desc: "只在启用预算时生效。0 表示不允许继续自动扣费"
+  ui.lease.reserve: "保留余额"
+  ui.lease.reserve.desc: "自动扣租后至少还要剩余的金额"
+  ui.lease.save_limit: "保存自动续租设置"
+  ui.lease.saved: "自动续租设置已更新"
+  ui.lease.refund_preview: "预计退还 <price>，以确认时的剩余租期为准"

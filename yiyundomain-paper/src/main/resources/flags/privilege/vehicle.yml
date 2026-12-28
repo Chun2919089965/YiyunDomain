@@ -1,0 +1,34 @@
+# 船和矿车。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: vehicle
+  material: MINECART
+  order: 80
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 放置船和矿车
+  vehicle.place:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_BOAT
+
+  # 破坏船和矿车
+  vehicle.break:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: IRON_AXE
+
+  # 乘坐船和矿车
+  vehicle.ride:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: MINECART

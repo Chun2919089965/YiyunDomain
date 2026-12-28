@@ -1,0 +1,26 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.domains.title.owned: "My domains"
+  ui.domains.title.managed: "Domains I manage"
+  ui.domains.title.member: "Domains I joined"
+  ui.domains.title.rented: "Domains I rent"
+  ui.domains.title.all: "All domains"
+  ui.domains.title.frozen: "Frozen domains"
+  ui.domains.title.archived: "Archived domains"
+  ui.domains.empty: "No matching domains"
+  ui.domains.found: "Found"
+  ui.domains.filter: "Domain list"
+  ui.domains.query: "Search"
+  ui.domains.search: "Search"
+  ui.domains.any: "Any"
+  ui.domains.server: "Server"
+  ui.domains.world: "World"
+  ui.domains.sort: "Sort"
+  ui.domains.sort.name: "By name"
+  ui.domains.sort.area: "By area"
+  ui.domains.sort.inactive: "By owner's absence"
+  ui.domains.query.desc: "Name or owner. Filters work too,\nfor example area>10000 inactive>30"
+  ui.domains.title.let: "My rental properties"
+  ui.domains.occupancy: "Occupied <leased> · Vacant <vacant> · Due within 7 days or overdue <ending>"

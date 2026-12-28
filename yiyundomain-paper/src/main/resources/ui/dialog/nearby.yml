@@ -1,0 +1,27 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview nearby dialog
+schema-version: 1
+
+first:
+  - here
+
+# /yd ui preview nearby dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.nearby.title: "这里和附近"
+  ui.nearby.here: "这里：<domain>"
+  ui.nearby.found: "附近的领地"
+  ui.nearby.empty: "周围 <range> 格内没有别的领地"
+  ui.nearby.shown: "正在显示周围 <yellow><count></yellow> 块领地的边界：<green>绿色</green>是你的，<aqua>蓝色</aqua>是你加入的，<gold>橙色</gold>是别人的"
+  ui.nearby.inside: "<yellow>你就在里面</yellow>"
+  ui.nearby.away: "<aqua><direction>边 <distance> 格</aqua>"
+  ui.nearby.range: "查找范围"
+  ui.nearby.range_now: "<range> 格以内"
+  ui.nearby.show: "显示边界"
+  ui.nearby.show.desc: "关闭菜单，在世界里画出周围领地的边界和名字"
+  ui.nearby.at: "坐标"
+  ui.nearby.here.wilderness: "这里是荒野"
+  ui.nearby.here.wilderness.desc: "还没有人圈，可以从这里创建领地"
+  ui.nearby.none: "周围 <range> 格内没有领地"
+  ui.nearby.nearest: "最近的领地：<domain>，<where>"

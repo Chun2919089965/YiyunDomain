@@ -1,0 +1,38 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview add_member chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#..r.t..#"
+  - "#.......#"
+  - "#aaaaaaa#"
+  - "+b##p#v#+"
+
+symbols:
+  "r": role
+  "t": term
+  "p": add
+  "v": invite
+
+# /yd ui preview add_member chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.add_member.title: "添加 <player>"
+  ui.add_member.domain: "领地"
+  ui.add_member.role: "身份"
+  ui.add_member.role.desc: "以后可以随时修改"
+  ui.add_member.term: "有效期"
+  ui.add_member.term.forever: "一直有效"
+  ui.add_member.term.hour: "1 小时"
+  ui.add_member.term.day: "1 天"
+  ui.add_member.term.week: "7 天"
+  ui.add_member.term.month: "30 天"
+  ui.add_member.add: "直接添加"
+  ui.add_member.add.desc: "立即生效，不需要对方同意"
+  ui.add_member.invite: "发送邀请"
+  ui.add_member.invite.desc: "对方在收件箱里同意后才加入"
+  ui.add_member.invite.role: "接受后的身份"
+  ui.add_member.invited: "已邀请 <player>"

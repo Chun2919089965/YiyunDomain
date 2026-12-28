@@ -1,0 +1,30 @@
+schema-version: 1
+
+# /yd ui preview admin_domain dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.admin_domain.id: "编号"
+  ui.admin_domain.freeze: "冻结"
+  ui.admin_domain.freeze.desc: "保护保留，所有人只能查看"
+  ui.admin_domain.assign: "过户"
+  ui.admin_domain.assign.desc: "直接转给另一名玩家"
+  ui.admin_domain.assign.confirm: "把 <domain> 转给 <player>？原来的成员会被移出"
+  ui.admin_domain.archive: "归档"
+  ui.admin_domain.archive.desc: "从世界里移除保护，数据保留，可以恢复"
+  ui.admin_domain.restore: "恢复"
+  ui.admin_domain.restore.desc: "放回原来的位置"
+  ui.admin_domain.purge: "永久清除"
+  ui.admin_domain.purge.desc: "删除全部数据，不能恢复"
+  ui.admin_domain.upkeep_exempt: "免维护费"
+  ui.admin_domain.upkeep_exempt.desc: "不再对这块领地收费"
+  ui.admin_domain.inactive_exempt: "不因离线回收"
+  ui.admin_domain.inactive_exempt.desc: "主人长期不上线也保留"
+  ui.admin_domain.title: "管理：<domain>"
+  ui.admin_domain.history: "历史记录"
+  ui.admin_domain.history.desc: "谁在什么时候改过什么"
+  ui.admin_domain.unfreeze: "解冻"
+  ui.admin_domain.unfreeze.admin: "解除管理员冻结"
+  ui.admin_domain.unfreeze.upkeep: "免掉欠的维护费 <price>"
+  ui.admin_domain.unfreeze.inactive: "从现在起重新计算主人的离线时间"

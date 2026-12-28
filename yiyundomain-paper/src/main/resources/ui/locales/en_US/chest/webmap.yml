@@ -1,0 +1,21 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.webmap.title: "Web map: <domain>"
+  ui.webmap.label: "Map label"
+  ui.webmap.label.desc: "Plain text; leave blank to use the domain display name"
+  ui.webmap.fill: "Fill color"
+  ui.webmap.fill.desc: "Example: #55AAFF, or leave blank for the layer default"
+  ui.webmap.stroke: "Border color"
+  ui.webmap.stroke.desc: "Example: #3388FF, or leave blank for the layer default"
+  ui.webmap.opacity: "Fill opacity"
+  ui.webmap.opacity.desc: "0 to 100; -1 uses the layer default"
+  ui.webmap.hidden: "Hide domain"
+  ui.webmap.hidden.desc: "Also removes subdomains and public offers from the map"
+  ui.webmap.hide_owner: "Hide owner name"
+  ui.webmap.hide_description: "Hide description"
+  ui.webmap.hide_members: "Hide member count"
+  ui.webmap.reset: "Reset style"
+  ui.webmap.save: "Save map settings"
+  ui.webmap.invalid: "Use #RRGGBB for colors or leave them blank"

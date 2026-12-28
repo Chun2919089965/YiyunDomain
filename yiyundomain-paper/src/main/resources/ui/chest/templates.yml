@@ -1,0 +1,25 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview templates chest
+schema-version: 1
+
+frame: rules
+
+layout:
+  - "+###i###+"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "+b#<#>##+"
+
+# /yd ui preview templates chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.templates.title: "我的模板"
+  ui.templates.count: "模板"
+  ui.templates.info: "在权限的\"套用预设\"页里点\"存为模板\"来添加"
+  ui.templates.empty: "还没有模板"
+  ui.templates.delete: "删除模板"
+  ui.templates.delete_hint: "点击删除"
+  ui.templates.delete.confirm: "删除模板 <name>？已经套用的领地不受影响"

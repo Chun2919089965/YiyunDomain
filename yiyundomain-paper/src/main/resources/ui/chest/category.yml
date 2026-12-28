@@ -1,0 +1,30 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview category chest
+schema-version: 1
+
+frame: rules
+
+layout:
+  - "+#y#i#n#+"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "+b#<r>##+"
+
+symbols:
+  "y": allow_all
+  "n": deny_all
+  "r": reset
+
+# /yd ui preview category chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.category.title: "<flag>：<subject>"
+  ui.category.allow_all: "全部允许"
+  ui.category.allow_all.desc: "允许这个分类里的每一项"
+  ui.category.deny_all: "全部拒绝"
+  ui.category.deny_all.desc: "拒绝这个分类里的每一项"
+  ui.category.reset: "恢复默认"
+  ui.category.reset.desc: "清除这个分类里的单独设置"

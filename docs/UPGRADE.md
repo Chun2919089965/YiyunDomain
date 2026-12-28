@@ -1,0 +1,81 @@
+# 升级、恢复和离线迁移
+
+`1.0.0-beta.2` 以数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1 为起点。首次安装使用新目录和空库，**无需任何升级参数**。核对 `SHA256SUMS`、`build.properties` 和原 JAR，在隔离环境验证保护、经济、地图与跨服。
+
+## 升级窗口
+
+**首次公开测试前的构建不支持原地升级。** 即使版本号相同，也不要将本构建直接指向旧库。停服并保留旧环境的完整备份，按[新库初始化步骤](STORAGE.md#启用与备份)另建环境。新库不会保护旧领地。旧库、旧 ZIP 和旧领地 JSON 不能通过本版恢复或离线复制工具直接转换。需要保留数据时请在隔离副本上单独制定迁移和验收方案，完成前不要开放玩家访问。
+
+之后从已发布基线升级时，按目标版本的更新记录操作：
+
+1. 关闭入口，排空跨服操作，停掉所有后端和代理。保留原 JAR、完整配置、附属、世界及经济插件的匹配快照。外部数据库须由管理员做一致性备份并在隔离库验证。
+2. 需要升级数据库结构时，等待旧节点心跳过期（至少五分钟），只启动一个升级节点。SQLite 自动创建并验证 `backups/before-v<原版本>-*.db`。外部库仅在已验证备份后，于该节点的 `-jar` 前添加 `-Dyiyundomain.backup-for-schema=<目标版本数字>`，升级后移除。插件申请数据库互斥锁，并在迁移前后检查业务关联。锁冲突或校验失败时不要强行重跑或修改迁移记录。
+3. 检查 `/yd admin doctor`、`/yd admin database check`、`/yd admin database payments`、`/yd admin config check`。确认不是 `observeOnly`，用非管理员账号验证访客、成员、楼层和跨界行为。核对产权、租期和外部余额后再部署同一构建到其他节点。
+4. 回退时先停服，整体恢复同一时间点的程序、配置和数据库。不要让旧程序打开更高版本的库，也不要混用旧 WAL 文件和恢复副本。恢复不会撤销外部转账，须单独核对经济系统。
+
+## 配置升级
+
+**经济配置归并（不涉及数据库）。** 首次启动时检测开发版旧字段，在副本中验证后，将原文件一起备份到 `backups/config-<编号>/`，再按新版注释模板生成 `economy.yml`。旧经济文件中的自定义注释可在备份中查阅。新旧键存在不同值、档案引用无效或有重复项时停止迁移，核对报错路径后再试，不要直接删掉旧文件。在线可先用 `/yd admin config upgrade preview` 查看变更；迁移后用 `/yd admin economy check` 检查，重载后用 `economy info` 核对实际价格。
+
+| 原位置 | `economy.yml` 新位置 |
+|---|---|
+| `price.per-block`、`price.tiers`、`price.extra-per-domain`、`price.subdomain-rate` | `claim.price-per-block`、`claim.tiers`、`claim.extra-per-domain`、`claim.subdomain-multiplier` |
+| `upkeep.per-block`、`promotion.rate` | `upkeep.price-per-block`、`promotion.multiplier` |
+| `limitations/<档案>.yml` 的 `economy.claim-rate`、`upkeep-rate`、`trade-fee-rate` | `profiles.<档案>` 下的 `claim-multiplier`、`upkeep-multiplier`、`trade-fee-multiplier` |
+| 限制档案的 `teleport.cost` | 默认档案移到全局 `teleport.cost`，其他档案移到 `profiles.<档案>.teleport-cost` |
+| `worlds/*.yml` 的 `economy.price-per-block`、`economy.upkeep-per-block` | `worlds.<实际世界名>.claim-price-per-block`、`upkeep-price-per-block`；共用文件的世界分别展开，旧 `worlds/default.yml` 单价按原优先级成为全局生效值 |
+
+版本检查已并入 `config.yml` 的 `updates`。首次启动时，若主配置尚无该节且旧 `updates.yml` 有效，插件迁移原有开关、通道、间隔、通知和忽略列表，核对成功后将原文件移入 `backups/updates-*.yml.bak`。若两处都有配置，主配置优先，旧文件不覆盖新值。旧配置选择的 `STABLE` 会保留；需要跟随当前 Beta 版本时请改为 `AUTO`。配置和数据库版本仍为 V1。
+
+使用过未发布开发包的服主，请先备份整个插件目录。旧的语言 `.properties` 不再读取，也不会被自动删除。先在空目录生成新模板，按键将聊天、命令和通知迁入 `lang/<地区>/*.yml` 的 `messages`；菜单文案迁到对应 `ui/chest/`、`ui/dialog/` 页面的 `texts`，共享文字放在 `ui/common.yml`。代理语言文件使用 `lang/<地区>.yml`。旧文件的属性转义不等同于 YAML，不能直接改扩展名。详见[定制指南](UI.md)。
+
+后端以 `storage.yml` 为唯一存储配置。旧开发目录需要停服备份，把 `config.yml` 的 `database` 和 `advanced/settings.yml` 的 `database.pool-size` 合并到新文件的 `database` 下；将旧 `network.yml` 的内容（除 `schema-version`）缩进到 `network` 下。对照[默认文件](../yiyundomain-paper/src/main/resources/storage.yml)核对数据库和节点标识后，移除旧节并移走旧文件。不要把代理端 `config.yml` 一起改掉。检测到旧布局或已有数据却缺少存储配置时会拒绝启动，不回退到其他数据库。
+
+后端和代理使用 `schema-version: 1`，拒绝重复、无效或更高的版本号。可识别的未标记文件按 V1 校验，受管理的配置在补齐时写入版本号。请从新模板配置 `claim.mode` 和 `claim.tool`，不要直接沿用开发版圈地设置。后端补齐缺项时保留明确值和注释，修改前写入 `backups/config-<编号>/`；每个文件单独替换，多文件写入失败时尽力还原。
+
+`/yd admin config check` 在临时副本中加载设置和界面，不发布到线上。`config diff` 或 `config upgrade preview` 预览补齐项，`config upgrade confirm` 须由同一管理员在十分钟内执行，预览过期、被替换或原文改变时重新预览。写盘后按需[重载或重启](CONFIGURATION.md#重载与恢复)。
+
+控制台先执行 `yd admin config restore config-<编号>`，核对预览后在相同命令末尾加 `confirm`。只还原该备份中存在且受管理的文件；不在线更换数据库设置或网络参数。若 `.config-upgrade-pending` 存在，说明写入或回滚中断。保持停服，读取标记中的目录名，核对 `backups/` 对应目录并按原相对路径恢复全部受影响文件，检查无误后才移走标记并重启。不要只删除标记。备份可能含密钥，不要发到 Issue。Velocity 仅在为未标记配置补写版本号前保存 `config-unversioned-*.bak`，见[群组服部署](NETWORK.md)。
+
+## SQLite 备份
+
+`/yd admin backup` 保留原有独立数据库副本命令。`/yd admin backup create` 生成 ZIP，`backup list` 列出托管 ZIP，`backup verify <文件名>` 校验条目摘要、数据库完整性、外键和结构版本。`backup info <文件名>` 也执行校验。**只在本机控制台**执行 `yd admin backup stage <文件名>`，将验证过的内容解压到新的 `backups/restore-…`；不会在线覆盖、删除或重载任何生产数据。先在隔离环境开服验证，再停服替换。
+
+`backup.yml` 默认每天按服务器当地时间 04:00 后首次检查备份，保留最近 7 日、4 周、3 月的代表副本。`include-settings` 默认包含根目录 YAML 和配置目录内的 YAML、语言文件，可能包含数据库密码及网络密钥。限制数据目录权限、加密异地存储，只恢复可信来源。手工 ZIP、升级副本和配置备份不参与轮换。预留数据库快照、压缩包和解压验证空间。在线备份不保证配置、世界和经济账本处于同一时间点。
+
+托管 ZIP 总是包含备份时存在的 `operations/<操作UUID>.lock`，即使没有打包设置。恢复时保留当前节点和备份两边尚未核对的锁，不要用旧目录覆盖较新的故障记录。单独的 `.db` 副本不含锁。完整审计日志、已复核凭证、世界、外部经济及代理目录需要另行备份。SQLite 的批量管理、JSON 导入和第三方导入或撤销会先创建手工保护副本；备份失败则中止。外部库请在操作前自行建立一致副本。
+
+## 故障保护
+
+当 `onEnable` 已注册登录守卫，但平台初始化失败时，插件保持守卫并拒绝新登录。修复后完整重启。JAR 缺失、依赖加载阶段失败、其他插件主动禁用、已在线玩家不受此守卫兜底；生产环境仍须由代理或外部启动流程控制开放。运行中发现账务结果不明或健康检查无法连接数据库时，保留最后快照并暂停领地写入。不要把快照当作所有节点实时一致的证明。
+
+`/yd admin integrity check full` 同时显示数据库和内存的领地数、未注册权限数、未加载世界、传送点告警及跨服状态。两个读数不是同一事务，写入或同步期间可能短暂不同；停写后复查。`teleportWarnings` 只提示核实传送点，不能据此自动改地或改坐标。`/yd admin audit` 查询本节点 UTC 日志，最多返回 50 条；日志可能含 UUID，需限制访问并自行管理留存。
+
+`/yd admin report` 仅生成本地汇总文本，不包含原始配置、密码、连接串、玩家名、坐标或 UUID；分享前仍需检查。`/yd admin integrations` 查看可选依赖启用状态。[版本检查](CONFIGURATION.md#版本检查)默认关闭自动联网；`/yd admin update check` 查询 GitHub 最近一页公开发行（最多 100 条），不下载、替换或运行远端代码。
+
+## 资金复核
+
+`UNCERTAIN` 立即需要核对；单服重启时未完成的流水也需核对。群组服和运行中的检查对普通处理中流水留五分钟。出现异常后停止相关操作，使用 `yd admin database payments [页码]` 比对外部经济账本、付款人与收款人、手续费以及实际差额。需要人工调整时先在经济系统处理并留凭证。
+
+仅使用控制台，按显示的操作 UUID、行号、状态和 ISO 时间逐笔复核。流水至少静置五分钟，不要在凭证里写密钥或个人信息：
+
+```text
+yd admin finance review <操作UUID> <行号> <状态> <更新时间> confirm <核对凭证号>
+```
+
+只写入 `payment_review`，不修改原流水、不扣钱、不自动补偿。原记录发生变更后旧复核失效。所有节点核对完毕再完整重启，不通过反复重启绕过核对。
+
+`yd admin finance incidents` 另列本节点提交结果不明的操作。即使没有对应的流水，也要核实数据库提交结果、外部余额和审计记录。确认处理完毕后，仅在该节点控制台执行 `yd admin finance ack <操作UUID> confirm <核对凭证号>`，再完整重启。此命令只归档故障锁，不等于逐行 `review`，也不会直接恢复写入。保留 `.reviewed` 和真实凭证以便追溯。
+
+## 离线整库复制
+
+仅支持当前基线的源库。源和目标只使用隔离副本。使用源码及 Java 25，将 [示例](examples/transfer.example.properties) 复制为根目录的 `transfer.properties`，限制读权限。SQLite 使用 `.file`；其他数据库使用 `.type`（MYSQL、MARIADB、POSTGRESQL）、`.host`、`.port`、`.database`、`.user`、`.password`。属性前缀是 `source` 或 `target`。Windows 路径用正斜杠。先创建空目标库或 SQLite 父目录，禁止使用生产库作为目标。
+
+```text
+./gradlew :yiyundomain-storage:offlineTransfer --args="transfer.properties preview"
+./gradlew :yiyundomain-storage:offlineTransfer --args="transfer.properties confirm"
+```
+
+预览检查当前结构、节点、映射冲突和表行数，不创建目标文件。确认停服并备份后将 `offline-and-backed-up` 改为 `true`。确认阶段重新检查，复制 41 张本体表（含账务复核记录和附属玩家文档），在同一目标数据事务内核对行数和几何，提交后重新读取领地并检查关联。若失败可能留下已初始化或已复制但未通过最终校验的目标库，禁止切换；保留原库，另建空目标重试。不要在公开日志中贴出连接信息。
+
+仅在已经核验身份、确认目标未占用时，添加 `player.<源UUID>=<目标UUID>` 或 `world.<源UUID>=<目标UUID>`。不按玩家名猜测，不合并身份。映射会改变副本中相应的账本引用和历史字段；请保留原始审计库。附属玩家文档的 `player_id` 随身份映射，但附属自建表、任意文本、附属私有数据内的 UUID、已发布的网络消息及外部经济余额不会改写。先核对数据和插件协议，迁服前排空消息和票据。`repair-areas=true` 只在目标库按实际区域重算派生面积；不会自动移动领地、裁剪重叠范围、改变产权或执行转账。

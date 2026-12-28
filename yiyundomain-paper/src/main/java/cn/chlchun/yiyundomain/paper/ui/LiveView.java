@@ -1,0 +1,355 @@
+/*
+ * YiyunDomain
+ * Copyright (C) 2026 CHL_chun
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package cn.chlchun.yiyundomain.paper.ui;
+
+import static cn.chlchun.yiyundomain.paper.text.Messages.text;
+
+import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.api.result.Failure;
+import cn.chlchun.yiyundomain.api.result.Result;
+import cn.chlchun.yiyundomain.core.economy.Treasury;
+import cn.chlchun.yiyundomain.core.mail.Mailbox;
+import cn.chlchun.yiyundomain.core.model.Domain;
+import cn.chlchun.yiyundomain.core.model.Draft;
+import cn.chlchun.yiyundomain.core.model.Preferences;
+import cn.chlchun.yiyundomain.core.model.ServerId;
+import cn.chlchun.yiyundomain.core.rules.LimitProfile;
+import cn.chlchun.yiyundomain.core.service.Actor;
+import cn.chlchun.yiyundomain.core.service.Services;
+import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
+import cn.chlchun.yiyundomain.network.Peer;
+import cn.chlchun.yiyundomain.paper.Permissions;
+import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
+import cn.chlchun.yiyundomain.paper.config.BorderConfig;
+import cn.chlchun.yiyundomain.paper.config.MainConfig;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
+
+/// 对应真实数据的 [View]。在玩家线程上使用。
+class LiveView implements View {
+
+    /// 导航请求，由窗口处理。
+    sealed interface Move {
+        record Open(Page page) implements Move {
+        }
+
+        record Replace(Page page) implements Move {
+        }
+
+        record Back(@Nullable Page through) implements Move {
+        }
+
+        record Refresh() implements Move {
+        }
+
+        record Close() implements Move {
+        }
+
+        /// 回到世界里，见 [View#leave]。
+        record Leave(boolean keep) implements Move {
+        }
+
+        record Notice(Component message, @Nullable String sound, boolean error) implements Move {
+        }
+    }
+
+    protected final YiyunDomainPlatform platform;
+    protected final Player bukkit;
+    private final Consumer<Move> navigator;
+    private final boolean dialog;
+    private @Nullable Paint paint;
+
+    void paint(Paint paint) { this.paint = paint; }
+
+    LiveView(YiyunDomainPlatform platform, Player bukkit, Consumer<Move> navigator, boolean dialog) {
+        this.platform = platform;
+        this.bukkit = bukkit;
+        this.navigator = navigator;
+        this.dialog = dialog;
+    }
+
+    @Override
+    public boolean dialog() { return dialog; }
+
+    @Override
+    public UUID player() {
+        return bukkit.getUniqueId();
+    }
+
+    @Override
+    public String playerName() {
+        return bukkit.getName();
+    }
+
+    @Override
+    public DomainSnapshot snapshot() {
+        return platform.snapshot();
+    }
+
+    @Override
+    public Mailbox mailbox() {
+        return platform.writer().mailbox();
+    }
+
+    @Override
+    public Services services() {
+        return platform.services();
+    }
+
+    @Override
+    public Instant now() {
+        return Instant.now();
+    }
+
+    @Override
+    public boolean has(String permission) {
+        return bukkit.hasPermission(permission);
+    }
+
+    @Override public boolean allowMapHide() { return platform.settings().maps().display().allowHide(); }
+    @Override public boolean allowMapColors() { return platform.settings().maps().display().customColors(); }
+    @Override public BorderConfig.TerrainOutline terrainOutline() { return platform.settings().borders().terrainOutline(); }
+
+    @Override
+    public boolean isAdmin() {
+        return Permissions.isAdmin(bukkit);
+    }
+
+    @Override
+    public boolean administers(Domain domain) {
+        return Permissions.administers(platform, bukkit, domain);
+    }
+
+    @Override
+    public List<Peer> servers() {
+        return platform.network().peers();
+    }
+
+    @Override
+    public String server(ServerId server) {
+        return platform.network().displayName(server);
+    }
+
+    @Override
+    public boolean isRemote(Domain domain) {
+        return platform.network().isRemote(domain);
+    }
+
+    @Override
+    public @Nullable Component remote(Domain domain) {
+        return platform.network().label(domain, has(Permissions.ADMIN_NETWORK));
+    }
+
+    @Override
+    public @Nullable Instant lastSeen(UUID player) {
+        return platform.sessions().lastSeen(player);
+    }
+
+    @Override
+    public Actor actor() {
+        return platform.sessions().actor(bukkit);
+    }
+
+    @Override
+    public boolean isBypassing() {
+        return platform.sessions().isBypassing(player());
+    }
+
+    @Override
+    public Preferences preferences() {
+        return platform.sessions().of(bukkit).preferences();
+    }
+
+    @Override
+    public FlagMenus flagMenus() {
+        return platform.settings().flagMenus();
+    }
+
+    @Override
+    public MainConfig config() {
+        return platform.settings().main();
+    }
+
+    @Override
+    public String name(UUID player) {
+        return platform.names().name(player);
+    }
+
+    @Override
+    public Component money(BigDecimal amount) {
+        return platform.money(amount);
+    }
+
+    @Override
+    public Component wand() {
+        return platform.wand().name(bukkit);
+    }
+
+    @Override
+    public @Nullable BigDecimal balance() {
+        Treasury treasury = platform.writer().treasury();
+        return treasury.available() ? treasury.balance(player()) : null;
+    }
+
+    @Override
+    public LimitProfile limits() {
+        return platform.limits(bukkit);
+    }
+
+    @Override
+    public LimitProfile limits(Domain domain) {
+        return platform.limits(domain);
+    }
+
+    @Override
+    public String plain(Component component) {
+        return paint == null ? platform.messages().plain(bukkit, component)
+                : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(paint.translate(component));
+    }
+
+    @Override
+    public @Nullable String world(UUID world) {
+        return platform.network().worldName(world);
+    }
+
+    @Override
+    public View.Spot here() {
+        Location at = bukkit.getLocation();
+        return new View.Spot(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), at.getYaw());
+    }
+
+    @Override
+    public List<UUID> online() {
+        Location at = bukkit.getLocation();
+        // 其他玩家可能在别的区域线程上，只读取位置用来排序，差一点没有关系。
+        return Bukkit.getOnlinePlayers().stream().filter(other -> !other.equals(bukkit) && bukkit.canSee(other))
+                .sorted(Comparator.comparingDouble(other -> {
+                    Location there = other.getLocation();
+                    return there.getWorld().equals(at.getWorld()) ? there.distanceSquared(at) : Double.MAX_VALUE;
+                })).map(Player::getUniqueId).map(UUID.class::cast).toList();
+    }
+
+    @Override
+    public @Nullable UUID find(String name) {
+        return platform.names().find(name);
+    }
+
+    @Override
+    public List<String> names(String prefix, int limit) {
+        return platform.names().startingWith(prefix, limit);
+    }
+
+    @Override
+    public View.@Nullable Draft draft() {
+        return platform.editor().draft(bukkit);
+    }
+
+    @Override
+    public cn.chlchun.yiyundomain.core.edit.@Nullable RegionDraft regions() {
+        return platform.sessions().of(bukkit).editor().regions();
+    }
+
+    @Override
+    public cn.chlchun.yiyundomain.core.model.Draft.@Nullable Parent binding() {
+        return platform.sessions().of(bukkit).editor().binding();
+    }
+
+    @Override
+    public cn.chlchun.yiyundomain.core.rules.WorldBounds height() {
+        return cn.chlchun.yiyundomain.paper.editor.Editor.height(bukkit.getWorld());
+    }
+
+    @Override
+    public void extend(String page, @Nullable DomainId domain, Screen.Builder screen) {
+        platform.extensions().extend(page, domain, bukkit, screen);
+    }
+
+    @Override
+    public void open(Page page) {
+        navigator.accept(new Move.Open(page));
+    }
+
+    @Override
+    public void replace(Page page) {
+        navigator.accept(new Move.Replace(page));
+    }
+
+    @Override
+    public void back() {
+        navigator.accept(new Move.Back(null));
+    }
+
+    @Override
+    public void backFrom(Page page) {
+        navigator.accept(new Move.Back(page));
+    }
+
+    @Override
+    public void refresh() {
+        navigator.accept(new Move.Refresh());
+    }
+
+    @Override
+    public void close() {
+        navigator.accept(new Move.Close());
+    }
+
+    @Override
+    public void leave() {
+        navigator.accept(new Move.Leave(false));
+    }
+
+    @Override
+    public void keepDraft() {
+        navigator.accept(new Move.Leave(true));
+    }
+
+    @Override
+    public void notice(Component message) {
+        navigator.accept(new Move.Notice(message, null, false));
+    }
+
+    @Override
+    public void celebrate(Component message) {
+        navigator.accept(new Move.Notice(message, "success", false));
+    }
+
+    @Override
+    public void fail(Component message) {
+        navigator.accept(new Move.Notice(message, "fail", true));
+    }
+
+    @Override
+    public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
+        change.get().whenComplete((result, error) -> platform.schedulers().entity(bukkit, () -> {
+            if (error != null) {
+                platform.plugin().getSLF4JLogger().error("修改领地时出错", error);
+                fail(text("failure.internal"));
+            } else if (result.isOk()) {
+                success.accept(result.value());
+            } else {
+                fail(failures(result.error()));
+            }
+        }));
+    }
+
+    @Override
+    public void act(BiConsumer<YiyunDomainPlatform, Player> action) {
+        action.accept(platform, bukkit);
+    }
+}

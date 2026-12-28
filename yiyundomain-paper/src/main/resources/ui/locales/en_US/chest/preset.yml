@@ -1,0 +1,10 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.preset.title: "Apply: <preset>"
+  ui.preset.same: "Same as the current settings, nothing would change"
+  ui.preset.changes: "<count> changes:"
+  ui.preset.apply: "Apply"
+  ui.preset.apply.desc: "Replaces the current settings"
+  ui.preset.applied: "Applied <preset>"

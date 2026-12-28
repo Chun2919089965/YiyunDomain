@@ -1,0 +1,13 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.draft_exit.title: "Unsaved changes"
+  ui.draft_exit.save: "Save and exit"
+  ui.draft_exit.keep: "Keep draft and close"
+  ui.draft_exit.keep.desc: "No charge. Sneak + right-click with the tool to resume. Logout clears temporary region picks, forms and history"
+  ui.draft_exit.discard: "Discard draft changes"
+  ui.draft_exit.continue: "Continue editing"
+  ui.draft_exit.all: "Discard the entire draft? All unsaved regions and selections will be lost. This cannot be undone"
+  ui.draft_exit.create: "No domain has been created. Review the name, purpose and price on the creation page before confirming"
+  ui.draft_exit.unavailable: "Return to the editor and check the draft before saving"

@@ -1,0 +1,41 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+
+# Git 源码归档也排除非公开资料；此规则不能删除已有提交中的文件。
+/.internal export-ignore
+/e2e export-ignore
+/yiyundomain-bench export-ignore
+/.github/workflows/e2e.yml export-ignore
+/.github/workflows/benchmark.yml export-ignore
+**/src/jmh export-ignore
+**/src/test/java/**/spike export-ignore
+/internal export-ignore
+/private export-ignore
+/docs/internal export-ignore
+/docs/DESIGN.md export-ignore
+/docs/performance export-ignore
+/dashboard export-ignore
+/yiyundomain-map-web export-ignore
+.codex export-ignore
+.agents export-ignore
+.claude export-ignore
+.tools export-ignore
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
+.env export-ignore
+.env.* export-ignore
+transfer.properties export-ignore
+local.properties export-ignore
+*.pem export-ignore
+*.key export-ignore
+*.p12 export-ignore
+*.pfx export-ignore
+*.jks export-ignore
+*.keystore export-ignore
+id_rsa export-ignore
+id_ed25519 export-ignore
+build export-ignore
+run export-ignore
+node_modules export-ignore
+.gradle export-ignore

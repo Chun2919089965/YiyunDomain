@@ -1,0 +1,27 @@
+# 界面之外的提示。未配置的消息保留原来的发送位置和前缀。
+# 先使用 defaults，再使用 groups 中的一级分类，最后使用 messages 中的完整消息键。
+# channel 可选 native、chat、actionbar、title、subtitle、bossbar；多处投递改用 channels 列表。
+# 普通提示可设置 enabled: false。错误、付款、确认和交互提示保留聊天投递。
+schema-version: 1
+
+defaults:
+  enabled: true
+  # channel: native
+  cooldown-ms: 0
+  stay-ticks: 50
+  fade-in-ticks: 10
+  fade-out-ticks: 10
+
+groups: {}
+
+# messages:
+#   denied:
+#     channel: actionbar
+#     cooldown-ms: 800
+#   create.done:
+#     channels: [chat, title]
+#     prefix: false
+#     sound: minecraft:entity.player.levelup
+#     volume: 0.6
+#     pitch: 1.2
+messages: {}

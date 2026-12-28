@@ -1,0 +1,42 @@
+# 间接触发机关。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: trigger
+  material: TRIPWIRE_HOOK
+  order: 220
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 生物触发机关
+  trigger.mob:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ZOMBIE_HEAD
+
+  # 投射物触发机关
+  trigger.projectile:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ARROW
+
+  # 掉落物触发机关
+  trigger.item:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: PAPER
+
+  # 风弹触发机关
+  trigger.wind_charge:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WIND_CHARGE

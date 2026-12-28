@@ -1,0 +1,39 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview more dialog
+schema-version: 1
+
+columns: 3
+button-width: 112
+body-width: 340
+
+# /yd ui preview more dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.more.regions: "区域管理"
+  ui.more.regions.desc: "添加、调整、拆分或切除区域"
+  ui.more.title: "更多：<domain>"
+  ui.more.border: "显示边界"
+  ui.more.border.desc: "关闭菜单，在世界里显示边界和名字"
+  ui.more.upkeep: "维护费"
+  ui.more.upkeep.desc: "下次扣费的时间，补缴欠费"
+  ui.more.leave: "退出领地"
+  ui.more.leave.desc: "不再是这里的成员"
+  ui.more.appearance: "名称和外观"
+  ui.more.appearance.desc: "名称、简介、进出消息、图标"
+  ui.more.set_teleport: "设置传送点"
+  ui.more.set_teleport.desc: "把传送点设在你现在站的位置"
+  ui.more.subdomains: "子领地"
+  ui.more.subdomains.desc: "在领地里划出单独管理的区域"
+  ui.more.sell: "出售或转让"
+  ui.more.sell.desc: "公开出售，或只卖给、送给某个人"
+  ui.more.sell.rented: "正在出租，先停止出租"
+  ui.more.rent_out: "出租"
+  ui.more.rent_out.desc: "设置租金和租期，挂到租赁市场"
+  ui.more.rent_out.for_sale: "正在出售，先撤下挂牌"
+  ui.more.delete: "删除领地"
+  ui.more.delete.desc: "删除后不能撤销"
+  ui.more.delete.confirm: "删除 <domain>？不能撤销，方块不会改变"
+  ui.more.delete.subdomains: "里面的 <count> 个子领地会一起删除"
+  ui.more.delete.refund: "会退还 <money>"
+  ui.more.delete.arrears: "欠的维护费 <money> 会先从退款里扣掉"

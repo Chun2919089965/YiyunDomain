@@ -1,0 +1,32 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # 编译所有模块（含 paperweight 开发包）、单元/性质/架构测试、JaCoCo 覆盖率、通用 jar
+      - run: ./gradlew verifyPublicSources build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YiyunDomain
+          path: build/libs/YiyunDomain-*.jar
+          if-no-files-found: error

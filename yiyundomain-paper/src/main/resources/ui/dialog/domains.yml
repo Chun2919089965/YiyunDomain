@@ -1,0 +1,29 @@
+schema-version: 1
+
+# /yd ui preview domains dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.domains.title.owned: "我的领地"
+  ui.domains.title.managed: "我管理的领地"
+  ui.domains.title.member: "我加入的领地"
+  ui.domains.title.rented: "我租的领地"
+  ui.domains.title.all: "全服领地"
+  ui.domains.title.frozen: "冻结的领地"
+  ui.domains.title.archived: "归档的领地"
+  ui.domains.empty: "没有符合条件的领地"
+  ui.domains.found: "数量"
+  ui.domains.filter: "领地分类"
+  ui.domains.query: "搜索"
+  ui.domains.search: "搜索"
+  ui.domains.any: "不限"
+  ui.domains.server: "服务器"
+  ui.domains.world: "世界"
+  ui.domains.sort: "排序"
+  ui.domains.sort.name: "按名称"
+  ui.domains.sort.area: "按面积"
+  ui.domains.sort.inactive: "按主人离线时间"
+  ui.domains.query.desc: "名称或主人，也可以用条件\n例如 area>10000 inactive>30"
+  ui.domains.title.let: "我的出租"
+  ui.domains.occupancy: "已租 <leased> · 空置 <vacant> · 7 天内到期或已逾期 <ending>"

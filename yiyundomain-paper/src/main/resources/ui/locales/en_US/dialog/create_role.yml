@@ -1,0 +1,11 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.create_role.title: "New role"
+  ui.create_role.name: "Name"
+  ui.create_role.name.desc: "For example: mason"
+  ui.create_role.base: "Start from"
+  ui.create_role.base.desc: "Copies its permissions, adjust them afterwards"
+  ui.create_role.create: "Create"
+  ui.create_role.create.desc: "Fill in the name first"

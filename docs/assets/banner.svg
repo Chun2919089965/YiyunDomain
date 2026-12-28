@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 320" width="1120" height="320" role="img" aria-labelledby="brand description">
+  <title id="brand">YiyunDomain</title>
+  <desc id="description">暮色中的方块小镇。金色三维选区围住公寓、商铺与农田。Paper、Folia、Velocity，Java 25。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="0.4">
+      <stop stop-color="#101c32"/><stop offset=".54" stop-color="#102d43"/><stop offset="1" stop-color="#125364"/>
+    </linearGradient>
+    <radialGradient id="aurora">
+      <stop stop-color="#55ddba" stop-opacity=".32"/><stop offset="1" stop-color="#55ddba" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect width="1120" height="320" rx="20"/></clipPath>
+    <pattern id="grid" width="112" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 28 56 0l56 28-56 28Z" fill="none" stroke="#90ebdc" opacity=".09"/>
+    </pattern>
+    <g id="star" fill="#b3f8df"><path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/></g>
+    <g id="floor">
+      <path fill="#ffdfab" d="M-48 0 0 24V0L-48-24Z"/>
+      <path fill="#c18061" d="M0 24 48 0v-24L0 0Z"/>
+      <g transform="matrix(1 .5 0 1 -48 -24)">
+        <path fill="#794b45" d="M0 0h4v24H0zM44 0h4v24h-4zM8 5h12v14H8zM27 5h12v14H27z"/>
+        <path fill="#fff3ad" d="M10 7h8v9h-8zM29 7h8v9h-8z"/>
+        <path fill="#d69855" d="M6 18h16v3H6zM25 18h16v3H25z"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 0 0)">
+        <path fill="#583f43" d="M0 0h4v24H0zM44 0h4v24h-4zM8 5h12v14H8zM27 5h12v14H27z"/>
+        <path fill="#ffd47d" d="M10 7h8v9h-8zM29 7h8v9h-8z"/>
+      </g>
+      <path d="M-50-25 0 0l50-25v-4L0-4l-50-25Z" fill="#2e5c62"/>
+    </g>
+    <g id="shop">
+      <path d="M-35 0 0 17.5V-12L-35-29.5Z" fill="#f3bb7a"/>
+      <path d="M0 17.5 35 0v-29.5L0-12Z" fill="#995353"/>
+      <path d="M-30 2v-23l10 5V7ZM-15-3v-10l10 5V2Z" fill="#613f42"/>
+      <path d="M6 9V-4l22-11v13Z" fill="#ffdf8d"/>
+      <path d="M-40-26 0-46l40 20L0-6Z" fill="#ffcd84"/>
+      <path d="M-40-26 0-6l40-20v7L0 1l-40-20Z" fill="#ffedbe"/>
+      <path fill="#e86a50" d="M-40-26 0-46l8 4-40 20v7l-8-4ZM-24-18 16-38l8 4-40 20v7l-8-4ZM-8-10 32-30l8 4L0-6v7l-8-4Z"/>
+      <path fill="#bd5148" d="M0-6 40-26v7L0 1Z"/>
+      <path d="M-3-45v-17h2v16Z" fill="#603c3e"/><path d="M-1-62 15-54-1-52Z" fill="#ffb452"/>
+    </g>
+    <g id="pine">
+      <path d="M-6 0v-28H6V0L0 3Z" fill="#885245"/>
+      <path d="M-28-34 0-20l28-14v16L0-4l-28-14Z" fill="#126758"/>
+      <path d="M-28-34 0-48l28 14L0-20Z" fill="#59c77f"/>
+      <path d="M-20-53 0-43l20-10v18L0-25l-20-10Z" fill="#148367"/>
+      <path d="M-20-53 0-63l20 10L0-43Z" fill="#7ed988"/>
+      <path d="M-11-68 0-62l11-6v16L0-46l-11-6Z" fill="#25a573"/>
+      <path d="M-11-68 0-74l11 6L0-62Z" fill="#bbec93"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="320" fill="url(#sky)"/>
+    <ellipse cx="855" cy="180" rx="370" ry="258" fill="url(#aurora)"/>
+    <path d="M504 320V240l87-44 58 29 132-66 136 68 146-73 57 29v137Z" fill="#163a4b" opacity=".6"/>
+    <path d="M528 320v-25l124-62 68 34 151-75 105 52 144-72v148Z" fill="#102d42" opacity=".75"/>
+    <path d="M544 0h576v320H544Z" fill="url(#grid)"/>
+    <use xlink:href="#star" x="616" y="78"/><use xlink:href="#star" x="708" y="39"/>
+    <use xlink:href="#star" x="978" y="50"/><use xlink:href="#star" x="1074" y="89"/>
+    <use xlink:href="#star" x="639" y="249"/><use xlink:href="#star" x="1033" y="242"/>
+    <path d="M593 159h3v3h-3zM668 57h3v3h-3zM1052 38h3v3h-3zM947 279h3v3h-3zM576 220h3v3h-3zM777 36h3v3h-3z" fill="#a3e9db"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-weight="700">
+    <path d="M61 74l13-7 13 7-13 7ZM61 80l13 7 13-7" stroke="#ffda86" fill="none" stroke-width="2.5"/>
+    <text x="101" y="83" fill="#9be3db" font-size="16" letter-spacing="3.5">MINECRAFT / LAND PROTECTION</text>
+    <text x="56" y="171" font-size="78" fill="#f4fafc" letter-spacing="-3">Yiyun<tspan fill="#80ead2">Domain</tspan></text>
+    <g fill="#183b4e" stroke="#446473"><rect x="61" y="213" width="94" height="37" rx="8"/><rect x="166" y="213" width="87" height="37" rx="8"/><rect x="264" y="213" width="115" height="37" rx="8"/><rect x="390" y="213" width="107" height="37" rx="8"/></g>
+    <g text-anchor="middle" font-size="18" fill="#daeff3"><text x="108" y="238">Paper</text><text x="209" y="238">Folia</text><text x="321" y="238">Velocity</text><text x="443" y="238" fill="#ffdb87">Java 25</text></g>
+  </g>
+  <path d="M642 177l196 98v27l-196-98Z" fill="#895e50"/>
+  <path d="M838 275l196-98v27l-196 98Z" fill="#594250"/>
+  <path d="M642 177l196 98v9l-196-98Z" fill="#52a568"/>
+  <path d="M838 275l196-98v9l-196 98Z" fill="#297368"/>
+  <g transform="matrix(1 .5 -1 .5 838 79)">
+    <rect width="196" height="196" fill="#9bd77f"/>
+    <path d="M0 0h100v92H0ZM126 121h70v75h-70Z" fill="#71bd86"/>
+    <path d="M0 92h196v22H0ZM102 0h22v196h-22Z" fill="#ffe1a2"/>
+    <path d="M3 102h192M113 3v190" stroke="#d6ac78" stroke-width="3" stroke-dasharray="9 8"/>
+    <path d="M133 125h53v60h-53Z" fill="#a96446"/>
+    <path d="M141 125v60m12 0v-60m12 0v60m12 0v-60" stroke="#e8b348" stroke-width="8"/>
+    <path d="M141 125v60m12 0v-60m12 0v60m12 0v-60" stroke="#ffec82" stroke-width="5" stroke-dasharray="5 3"/>
+    <path d="M8 25h27v43H8ZM8 138h23v35H8ZM68 148h20v39H68ZM172 65h18v18h-18Z" fill="#53a375"/>
+  </g>
+  <path d="M642 117 838 19l196 98M838 19v60M642 177l196-98 196 98" stroke="#ffdc85" stroke-dasharray="6 6" fill="none" stroke-width="2.5"/>
+  <use xlink:href="#pine" transform="translate(789 123) scale(.9)"/>
+  <use xlink:href="#pine" transform="translate(758 141) scale(.62)"/>
+  <g transform="translate(865 147)">
+    <use xlink:href="#floor"/><use xlink:href="#floor" y="-26"/><use xlink:href="#floor" y="-52"/>
+    <path d="M-50-81 0-106 50-81 0-56Z" fill="#76dcc1"/>
+    <path d="M-40-81 0-101 40-81 0-61Z" fill="#328e86"/>
+    <path d="M-22-82 0-93 22-82 0-71Z" fill="#9de4cc"/>
+    <path d="M-22-82 0-71 22-82v5L0-66l-22-11Z" fill="#216968"/>
+    <path d="M-23 12V-7l14 7v19Z" fill="#744542"/>
+    <path d="M-19 1v-4l6 3v4Z" fill="#ffd67d"/>
+  </g>
+  <use xlink:href="#pine" transform="translate(959 159) scale(.82)"/>
+  <use xlink:href="#pine" transform="translate(988 180) scale(.55)"/>
+  <use xlink:href="#shop" transform="translate(935 187) scale(.84)"/>
+  <use xlink:href="#pine" transform="translate(727 162) scale(1.06)"/>
+  <use xlink:href="#pine" transform="translate(691 178) scale(.72)"/>
+  <use xlink:href="#shop" transform="translate(757 189)"/>
+  <use xlink:href="#pine" transform="translate(790 228) scale(.64)"/>
+  <path d="M642 177v-60l196 98 196-98v60l-196 98Z M838 215v60" fill="#ffe18d" fill-opacity=".05" stroke="#ffda78" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M637 112h10v10h-10zM833 210h10v10h-10zM1029 112h10v10h-10zM833 270h10v10h-10zM833 14h10v10h-10zM637 172h10v10h-10zM1029 172h10v10h-10z" fill="#fff1b6"/>
+</svg>

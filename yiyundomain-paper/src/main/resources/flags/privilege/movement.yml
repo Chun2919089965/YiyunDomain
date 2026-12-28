@@ -1,0 +1,92 @@
+# 移动。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: movement
+  material: LEATHER_BOOTS
+  order: 100
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 进入领地
+  movement.enter:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: LEATHER_BOOTS
+
+  # 飞行许可
+  movement.fly:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: FEATHER
+
+  # 领地授飞
+  movement.grant_flight:
+    enabled: true
+    default: deny
+    # 显式授予领主（不含管理者与被锁定的出租人），禁用和强制规则优先。
+    grant-owner: false
+    admin-only: true
+    force: none
+    material: PHANTOM_MEMBRANE
+
+  # 用鞘翅滑翔
+  movement.elytra:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ELYTRA
+
+  # 用激流三叉戟
+  movement.riptide:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: TRIDENT
+
+  # 用末影珍珠传送
+  movement.ender_pearl:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ENDER_PEARL
+
+  # 用紫颂果传送
+  movement.chorus_fruit:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CHORUS_FRUIT
+
+  # 传送到领地
+  movement.teleport:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ENDER_EYE
+
+  # 经传送门进入
+  movement.portal:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: OBSIDIAN
+
+  # 冰霜行者结冰
+  movement.frost_walker:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LEATHER_BOOTS

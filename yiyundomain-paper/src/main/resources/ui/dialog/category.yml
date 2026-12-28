@@ -1,0 +1,17 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview category dialog
+schema-version: 1
+
+page-size: 40
+
+# /yd ui preview category dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.category.title: "<flag>：<subject>"
+  ui.category.allow_all: "全部允许"
+  ui.category.allow_all.desc: "允许这个分类里的每一项"
+  ui.category.deny_all: "全部拒绝"
+  ui.category.deny_all.desc: "拒绝这个分类里的每一项"
+  ui.category.reset: "恢复默认"
+  ui.category.reset.desc: "清除这个分类里的单独设置"

@@ -1,0 +1,66 @@
+# 自然变化。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: block
+  material: ICE
+  order: 150
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 自然结冰
+  block.ice_form:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ICE
+
+  # 积雪
+  block.snow_form:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SNOW_BLOCK
+
+  # 树叶凋落
+  block.leaf_decay:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: OAK_LEAVES
+
+  # 珊瑚失活
+  block.coral_decay:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: TUBE_CORAL_BLOCK
+
+  # 铜块生锈
+  block.copper_rust:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: OXIDIZED_COPPER
+
+  # 冰融化
+  block.ice_melt:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ICE
+
+  # 积雪融化
+  block.snow_melt:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SNOWBALL

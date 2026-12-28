@@ -1,0 +1,19 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.history.title: "History: <domain>"
+  ui.history.empty: "No records yet"
+  ui.history.actor: "By"
+  ui.history.name: "<name>"
+  ui.history.system: "Automatic"
+  ui.history.time: "Time"
+  ui.history.origin: "How"
+  ui.history.changed: "Changed"
+  ui.history.rewind_hint: "Click to go back to before this change"
+  ui.history.rewind: "Go back to before this change"
+  ui.history.same: "Nothing differs from that time"
+  ui.history.restored: "Restores the <topic>"
+  ui.history.member_removed: "Removes member <player>"
+  ui.history.member_added: "Adds back member <player>"
+  ui.history.member_changed: "Restores the role and permissions of <player>"

@@ -1,0 +1,82 @@
+# 红石机关。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: redstone
+  material: REDSTONE
+  order: 40
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 按按钮
+  redstone.button:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: STONE_BUTTON
+
+  # 拉拉杆
+  redstone.lever:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LEVER
+
+  # 踩压力板
+  redstone.pressure_plate:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_PRESSURE_PLATE
+
+  # 触发绊线
+  redstone.tripwire:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: TRIPWIRE_HOOK
+
+  # 调整中继器和红石线
+  redstone.repeater:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: REPEATER
+
+  # 调整比较器
+  redstone.comparator:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: COMPARATOR
+
+  # 使用音符盒
+  redstone.note_block:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: NOTE_BLOCK
+
+  # 切换阳光探测器
+  redstone.daylight_detector:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DAYLIGHT_DETECTOR
+
+  # 触发其他机关（例如射击标靶）
+  redstone.other:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: REDSTONE

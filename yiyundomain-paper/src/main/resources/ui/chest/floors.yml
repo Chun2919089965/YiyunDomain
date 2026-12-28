@@ -1,0 +1,29 @@
+schema-version: 1
+layout:
+  - "+###i###+"
+  - "#aaaaaaa#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#aaaaaaa#"
+  - "+b#<#>##+"
+
+# /yd ui preview floors chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.floors.title: "划分楼层：<domain>"
+  ui.floors.hint: "名称中的 {n} 会替换为层号，从 1 开始。所有楼层一起创建，任一层不合法都不扣费"
+  ui.floors.bottom: "起始 Y 坐标"
+  ui.floors.height: "每层高度（格）"
+  ui.floors.gap: "层间留空（格）"
+  ui.floors.count: "楼层数量"
+  ui.floors.pattern: "名称模板（需包含 {n}）"
+  ui.floors.members: "继承父领地成员"
+  ui.floors.rules: "继承父领地权限"
+  ui.floors.preview: "检查范围和费用"
+  ui.floors.total: "<count> 层 · 合计 <price>"
+  ui.floors.edit: "修改参数"
+  ui.floors.world: "在世界中预览楼层"
+  ui.floors.confirm: "确认创建全部楼层"
+  ui.floors.done: "所有楼层已创建"

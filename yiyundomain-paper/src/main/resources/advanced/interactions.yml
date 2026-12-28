@@ -1,0 +1,101 @@
+# 交互：右键方块、拿着物品点方块、右键生物时，要检查哪一项权限。改完执行 /yd admin reload 生效。
+#
+# 新版本多了新方块时，在这里加一行就行，不用等插件更新：
+#   左边是方块、物品或生物的 ID，# 开头的是原版标签（一整类），同时写了时以单个的为准
+#   右边是权限名，和 flags/ 里的一样；none 表示不检查
+#   左边末尾加 ? 表示这个游戏版本没有它时跳过
+schema-version: 1
+
+# 右键方块
+interact-block:
+  # 容器
+  minecraft:chest: container.chest
+  minecraft:trapped_chest: container.chest
+  minecraft:ender_chest: none
+  "#minecraft:copper_chests": container.chest
+  minecraft:barrel: container.barrel
+  "#minecraft:shulker_boxes": container.shulker_box
+  minecraft:furnace: container.furnace
+  minecraft:blast_furnace: container.furnace
+  minecraft:smoker: container.furnace
+  minecraft:brewing_stand: container.brewing_stand
+  minecraft:hopper: container.hopper
+  minecraft:dispenser: container.dispenser
+  minecraft:dropper: container.dispenser
+  minecraft:crafter: container.crafter
+  minecraft:chiseled_bookshelf: container.chiseled_bookshelf
+  minecraft:decorated_pot: container.decorated_pot
+  "#minecraft:wooden_shelves": container.shelf
+  minecraft:jukebox: container.jukebox
+  # 门与家具
+  "#minecraft:doors": interact.door
+  "#minecraft:trapdoors": interact.trapdoor
+  "#minecraft:fence_gates": interact.fence_gate
+  "#minecraft:beds": interact.bed
+  "minecraft:straw_bed?": interact.bed
+  minecraft:respawn_anchor: interact.respawn_anchor
+  "#minecraft:anvil": interact.anvil
+  minecraft:crafting_table: interact.workstation
+  minecraft:stonecutter: interact.workstation
+  minecraft:cartography_table: interact.workstation
+  minecraft:smithing_table: interact.workstation
+  minecraft:grindstone: interact.workstation
+  minecraft:loom: interact.workstation
+  minecraft:enchanting_table: interact.enchanting_table
+  minecraft:beacon: interact.beacon
+  "#minecraft:candle_cakes": interact.cake
+  minecraft:cake: interact.cake
+  "#minecraft:cauldrons": interact.cauldron
+  minecraft:composter: interact.composter
+  minecraft:bell: interact.bell
+  "#minecraft:campfires": interact.campfire
+  "#minecraft:candles": build.decoration
+  # 红石
+  "#minecraft:buttons": redstone.button
+  minecraft:lever: redstone.lever
+  "#minecraft:pressure_plates": redstone.pressure_plate
+  minecraft:tripwire: redstone.tripwire
+  minecraft:repeater: redstone.repeater
+  minecraft:comparator: redstone.comparator
+  minecraft:note_block: redstone.note_block
+  minecraft:daylight_detector: redstone.daylight_detector
+  minecraft:redstone_wire: redstone.repeater
+  # 其他
+  minecraft:dragon_egg: build.break
+  minecraft:sweet_berry_bush: farming.harvest
+  minecraft:cave_vines: farming.harvest
+  minecraft:cave_vines_plant: farming.harvest
+
+# 拿着物品点方块
+use-item-on-block:
+  "#minecraft:hoes": farming.till
+  "#minecraft:axes": build.place
+  "#minecraft:shovels": build.place
+  minecraft:flint_and_steel: build.ignite
+  minecraft:fire_charge: build.ignite
+  minecraft:honeycomb: build.place
+  minecraft:ender_eye: build.place
+  minecraft:brush: build.break
+  minecraft:glow_ink_sac: build.sign
+  minecraft:ink_sac: build.sign
+  minecraft:bone_meal: farming.bonemeal
+  minecraft:lead: entity.leash
+
+# 右键生物和实体
+interact-entity:
+  minecraft:item_frame: container.item_frame
+  minecraft:glow_item_frame: container.item_frame
+  minecraft:armor_stand: container.armor_stand
+  minecraft:villager: entity.trade
+  minecraft:wandering_trader: entity.trade
+  minecraft:allay: container.chest
+  minecraft:chest_minecart: container.chest
+  minecraft:hopper_minecart: container.hopper
+  minecraft:furnace_minecart: container.furnace
+
+# CraftEngine 的方块、家具、物品和生物，左边是它们的 ID。
+# 点一下会做什么（打开容器、开门、坐下、放置方块……）会自动识别，这里只写识别得不合适的，例如：
+#   craftengine:
+#     default:safe_block: container.barrel
+#     default:table_lamp: none
+craftengine:

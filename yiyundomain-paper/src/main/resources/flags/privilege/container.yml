@@ -1,0 +1,130 @@
+# 容器。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: container
+  material: CHEST
+  order: 20
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 打开箱子
+  container.chest:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CHEST
+
+  # 打开木桶
+  container.barrel:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BARREL
+
+  # 打开潜影盒
+  container.shulker_box:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SHULKER_BOX
+
+  # 使用熔炉
+  container.furnace:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FURNACE
+
+  # 使用酿造台
+  container.brewing_stand:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BREWING_STAND
+
+  # 打开漏斗
+  container.hopper:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: HOPPER
+
+  # 打开发射器和投掷器
+  container.dispenser:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DISPENSER
+
+  # 打开合成器
+  container.crafter:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CRAFTER
+
+  # 使用讲台
+  container.lectern:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LECTERN
+
+  # 使用雕纹书架
+  container.chiseled_bookshelf:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CHISELED_BOOKSHELF
+
+  # 使用饰纹陶罐
+  container.decorated_pot:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DECORATED_POT
+
+  # 使用展示架
+  container.shelf:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_SHELF
+
+  # 取放展示框里的物品
+  container.item_frame:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ITEM_FRAME
+
+  # 取放盔甲架上的装备
+  container.armor_stand:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ARMOR_STAND
+
+  # 使用唱片机
+  container.jukebox:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: JUKEBOX

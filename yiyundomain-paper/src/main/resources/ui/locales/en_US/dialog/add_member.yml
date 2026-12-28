@@ -1,0 +1,20 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.add_member.title: "Add <player>"
+  ui.add_member.domain: "Domain"
+  ui.add_member.role: "Role"
+  ui.add_member.role.desc: "You can change this at any time"
+  ui.add_member.term: "For how long"
+  ui.add_member.term.forever: "Forever"
+  ui.add_member.term.hour: "1 hour"
+  ui.add_member.term.day: "1 day"
+  ui.add_member.term.week: "7 days"
+  ui.add_member.term.month: "30 days"
+  ui.add_member.add: "Add now"
+  ui.add_member.add.desc: "Takes effect at once, they do not have to agree"
+  ui.add_member.invite: "Send an invitation"
+  ui.add_member.invite.desc: "They join after accepting it in their inbox"
+  ui.add_member.invite.role: "Role after accepting"
+  ui.add_member.invited: "Invited <player>"

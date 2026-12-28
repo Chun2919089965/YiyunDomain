@@ -1,0 +1,26 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview members dialog
+schema-version: 1
+
+page-size: 20
+
+# /yd ui preview members dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.members.query: "搜索成员"
+  ui.members.query.desc: "按玩家名称搜索"
+  ui.members.search: "搜索"
+  ui.members.no_matches: "没有符合的成员"
+  ui.members.count: "成员"
+  ui.members.empty: "还没有成员，点下面的按钮添加"
+  ui.members.add: "添加成员"
+  ui.members.add.desc: "从在线玩家里选，或输入名字"
+  ui.members.joined: "加入时间"
+  ui.members.expires: "到期"
+  ui.members.roles: "成员身份"
+  ui.members.roles.desc: "设置朋友、建筑工等身份能做什么，也可以新建。你的所有领地共用"
+  ui.members.roles.owner: "身份由领地主人设置"
+  ui.members.title: "成员：<domain>"
+  ui.members.added: "<player> 现在是 <domain> 的成员了"
+  ui.members.asleep: "正在出租：租期内只有租客和租客邀请的朋友能使用，这些成员等租约结束后恢复"

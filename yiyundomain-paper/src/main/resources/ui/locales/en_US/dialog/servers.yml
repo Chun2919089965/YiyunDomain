@@ -1,0 +1,16 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.servers.title: "Servers"
+  ui.servers.empty: "Not part of a network"
+  ui.servers.online: "Online"
+  ui.servers.offline: "<red>Offline"
+  ui.servers.self: "<green>This server"
+  ui.servers.up: "<green>Online"
+  ui.servers.degraded: "<yellow>Online, messaging is down, syncing through the database"
+  ui.servers.domains: "Domains"
+  ui.servers.players: "Players"
+  ui.servers.heartbeat: "Last heartbeat"
+  ui.servers.stopped: "Stopped normally"
+  ui.servers.all: "All domains"

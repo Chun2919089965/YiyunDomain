@@ -1,0 +1,27 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.sell.info: "Once listed, players can buy it on the market or at the sign in the domain"
+  ui.sell.range: "Price range"
+  ui.sell.fee: "Fee"
+  ui.sell.children: "The <count> subdomains inside are transferred too"
+  ui.sell.price: "Price"
+  ui.sell.keep: "Keep members"
+  ui.sell.keep_members: "Keep current members"
+  ui.sell.keep_members.desc: "When off, the new owner starts fresh"
+  ui.sell.buyer: "Sell to"
+  ui.sell.buyer.desc: "With one player chosen, a price of 0 makes it a gift"
+  ui.sell.buyer_now: "Now"
+  ui.sell.anyone: "Anyone"
+  ui.sell.list: "List for sale"
+  ui.sell.offer: "Send offer"
+  ui.sell.done: "Listed on the market"
+  ui.sell.offered: "Sent. It takes effect once they accept"
+  ui.sell.listed: "Listed"
+  ui.sell.withdraw: "Withdraw"
+  ui.sell.withdraw.desc: "Stop selling it"
+  ui.sell.withdrawn: "Withdrawn"
+  ui.sell.title: "Sell or give away: <domain>"
+  ui.sell.lifetime: "Listing duration"
+  ui.sell.lifetime.desc: "Blank for default, 0 forever, or enter 6h, 7d, 2w"

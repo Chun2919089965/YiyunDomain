@@ -1,0 +1,28 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview create_role chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#..n.k..#"
+  - "#.......#"
+  - "#.......#"
+  - "+b##c###+"
+
+symbols:
+  "n": name
+  "k": base
+  "c": create
+
+# /yd ui preview create_role chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.create_role.title: "新建身份"
+  ui.create_role.name: "名称"
+  ui.create_role.name.desc: "例如：泥瓦匠"
+  ui.create_role.base: "从哪个身份开始"
+  ui.create_role.base.desc: "复制它的权限，之后再调整"
+  ui.create_role.create: "创建"
+  ui.create_role.create.desc: "先填写名称"

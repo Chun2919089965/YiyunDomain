@@ -1,0 +1,16 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.roles.title: "Member roles"
+  ui.roles.info: "Used in all your domains. Changes apply at once to everyone with the role"
+  ui.roles.count: "Roles"
+  ui.roles.newcomer: "Role of new members"
+  ui.roles.is_newcomer: "<green>New members get this role</green>"
+  ui.roles.empty: "No roles yet, create one below"
+  ui.roles.create: "New role"
+  ui.roles.create.desc: "Name it and start from an existing role"
+  ui.roles.restore: "Restore the standard roles"
+  ui.roles.restore.desc: "Neighbor, friend and builder go back to normal, your own roles stay"
+  ui.roles.restore.same: "The standard roles are unchanged"
+  ui.roles.restore.confirm: "Name, icon and permissions of neighbor, friend and builder are reset, deleted ones come back"

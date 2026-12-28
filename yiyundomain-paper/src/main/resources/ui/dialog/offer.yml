@@ -1,0 +1,40 @@
+schema-version: 1
+
+# /yd ui preview offer dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.offer.title: "<domain>"
+  ui.offer.price: "价格"
+  ui.offer.gift: "<green>免费送给你</green>"
+  ui.offer.children: "包含子领地"
+  ui.offer.members_kept: "现有成员会保留"
+  ui.offer.members_removed: "现有成员和权限会清空"
+  ui.offer.buy: "购买"
+  ui.offer.accept: "接受"
+  ui.offer.decline: "拒绝"
+  ui.offer.buy.confirm: "花 <price> 买下 <domain>？"
+  ui.offer.bought: "<domain> 现在是你的了"
+  ui.offer.rent: "租用"
+  ui.offer.per: "<price> / <period>"
+  ui.offer.longest: "最大预付时长"
+  ui.offer.guests: "可邀请的朋友"
+  ui.offer.periods: "租几期"
+  ui.offer.periods.desc: "每期 <period>"
+  ui.offer.auto_renew: "自动续租"
+  ui.offer.auto_renew.desc: "到期时自动扣租金，随时可以关闭"
+  ui.offer.rent.desc: "共 <price>"
+  ui.offer.rent.confirm: "花 <price> 租下 <domain>，租期 <time>？"
+  ui.offer.rented: "已租下 <domain>"
+  ui.offer.visit: "先去看看"
+  ui.offer.visit.desc: "传送到领地"
+  ui.offer.obligations: "成交将承接 <count> 份下级租约，剩余预付价值约 <amount>，不另行划转"
+  ui.offer.refund: "主动退租按剩余时间退款"
+  ui.offer.grace: "自动续租宽限期"
+  ui.offer.move_out: "到期搬离时间"
+  ui.offer.auto_state: "自动续租：<state>"
+  ui.offer.deposit_note: "总价包含可退押金 <price>，合约结束时由系统返还"
+  ui.offer.held: "系统代管押金合计"
+  ui.offer.liability: "各合约收回赔偿条款合计"
+  ui.offer.last: "最晚已付费截止（UTC）"

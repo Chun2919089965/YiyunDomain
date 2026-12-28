@@ -1,0 +1,58 @@
+# YiyunDomain 后端数据存储与跨服通信【重启】
+# 单服默认使用本地 data.db，不需要修改。这里有数据库密码和通信密钥，请勿公开。
+# 群组服的每台后端连接同一个数据库，但 network.server-id 必须各不相同。
+schema-version: 1
+
+database:
+  # SQLITE（本地文件）/ MYSQL / MARIADB / POSTGRESQL（需先建库）
+  # SQLITE 只读这一项。切换数据库不会自动迁移领地，操作前请备份。
+  type: SQLITE
+  host: localhost
+  # MySQL、MariaDB 常用 3306，PostgreSQL 常用 5432
+  port: 3306
+  name: yiyundomain
+  user: root
+  password: ""
+  # 每台后端的连接池大小，1 到 100。SQLite 固定使用一个连接。
+  pool-size: 4
+
+network:
+  # 单服保持 false。群组服必须使用 MYSQL、MARIADB 或 POSTGRESQL。
+  enabled: false
+  # 与 Velocity 中这台服务器的名字一致。已有领地不要直接改名。
+  # 确需改名时，停服修改后重启，再执行 /yd admin migrate <旧名字>。
+  server-id: default
+  # 显示给玩家的名字，留空使用 server-id
+  display-name: ""
+
+  # PROXY 由 Velocity 中转；REDIS 通过 Redis 通信；DATABASE 只在后端间轮询数据库。
+  # 所有后端选择同一种。PROXY、REDIS 断开时自动改用数据库，恢复后补齐消息。
+  transport: PROXY
+  # 所有节点共用，至少 16 个字符。使用 Velocity 时从代理 plugins/yiyundomain/config.yml 复制。
+  secret: ""
+
+  proxy:
+    host: localhost
+    port: 25580
+    # 代理开启加密后填入代理日志中的证书指纹，留空表示不加密
+    fingerprint: ""
+
+  redis:
+    host: localhost
+    port: 6379
+    tls: false
+    username: ""
+    password: ""
+    # 多个群组共用 Redis 时，每个群组使用不同频道
+    channel: yiyundomain
+
+  # 时间单位为秒
+  timing:
+    # 本服心跳间隔
+    heartbeat-seconds: 10
+    # 离线判定时间，至少是心跳间隔的两倍
+    offline-seconds: 45
+    # 数据库轮询间隔
+    poll-seconds: 5
+    # 跨服传送超时后取消并退款
+    teleport-seconds: 10

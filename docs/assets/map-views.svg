@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 320" width="1120" height="320" role="img" aria-labelledby="title description">
+  <title id="title">同一块多区域领地的立体与平面视图</title>
+  <desc id="description">左侧立体轮廓显示主楼高于两侧的附楼，右侧俯视图显示三块区域组成的 L 形占地。两侧的公共道路都在金色边界外。</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1">
+      <stop stop-color="#102238"/><stop offset="1" stop-color="#164657"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 16 32 0l32 16-32 16Z" fill="none" stroke="#9ed9e8" opacity=".09"/>
+    </pattern>
+    <pattern id="blocks" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#28646a"/>
+      <path d="M0 24V0h24" fill="none" stroke="#90d9cb" stroke-opacity=".42"/>
+    </pattern>
+    <g id="panel">
+      <rect width="548" height="320" rx="18" fill="url(#sky)"/>
+      <rect width="548" height="320" rx="18" fill="url(#grid)"/>
+      <rect x="16" y="16" width="54" height="34" rx="8" fill="#0c1a2d" stroke="#3b6176"/>
+    </g>
+    <g id="site">
+      <rect x="-20" y="-20" width="232" height="184" fill="url(#blocks)" stroke="#70b5b3" stroke-width="2"/>
+      <path d="M88 164v-62h124v24h-100v38Z" fill="#e5af6e"/>
+      <path d="M100 164v-50h112" fill="none" stroke="#fff0b6" stroke-width="3" stroke-dasharray="9 7"/>
+      <path d="M127 135h17v17h-17zM150 135h17v17h-17zM185 78h17v15h-17zM12-15h27v8H12z" fill="#7ed99d"/>
+    </g>
+    <rect id="handle" x="-4" y="-4" width="8" height="8" fill="#fff2b5"/>
+  </defs>
+  <use xlink:href="#panel"/><use xlink:href="#panel" x="572"/>
+  <g font-family="Consolas,monospace" font-size="21" font-weight="700" fill="#a2f2dd" text-anchor="middle">
+    <text x="43" y="40">3D</text><text x="615" y="40">2D</text>
+  </g>
+  <g transform="translate(0 -2)">
+    <use xlink:href="#site" transform="matrix(1 .5 -1 .5 254 116)"/>
+    <path d="M110 152l72 36 72-36 120 60 72-36v36l-72 36-120-60-72 36-72-36Z" fill="#269c8c"/>
+    <path d="M182 188l72-36v36l-72 36ZM374 212l72-36v36l-72 36Z" fill="#176d69"/>
+    <path d="M182 116l72 36-72 36-72-36Zm144 0 120 60-72 36-120-60Z" fill="#5ce2bc"/>
+    <path d="M182 50l72 36v66l-72-36Z" fill="#48bcb0"/>
+    <path d="M254 86l72-36v66l-72 36Z" fill="#23827d"/>
+    <path d="M182 50l72-36 72 36-72 36Z" fill="#a2f2d2"/>
+    <path d="M192 77l62 31 62-31m-124 22 62 31 62-31M119 175l63 31 63-31m19 0 110 55 62-31" fill="none" stroke="#a7ede1" stroke-width="4" stroke-dasharray="9 5"/>
+    <g fill="none" stroke="#ffda78" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M182 116V50l72-36 72 36v66l120 60v36l-72 36-120-60-72 36-72-36v-36Z"/>
+      <path d="M182 50l72 36 72-36M254 86v66m-72-36 72 36 72-36M110 152l72 36 72-36 120 60 72-36M182 188v36m192-12v36"/>
+    </g>
+    <path d="M254 152v36" stroke="#deacff" stroke-width="4" stroke-dasharray="7 4"/>
+    <use xlink:href="#handle" x="182" y="50"/><use xlink:href="#handle" x="254" y="14"/>
+    <use xlink:href="#handle" x="326" y="50"/><use xlink:href="#handle" x="254" y="86"/>
+    <use xlink:href="#handle" x="110" y="152"/><use xlink:href="#handle" x="182" y="188"/>
+    <use xlink:href="#handle" x="374" y="212"/><use xlink:href="#handle" x="446" y="176"/>
+  </g>
+  <g transform="translate(702 52) scale(1.5)">
+    <use xlink:href="#site"/>
+    <path d="M0 0h192v72H72v72H0Z" fill="#5ce2bc" fill-opacity=".86"/>
+    <path d="M0 0h72v72H0Z" fill="#a2f2d2"/>
+    <path d="M0 72h72V0" stroke="#77439b" stroke-width="2.6" stroke-dasharray="6 3" fill="none"/>
+    <path d="M0 0h192v72H72v72H0Z" fill="none" stroke="#ffda78" stroke-width="2.5"/>
+    <g fill="#fff2b5">
+      <path d="M-3-3h6v6h-6zM189-3h6v6h-6zM189 69h6v6h-6zM69 69h6v6h-6zM69 141h6v6h-6zM-3 141h6v6h-6z"/>
+    </g>
+  </g>
+</svg>

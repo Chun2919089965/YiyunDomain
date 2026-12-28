@@ -1,0 +1,42 @@
+# 水和岩浆。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: fluid
+  material: WATER_BUCKET
+  order: 130
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 领地内水流动
+  fluid.flow.water:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WATER_BUCKET
+
+  # 领地内熔岩流动
+  fluid.flow.lava:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: LAVA_BUCKET
+
+  # 外部水流入
+  fluid.flow_in.water:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WATER_BUCKET
+
+  # 外部熔岩流入
+  fluid.flow_in.lava:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LAVA_BUCKET

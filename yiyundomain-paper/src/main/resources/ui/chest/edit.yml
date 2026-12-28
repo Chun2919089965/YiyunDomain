@@ -1,0 +1,72 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview edit chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.n...u.#"
+  - "#w.e.g..#"
+  - "#.s...d.#"
+  - "#..m.f..#"
+  - "+bzrk#c#+"
+
+symbols:
+  "n": push_north
+  "s": push_south
+  "w": push_west
+  "e": push_east
+  "u": push_up
+  "d": push_down
+  "m": max
+  "f": height
+  "z": undo
+  "r": redo
+  "g": world
+  "c": cancel
+  "k": confirm
+
+hidden:
+  - north
+  - south
+  - west
+  - east
+  - up
+  - down
+
+# /yd ui preview edit chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.edit.title: "调整范围"
+  ui.edit.title_of: "调整范围：<domain>"
+  ui.edit.selection: "调整选区"
+  ui.edit.region: "调整区域 #<id>"
+  ui.edit.none: "没有正在进行的调整"
+  ui.edit.before: "原来"
+  ui.edit.now: "现在"
+  ui.edit.volume: "体积变化"
+  ui.edit.area: "面积变化"
+  ui.edit.difference: "需要补"
+  ui.edit.refund: "会退还"
+  ui.edit.coordinate: "边界坐标"
+  ui.edit.room: "还能扩 <count> 格：<reason>"
+  ui.edit.room_plenty: "外面还有很多空间"
+  ui.edit.push_hint: "左键外扩，右键内收，按住 Shift 每次 10 格"
+  ui.edit.max: "扩到最大"
+  ui.edit.max.desc: "各个方向均匀扩展，直到碰到限制"
+  ui.edit.height: "高度拉满"
+  ui.edit.height.desc: "从允许的最低处到最高处"
+  ui.edit.undo: "撤销"
+  ui.edit.redo: "重做"
+  ui.edit.world: "回到世界里调整"
+  ui.edit.world.desc: "潜行 + 滚轮推拉，潜行 + 右键回到这里；潜行 + Q 撤销，没有可撤销的步骤时返回菜单"
+  ui.edit.cancel: "取消调整"
+  ui.edit.cancel.desc: "放弃本次范围调整，不影响之前已应用的区域"
+  ui.edit.confirm: "确认调整"
+  ui.edit.save: "保存修改"
+  ui.edit.staged: "调整只写入创建草稿，创建领地时统一结算"
+  ui.edit.confirm.desc: "应用填写的坐标并保存"
+  ui.edit.next: "将选区带回创建页，不会立即创建或扣费"
+  ui.edit.requested: "仅将选区交回请求调整的附属插件，不会创建领地"
+  ui.edit.updated: "范围或费用已变化，请核对后再保存"
+  ui.edit.done: "<domain> 调整好了：<size>"

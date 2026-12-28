@@ -1,0 +1,19 @@
+schema-version: 1
+
+# /yd ui preview admin dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.admin.title: "管理员"
+  ui.admin.total: "全服领地"
+  ui.admin.all: "所有领地"
+  ui.admin.all.desc: "按名称或主人搜索"
+  ui.admin.frozen: "冻结的领地"
+  ui.admin.archived: "归档的领地"
+  ui.admin.bypass: "绕过模式"
+  ui.admin.bypass.desc: "保护和限额对你无效"
+  ui.admin.reload: "重新加载配置"
+  ui.admin.reload.desc: "有错误时继续使用旧配置"
+  ui.admin.servers: "服务器"
+  ui.admin.servers.desc: "查看群组里各台服务器的状态"

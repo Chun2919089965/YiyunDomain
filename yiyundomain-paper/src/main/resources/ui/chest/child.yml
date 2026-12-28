@@ -1,0 +1,21 @@
+schema-version: 1
+layout:
+  - "+###i###+"
+  - "#aaaaaaa#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "+b#<#>##+"
+
+# /yd ui preview child chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.child.title: "在 <domain> 内创建子领地"
+  ui.child.hint: "父领地为蓝色，已有子领地为黄色，越界与冲突部分为红色。确认前不扣费"
+  ui.child.wand: "重新用圈地工具选点"
+  ui.child.selection: "使用当前选区"
+  ui.child.around: "以我为中心"
+  ui.child.floors: "按楼层批量划分"
+  ui.child.region: "使用区域 #<id> <name>"

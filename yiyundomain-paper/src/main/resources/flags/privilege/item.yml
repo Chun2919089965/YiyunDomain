@@ -1,0 +1,26 @@
+# 物品。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: item
+  material: DIAMOND
+  order: 90
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 捡起物品
+  item.pickup:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: HOPPER
+
+  # 丢弃物品
+  item.drop:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: DROPPER

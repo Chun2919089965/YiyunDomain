@@ -1,0 +1,82 @@
+# 从外面影响里面。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: cross
+  material: PISTON
+  order: 180
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 活塞推过边界
+  cross.piston:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: PISTON
+
+  # 漏斗、漏斗矿车和铜傀儡跨边界搬东西
+  cross.hopper:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: HOPPER
+
+  # 发射器跨边界发射
+  cross.dispenser:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DISPENSER
+
+  # 植物长过边界
+  cross.growth:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BONE_MEAL
+
+  # 空的船和矿车从外面进来
+  cross.vehicle:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: MINECART
+
+  # 下落方块越界
+  cross.falling_block:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SAND
+
+  # 跨界吸水
+  cross.sponge:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SPONGE
+
+  # 跨界吸取地面物品
+  cross.item_transport:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: HOPPER_MINECART
+
+  # 外部发射器投射物越界
+  cross.projectile:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ARROW

@@ -1,0 +1,11 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.players.query: "Player name"
+  ui.players.query.desc: "Offline players can be found too"
+  ui.players.search: "Search"
+  ui.players.empty: "Nobody found, try the full name"
+  ui.players.none: "Nobody else is online, search by name instead"
+  ui.players.online: "Players online"
+  ui.players.matching: "Matching players"

@@ -1,0 +1,90 @@
+# 植物生长。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: growth
+  material: OAK_SAPLING
+  order: 140
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 树木生长
+  growth.tree:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: OAK_SAPLING
+
+  # 作物生长
+  growth.crop:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WHEAT
+
+  # 藤蔓生长
+  growth.vine:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: VINE
+
+  # 草方块蔓延
+  growth.grass_spread:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: GRASS_BLOCK
+
+  # 幽匿蔓延
+  growth.sculk:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SCULK
+
+  # 蘑菇生长和蔓延
+  growth.mushroom:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: RED_MUSHROOM
+
+  # 竹子生长
+  growth.bamboo:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: BAMBOO
+
+  # 仙人掌生长
+  growth.cactus:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: CACTUS
+
+  # 甘蔗生长
+  growth.sugar_cane:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SUGAR_CANE
+
+  # 其他生长和蔓延
+  growth.other:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: MOSS_BLOCK

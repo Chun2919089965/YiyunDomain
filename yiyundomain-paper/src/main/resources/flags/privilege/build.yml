@@ -1,0 +1,66 @@
+# 建造。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: build
+  material: BRICKS
+  order: 10
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 放置方块
+  build.place:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: GRASS_BLOCK
+
+  # 破坏方块
+  build.break:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: IRON_PICKAXE
+
+  # 放置和拆除装饰物
+  build.decoration:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: PAINTING
+
+  # 编辑告示牌
+  build.sign:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_SIGN
+
+  # 倒出液体
+  build.liquid.place:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WATER_BUCKET
+
+  # 装走液体
+  build.liquid.collect:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BUCKET
+
+  # 点火
+  build.ignite:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FLINT_AND_STEEL

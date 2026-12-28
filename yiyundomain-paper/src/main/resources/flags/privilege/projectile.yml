@@ -1,0 +1,90 @@
+# 投射物。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: projectile
+  material: BOW
+  order: 200
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 射箭
+  projectile.arrow:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ARROW
+
+  # 投掷三叉戟
+  projectile.trident:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: TRIDENT
+
+  # 发射火球
+  projectile.fireball:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: FIRE_CHARGE
+
+  # 发射风弹
+  projectile.wind_charge:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WIND_CHARGE
+
+  # 投掷药水
+  projectile.potion:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SPLASH_POTION
+
+  # 抛竿
+  projectile.fishing_hook:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: FISHING_ROD
+
+  # 扔鸡蛋
+  projectile.egg:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: EGG
+
+  # 扔雪球
+  projectile.snowball:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SNOWBALL
+
+  # 发射烟花
+  projectile.firework:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: FIREWORK_ROCKET
+
+  # 发射其他投射物
+  projectile.other:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SPECTRAL_ARROW

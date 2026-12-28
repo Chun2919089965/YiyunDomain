@@ -1,0 +1,32 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview roles chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#l.l.l.l#"
+  - "#l.l.l.l#"
+  - "#l.l.l.l#"
+  - "#.......#"
+  - "+b#<c>r#+"
+
+symbols:
+  "c": create
+  "r": restore
+
+# /yd ui preview roles chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.roles.title: "成员身份"
+  ui.roles.info: "用在你的所有领地。改动会立刻对有这个身份的人生效"
+  ui.roles.count: "身份"
+  ui.roles.newcomer: "新成员的身份"
+  ui.roles.is_newcomer: "<green>新成员默认是这个身份</green>"
+  ui.roles.empty: "还没有身份，点下面的按钮新建"
+  ui.roles.create: "新建身份"
+  ui.roles.create.desc: "起个名字，从现有的身份开始调整"
+  ui.roles.restore: "恢复自带身份"
+  ui.roles.restore.desc: "邻居、朋友、建筑工变回原样，自己新建的不变"
+  ui.roles.restore.same: "自带的身份没有改过"
+  ui.roles.restore.confirm: "邻居、朋友、建筑工的名称、图标和权限会变回原样，删掉的也会加回来"

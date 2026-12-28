@@ -1,0 +1,90 @@
+# 爆炸。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: explosion
+  material: TNT
+  order: 110
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # TNT 爆炸
+  explosion.tnt:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: TNT
+
+  # 苦力怕爆炸
+  explosion.creeper:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CREEPER_HEAD
+
+  # 末影水晶爆炸
+  explosion.end_crystal:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: END_CRYSTAL
+
+  # 凋灵爆炸
+  explosion.wither:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WITHER_SKELETON_SKULL
+
+  # 床爆炸
+  explosion.bed:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RED_BED
+
+  # 风弹
+  explosion.wind_charge:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WIND_CHARGE
+
+  # 其他爆炸
+  explosion.other:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: TNT_MINECART
+
+  # 火球爆炸
+  explosion.fireball:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FIRE_CHARGE
+
+  # 重生锚爆炸
+  explosion.respawn_anchor:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RESPAWN_ANCHOR
+
+  # 烟花爆炸
+  explosion.firework:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FIREWORK_ROCKET

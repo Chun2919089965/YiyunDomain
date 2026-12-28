@@ -1,0 +1,16 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.admin.title: "Administration"
+  ui.admin.total: "Domains in total"
+  ui.admin.all: "All domains"
+  ui.admin.all.desc: "Search by name or owner"
+  ui.admin.frozen: "Frozen domains"
+  ui.admin.archived: "Archived domains"
+  ui.admin.bypass: "Bypass mode"
+  ui.admin.bypass.desc: "Protection and limits do not apply to you"
+  ui.admin.reload: "Reload configuration"
+  ui.admin.reload.desc: "The old configuration stays if there is a mistake"
+  ui.admin.servers: "Servers"
+  ui.admin.servers.desc: "See the state of every server in the network"

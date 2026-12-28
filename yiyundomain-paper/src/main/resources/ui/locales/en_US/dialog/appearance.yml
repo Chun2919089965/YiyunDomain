@@ -1,0 +1,19 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.appearance.name: "Name"
+  ui.appearance.name.desc: "Used in commands, must be unique"
+  ui.appearance.display_name: "Display name"
+  ui.appearance.display_name.desc: "May have colors, for example \\<gold>My Domain"
+  ui.appearance.description: "Description"
+  ui.appearance.enter_message: "Message on entering"
+  ui.appearance.enter_message.desc: "You can use {player} {owner} {domain}"
+  ui.appearance.leave_message: "Message on leaving"
+  ui.appearance.icon: "Icon"
+  ui.appearance.icon.desc: "Shown in domain lists"
+  ui.appearance.preview: "Preview"
+  ui.appearance.info: "Leave a field empty to use the default"
+  ui.appearance.save: "Save"
+  ui.appearance.webmap: "Web map"
+  ui.appearance.title: "Appearance: <domain>"

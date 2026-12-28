@@ -1,0 +1,31 @@
+schema-version: 1
+
+# /yd ui preview preferences dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.preferences.title: "个人设置"
+  ui.preferences.info: "只对你自己生效，在所有服务器上通用"
+  ui.preferences.ui: "界面样式"
+  ui.preferences.ui.desc: "对话框可以直接打字，箱子适合用鼠标快速点"
+  ui.preferences.ui.auto: "按服务器默认"
+  ui.preferences.ui.chest: "箱子菜单"
+  ui.preferences.ui.dialog: "对话框"
+  ui.preferences.chosen: "<green>界面样式：<ui>"
+  ui.preferences.borders: "靠近时显示边界"
+  ui.preferences.borders.desc: "走近别人的领地、穿过边界时，显示几秒流动的边界"
+  ui.preferences.terrain: "地形描边"
+  ui.preferences.terrain.desc: "让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线"
+  ui.preferences.terrain.auto: "跟随服务器"
+  ui.preferences.terrain.on: "始终开启"
+  ui.preferences.terrain.off: "始终关闭"
+  ui.preferences.terrain.holding.on: "手持工具：<green>开启"
+  ui.preferences.terrain.holding.off: "手持工具：<gray>关闭"
+  ui.preferences.terrain.manual.on: "主动查看：<green>开启"
+  ui.preferences.terrain.manual.off: "主动查看：<gray>关闭"
+  ui.preferences.terrain.editing.on: "编辑预览：<green>开启"
+  ui.preferences.terrain.editing.off: "编辑预览：<gray>关闭"
+  ui.preferences.terrain.locked: "服务器已统一设置地形描边，保留你的个人偏好"
+  ui.preferences.greetings: "进出提示"
+  ui.preferences.greetings.desc: "进出领地时显示名称和消息"

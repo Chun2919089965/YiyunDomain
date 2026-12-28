@@ -1,0 +1,40 @@
+# 所有世界通用的设置。单独设置下界时，新建 worlds/world_nether.yml，只写不同的项。
+# 不需要为每个世界都建文件。改完执行 /yd admin reload。
+# 文件名默认是世界名；也可以在非默认文件里明确列出共用这份设置的世界：
+# worlds:
+#   - resource
+#   - resource_nether
+# 同一个世界只能出现在一份文件里。未写的项沿用默认值。
+schema-version: 1
+
+claim:
+  # false 禁止普通玩家新建领地（含子领地）和扩大范围，不影响原有保护。
+  enabled: true
+  # 单独指定圈地方式：FLAT 平面，CUBOID 三维。不写就用 config.yml。
+  # mode: FLAT
+
+# 世界单价统一在 economy.yml 的 worlds 设置，按实际世界名填写，不使用本文件的分组名。
+
+# 这个世界里每位玩家的上限，包括会员。总数、总面积上限仍然有效。
+# 还可设置 size、subdomains 和 members.max-members，写法见 limitations/default.yml。
+# limits:
+#   max-domains: 2
+#   size:
+#     x:
+#       max: 64
+#     z:
+#       max: 64
+#
+# 给某个档案额外指定这个世界的限制。这里的名称和 limitations 里的文件名一致。
+# groups:
+#   vip:
+#     max-domains: 4
+#
+# 荒野里没写的普通行为默认允许，授予型权限默认不授予。权限名见 flags/。
+# wilderness:
+#   build: deny
+#   explosion: deny
+#
+# 领地里的默认值，优先于 flags/ 的 default，低于领地自己的设置。
+# permissions:
+#   interact.door: allow

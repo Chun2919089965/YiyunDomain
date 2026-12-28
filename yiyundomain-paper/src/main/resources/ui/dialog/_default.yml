@@ -1,0 +1,48 @@
+# 对话框界面的布局。改完后执行 /yd ui reload，用 /yd ui preview _default dialog 查看效果。
+# 这里的值对所有对话框页面生效。配色和音效在 theme.yml，只影响对话框；箱子的在 ui/chest。
+# 页面文件自动生成；没有写的项使用这里的值。
+schema-version: 1
+
+# 按钮的列数和宽度，正文的宽度（像素）
+columns: 2
+button-width: 150
+body-width: 310
+
+# 列表每页显示多少项
+page-size: 16
+
+# 按钮只显示图标，名称放进悬停提示
+icons-only: false
+
+# 按 Esc 相当于点"返回"
+close-with-escape: true
+
+# 可选：标题，<title> 是默认标题
+# title: "<gold><title>"
+
+# 页首内容的顺序。info 是页面自己的信息，还可以加文字和插图：
+#   - text: "<gray>欢迎来到我的服务器"
+#   - item: # 或 CraftEngine 物品 craftengine:default:topaz
+#     material: BEACON
+body:
+  - info
+
+# 页首信息左边显示页面的图标
+info-icon: true
+
+# 排在列表前面的按钮。其余的在列表后面，有风险的操作总在最后
+first:
+
+# 不显示的元素
+hidden:
+
+# 可选：单独修改某个按钮。icon 写 craftengine:命名空间:物品，或者 命名空间:图集/贴图；写成 "" 表示不显示图标
+# 页面 texts 改原始文案。label 里可插入 <label>；tooltip 单独一行 <lines> 插入默认提示。
+# extends 引用 theme.yml 的 components。states.blocked 可单独配置不可用时的外观。
+# 动态列表使用 buttons.entry，输入框使用 inputs.<ID>.label 和 width。
+# buttons:
+#   teleport:
+#     icon: "minecraft:items/item/ender_pearl"
+#     label: "<aqua><label>"
+#     width: 200
+buttons:

@@ -1,0 +1,20 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.nearby.title: "Here and nearby"
+  ui.nearby.here: "Here: <domain>"
+  ui.nearby.found: "Domains nearby"
+  ui.nearby.empty: "No other domains within <range> blocks"
+  ui.nearby.shown: "Showing the borders of <yellow><count></yellow> domains: <green>green</green> is yours, <aqua>blue</aqua> is where you are a member, <gold>orange</gold> belongs to others"
+  ui.nearby.inside: "<yellow>you are inside</yellow>"
+  ui.nearby.away: "<aqua><distance> blocks <direction></aqua>"
+  ui.nearby.range: "Range"
+  ui.nearby.range_now: "Within <range> blocks"
+  ui.nearby.show: "Show borders"
+  ui.nearby.show.desc: "Closes the menu and draws the borders and names around you"
+  ui.nearby.at: "Position"
+  ui.nearby.here.wilderness: "This is wilderness"
+  ui.nearby.here.wilderness.desc: "Nobody has claimed it, you can create a domain here"
+  ui.nearby.none: "No domains within <range> blocks"
+  ui.nearby.nearest: "Closest domain: <domain>, <where>"

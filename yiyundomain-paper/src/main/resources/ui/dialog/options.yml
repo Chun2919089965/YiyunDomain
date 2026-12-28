@@ -1,0 +1,9 @@
+schema-version: 1
+
+# /yd ui preview options dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# 标题和候选项来自原表单。buttons.entry.states.selected 用于当前选项。
+texts:
+  ui.choice.selected: "当前选择"
+  ui.hint.choose: "点击选择"
+  ui.none: "无"

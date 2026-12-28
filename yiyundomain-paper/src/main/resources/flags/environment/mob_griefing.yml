@@ -1,0 +1,90 @@
+# 生物破坏。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: mob_griefing
+  material: CREEPER_HEAD
+  order: 170
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 末影人搬走方块
+  mob_griefing.enderman:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ENDER_PEARL
+
+  # 劫掠兽破坏方块
+  mob_griefing.ravager:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RAVAGER_SPAWN_EGG
+
+  # 蠹虫破坏方块
+  mob_griefing.silverfish:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: INFESTED_STONE
+
+  # 僵尸破门
+  mob_griefing.zombie_door:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_DOOR
+
+  # 凋灵破坏方块
+  mob_griefing.wither:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WITHER_SKELETON_SKULL
+
+  # 其他生物破坏方块
+  mob_griefing.other:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CREEPER_HEAD
+
+  # 末影龙破坏方块
+  mob_griefing.ender_dragon:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DRAGON_HEAD
+
+  # 动物改变方块
+  mob_griefing.animal:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: GRASS_BLOCK
+
+  # 村民改变方块
+  mob_griefing.villager:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: WHEAT
+
+  # 生物踩踏耕地和海龟蛋
+  mob_griefing.trample:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FARMLAND

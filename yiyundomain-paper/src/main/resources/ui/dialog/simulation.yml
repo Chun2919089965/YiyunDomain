@@ -1,0 +1,11 @@
+schema-version: 1
+
+# /yd ui preview simulation dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.simulation.title: "权限模拟（不含旁路）"
+  ui.simulation.owner: "主人视角"
+  ui.simulation.guest: "访客视角"
+  ui.simulation.player: "选择实际玩家"

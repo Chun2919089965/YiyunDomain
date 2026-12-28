@@ -1,0 +1,93 @@
+package cn.chlchun.yiyundomain.paper.text;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import cn.chlchun.yiyundomain.paper.config.ConfigException;
+import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MessagePacksTest {
+    @TempDir Path directory;
+
+    private ConfigFiles files() { return new ConfigFiles(directory, getClass().getClassLoader()); }
+
+    @Test
+    void overridesAreSafeAndBadReloadKeepsCurrentTranslations() throws Exception {
+        var messages = new Messages(getClass().getClassLoader(), directory);
+        var file = directory.resolve("lang/ja_JP/common.yml");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "messages:\n  prefix: '日本語'\n");
+        try {
+            messages.load(Locale.CHINA);
+            assertTrue(messages.languages().contains("ja_JP"));
+            assertTrue(Files.exists(directory.resolve("lang/en_US/domain.yml")));
+            assertFalse(messages.snapshot().entries(Locale.US).containsKey("ui.main.title"));
+            assertEquals("日本語", plain("prefix", Locale.JAPAN));
+            assertEquals("刚刚", plain("time.now", Locale.JAPAN));
+            Files.writeString(file, "messages:\n  prefix: a\n  prefix: b\n");
+            assertThrows(IOException.class, () -> messages.load(Locale.CHINA));
+            assertEquals("日本語", plain("prefix", Locale.JAPAN));
+        } finally { messages.unload(); }
+    }
+
+    private static String plain(String key, Locale locale) {
+        return PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(Messages.text(key), locale));
+    }
+
+    @Test
+    void variableDiagnosticsIgnoreStyleTagsAndExplicitMoneyFormats() throws Exception {
+        var files = files();
+        var file = files.ensure("lang/zh_CN/common.yml");
+        Files.writeString(file, "messages:\n  format.money: '<gold><amount>'\n  list.header: '<green><player> <coutn>'\n");
+        Messages.prepare(Locale.CHINA, files, null);
+        assertEquals(1, files.warnings().size());
+        assertTrue(files.warnings().getFirst().contains("coutn"));
+    }
+
+    @Test
+    void routesInheritAndOverrideByMessage() throws Exception {
+        Path file = directory.resolve("presentation.yml");
+        Files.writeString(file, """
+                groups:
+                  wand: { channel: actionbar, prefix: false, cooldown-ms: 500 }
+                messages:
+                  wand.given: { channels: [chat, title], cooldown-ms: 0 }
+                """);
+        var routes = Presentation.load(files());
+        assertEquals(Set.of(Presentation.Channel.ACTIONBAR), routes.rule("wand.needed").channels());
+        assertEquals(500, routes.rule("wand.needed").cooldown());
+        assertEquals(Set.of(Presentation.Channel.CHAT, Presentation.Channel.TITLE), routes.rule("wand.given").channels());
+        assertEquals(false, routes.rule("wand.given").prefix());
+        assertEquals(0, routes.rule("wand.given").cooldown());
+        for (var invalid : java.util.List.of("messages: { denied: { channel: unknown } }", "groups: []",
+                "defaults: { enabled: bogus }", "defaults: { channel: native, channels: [chat] }",
+                "messages:\n  denied: { channel: chat }\n  denied: { channel: title }")) {
+            Files.writeString(file, invalid);
+            assertThrows(ConfigException.class, () -> Presentation.load(files()), invalid);
+        }
+        Files.writeString(file, "defaults: { channels: [title, chat] }");
+        assertEquals(routes.rule("wand.given").channels(), Presentation.load(files()).rule("any").channels());
+    }
+
+    @Test
+    void upgradeKeepsCustomMessagesAndComments() throws Exception {
+        Path path = directory.resolve("lang/zh_CN/common.yml");
+        Files.createDirectories(path.getParent());
+        Files.writeString(path, "schema-version: 1\nmessages:\n  prefix: '领地' # keep\n");
+        files().upgrade(true).apply();
+        assertTrue(Files.readString(path).contains("prefix: '领地' # keep"));
+        assertTrue(Files.readString(path).contains("time.now:"));
+        assertTrue(files().upgrade(true).summary().isEmpty());
+    }
+}

@@ -1,0 +1,27 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview save_template chest
+schema-version: 1
+
+frame: rules
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#...n...#"
+  - "#.......#"
+  - "#.......#"
+  - "+b##s###+"
+
+symbols:
+  "n": name
+  "s": save
+
+# /yd ui preview save_template chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.save_template.title: "存为模板"
+  ui.save_template.info: "包含这些设置："
+  ui.save_template.name: "模板名称"
+  ui.save_template.save: "保存"
+  ui.save_template.done: "已保存模板 <name>"

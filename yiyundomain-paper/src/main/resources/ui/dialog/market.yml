@@ -1,0 +1,37 @@
+schema-version: 1
+
+# /yd ui preview market dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.market.sale: "出售市场"
+  ui.market.rent: "租赁市场"
+  ui.market.empty: "现在没有符合条件的领地"
+  ui.market.entry: "<domain>  <gold><price></gold>"
+  ui.market.max_price: "最高售价或日租"
+  ui.market.max_price.desc: "留空表示不限"
+  ui.market.min_area: "最小面积"
+  ui.market.min_area.desc: "留空表示不限"
+  ui.market.search: "筛选"
+  ui.market.sort: "排序"
+  ui.market.sort.newest: "最新"
+  ui.market.sort.cheapest: "售价或日租最低"
+  ui.market.sort.per_block: "每格最便宜"
+  ui.market.sort.largest: "面积最大"
+  ui.market.sort.nearest: "离我最近"
+  ui.market.world: "只看这个世界"
+  ui.market.to_rent: "看租赁市场"
+  ui.market.to_sale: "看出售市场"
+  ui.market.query: "搜索市场"
+  ui.market.query.desc: "输入领地名、服名或领主名的一部分"
+  ui.market.mine: "我的挂牌"
+  ui.market.mine.desc: "只显示自己发布的挂牌"
+  ui.market.daily: "折合日租"
+  ui.market.deadline: "挂牌到期"
+  ui.market.invoices: "合约账单"
+  ui.market.invoices.desc: "查看本人租入、出租的历次账单"
+  ui.market.leases: "我的租约"
+  ui.market.leases.desc: "查看正在租用的领地"
+  ui.market.lettings: "我的出租"
+  ui.market.lettings.desc: "管理空置单元、现有合约与即将到期的出租"

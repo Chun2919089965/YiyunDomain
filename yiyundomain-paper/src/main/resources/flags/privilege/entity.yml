@@ -1,0 +1,138 @@
+# 照料生物。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: entity
+  material: LEAD
+  order: 60
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 骑乘生物
+  entity.ride:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SADDLE
+
+  # 使用拴绳
+  entity.leash:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LEAD
+
+  # 剪毛
+  entity.shear:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SHEARS
+
+  # 喂食
+  entity.feed:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CARROT
+
+  # 繁殖动物
+  entity.breed:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WHEAT
+
+  # 给生物命名
+  entity.name_tag:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: NAME_TAG
+
+  # 和村民交易
+  entity.trade:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: EMERALD
+
+  # 挤奶
+  entity.milk:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: MILK_BUCKET
+
+  # 用桶装走生物
+  entity.bucket:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BUCKET
+
+  # 给生物染色
+  entity.dye:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RED_DYE
+
+  # 用刷怪蛋和鸡蛋生出生物
+  entity.spawn_egg:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CHICKEN_SPAWN_EGG
+
+  # 治疗和修复生物
+  entity.heal:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: IRON_INGOT
+
+  # 给生物装卸装备
+  entity.equip:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: SADDLE
+
+  # 驯服生物
+  entity.tame:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BONE
+
+  # 打开生物背包
+  entity.storage:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CHEST
+
+  # 其他生物交互
+  entity.other:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LEAD

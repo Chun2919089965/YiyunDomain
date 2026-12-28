@@ -1,0 +1,66 @@
+# 战斗。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: combat
+  material: IRON_SWORD
+  order: 50
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 攻击玩家
+  combat.pvp:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: DIAMOND_SWORD
+
+  # 攻击动物
+  combat.animal:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: COW_SPAWN_EGG
+
+  # 攻击村民
+  combat.villager:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: VILLAGER_SPAWN_EGG
+
+  # 攻击傀儡
+  combat.golem:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: IRON_BLOCK
+
+  # 破坏盔甲架
+  combat.armor_stand:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ARMOR_STAND
+
+  # 触发袭击
+  combat.raid:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OMINOUS_BOTTLE
+
+  # 攻击怪物
+  combat.monster:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ZOMBIE_HEAD

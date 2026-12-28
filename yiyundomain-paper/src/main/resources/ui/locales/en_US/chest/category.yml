@@ -1,0 +1,11 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.category.title: "<flag>: <subject>"
+  ui.category.allow_all: "Allow all"
+  ui.category.allow_all.desc: "Allow everything in this category"
+  ui.category.deny_all: "Deny all"
+  ui.category.deny_all.desc: "Deny everything in this category"
+  ui.category.reset: "Reset"
+  ui.category.reset.desc: "Clear the settings made in this category"

@@ -1,0 +1,19 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.role.title: "Role: <role>"
+  ui.role.everywhere: "Applies to everyone with this role in all your domains"
+  ui.role.uses: "Members with this role"
+  ui.role.empty: "Nothing is set, same as visitors"
+  ui.role.name: "Name"
+  ui.role.rename: "Rename"
+  ui.role.icon: "Change icon"
+  ui.role.icon.desc: "Shown on the member page and in the role list"
+  ui.role.newcomer: "Give it to new members"
+  ui.role.newcomer.desc: "Preselected when adding members and given to people you invite"
+  ui.role.delete: "Delete role"
+  ui.role.delete.desc: "Members stay but become like visitors"
+  ui.role.delete.confirm: "Delete the role <role>? <count> members become like visitors"
+  ui.role.clear: "Reset everything"
+  ui.role.clear.desc: "Clear every permission set for this role"

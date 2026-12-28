@@ -1,0 +1,68 @@
+name: YiyunDomain
+version: '${version}'
+main: cn.chlchun.yiyundomain.paper.YiyunDomainPlugin
+bootstrapper: cn.chlchun.yiyundomain.paper.YiyunDomainBootstrap
+loader: cn.chlchun.yiyundomain.paper.YiyunDomainLoader
+description: 为 Minecraft 26.1.2+ 设计的领地插件，原生支持 Folia 与 Velocity 群组服
+authors:
+  - CHL_chun
+api-version: '26.1.2'
+folia-supported: true
+dependencies:
+  server:
+    dynmap:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Pl3xMap:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    BlueMap:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    squaremap:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    # Vault 或 VaultUnlocked（两者的插件名都是 Vault）
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    CraftEngine:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    MiniPlaceholders:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  yiyundomain.use:
+    description: 使用 /yd 命令
+    default: true
+  yiyundomain.create:
+    description: 圈地
+    default: true
+  yiyundomain.wand:
+    description: 用 /yd wand 直接拿到圈地工具。普通玩家自己准备一把金锄头就能圈地
+    default: op
+  yiyundomain.teleport:
+    description: 传送到领地
+    default: true
+  yiyundomain.admin:
+    description: 管理本服的领地
+    default: op
+  yiyundomain.admin.bypass:
+    description: 绕过模式
+    default: op
+  # 远程管理一台指定的服务器用 yiyundomain.admin.server.<服务器标识>
+  yiyundomain.admin.network:
+    description: 管理全网的领地，包括归属服离线时代管
+    default: op

@@ -1,0 +1,9 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.icons.title: "Choose an icon"
+  ui.icons.hand: "Use the item in your hand"
+  ui.icons.hand.desc: "Any item works"
+  ui.icons.hand.empty: "Your hand is empty"
+  ui.icons.standard: "Default icon"

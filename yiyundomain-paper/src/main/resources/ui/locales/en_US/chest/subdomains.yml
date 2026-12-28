@@ -1,0 +1,13 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.subdomains.count: "Subdomains"
+  ui.subdomains.empty: "No subdomains yet"
+  ui.subdomains.create: "Create a subdomain"
+  ui.subdomains.create.desc: "Lock this parent and choose an area or divide it into floors"
+  ui.subdomains.title: "Subdomains: <domain>"
+  ui.subdomains.inherit_members: "Parent members can use it"
+  ui.subdomains.inherit_members.desc: "Members of the parent have the same permissions here"
+  ui.subdomains.inherit_rules: "Follow the parent's permissions"
+  ui.subdomains.inherit_rules.desc: "Anything not set here is the same as in the parent"

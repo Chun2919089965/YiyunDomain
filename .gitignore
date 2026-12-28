@@ -1,0 +1,81 @@
+# 构建缓存与发布产物。Gradle Wrapper 是独立构建源码所需的唯一 JAR。
+.gradle/
+build/
+.kotlin/
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+*.zip
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+out/
+
+# 本地测试服、数据库、备份和诊断输出
+run/
+backups/
+logs/
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.jfr
+*.hprof
+*.sparkprofile
+*.bak
+*.patch
+*.diff
+
+# 仅提交不含凭据的示例，例如 docs/examples/transfer.example.properties。
+transfer.properties
+local.properties
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# 私人资料、历史测量与本地工具；不要将真实配置放到模块资源目录。
+/.internal/
+/internal/
+/private/
+/docs/internal/
+/docs/DESIGN.md
+/docs/performance/
+/dashboard/
+/yiyundomain-map-web/
+.codex/
+.agents/
+.claude/
+.tools/
+AGENTS.md
+CLAUDE.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# jqwik 的本地失败样例库
+.jqwik-database
+
+/e2e/
+/yiyundomain-bench/
+/.github/workflows/e2e.yml
+/.github/workflows/benchmark.yml
+**/src/jmh/
+**/src/test/java/**/spike/
+node_modules/

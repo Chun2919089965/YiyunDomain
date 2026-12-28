@@ -1,0 +1,25 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview confirm chest
+schema-version: 1
+
+frame: danger
+
+layout:
+  - "+#######+"
+  - "#.......#"
+  - "#...i...#"
+  - "#.......#"
+  - "#..n.y..#"
+  - "+#######+"
+
+symbols:
+  "n": cancel
+  "y": confirm
+
+# /yd ui preview confirm chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 标题、摘要和确认按钮内容来自发起操作的页面；保留 <label> 可区分各项操作。
+# title: "<red><title>"
+# items:
+#   confirm: { name: "<red><label>" }
+texts:
+  ui.cancel: "取消"

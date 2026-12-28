@@ -1,0 +1,66 @@
+# 种田。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: farming
+  material: WHEAT
+  order: 70
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 收割作物
+  farming.harvest:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WHEAT
+
+  # 种植作物
+  farming.plant:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: WHEAT_SEEDS
+
+  # 使用骨粉
+  farming.bonemeal:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BONE_MEAL
+
+  # 踩坏耕地
+  farming.trample:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FARMLAND
+
+  # 锄地
+  farming.till:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: IRON_HOE
+
+  # 种植树苗
+  farming.plant_tree:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_SAPLING
+
+  # 采集蜂蜜和蜜脾
+  farming.honey:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: HONEY_BOTTLE

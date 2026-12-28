@@ -1,0 +1,8 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.simulation.title: "Permissions without bypass"
+  ui.simulation.owner: "Owner view"
+  ui.simulation.guest: "Guest view"
+  ui.simulation.player: "Choose a player"

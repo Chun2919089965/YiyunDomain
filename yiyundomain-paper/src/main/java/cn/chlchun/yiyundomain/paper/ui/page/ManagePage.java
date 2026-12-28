@@ -1,0 +1,185 @@
+/*
+ * YiyunDomain
+ * Copyright (C) 2026 CHL_chun
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package cn.chlchun.yiyundomain.paper.ui.page;
+
+import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
+import static cn.chlchun.yiyundomain.paper.text.Messages.text;
+
+import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.api.domain.DomainState;
+import cn.chlchun.yiyundomain.core.mail.DomainRequest;
+import cn.chlchun.yiyundomain.core.model.Domain;
+import cn.chlchun.yiyundomain.core.model.Rental;
+import cn.chlchun.yiyundomain.core.network.Ticket;
+import cn.chlchun.yiyundomain.core.permission.Role;
+import cn.chlchun.yiyundomain.core.service.RuleSubject;
+import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
+import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
+import cn.chlchun.yiyundomain.paper.Permissions;
+import cn.chlchun.yiyundomain.paper.text.Texts;
+import cn.chlchun.yiyundomain.paper.ui.Bars;
+import cn.chlchun.yiyundomain.paper.ui.Screen;
+import cn.chlchun.yiyundomain.paper.ui.View;
+import java.util.List;
+import net.kyori.adventure.text.Component;
+
+/// 一块领地的主页。按身份显示不同的操作：访客看到申请和交易，成员看到退出，主人和管理者看到最常用的管理功能，
+/// 其余的在 [MorePage]。
+public final class ManagePage extends DomainPage {
+
+    public ManagePage(DomainId domain) {
+        super(domain);
+    }
+
+    @Override
+    public String id() {
+        return "domain";
+    }
+
+    @Override
+    protected void fill(View view, DomainRecord record, Role role, Screen.Builder screen) {
+        Domain current = record.domain();
+        DomainSnapshot snapshot = view.snapshot();
+        info(view, record, screen);
+        boolean active = current.state() == DomainState.ACTIVE;
+        boolean manager = role.atLeast(Role.MANAGER);
+        Rental rental = record.rental();
+        boolean tenant = rental != null && view.player().equals(rental.tenant());
+
+        screen.button("teleport", Icons.TELEPORT).desc().line("ui.card.place", Cards.place(view, current)).blocked(view.has(Permissions.TELEPORT) ? null : text("ui.need.permission"))
+                .on((v, _) -> {
+                    v.close();
+                    v.act((platform, player) -> platform.teleports().start(player, current));
+                });
+        // 显示边界和调整范围都要在现场进行：领地在其他服时先传送过去。
+        boolean remote = view.isRemote(current);
+        if (manager) {
+            screen.button("members", Icons.MEMBERS).desc()
+                    .line("ui.members.count", Bars.of(record.members().size(), view.limits(current).maxMembersPerDomain()))
+                    .line("ui.roles.newcomer", Roles.name(view.services().domains().newcomer(snapshot, current.owner())))
+                    .opens(() -> new MembersPage(domain));
+            Component guests = text("ui.domain.guest_count", arg("count", Cards.customCount(view, current.guestRules())));
+            Component environment = text("ui.domain.environment_count", arg("count", Cards.customCount(view, current.envRules())));
+            if (view.dialog()) {
+                screen.button("permissions", Icons.RULES).label(text("ui.rules.to_guest")).about(text("ui.rules.guest"))
+                        .line(guests).opens(() -> new RulesPage(domain, new RuleSubject.Guest()));
+                screen.button("environment", Icons.ENVIRONMENT).label(text("ui.rules.to_environment")).about(text("ui.rules.environment"))
+                        .line(environment).opens(() -> new RulesPage(domain, new RuleSubject.Environment()));
+            } else {
+                screen.button("permissions", Icons.RULES).desc().line(guests).line(environment)
+                        .hint(text("ui.hint.guest")).hint(text("ui.hint.environment"))
+                        .on((currentView, click) -> currentView.open(new RulesPage(domain,
+                                click.isRight() ? new RuleSubject.Environment() : new RuleSubject.Guest())));
+            }
+        } else {
+            border(view, current, screen);
+            DomainRequest pending = view.mailbox().requests().stream().filter(DomainRequest::isPending)
+                    .filter(request -> request.domain().equals(domain) && request.requester().equals(view.player())).findFirst().orElse(null);
+            // 租期内由租户决定谁能进来，见租约页。
+            if (role == Role.GUEST && active && (rental == null || !rental.isLeased())) {
+                screen.button("join", Icons.ADD).desc().blocked(pending != null && pending.kind() == DomainRequest.Kind.JOIN
+                        ? text("ui.domain.join.pending") : null).opens(() -> new JoinPage(domain));
+            }
+            if (active) {
+                screen.button("ask", Icons.RULES).desc().opens(() -> new AskPage(domain));
+            }
+            if (record.resident(view.player()) != null && !tenant) {
+                leave(view, current, screen);
+            }
+        }
+        if (role.atLeast(Role.OWNER)) {
+            Screen.Builder.Item resize = screen.button("resize", Icons.RESIZE).desc()
+                    .line("ui.card.size", Texts.size(current.shape())).blocked(denied(view, record, role, Role.OWNER));
+            if (remote) {
+                resize.line(text("network.travel"));
+            }
+            resize.on((v, _) ->
+                    v.act((platform, player) -> {
+                        if (remote) {
+                            v.close();
+                            platform.teleports().start(player, current, Ticket.Action.RESIZE);
+                        } else if (current.shape().regions().size() > 1 || v.regions() != null && domain.equals(v.regions().domain())) {
+                            v.open(new RegionsPage(domain));
+                        } else if (platform.editor().begin(player, current)) {
+                            v.open(new EditPage());
+                        } else {
+                            v.close();
+                        }
+                    }));
+        }
+        trade(view, record, role, tenant, screen);
+        if (manager && record.upkeep() != null && record.upkeep().inArrears() && view.services().domains().policies().upkeep().enabled()) {
+            screen.button("upkeep", Icons.UPKEEP).desc().state("warning").opens(() -> new UpkeepPage(domain));
+        }
+        if (manager) {
+            screen.button("more", Icons.MORE).desc().opens(() -> new MorePage(domain));
+        }
+        if (view.administers(current)) {
+            screen.button("admin", Icons.ADMIN).desc().opens(() -> new AdminDomainPage(domain));
+        }
+    }
+
+    private static void info(View view, DomainRecord record, Screen.Builder screen) {
+        Domain current = record.domain();
+        boolean active = current.state() == DomainState.ACTIVE;
+        if (current.appearance().description() != null) {
+            screen.info(Texts.playerText(current.appearance().description()));
+        }
+        Cards.head(view, current, screen);
+        if (current.parentId() != null) {
+            screen.info("ui.card.parent", Texts.domain(view.snapshot(), current.parentId()));
+        }
+        if (!active) {
+            screen.info("ui.card.state", Cards.state(current));
+        }
+        Component trade = Cards.trade(view, record);
+        if (trade != null) {
+            screen.fact(trade);
+        }
+    }
+
+    /// 租约和报价：只在有的时候出现。
+    private void trade(View view, DomainRecord record, Role role, boolean tenant, Screen.Builder screen) {
+        Domain current = record.domain();
+        Rental rental = record.rental();
+        boolean owner = role.atLeast(Role.OWNER);
+        if (rental != null && rental.isLeased() && (tenant || owner)) {
+            screen.button("lease", Icons.RENT).desc().opens(() -> new LeasePage(domain));
+            return;
+        }
+        boolean offered = record.offeredTo(view.player(), view.now());
+        if (offered && !current.owner().equals(view.player())) {
+            screen.button("offer", record.sale() != null ? Icons.SALE : Icons.RENT).desc().primary().opens(() -> new OfferPage(domain));
+        }
+    }
+
+    /// 在现场显示边界；领地在其他服时先传送过去。
+    static void border(View view, Domain current, Screen.Builder screen) {
+        boolean remote = view.isRemote(current);
+        Screen.Builder.Item border = screen.button("border", Icons.BORDER).desc();
+        if (remote) {
+            border.line(text("network.travel")).blocked(view.has(Permissions.TELEPORT) ? null : text("ui.need.permission"));
+        }
+        border.on((v, _) -> {
+            v.close();
+            v.act((platform, player) -> {
+                if (remote) {
+                    platform.teleports().start(player, current, Ticket.Action.BORDER);
+                } else {
+                    platform.editor().inspect(player, current);
+                }
+            });
+        });
+    }
+
+    /// 退出领地。
+    static void leave(View view, Domain current, Screen.Builder screen) {
+        screen.button("leave", Icons.LEAVE).desc().danger().on((v, _) -> v.open(new ConfirmPage(text("ui.domain.leave"),
+                List.of(text("ui.domain.leave.confirm", arg("domain", Texts.domain(current)))), text("ui.domain.leave"),
+                confirmed -> confirmed.run(() -> confirmed.services().domains().removeMember(confirmed.actor(), current.id(),
+                        confirmed.player()), _ -> confirmed.close()))));
+    }
+}

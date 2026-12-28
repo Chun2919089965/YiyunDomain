@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">逸云领地 · 金色选区内的方块云与浮岛</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1">
+      <stop stop-color="#101c32"/><stop offset="1" stop-color="#125364"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="27" fill="url(#sky)"/>
+  <path d="M18 39 64 16l46 23v50l-46 23-46-23Z" fill="none" stroke="#ffda78" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M26 79 64 98l38-19v9l-38 19-38-19Z" fill="#1d8a80"/>
+  <path d="M26 79 64 60l38 19-38 19Z" fill="#80ead2"/>
+  <path d="M64 98v9l38-19v-9Z" fill="#096358"/>
+  <path d="M32 69V56h9V44h10V35h22v9h10v11h11v14Z" fill="#f4fafc"/>
+  <path d="M32 62h19v-6h8v7h17V51h7v4h11v14H32Z" fill="#a6deeb"/>
+  <path d="M21 40 64 61l43-21M64 61v51" fill="none" stroke="#ffda78" stroke-width="3"/>
+  <path d="M14 35h8v8h-8zM60 12h8v8h-8zM106 35h8v8h-8zM14 85h8v8h-8zM60 57h8v8h-8zM60 108h8v8h-8zM106 85h8v8h-8z" fill="#fff2b5"/>
+</svg>

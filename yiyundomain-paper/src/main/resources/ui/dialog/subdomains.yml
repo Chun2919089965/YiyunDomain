@@ -1,0 +1,16 @@
+schema-version: 1
+
+# /yd ui preview subdomains dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.subdomains.count: "子领地"
+  ui.subdomains.empty: "还没有子领地"
+  ui.subdomains.create: "创建子领地"
+  ui.subdomains.create.desc: "锁定这块父领地，选择区域或按楼层划分"
+  ui.subdomains.title: "子领地：<domain>"
+  ui.subdomains.inherit_members: "父领地的成员也能用"
+  ui.subdomains.inherit_members.desc: "父领地的成员在这里有同样的权限"
+  ui.subdomains.inherit_rules: "权限跟随父领地"
+  ui.subdomains.inherit_rules.desc: "没有单独设置的，和父领地一样"

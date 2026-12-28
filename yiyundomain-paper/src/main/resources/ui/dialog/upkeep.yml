@@ -1,0 +1,20 @@
+schema-version: 1
+
+# /yd ui preview upkeep dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.upkeep.exempt: "这块领地不收维护费"
+  ui.upkeep.cost: "维护费"
+  ui.upkeep.daily: "<price> / 天"
+  ui.upkeep.weekly: "<price> / 周"
+  ui.upkeep.cost_line: "<domain> 的维护费：<gold><price></gold>"
+  ui.upkeep.next: "下次扣费"
+  ui.upkeep.arrears: "<red>欠费</red>"
+  ui.upkeep.arrears_line: "<red>欠费：<price>"
+  ui.upkeep.deadline: "<red><time>会被归档</red>"
+  ui.upkeep.pay: "补缴欠费"
+  ui.upkeep.pay.desc: "付清后立即解冻"
+  ui.upkeep.paid: "已付清"
+  ui.upkeep.title: "维护费：<domain>"

@@ -1,0 +1,11 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.child.title: "Create inside <domain>"
+  ui.child.hint: "Blue: parent. Yellow: existing children. Red: outside or overlapping. No charge until confirmed"
+  ui.child.wand: "Pick new corners with the claim tool"
+  ui.child.selection: "Use current selection"
+  ui.child.around: "Center on me"
+  ui.child.floors: "Divide into floors"
+  ui.child.region: "Use region #<id> <name>"

@@ -1,0 +1,20 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview players dialog
+schema-version: 1
+
+columns: 3
+button-width: 112
+body-width: 340
+page-size: 24
+
+# /yd ui preview players dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.players.query: "玩家名"
+  ui.players.query.desc: "不在线的玩家也可以搜索"
+  ui.players.search: "搜索"
+  ui.players.empty: "没有找到，试试输入完整的名字"
+  ui.players.none: "没有其他玩家在线，可以输入名字搜索"
+  ui.players.online: "在线玩家"
+  ui.players.matching: "符合的玩家"

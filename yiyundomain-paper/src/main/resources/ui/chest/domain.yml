@@ -1,0 +1,66 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview domain chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#.t.m.r.#"
+  - "#..z.o..#"
+  - "#aaaaaaa#"
+  - "+b####A#+"
+
+symbols:
+  "t": teleport
+  "m":
+    - members
+    - join
+  "r":
+    - permissions
+    - ask
+  "z":
+    - resize
+    - border
+  "o":
+    - more
+    - leave
+  "A": admin
+
+# /yd ui preview domain chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.domain.guest_count: "访客权限 <gray>·</gray> 已自定义 <white><count></white> 项"
+  ui.domain.environment_count: "环境权限 <gray>·</gray> 已自定义 <white><count></white> 项"
+  ui.domain.teleport: "传送过去"
+  ui.domain.teleport.desc: "传送到领地的传送点"
+  ui.domain.border: "显示边界"
+  ui.domain.border.desc: "关闭菜单，在世界里显示边界和名字"
+  ui.domain.border.shown: "正在显示 <domain> 的边界"
+  ui.domain.border.far: "<gold><domain></gold> 离你太远，走到 <range> 格以内再看"
+  ui.domain.members: "成员"
+  ui.domain.members.desc: "添加朋友，调整每个人能做什么"
+  ui.domain.permissions: "权限管理"
+  ui.domain.permissions.desc: "管理访客行为与领地环境保护"
+  ui.domain.more: "更多"
+  ui.domain.more.desc: "名称和外观、传送点、子领地、买卖出租、删除"
+  ui.domain.resize: "调整范围"
+  ui.domain.resize.desc: "推拉六个面，确认之前不会生效"
+  ui.domain.join: "申请加入"
+  ui.domain.join.desc: "请主人把你加为成员"
+  ui.domain.join.pending: "申请已发出，等待处理"
+  ui.domain.ask: "申请权限"
+  ui.domain.ask.desc: "只申请需要的某一项"
+  ui.domain.lease: "租约"
+  ui.domain.lease.desc: "到期时间、续租、收回"
+  ui.domain.offer: "查看报价"
+  ui.domain.offer.desc: "查看价格和条件"
+  ui.domain.upkeep: "维护费"
+  ui.domain.upkeep.desc: "<red>已经欠费，点击补缴</red>"
+  ui.domain.leave: "退出领地"
+  ui.domain.leave.desc: "不再是这里的成员"
+  ui.domain.leave.confirm: "退出 <domain>？以后要主人重新添加你"
+  ui.domain.admin: "管理员操作"
+  ui.domain.admin.desc: "冻结、归档、过户、豁免"
+  ui.domain.title: "<domain>"
+  ui.domain.teleport_set: "<domain> 的传送点设在这里了"

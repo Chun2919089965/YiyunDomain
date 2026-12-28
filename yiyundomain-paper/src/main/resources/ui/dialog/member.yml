@@ -1,0 +1,16 @@
+schema-version: 1
+
+# /yd ui preview member dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.member.rules: "更多权限"
+  ui.member.rules.desc: "只给这个人单独开关某几项，优先于身份"
+  ui.member.manager.desc: "可以管理成员和权限，不能删除或出售领地"
+  ui.member.remove: "移出领地"
+  ui.member.remove.desc: "单独设置的权限会一起清除"
+  ui.member.remove.confirm: "把 <player> 移出 <domain>？"
+  ui.member.role: "身份"
+  ui.member.custom: "另外单独设置了 <count> 项权限，优先于身份"
+  ui.member.removed: "<player> 已移出 <domain>"

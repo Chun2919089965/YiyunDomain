@@ -1,0 +1,138 @@
+# 日常使用。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: interact
+  material: OAK_DOOR
+  order: 30
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 开关门
+  interact.door:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_DOOR
+
+  # 开关活板门
+  interact.trapdoor:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_TRAPDOOR
+
+  # 开关栅栏门
+  interact.fence_gate:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_FENCE_GATE
+
+  # 睡床
+  interact.bed:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RED_BED
+
+  # 使用重生锚
+  interact.respawn_anchor:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: RESPAWN_ANCHOR
+
+  # 使用铁砧
+  interact.anvil:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ANVIL
+
+  # 使用工作台等工作方块
+  interact.workstation:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CRAFTING_TABLE
+
+  # 使用附魔台
+  interact.enchanting_table:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ENCHANTING_TABLE
+
+  # 使用信标
+  interact.beacon:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BEACON
+
+  # 吃蛋糕
+  interact.cake:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CAKE
+
+  # 使用炼药锅
+  interact.cauldron:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CAULDRON
+
+  # 使用堆肥桶
+  interact.composter:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: COMPOSTER
+
+  # 敲钟
+  interact.bell:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: BELL
+
+  # 使用营火
+  interact.campfire:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: CAMPFIRE
+
+  # 使用家具和自定义方块，需要 CraftEngine
+  interact.furniture:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_STAIRS
+
+  # 旋转展示框中的物品
+  interact.item_frame:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: ITEM_FRAME

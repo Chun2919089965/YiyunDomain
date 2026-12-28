@@ -1,0 +1,16 @@
+schema-version: 1
+
+# /yd ui preview draft_exit dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.draft_exit.title: "还有未保存的修改"
+  ui.draft_exit.save: "保存并退出"
+  ui.draft_exit.keep: "保留草稿并关闭"
+  ui.draft_exit.keep.desc: "暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史"
+  ui.draft_exit.discard: "放弃变更"
+  ui.draft_exit.continue: "继续编辑"
+  ui.draft_exit.all: "确认放弃整份草稿？所有未保存的区域和选区都会丢失，无法撤销"
+  ui.draft_exit.create: "尚未创建领地。请返回创建页核对名称、用途和费用，再确认创建"
+  ui.draft_exit.unavailable: "当前无法保存，请先返回编辑页检查草稿"

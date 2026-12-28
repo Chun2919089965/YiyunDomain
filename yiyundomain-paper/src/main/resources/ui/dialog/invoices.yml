@@ -1,0 +1,23 @@
+schema-version: 1
+
+# /yd ui preview invoices dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.invoices.title: "合约账单"
+  ui.invoices.empty: "没有租约账单"
+  ui.invoices.help: "以下为应收应付账单，金额不代表已到账。时间为 UTC"
+  ui.invoices.newer: "前 100 笔"
+  ui.invoices.older: "后 100 笔"
+  ui.invoices.first: "已经是最新一批"
+  ui.invoices.last: "没有更早的账单"
+  ui.invoices.paid: "<name> #<number> 应付 <amount>"
+  ui.invoices.received: "<name> #<number> 应收 <amount>"
+  ui.invoices.counterparty: "交易对象"
+  ui.invoices.from: "计费起始"
+  ui.invoices.until: "计费截止"
+  ui.invoices.status: "流水状态"
+  ui.invoices.free: "免费借用"
+  ui.invoices.unknown: "流水不可用"
+  ui.invoices.end: "结束原因"

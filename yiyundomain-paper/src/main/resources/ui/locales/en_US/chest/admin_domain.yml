@@ -1,0 +1,27 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.admin_domain.id: "ID"
+  ui.admin_domain.freeze: "Freeze"
+  ui.admin_domain.freeze.desc: "Protection stays, nobody can use it"
+  ui.admin_domain.assign: "Transfer"
+  ui.admin_domain.assign.desc: "Give it to another player at once"
+  ui.admin_domain.assign.confirm: "Give <domain> to <player>? The current members are removed"
+  ui.admin_domain.archive: "Archive"
+  ui.admin_domain.archive.desc: "Removes the protection but keeps the data, can be restored"
+  ui.admin_domain.restore: "Restore"
+  ui.admin_domain.restore.desc: "Put it back in its old place"
+  ui.admin_domain.purge: "Purge"
+  ui.admin_domain.purge.desc: "Deletes all data for good"
+  ui.admin_domain.upkeep_exempt: "No upkeep"
+  ui.admin_domain.upkeep_exempt.desc: "This domain is never charged"
+  ui.admin_domain.inactive_exempt: "Keep when inactive"
+  ui.admin_domain.inactive_exempt.desc: "Stays even if the owner is away for long"
+  ui.admin_domain.title: "Administer: <domain>"
+  ui.admin_domain.history: "History"
+  ui.admin_domain.history.desc: "Who changed what and when"
+  ui.admin_domain.unfreeze: "Unfreeze"
+  ui.admin_domain.unfreeze.admin: "Lifts the admin freeze"
+  ui.admin_domain.unfreeze.upkeep: "Waives the unpaid upkeep of <price>"
+  ui.admin_domain.unfreeze.inactive: "Restarts counting how long the owner is away"

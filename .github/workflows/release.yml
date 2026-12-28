@@ -1,0 +1,61 @@
+name: release-candidate
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag and database test environment
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          docker info > /dev/null
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew verifyPublicSources build releaseBundle --stacktrace
+      - name: Require integration results, assemble and verify
+        run: |
+          for suite in MysqlStoreTest MariadbStoreTest PostgresqlStoreTest; do
+            grep -E '<testsuite .*tests="[1-9][0-9]*" .*skipped="0"' yiyundomain-storage/build/test-results/test/TEST-*.$suite.xml
+          done
+          grep -E '<testsuite .*tests="[1-9][0-9]*" .*skipped="0"' yiyundomain-network/build/test-results/test/TEST-*.TransportTest.xml
+          grep -E '<testcase name="redisDeliversToEveryoneAndReconnects' yiyundomain-network/build/test-results/test/TEST-*.TransportTest.xml
+          cd "build/release/$VERSION"
+          sha256sum -c SHA256SUMS
+          unzip -t maven-repository.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-release
+          path: build/release/${{ env.VERSION }}/
+          if-no-files-found: error
+  draft:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release
+          path: release
+      - name: Create draft without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum -c SHA256SUMS
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes "${flags[@]}" ./*

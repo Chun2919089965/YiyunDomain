@@ -1,0 +1,27 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview preset chest
+schema-version: 1
+
+frame: rules
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#...y...#"
+  - "#.......#"
+  - "#.......#"
+  - "+b######+"
+
+symbols:
+  "y": apply
+
+# /yd ui preview preset chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.preset.title: "套用：<preset>"
+  ui.preset.same: "和现在的设置相同，不会有变化"
+  ui.preset.changes: "会改变 <count> 项："
+  ui.preset.apply: "套用"
+  ui.preset.apply.desc: "替换现在的设置"
+  ui.preset.applied: "已套用 <preset>"

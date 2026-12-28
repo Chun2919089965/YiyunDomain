@@ -1,0 +1,36 @@
+# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview main dialog
+schema-version: 1
+
+columns: 3
+button-width: 112
+body-width: 340
+
+# /yd ui preview main dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.main.groups: "领地组合"
+  ui.main.groups.desc: "跨服整理领地，批量管理成员和规则"
+  ui.main.title: "领地菜单"
+  ui.main.count: "领地"
+  ui.main.area: "总面积"
+  ui.main.balance: "余额"
+  ui.main.domains: "我的领地"
+  ui.main.domains.desc: "你拥有、管理、加入和租用的领地"
+  ui.main.create: "创建领地"
+  ui.main.create.desc: "以自己为中心快速圈地，或自己点两个角"
+  ui.main.inbox: "收件箱"
+  ui.main.inbox.empty: "没有要处理的事"
+  ui.main.inbox.pending: "<yellow><count> 件事等你处理</yellow>"
+  ui.main.preferences: "个人设置"
+  ui.main.preferences.desc: "界面样式、边界显示、进出提示"
+  ui.main.admin: "管理员"
+  ui.main.admin.desc: "全服领地、绕过模式、重新加载"
+  ui.main.market: "领地市场"
+  ui.main.market.desc: "购买或租用别人的领地"
+  ui.main.nearby: "这里和附近"
+  ui.main.nearby.desc: "脚下和周围都是谁的地"
+  ui.main.nearby.inside: "<yellow>你在 <domain></yellow>"
+  ui.main.now: "现在在"
+  ui.main.now.wilderness: "荒野"

@@ -1,0 +1,42 @@
+schema-version: 1
+layout:
+  - "+###i###+"
+  - "#...n...#"
+  - "#.f.t.o.#"
+  - "#.......#"
+  - "#h.u.d.m#"
+  - "+b#r#s##+"
+symbols:
+  "n": label
+  "f": fill
+  "t": stroke
+  "o": opacity
+  "h": hidden
+  "u": hide_owner
+  "d": hide_description
+  "m": hide_members
+  "r": reset
+  "s": save
+
+# /yd ui preview webmap chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.webmap.title: "网页地图：<domain>"
+  ui.webmap.label: "地图标注"
+  ui.webmap.label.desc: "纯文本；留空跟随领地显示名"
+  ui.webmap.fill: "填充颜色"
+  ui.webmap.fill.desc: "例如 #55AAFF，留空使用默认颜色"
+  ui.webmap.stroke: "边框颜色"
+  ui.webmap.stroke.desc: "例如 #3388FF，留空使用默认颜色"
+  ui.webmap.opacity: "填充不透明度"
+  ui.webmap.opacity.desc: "0 到 100，-1 跟随图层默认值"
+  ui.webmap.hidden: "隐藏整块领地"
+  ui.webmap.hidden.desc: "子领地和公开挂牌也会从地图移除"
+  ui.webmap.hide_owner: "隐藏领主名字"
+  ui.webmap.hide_description: "隐藏简介"
+  ui.webmap.hide_members: "隐藏成员数量"
+  ui.webmap.reset: "恢复默认样式"
+  ui.webmap.save: "保存地图设置"
+  ui.webmap.invalid: "颜色格式应为 #RRGGBB，或留空"

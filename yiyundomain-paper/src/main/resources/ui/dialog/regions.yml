@@ -1,0 +1,65 @@
+schema-version: 1
+
+first:
+  - undo
+  - redo
+  - preview
+  - save
+  - discard
+
+page-size: 10
+
+# /yd ui preview regions dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# 区域行：<id> <name> <size> <area> <volume> <minimum> <maximum>，条件：is_flat、has_name。
+# buttons:
+#   entry:
+#     label: "<gold>#<id> <name>"
+#     tooltip: ["<minimum> → <maximum>"]
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.regions.title: "区域管理：<domain>"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.empty: "没有区域"
+  ui.regions.stale: "领地已变化，请重新加载"
+  ui.regions.add: "添加当前选区"
+  ui.regions.cut: "切除当前选区"
+  ui.regions.optimize: "整理未命名区域"
+  ui.regions.undo: "撤销上一步"
+  ui.regions.save: "保存修改"
+  ui.regions.preview: "预览区域"
+  ui.regions.preview.desc: "在世界中查看完整范围。手持圈地工具潜行 + 右键或潜行 + Q 返回，不会修改范围"
+  ui.regions.reset: "返回区域列表"
+  ui.regions.name: "区域名 / 分离后的新领地名"
+  ui.regions.rename: "修改区域名"
+  ui.regions.resize: "调整区域范围"
+  ui.regions.remove: "移除区域"
+  ui.regions.child: "在此范围创建子领地"
+  ui.regions.split: "沿 <axis> 轴在脚下坐标后切分"
+  ui.regions.merge: "无损合并区域 #<id>"
+  ui.regions.source: "要并入的来源领地名"
+  ui.regions.combine: "并入另一块领地"
+  ui.regions.separate: "分离为独立领地"
+  ui.regions.cost: "费用差额（负数为退款）：<price>"
+  ui.regions.combine_warning: "将删除 <source> 的独立身份，全部空间改用 <target> 的成员和规则"
+  ui.regions.separate_warning: "从原领地移出，按比例分配成本，不复制成员"
+  ui.regions.staged: "调整只写入创建草稿，创建领地时统一结算"
+  ui.regions.selection: "请先在领地所在世界用圈地工具选取两个角"
+  ui.regions.invalid: "区域不能重叠、全部移除或产生无效切分"
+  ui.regions.pick_add: "用圈地工具添加区域"
+  ui.regions.pick_cut: "用圈地工具切除区域"
+  ui.regions.redo: "重做上一步"
+  ui.regions.done: "返回创建确认"
+  ui.regions.discard: "放弃区域草稿"
+  ui.regions.busy: "请回到原世界，先完成或放弃当前编辑。潜行 + 右键继续编辑"
+  ui.regions.resume: "继续选点"
+  ui.regions.apply: "将选区应用到草稿"
+  ui.regions.stop: "取消这次选点"
+  ui.regions.part: "#<id> <name>"
+  ui.regions.selected: "<region> · <size>"
+  ui.regions.point: "<x>, <y>, <z>"
+  ui.regions.point_flat: "<x>, <z>"
+  ui.regions.range: "<minimum> → <maximum>"
+  ui.regions.change: "<label>: <summary>"

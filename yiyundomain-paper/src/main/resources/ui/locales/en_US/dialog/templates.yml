@@ -1,0 +1,11 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.templates.title: "My templates"
+  ui.templates.count: "Templates"
+  ui.templates.info: "Add one with \"Save as template\" on the \"Use a preset\" page"
+  ui.templates.empty: "No templates yet"
+  ui.templates.delete: "Delete template"
+  ui.templates.delete_hint: "Click to delete"
+  ui.templates.delete.confirm: "Delete the template <name>? Domains already using it are not affected"

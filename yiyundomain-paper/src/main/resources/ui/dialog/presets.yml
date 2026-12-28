@@ -1,0 +1,16 @@
+schema-version: 1
+
+# /yd ui preview presets dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.presets.subject: "对象"
+  ui.presets.info: "选择后会先显示哪些权限会改变"
+  ui.presets.empty: "还没有模板。点\"存为模板\"把现在的设置存下来"
+  ui.presets.mine: "我的模板"
+  ui.presets.templates: "我的模板"
+  ui.presets.templates.desc: "查看和删除保存过的模板"
+  ui.presets.save: "存为模板"
+  ui.presets.save.desc: "把现在的设置存下来，用在别的领地"
+  ui.presets.title: "预设：<domain>"

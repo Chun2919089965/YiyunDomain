@@ -1,0 +1,13 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.presets.subject: "For"
+  ui.presets.info: "You will see what changes before it is applied"
+  ui.presets.empty: "No templates yet. Use \"Save as template\" to keep the current settings"
+  ui.presets.mine: "My template"
+  ui.presets.templates: "My templates"
+  ui.presets.templates.desc: "See and delete the templates you saved"
+  ui.presets.save: "Save as template"
+  ui.presets.save.desc: "Keep the current settings to use on other domains"
+  ui.presets.title: "Presets: <domain>"

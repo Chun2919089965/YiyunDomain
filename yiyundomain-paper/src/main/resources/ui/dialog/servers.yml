@@ -1,0 +1,19 @@
+schema-version: 1
+
+# /yd ui preview servers dialog  ·  /yd ui reload
+# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.servers.title: "服务器"
+  ui.servers.empty: "没有加入群组服"
+  ui.servers.online: "在线"
+  ui.servers.offline: "<red>离线"
+  ui.servers.self: "<green>本服"
+  ui.servers.up: "<green>在线"
+  ui.servers.degraded: "<yellow>在线，消息通道断开，正在用数据库同步"
+  ui.servers.domains: "领地"
+  ui.servers.players: "玩家"
+  ui.servers.heartbeat: "最后心跳"
+  ui.servers.stopped: "已正常停止"
+  ui.servers.all: "全部领地"

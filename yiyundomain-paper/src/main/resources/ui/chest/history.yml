@@ -1,0 +1,33 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview history chest
+schema-version: 1
+
+frame: admin
+
+layout:
+  - "+###i###+"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "#lllllll#"
+  - "+b#<#>##+"
+
+# /yd ui preview history chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.history.title: "历史记录：<domain>"
+  ui.history.empty: "还没有记录"
+  ui.history.actor: "操作者"
+  ui.history.name: "<name>"
+  ui.history.system: "自动处理"
+  ui.history.time: "时间"
+  ui.history.origin: "方式"
+  ui.history.changed: "改了"
+  ui.history.rewind_hint: "点击退回到这次修改之前"
+  ui.history.rewind: "退回到这次修改之前"
+  ui.history.same: "现在的内容和那时一样，不用退回"
+  ui.history.restored: "恢复<topic>"
+  ui.history.member_removed: "移出成员 <player>"
+  ui.history.member_added: "加回成员 <player>"
+  ui.history.member_changed: "恢复 <player> 的身份和权限"

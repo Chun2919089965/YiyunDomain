@@ -1,0 +1,58 @@
+# 爆炸影响。可将具体权限移到同类目录中的其他文件，或用 include 引用。
+schema-version: 1
+category:
+  id: explosion_damage
+  material: GUNPOWDER
+  order: 210
+  visible: true
+  batch-edit: true
+
+flags:
+
+  # 爆炸破坏方块
+  explosion_damage.block:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: STONE
+
+  # 爆炸伤害动物
+  explosion_damage.animal:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: BEEF
+
+  # 爆炸伤害村民
+  explosion_damage.villager:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: EMERALD
+
+  # 爆炸破坏摆设
+  explosion_damage.decoration:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ARMOR_STAND
+
+  # 爆炸破坏载具
+  explosion_damage.vehicle:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: MINECART
+
+  # 爆炸伤害玩家（仍检查战斗权限）
+  explosion_damage.player:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SHIELD

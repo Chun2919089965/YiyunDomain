@@ -1,0 +1,28 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.preferences.title: "Preferences"
+  ui.preferences.info: "Only for you, on every server of the network"
+  ui.preferences.ui: "Interface"
+  ui.preferences.ui.desc: "Dialogs let you type, chests are quick with the mouse"
+  ui.preferences.ui.auto: "Server default"
+  ui.preferences.ui.chest: "Chest menu"
+  ui.preferences.ui.dialog: "Dialog"
+  ui.preferences.chosen: "<green>Interface: <ui>"
+  ui.preferences.borders: "Show borders nearby"
+  ui.preferences.borders.desc: "Shows a flowing border for a few seconds when you come close to a domain or cross its border"
+  ui.preferences.terrain: "Terrain outline"
+  ui.preferences.terrain.desc: "Follow the ground. When off, 3D borders keep their wireframe and flat borders stay level"
+  ui.preferences.terrain.auto: "Server default"
+  ui.preferences.terrain.on: "Always on"
+  ui.preferences.terrain.off: "Always off"
+  ui.preferences.terrain.holding.on: "Holding tool: <green>On"
+  ui.preferences.terrain.holding.off: "Holding tool: <gray>Off"
+  ui.preferences.terrain.manual.on: "Manual view: <green>On"
+  ui.preferences.terrain.manual.off: "Manual view: <gray>Off"
+  ui.preferences.terrain.editing.on: "Editing: <green>On"
+  ui.preferences.terrain.editing.off: "Editing: <gray>Off"
+  ui.preferences.terrain.locked: "The server controls terrain outlines. Your preference is saved"
+  ui.preferences.greetings: "Greetings"
+  ui.preferences.greetings.desc: "Show the name and message when entering or leaving"

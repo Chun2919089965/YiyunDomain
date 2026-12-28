@@ -1,0 +1,114 @@
+# 逸云领地 · 边界与招牌。修改后执行 /yd admin reload。
+schema-version: 1
+
+# 只决定持续流动的光点样式；开关、距离、预算和特殊效果始终生效。
+# QUALITY：近处每 2.7 格接力，远处 5.4 格，适合频繁变化的地形。
+# BALANCED：密度和速度不变，平地上近处每 5.4 格接力，远处 10.8 格。
+# LOW：16 格外降低密度，适合带宽紧张的服务器。
+# CUSTOM：使用下方 particles 中的速度、间距和距离。
+profile: BALANCED
+
+# 自动提示只对本人显示，玩家也可以单独关闭。
+automatic:
+  enabled: true
+  # 走近别人的领地多少格时显示，0 到 32，0 关闭。
+  distance: 6
+  # 显示秒数，0 到 60。0 表示一直显示，包括自己的领地。
+  duration: 8
+  # 同时检查附近的领地数量，1 到 24。
+  max-domains: 4
+
+# 主动查看。距离、数量、名字设置也用于圈地工具。
+manual:
+  # 显示距离，0 到 256 格。
+  view-distance: 96
+  # 最多显示几块附近领地，0 到 64。
+  max-domains: 24
+  # 主动查看持续秒数，1 到 600。
+  duration: 30
+  show-names: true
+  # 最多显示多少个名字，0 到 64。
+  max-names: 8
+  # 关闭后仅保留实线和标签。
+  show-particles: true
+
+# 同一领地内共面的区域只显示一条分界线，不影响实际保护范围。
+region-divider:
+  enabled: true
+  # 展示方块、发光轮廓与粒子颜色、基础线宽（0.01 到 0.12 格）。
+  material: PURPLE_CONCRETE
+  color: "#C084FC"
+  width: 0.04
+  show-when:
+    holding-tool: true
+    manual: true
+    editing: true
+    # 仅控制持续光点，不会在领地内部触发进出波纹。
+    automatic: false
+  show-others: false
+  # 编辑组合草稿时，在区域内标注编号与名称。
+  show-region-names: true
+
+# 关闭地形描边后，三维领地只画真实棱线，平面领地在开始查看的高度画一圈水平线。
+# 不影响靠近、穿越边界时的自动提示。
+terrain-outline:
+  default-enabled: true
+  # 禁止玩家覆盖时统一使用服务器默认值，已保存的个人偏好不会被清除。
+  allow-player-override: true
+  # 关闭某个场景后，玩家选「始终开启」也不会在该场景描边。
+  show-when:
+    holding-tool: true
+    manual: true
+    editing: true
+
+# 持续光点和一次性动画的总开关。不关闭圈地线框或其降级显示。
+particles:
+  enabled: true
+  # 以下样式仅在 CUSTOM 下使用。速度为格/秒，0.5 到 4。
+  speed: 1.4
+  near:
+    # 近处分界，0 到 256 格。
+    distance: 24
+    # 相邻光点的间隔，0.4 到 4 格。
+    spacing: 0.8
+    # 平地上一次最多走几格，1 到 12。转角和高度变化处会提前结束。
+    travel-distance: 5.4
+  far:
+    # 近处间距的整数倍，1 到 8 倍。
+    spacing: 1.6
+    # 不短于近处，最多 16 格。
+    travel-distance: 10.8
+
+# 一次性动画：穿越波纹、拦截红光、创建或调整成功的环绕光点。
+effects:
+  crossing:
+    enabled: true
+  denied:
+    enabled: true
+  creation:
+    enabled: true
+
+# 预算限制光点发送次数，不限制实体线框和保护判定。过期的光点不会积压补发。
+network:
+  per-player:
+    enabled: true
+    # 每人每秒，1 到 5000。按固定的一秒统计，不是任意连续一秒。
+    particles-per-second: 330
+    # 每次刷新，1 到 1000。太小会让动画稀疏。
+    particles-per-refresh: 96
+  global:
+    # 仅限本服，不跨群组服共享。开启后多人同时触发时可能省略部分光点。
+    enabled: false
+    # 全服每秒，1 到 10000000。
+    particles-per-second: 10000
+
+# 服务端不支持展示实体发包时，改用错峰补发的粒子线框。
+fallback:
+  particles:
+    # 显示距离，1 到 96 格。
+    view-distance: 32
+    # 一轮最多绘制的点数，1 到 2000，仍受网络预算限制。
+    max-points: 300
+
+# 出租、出售招牌的可见距离，0 到 128 格，0 关闭。
+sign-distance: 32

@@ -1,0 +1,13 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.member.rules: "More permissions"
+  ui.member.rules.desc: "Switch single permissions just for this person, they win over the role"
+  ui.member.manager.desc: "Can manage members and permissions, but not delete or sell"
+  ui.member.remove: "Remove"
+  ui.member.remove.desc: "Personal permissions are cleared too"
+  ui.member.remove.confirm: "Remove <player> from <domain>?"
+  ui.member.role: "Role"
+  ui.member.custom: "<count> permissions are set just for them and win over the role"
+  ui.member.removed: "<player> was removed from <domain>"

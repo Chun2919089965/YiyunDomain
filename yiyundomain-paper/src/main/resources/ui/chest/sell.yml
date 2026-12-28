@@ -1,0 +1,49 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview sell chest
+schema-version: 1
+
+frame: trade
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#p.u.k.t#"
+  - "#.......#"
+  - "#aaaaaaa#"
+  - "+b##c#w#+"
+
+symbols:
+  "p": price
+  "t": lifetime
+  "u": buyer
+  "k": keep_members
+  "c": list
+  "w": withdraw
+
+# /yd ui preview sell chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.sell.info: "定好价格后，别人可以在市场里买下，或右键领地里的招牌"
+  ui.sell.range: "价格范围"
+  ui.sell.fee: "手续费"
+  ui.sell.children: "里面的 <count> 个子领地会一起转让"
+  ui.sell.price: "价格"
+  ui.sell.keep: "保留成员"
+  ui.sell.keep_members: "保留现有成员"
+  ui.sell.keep_members.desc: "关闭时新主人从空白开始"
+  ui.sell.buyer: "卖给谁"
+  ui.sell.buyer.desc: "指定一个人后，价格填 0 就是赠送"
+  ui.sell.buyer_now: "现在"
+  ui.sell.anyone: "所有人"
+  ui.sell.list: "挂牌出售"
+  ui.sell.offer: "发给对方"
+  ui.sell.done: "已挂到出售市场"
+  ui.sell.offered: "已发给对方，接受后生效"
+  ui.sell.listed: "挂牌时间"
+  ui.sell.withdraw: "撤下"
+  ui.sell.withdraw.desc: "不再出售"
+  ui.sell.withdrawn: "已撤下"
+  ui.sell.title: "出售或转让：<domain>"
+  ui.sell.lifetime: "挂牌有效期"
+  ui.sell.lifetime.desc: "留空使用默认值，0 永久，例如 6h、7d、2w"

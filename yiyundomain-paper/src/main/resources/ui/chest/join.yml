@@ -1,0 +1,24 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview join chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#...m...#"
+  - "#.......#"
+  - "#.......#"
+  - "+b##s###+"
+
+symbols:
+  "m": message
+  "s": send
+
+# /yd ui preview join chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.join.info: "<owner> 会在收件箱里看到你的申请"
+  ui.join.message: "留言（可以不填）"
+  ui.join.send: "发送申请"
+  ui.join.title: "申请加入：<domain>"

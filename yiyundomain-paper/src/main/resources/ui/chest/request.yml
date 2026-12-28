@@ -1,0 +1,49 @@
+# 各项的含义见 _default.yml。预览：/yd ui preview request chest
+schema-version: 1
+
+layout:
+  - "+###i###+"
+  - "#.......#"
+  - "#...r...#"
+  - "#aaaaaaa#"
+  - "#.......#"
+  - "+b####d#+"
+
+symbols:
+  "r": role
+  "d":
+    - deny
+    - withdraw
+
+# /yd ui preview request chest  ·  /yd ui reload
+# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+
+# 页面文本。变量按条目提供，支持 MiniMessage。
+texts:
+  ui.request.title: "处理申请"
+  ui.request.domain: "领地"
+  ui.request.from: "来自"
+  ui.request.kind: "内容"
+  ui.request.kind.invite: "邀请加入领地"
+  ui.request.kind.join: "申请加入领地"
+  ui.request.kind.permission: "申请权限"
+  ui.request.flag: "权限"
+  ui.request.message: "留言"
+  ui.request.status.pending: "<yellow>等待处理</yellow>"
+  ui.request.status.approved: "<green>已同意</green>"
+  ui.request.status.denied: "<red>已拒绝</red>"
+  ui.request.status.expired: "<gray>已过期</gray>"
+  ui.request.status.withdrawn: "<gray>已撤回</gray>"
+  ui.request.by: "<status>（<player>）"
+  ui.request.accept: "接受邀请"
+  ui.request.approve: "同意"
+  ui.request.approve.desc: "按上面选的身份加入"
+  ui.request.approve_player: "只给这个人"
+  ui.request.approve_player.desc: "加为成员，并只开放这一项"
+  ui.request.approve_everyone: "对所有访客开放"
+  ui.request.approve_everyone.desc: "修改访客权限"
+  ui.request.deny: "拒绝"
+  ui.request.withdraw: "撤回申请"
+  ui.request.approved: "已同意"
+  ui.request.denied: "已拒绝"
+  ui.request.role: "加入后的身份"

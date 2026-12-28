@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 216" width="1120" height="216" role="img" aria-labelledby="title description">
+  <title id="title">多区域、子领地与领地组合</title>
+  <desc id="description">左图为拼接两个区域后给道路留出缺口的 L 形领地，中图为垂直分层的独立子领地，右图为统一管理的住宅、农场和林地。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#102238"/><stop offset="1" stop-color="#164657"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 16 32 0l32 16-32 16Z" fill="none" stroke="#9ed9e8" opacity=".09"/>
+    </pattern>
+    <g id="panel">
+      <rect width="360" height="216" rx="16" fill="url(#sky)"/>
+      <rect width="360" height="216" rx="16" fill="url(#grid)"/>
+      <rect x="16" y="16" width="48" height="32" rx="8" fill="#0c1a2d" stroke="#3b6176"/>
+    </g>
+    <g id="handle"><rect x="-4" y="-4" width="8" height="8" fill="#fff0ad"/></g>
+    <g id="level">
+      <path d="M-92 0 0 40 92 0v10L0 50l-92-40Z" fill="currentColor"/>
+      <path d="M-92 0 0 40 92 0v10L0 50l-92-40Z" fill="#081b35" opacity=".42"/>
+      <path d="M0 40 92 0v10L0 50Z" fill="#081b35" opacity=".28"/>
+      <path d="M-92 0 0-40 92 0 0 40Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-78 0 0-34 78 0 0 34Z" fill="#173d51" opacity=".5"/>
+      <path d="M-46-20 1 0m15 7 30 13M-31 20-1 7m15-6 38-17" fill="none" stroke="currentColor" stroke-width="5"/>
+      <path d="M-81 0 0-35 81 0M-43-19 3 1m12 5 29 13" stroke="#fff" opacity=".6" fill="none" stroke-width="2"/>
+      <path d="M-76 12l13 5m12 5 13 6m12 5 13 6M13 39l13-6m12-5 13-6m12-5 13-5" stroke="currentColor" stroke-width="3"/>
+    </g>
+    <g id="plot">
+      <path d="M-63 0 0 31.5 63 0v13L0 44.5l-63-31.5Z" fill="#986453"/>
+      <path d="M0 31.5 63 0v13L0 44.5Z" fill="#624853"/>
+      <path d="M-63 0 0 31.5 63 0v5L0 36.5l-63-31.5Z" fill="#358573"/>
+      <path d="M-63 0 0-31.5 63 0 0 31.5Z" fill="#97d979" stroke="#c1ef97" stroke-width="1.5"/>
+    </g>
+    <g id="tree">
+      <path d="M-4 0v-17h8V0L0 2Z" fill="#814d3f"/>
+      <path d="M-19-22 0-12l19-10v12L0 0l-19-10Z" fill="#176457"/>
+      <path d="M-19-22 0-32l19 10L0-12Z" fill="#45c183"/>
+      <path d="M-12-34 0-28l12-6v13L0-15l-12-6Z" fill="#258c69"/>
+      <path d="M-12-34 0-40l12 6L0-28Z" fill="#a3e88f"/>
+    </g>
+  </defs>
+  <use xlink:href="#panel"/><use xlink:href="#panel" x="380"/><use xlink:href="#panel" x="760"/>
+  <g font-family="Consolas,monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#a2f2dd">
+    <text x="40" y="39">01</text><text x="420" y="39">02</text><text x="800" y="39">03</text>
+  </g>
+  <g transform="translate(180 126)">
+    <path d="M-128 0 0 64 128 0v9L0 73l-128-64Z" fill="#347181"/>
+    <path d="M-128 0 0-64 128 0 0 64Z" fill="#397f83" stroke="#70b5b3" stroke-width="2"/>
+    <path d="M-96-16 32 48M-64-32 64 32M-32-48 96 16M-96 16 32-48M-64 32 64-32M-32 48 96-16" fill="none" stroke="#88c7c0" opacity=".55"/>
+    <path d="M21-11 69-35 118-10 71 14Z" fill="#efbc77"/>
+    <path d="M46 1 94-23" stroke="#ffefb3" stroke-width="3" stroke-dasharray="8 5"/>
+    <path d="M-6-36 48-63v35L-6-1Z" fill="#1f867e"/>
+    <path d="M-104-35 0 17v35L-104 0Z" fill="#319e93"/>
+    <path d="M0 17 50-8v35L0 52Z" fill="#1f746f"/>
+    <path d="M0-87 48-63-6-36 50-8 0 17-104-35Z" fill="#5ce2bc"/>
+    <path d="M-54-60-6-36 50-8 0 17-104-35Z" fill="#89edc7"/>
+    <path d="M-54-60-6-36" stroke="#775caa" stroke-width="3" stroke-dasharray="6 3"/>
+    <path d="M0-87 48-63-6-36 50-8 0 17-104-35Z M-104-35V0L0 52l50-25V-8M0 17v35M48-63v35l-19 9.5" fill="none" stroke="#ffda7f" stroke-width="2.5" stroke-linejoin="round"/>
+    <use xlink:href="#handle" y="-87"/><use xlink:href="#handle" x="48" y="-63"/><use xlink:href="#handle" x="-6" y="-36"/>
+    <use xlink:href="#handle" x="50" y="-8"/><use xlink:href="#handle" y="17"/><use xlink:href="#handle" x="-104" y="-35"/>
+  </g>
+  <g transform="translate(560 0)">
+    <path d="M-92 55v99M92 55v99" stroke="#acd8da" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+    <use xlink:href="#level" y="153" color="#b3a1ff"/>
+    <use xlink:href="#level" y="104" color="#ffcc76"/>
+    <use xlink:href="#level" y="55" color="#6de6c7"/>
+  </g>
+  <g transform="translate(940 0)">
+    <path d="M0 88v32l-88 36m88-36 88 36" fill="none" stroke="#ffdb83" stroke-width="3.5" stroke-dasharray="6 5"/>
+    <path d="M-10 120 0 114l10 6-10 6Z" fill="#ffd57c" stroke="#fff1b5" stroke-width="2"/>
+    <use xlink:href="#plot" y="63"/>
+    <path d="M-30 65 0 80V55L-30 40Z" fill="#ffdb98"/>
+    <path d="M0 80 30 65V40L0 55Z" fill="#b77650"/>
+    <path d="M-35 40-5 25 35 40 5 55Z" fill="#ef8659"/>
+    <path d="M-35 40-17 20 13 5-5 25Z" fill="#ffcc83"/>
+    <path d="M-17 20 13 5l22 35L5 55Z" fill="#d4644d"/>
+    <path d="M-35 40-17 20 5 55Z" fill="#ffb36f"/>
+    <path d="M-22 69V53l10 5v16ZM7 60l7-3.5v8L7 68Zm12-6 7-3.5v8L19 62Z" fill="#644548"/>
+    <g transform="translate(-88 153)">
+      <use xlink:href="#plot"/>
+      <g transform="matrix(1 .5 -1 .5 0 -23)">
+        <path d="M0 0h46v46H0Z" fill="#984e3c"/>
+        <path d="M5 0v46m12 0V0m12 0v46m12 0V0" stroke="#ffbd4a" stroke-width="8"/>
+        <path d="M5 0v46m12 0V0m12 0v46m12 0V0" stroke="#fff397" stroke-width="4" stroke-dasharray="5 3"/>
+      </g>
+    </g>
+    <g transform="translate(88 153)">
+      <use xlink:href="#plot"/>
+      <use xlink:href="#tree" transform="translate(-25 0) scale(.82)"/>
+      <use xlink:href="#tree" transform="translate(9 -2) scale(1.27)"/>
+      <use xlink:href="#tree" transform="translate(30 7) scale(.6)"/>
+      <use xlink:href="#tree" transform="translate(-6 17) scale(.74)"/>
+    </g>
+  </g>
+</svg>

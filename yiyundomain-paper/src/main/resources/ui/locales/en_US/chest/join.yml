@@ -1,0 +1,8 @@
+schema-version: 1
+
+# English page text.
+texts:
+  ui.join.info: "<owner> will see your request in their inbox"
+  ui.join.message: "Message (optional)"
+  ui.join.send: "Send request"
+  ui.join.title: "Ask to join: <domain>"

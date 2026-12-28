@@ -1,0 +1,123 @@
+# 对话框界面的配色、音效和按钮图标。箱子的在 ui/chest/theme.yml，两边互不影响。
+# 改完后执行 /yd ui reload。
+schema-version: 1
+
+# 颜色可以写 #RRGGBB 或 gold 这样的名称
+colors:
+  title: "#FFD68A"
+  label: "#FFFFFF"
+  text: "#D5DAE3"
+  muted: "#9AA3B2"
+  # 操作提示，例如"点击查看"
+  accent: "#7DD3FC"
+  # 页面的主要操作和有风险的操作
+  primary: "#8CE99A"
+  danger: "#FF8A80"
+  good: "#8CE99A"
+  bad: "#FF8A80"
+  blocked: "#A5ABB6"
+
+# 写成 "" 表示不播放。按钮的点击音由客户端自己播放，这里不用写
+sounds:
+  open: "minecraft:block.copper_trapdoor.open"
+  success: "minecraft:entity.experience_orb.pickup"
+  fail: "minecraft:block.note_block.didgeridoo"
+volume: 0.35
+
+# 所有页面的图标，换成别的物品就行。装了 CraftEngine 时可以写它的物品：craftengine:myserver:teleport
+# 按钮上只能放平面的贴图，立体模型的物品不显示图标。只想改某一个按钮时用下面的 buttons
+icons:
+  # 主菜单
+  home: GRASS_BLOCK
+  map: FILLED_MAP
+  create: GOLDEN_SHOVEL
+  sale: GOLD_INGOT
+  rent: EMERALD
+  inbox: WRITABLE_BOOK
+  preferences: COMPARATOR
+  admin: COMMAND_BLOCK
+  # 领地
+  teleport: ENDER_PEARL
+  members: TOTEM_OF_UNDYING
+  rules: IRON_DOOR
+  environment: TNT
+  resize: PISTON
+  border: GLOWSTONE_DUST
+  more: NETHER_STAR
+  appearance: PAINTING
+  spawn: LODESTONE
+  subdomain: OAK_FENCE
+  inherit: CHAIN_COMMAND_BLOCK
+  upkeep: CLOCK
+  frozen: BLUE_ICE
+  archived: BARREL
+  server: BEACON
+  # 成员、身份、预设
+  roles: NAME_TAG
+  manager: GOLDEN_HELMET
+  preset: BOOKSHELF
+  template: BOOK
+  transfer: ENDER_EYE
+  # 圈地和调整范围
+  wand: BLAZE_ROD
+  here: COMPASS
+  face: OBSERVER
+  height: LADDER
+  terrain: DIRT_PATH
+  maximize: SLIME_BALL
+  undo: BONE_MEAL
+  # 通用的操作
+  add: LIME_DYE
+  remove: RED_DYE
+  confirm: EMERALD_BLOCK
+  delete: LAVA_BUCKET
+  leave: OAK_DOOR
+  save: WRITABLE_BOOK
+  reset: BUCKET
+  redo: SUGAR
+  send: PAPER
+  edit: FEATHER
+  search: SPYGLASS
+  filter: HOPPER
+  sort: REPEATER
+  time: RECOVERY_COMPASS
+  limit: IRON_BARS
+  help: KNOWLEDGE_BOOK
+  greeting: BELL
+  # 返回、关闭、翻页
+  back: SPECTRAL_ARROW
+  close: BARRIER
+  previous: ARROW
+  next: ARROW
+
+# 在所有页面都生效的按钮外观，写法和页面布局里的 buttons 相同。返回和翻页是 back、previous、next
+# buttons:
+#   back:
+#     icon: "minecraft:items/item/arrow"
+components: {}
+buttons:
+
+# 写在名称前面的标记，不只靠颜色区分状态
+marks:
+  allow: "✔"
+  deny: "✘"
+  inherit: "○"
+  # on 和 off 要加引号，否则 YAML 会当成 true 和 false
+  "on": "✔"
+  "off": "✘"
+  allowed: "✔"
+  denied: "✘"
+  partial: "◐"
+  selected: "▶"
+  unread: "●"
+  pending: "●"
+  active: "●"
+  warning: "!"
+  north: "↑"
+  south: "↓"
+  west: "←"
+  east: "→"
+  northeast: "↗"
+  southeast: "↘"
+  southwest: "↙"
+  northwest: "↖"
