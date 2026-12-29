@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.velocity;
 
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.network.EnvelopeCodec;
 import cn.chlchun.yiyundomain.network.RedisTransport;
 import java.io.IOException;
@@ -30,7 +31,7 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 /// @param redis 使用 Redis 时的连接；中转时为空
 /// @param tls   中转连接是否加密
 record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransport.@Nullable Options redis, boolean tls, Locale language,
-                   Duration offlineAfter, java.util.Set<String> guardedServers) {
+                   Duration offlineAfter, java.util.Set<String> guardedServers, StartupBanner.Mode startup, boolean ascii, boolean colors) {
 
     /// 读取配置；第一次启动时生成，并写入随机密钥。
     static ProxyConfig load(Path directory) throws IOException {
@@ -101,6 +102,8 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
             if (!name.matches("[a-zA-Z0-9_.-]{1,64}")) { throw new IOException("guarded-servers 中的服务器名无效"); }
             servers.add(name.toLowerCase(Locale.ROOT));
         }
+        var logging = root.node("logging");
+        if (!logging.virtual() && !logging.isMap()) { throw new IOException("config.yml: logging 应为配置节"); }
         return new ProxyConfig(secret,
                 relayed ? new InetSocketAddress(proxy.node("host").getString("127.0.0.1"), port(proxy, 25580)) : null,
                 relayed ? null : new RedisTransport.Options(redis.node("host").getString("localhost"), port(redis, 6379),
@@ -108,7 +111,9 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
                         redis.node("channel").getString("yiyundomain")),
                 proxy.node("tls").getBoolean(),
                 root.node("language").getString("zh_CN").startsWith("zh") ? Locale.SIMPLIFIED_CHINESE : Locale.US,
-                Duration.ofSeconds(Math.clamp(root.node("offline-seconds").getInt(45), 5, 3600)), java.util.Set.copyOf(servers));
+                Duration.ofSeconds(Math.clamp(root.node("offline-seconds").getInt(45), 5, 3600)), java.util.Set.copyOf(servers),
+                logging.node("startup").get(StartupBanner.Mode.class, StartupBanner.Mode.STANDARD),
+                logging.node("ascii").get(Boolean.class, true), logging.node("colors").get(Boolean.class, true));
     }
 
     private static int port(ConfigurationNode section, int fallback) throws IOException {

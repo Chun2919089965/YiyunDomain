@@ -6,7 +6,7 @@
 
 ## 取得 API
 
-[GitHub Releases](https://github.com/Chun2919089965/YiyunDomain/releases) 仅提供服主安装的通用插件 JAR。附属开发请检出与目标服务器一致的版本标签（如 `v1.0.0-beta.4`），或解压该版本的 `Source code (zip)`，在源码根目录执行（Windows 使用 `.\gradlew.bat`）：
+[GitHub Releases](https://github.com/Chun2919089965/YiyunDomain/releases) 仅提供服主安装的通用插件 JAR。附属开发请检出与目标服务器一致的版本标签（如 `v1.0.0-beta.5`），或解压该版本的 `Source code (zip)`，在源码根目录执行（Windows 使用 `.\gradlew.bat`）：
 
 ```sh
 ./gradlew :yiyundomain-api:build :yiyundomain-api:publishApiPublicationToLocalBuildRepository
@@ -22,7 +22,7 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    compileOnly("cn.chlchun.yiyundomain:yiyundomain-api:1.0.0-beta.4")
+    compileOnly("cn.chlchun.yiyundomain:yiyundomain-api:1.0.0-beta.5")
 }
 ```
 
@@ -34,11 +34,11 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    compileOnly 'cn.chlchun.yiyundomain:yiyundomain-api:1.0.0-beta.4'
+    compileOnly 'cn.chlchun.yiyundomain:yiyundomain-api:1.0.0-beta.5'
 }
 ```
 
-也可以只复制 API 主 JAR 到接入方的 `libs/`，将上面的依赖替换为 `compileOnly(files("libs/yiyundomain-api-1.0.0-beta.4.jar"))`。不要复制 `-sources` 或 `-javadoc` 文件作为编译依赖。
+也可以只复制 API 主 JAR 到接入方的 `libs/`，将上面的依赖替换为 `compileOnly(files("libs/yiyundomain-api-1.0.0-beta.5.jar"))`。不要复制 `-sources` 或 `-javadoc` 文件作为编译依赖。
 
 ### Maven
 
@@ -55,7 +55,7 @@ dependencies {
   <dependency>
     <groupId>cn.chlchun.yiyundomain</groupId>
     <artifactId>yiyundomain-api</artifactId>
-    <version>1.0.0-beta.4</version>
+    <version>1.0.0-beta.5</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>

@@ -9,6 +9,7 @@ import cn.chlchun.yiyundomain.core.economy.Treasury;
 import cn.chlchun.yiyundomain.core.model.Money;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import org.bukkit.Bukkit;
@@ -45,7 +46,7 @@ public final class VaultTreasury implements Treasury {
     }
 
     /// 重新查找经济插件。服务注册变化时调用。
-    public void refresh() {
+    public void refresh(boolean announce) {
         Bridge found = null;
         // 优先用新接口：金额是 BigDecimal，不会有浮点误差。
         if (exists("net.milkbowl.vault2.economy.Economy")) {
@@ -56,8 +57,19 @@ public final class VaultTreasury implements Treasury {
         }
         Bridge previous = bridge;
         bridge = found;
-        if (found != null && (previous == null || !previous.name().equals(found.name()))) {
-            logger.info("已对接经济插件 {}。群组服中请确认它在各服之间共享余额", found.name());
+        if (announce && !Objects.equals(found, previous)) {
+            String name = provider();
+            if (!name.isBlank()) { logger.info("已对接经济插件 {}", name); }
+        }
+    }
+
+    public String provider() {
+        Bridge current = bridge;
+        try {
+            return current != null && current.enabled() ? Objects.toString(current.name(), "") : "";
+        } catch (RuntimeException | LinkageError failure) {
+            logger.warn("无法读取经济插件名称：{}", failure.toString());
+            return "";
         }
     }
 

@@ -29,6 +29,7 @@ abstract class Link implements AutoCloseable {
     private volatile boolean closed;
     private volatile @Nullable Socket socket;
     private volatile boolean ready;
+    private boolean reconnecting;
 
     Link(String label) {
         this.label = label;
@@ -69,7 +70,6 @@ abstract class Link implements AutoCloseable {
 
     private void run() {
         long backoff = 500;
-        boolean complained = false;
         while (!closed) {
             try (Socket opened = open()) {
                 socket = opened;
@@ -78,14 +78,13 @@ abstract class Link implements AutoCloseable {
                 }
                 serve(opened);
             } catch (IOException | RuntimeException e) {
-                if (!closed && (ready || !complained)) {
+                if (!closed && !reconnecting) {
                     logger.log(System.Logger.Level.WARNING, "{0} 连接{1}：{2}，会自动重连", label, ready ? "断开" : "失败", reason(e));
-                    complained = true;
+                    reconnecting = true;
                 }
             }
             if (ready) {
                 backoff = 500;
-                complained = false;
             }
             boolean wasReady = ready;
             ready = false;
@@ -110,7 +109,12 @@ abstract class Link implements AutoCloseable {
 
     void ready() {
         ready = true;
-        logger.log(System.Logger.Level.INFO, "{0} 已连接", label);
+        if (reconnecting) {
+            logger.log(System.Logger.Level.INFO, "{0} 连接已恢复", label);
+            reconnecting = false;
+        } else {
+            logger.log(System.Logger.Level.DEBUG, "{0} 已连接", label);
+        }
         onReady();
     }
 

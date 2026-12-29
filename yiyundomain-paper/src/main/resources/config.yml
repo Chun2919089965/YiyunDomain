@@ -83,8 +83,8 @@ bstats:
 
 # 版本检查：只查询本项目的 GitHub Releases，不下载或替换插件，也不会自动重启。
 updates:
-  # 默认不自动检查版本。关闭时仍可用 /yd admin update check 手动检查。
-  enabled: false
+  # 默认自动检查版本。设为 false 可关闭，仍可用 /yd admin update check 手动检查。
+  enabled: true
   # AUTO 跟随当前插件版本。例如 Beta 版接收 Beta、RC 和正式版，正式版只接收正式版。
   # 也可指定最低发布阶段：ALPHA → BETA → RC → STABLE（正式版），包含所选阶段及右侧各阶段。
   channel: AUTO

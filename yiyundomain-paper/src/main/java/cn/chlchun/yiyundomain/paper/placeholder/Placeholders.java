@@ -18,12 +18,13 @@ import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
 import cn.chlchun.yiyundomain.paper.config.Settings;
 import cn.chlchun.yiyundomain.paper.text.Texts;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -60,20 +61,19 @@ public final class Placeholders {
     /// 向已经安装的占位符插件注册。
     ///
     /// @return 关闭时执行的注销
-    public List<Runnable> register() {
-        List<Runnable> registered = new ArrayList<>();
-        hook("PlaceholderAPI", () -> registered.add(PapiExpansion.install(this, platform)));
-        hook("MiniPlaceholders", () -> registered.add(MiniExpansion.install(this, platform)));
+    public Map<String, Runnable> register() {
+        Map<String, Runnable> registered = new LinkedHashMap<>();
+        hook(registered, "PlaceholderAPI", () -> PapiExpansion.install(this, platform));
+        hook(registered, "MiniPlaceholders", () -> MiniExpansion.install(this, platform));
         return registered;
     }
 
-    private void hook(String plugin, Runnable install) {
+    private void hook(Map<String, Runnable> registered, String plugin, Supplier<Runnable> install) {
         if (platform.plugin().getServer().getPluginManager().isPluginEnabled(plugin)) {
             try {
-                install.run();
-                platform.plugin().getSLF4JLogger().info("已注册 {} 占位符", plugin);
-            } catch (LinkageError e) {
-                platform.plugin().getSLF4JLogger().warn("{} 的版本不兼容，占位符不可用：{}", plugin, e.toString());
+                registered.put(plugin, install.get());
+            } catch (LinkageError | RuntimeException e) {
+                platform.plugin().getSLF4JLogger().warn("{} 占位符注册失败：{}", plugin, e.toString());
             }
         }
     }

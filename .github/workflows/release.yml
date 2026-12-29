@@ -49,8 +49,8 @@ jobs:
           digest=$(sha256sum "$jar" | cut -d ' ' -f 1)
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
           summary=$(awk -v heading="## $VERSION" '
-            /^## / { selected = ($0 == heading); next }
-            selected && /^### / { exit }
+            /^## / { if (selected) exit; selected = ($0 == heading); next }
+            selected && $0 == "### 兼容与回退" { exit }
             selected && NF { started = 1 }
             selected && started { print }
           ' CHANGELOG.md)
@@ -59,10 +59,12 @@ jobs:
           docs="$repo/blob/$GITHUB_SHA"
           {
             printf '%s\n\n' "$summary"
-            printf '**[下载通用插件 JAR](%s/releases/download/%s/%s)** · [全部版本](%s/releases)\n\n' "$repo" "$GITHUB_REF_NAME" "$jar" "$repo"
-            printf '将 `%s` 放入 `plugins/`。群组服的代理和后端使用同一份 JAR。\n\n' "$jar"
-            printf '[快速开始](%s/docs/GETTING-STARTED.md) · [升级与恢复](%s/docs/UPGRADE.md) · [完整日志](%s/CHANGELOG.md) · [开发者 API](%s/docs/api/getting-started.md)\n\n' "$docs" "$docs" "$docs" "$docs"
-            printf 'SHA-256：`%s` · [构建记录](%s/actions/runs/%s)\n' "$digest" "$repo" "$GITHUB_RUN_ID"
+            printf '### 📦 下载与安装\n\n'
+            printf '**[下载 %s](%s/releases/download/%s/%s)** · [全部版本](%s/releases)\n\n' "$jar" "$repo" "$GITHUB_REF_NAME" "$jar" "$repo"
+            printf '将通用 JAR 放入 `plugins/`。群组服的代理和所有后端使用同一份文件。\n\n'
+            printf '**SHA-256** · [查看构建记录](%s/actions/runs/%s)\n\n```text\n%s\n```\n\n' "$repo" "$GITHUB_RUN_ID" "$digest"
+            printf '%s\n\n' '---'
+            printf '[快速开始](%s/docs/GETTING-STARTED.md) · [升级与恢复](%s/docs/UPGRADE.md) · [完整日志](%s/CHANGELOG.md) · [开发者 API](%s/docs/api/getting-started.md)\n' "$docs" "$docs" "$docs" "$docs"
           } > release-notes.md
       - uses: actions/upload-artifact@v4
         with:

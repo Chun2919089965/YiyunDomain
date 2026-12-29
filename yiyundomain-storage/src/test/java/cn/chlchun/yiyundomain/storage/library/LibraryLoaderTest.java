@@ -16,6 +16,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -35,6 +36,7 @@ class LibraryLoaderTest {
     private Path directory;
     private HttpServer server;
     private final AtomicInteger requests = new AtomicInteger();
+    private final List<String> messages = new ArrayList<>();
 
     @BeforeEach
     void start() throws IOException {
@@ -62,7 +64,7 @@ class LibraryLoaderTest {
         String base = "http://localhost:" + server.getAddress().getPort() + "/";
         return new LibraryLoader(LibraryLoader.parse("common org.x:lib:1.0 " + LibraryLoader.sha256(JAR)
                 + "\nmysql org.x:other:1.0 00\n"), directory,
-                List.of(repositories).stream().map(r -> base + r).toList(), _ -> { });
+                List.of(repositories).stream().map(r -> base + r).toList(), messages::add);
     }
 
     @Test
@@ -73,6 +75,7 @@ class LibraryLoaderTest {
         assertEquals("jar", Files.readString(files.getFirst()));
         loader.load(Set.of("common"));
         assertEquals(1, requests.get());
+        assertEquals(List.of("正在下载并校验 1 个运行依赖…"), messages);
     }
 
     @Test
@@ -86,6 +89,7 @@ class LibraryLoaderTest {
         Files.createDirectories(directory.resolve(PLACE).getParent());
         Files.write(directory.resolve(PLACE), JAR);
         assertEquals(1, loader("missing").load(Set.of("common")).size());
+        assertTrue(messages.isEmpty());
         Files.writeString(directory.resolve(PLACE), "broken");
         loader("good").load(Set.of("common"));
         assertEquals("jar", Files.readString(directory.resolve(PLACE)));

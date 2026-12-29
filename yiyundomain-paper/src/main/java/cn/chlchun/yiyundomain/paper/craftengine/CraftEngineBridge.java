@@ -51,7 +51,8 @@ public interface CraftEngineBridge {
     }
 
     /// @param guard 用来保护家具和自定义方块；服主关掉这个保护模块时为空
-    default void start(@Nullable Guard guard) {
+    default boolean start(@Nullable Guard guard) {
+        return false;
     }
 
     /// 玩家看到的自定义物品。

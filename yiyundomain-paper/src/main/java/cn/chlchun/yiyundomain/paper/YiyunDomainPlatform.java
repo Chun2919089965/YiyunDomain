@@ -14,6 +14,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.core.flag.FlagRegistry;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.core.mail.Mailbox;
@@ -226,7 +227,7 @@ public final class YiyunDomainPlatform implements Listener {
             throws ConfigException, IOException, StoreException {
         ClassLoader resources = plugin.getClass().getClassLoader();
         ConfigFiles files = new ConfigFiles(plugin.getDataPath(), resources);
-        addNewOptions(plugin, files);
+        List<String> changes = addNewOptions(plugin, files);
         if (CraftEngineBridge.isInstalled()) {
             flags.register(CraftEngineBridge.FURNITURE_FLAG);
         }
@@ -236,6 +237,9 @@ public final class YiyunDomainPlatform implements Listener {
                 .forEach(flags::register);
         List<ConfigException> broken = new ArrayList<>();
         Settings settings = loadAtStartup(files, flags, broken);
+        if (!changes.isEmpty() && settings.advanced().logging().startup() == StartupBanner.Mode.DETAILED) {
+            plugin.getSLF4JLogger().info("配置变更：\n  {}", String.join("\n  ", changes));
+        }
         Messages messages = new Messages(resources, plugin.getDataPath());
         messages.apply(Messages.prepare(settings.language(), files, broken));
         List<ConfigException> problems = new ArrayList<>();
@@ -258,7 +262,7 @@ public final class YiyunDomainPlatform implements Listener {
             saveCopy(plugin, files);
             if (!broken.isEmpty()) {
                 plugin.getSLF4JLogger().error("""
-                        配置文件有错误，领地仍然受到保护。maps.yml 出错时停用地图发布，其他出错的文件使用上次可用的内容。改好之后执行 /yd admin reload。
+                        配置文件有错误。maps.yml 出错时停用地图发布，其他出错的文件使用上次可用的内容。改好之后执行 /yd admin reload。
                           {}""", lines(broken));
                 platform.broken = List.copyOf(broken);
             }
@@ -270,15 +274,16 @@ public final class YiyunDomainPlatform implements Listener {
     }
 
     /// 升级之后把新选项加进服主的文件。加不进去也不影响使用，没有写的选项用默认值。
-    private static void addNewOptions(JavaPlugin plugin, ConfigFiles files) {
+    private static List<String> addNewOptions(JavaPlugin plugin, ConfigFiles files) {
         try {
             List<String> changes = files.addNewOptions();
             if (!changes.isEmpty()) {
-                plugin.getSLF4JLogger().info("已迁移配置或补齐缺少的选项，原文件在 backups/ 里：\n  {}",
-                        String.join("\n  ", changes));
+                plugin.getSLF4JLogger().info("已自动更新 {} 项配置，原文件备份见 backups/", changes.size());
             }
+            return changes;
         } catch (ConfigException | IOException e) {
             plugin.getSLF4JLogger().warn("没能把新选项加进配置文件，先用默认值：{}", e.getMessage());
+            return List.of();
         }
     }
 
@@ -324,7 +329,7 @@ public final class YiyunDomainPlatform implements Listener {
         }
     }
 
-    void start() throws StoreException {
+    void start(long started) throws StoreException {
         try {
             if (!journal.pending().isEmpty()) {
                 writer.pauseForReview();
@@ -345,11 +350,11 @@ public final class YiyunDomainPlatform implements Listener {
                 }
             }
         });
-        craftEngine.start(settings.advanced().protection().isEnabled("craft-engine") ? guard : null);
+        boolean craftEngineReady = craftEngine.start(settings.advanced().protection().isEnabled("craft-engine") ? guard : null);
         listen(editor.input());
         listen(signs);
         listen(ui);
-        treasury.refresh();
+        treasury.refresh(false);
         applyPolicies();
         Announcer announcer = new Announcer(this);
         writer.addListener((DomainWriter.CommitListener) announcer);
@@ -362,14 +367,20 @@ public final class YiyunDomainPlatform implements Listener {
         mapPlugins.configure(settings.maps());
         maps.start();
         extensions.start();
-        placeholders.addAll(new Placeholders(this).register());
+        var registered = new Placeholders(this).register();
+        placeholders.addAll(registered.values());
         Bukkit.getOnlinePlayers().forEach(sessions::open);
         scheduleUpdates();
         schedulers.asyncRepeat(Duration.ofMinutes(1), this::sweep);
         schedulers.asyncRepeat(Duration.ofHours(1), this::purgeHistory);
         metrics.configure(settings.main().bstats().enabled());
-        plugin.getSLF4JLogger().info("已加载 {} 块领地（{}，{}）", snapshot().size(), settings.storage().database().type(),
-                settings.advanced().protection().observeOnly() ? "仅观察模式，不拦截任何行为" : "保护已启用");
+        List<String> hooks = new ArrayList<>();
+        String provider = treasury.provider();
+        if (!provider.isBlank()) { hooks.add("Vault (" + provider + ")"); }
+        hooks.addAll(registered.keySet());
+        if (craftEngineReady) { hooks.add("CraftEngine"); }
+        hooks.addAll(mapPlugins.installed());
+        StartupLog.report(this, hooks, !broken.isEmpty(), Duration.ofNanos(System.nanoTime() - started).toMillis());
     }
 
     private void checkSettlement(Instant cutoff) throws StoreException {
@@ -461,12 +472,12 @@ public final class YiyunDomainPlatform implements Listener {
     /// 经济插件可能比本插件晚注册服务。
     @EventHandler
     void onServiceRegister(ServiceRegisterEvent event) {
-        treasury.refresh();
+        treasury.refresh(true);
     }
 
     @EventHandler
     void onServiceUnregister(ServiceUnregisterEvent event) {
-        treasury.refresh();
+        treasury.refresh(true);
     }
 
     /// 上线后稍等片刻再提醒，避免被进服消息淹没；同时处理不活跃状态。

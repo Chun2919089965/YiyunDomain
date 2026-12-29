@@ -26,7 +26,7 @@ final class PapiExpansion extends PlaceholderExpansion {
 
     static Runnable install(Placeholders values, YiyunDomainPlatform platform) {
         PapiExpansion expansion = new PapiExpansion(values, platform.plugin().getPluginMeta().getVersion());
-        expansion.register();
+        if (!expansion.register()) { throw new IllegalStateException("PlaceholderAPI 未接受 yiyundomain 扩展"); }
         return expansion::unregister;
     }
 

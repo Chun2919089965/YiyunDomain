@@ -8,6 +8,8 @@
 
 代理 `config.yml` 使用 `schema-version: 1`，已有 V1 配置不重写。为未标记文件补写版本号前，在同目录保存 `config-unversioned-*.bak`，其中含敏感凭据。可配置 `guarded-servers: [survival, plots]`，仅在代理收到对应后端的在线心跳后允许接入，默认空列表。只列出通过代理中转或 Redis 与此代理通信的后端，保留可用的大厅或维护入口。守卫不校验所有业务状态，不能替代后端保护或防火墙。
 
+可在代理 `config.yml` 中添加 [启动日志设置](CONFIGURATION.md#启动日志)。旧配置缺少 `logging` 时默认显示标准面板，不需要重新生成密钥。
+
 ## 使用 Velocity
 
 1. 在 Velocity 和每台后端安装**同一份通用 JAR**。代理首次启动生成 `plugins/yiyundomain/config.yml`，包含随机密钥。已有单服先阅读[迁入现有领地](#迁入现有领地)。

@@ -34,11 +34,12 @@ public final class YiyunDomainPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        long started = System.nanoTime();
         getServer().getPluginManager().registerEvents(this, this);
         YiyunDomainPlatform created = null;
         try {
             created = YiyunDomainPlatform.create(this, flags);
-            created.start();
+            created.start(started);
             platform = created;
         } catch (ConfigException | IOException | StoreException | RuntimeException e) {
             getSLF4JLogger().error("领地初始化失败，已拒绝新登录。修复错误后完整重启服务器。{}", e.getMessage(), e);

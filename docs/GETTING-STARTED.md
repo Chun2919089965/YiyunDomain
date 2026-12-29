@@ -10,7 +10,7 @@
 > 已有领地数据时不要按空服初始化。先看[升级、备份与回退](STORAGE.md#启用与备份)。多台后端请先规划[共享数据库和服务器标识](NETWORK.md)。
 
 1. 准备 Java 25 和 Paper 或 Folia 26.1.2+。选择与目标服务端匹配的可选插件。原版服务端、Spigot 和仅安装代理的环境不能提供后端领地保护。
-2. 从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用插件 `YiyunDomain-1.0.0-beta.4.jar`，核对正文中的 SHA-256，停服后放入 `plugins/`。无需下载 `Source code` 或安装 API。自己编译时取[根项目构建产物](../README.md#构建)。升级已有服务器时先看[升级窗口](UPGRADE.md#升级窗口)。
+2. 从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用插件（本版文件名为 `YiyunDomain-1.0.0-beta.5.jar`），核对同一版本正文中的 SHA-256，停服后放入 `plugins/`。无需下载 `Source code` 或安装 API。自己编译时取[根项目构建产物](../README.md#构建)。升级已有服务器时先看[升级窗口](UPGRADE.md#升级窗口)。
 3. 启动，等待依赖加载和数据库初始化完成。首次启动需能下载缺少的运行库。查看 `plugins/YiyunDomain/` 中的配置与启动日志；默认 SQLite，无需单独架设数据库。
 4. 用管理员账号执行 `/yd admin database status` 和 `/yd admin database check`。用普通玩家执行 `/yd`，确认菜单可用，再进行一次圈地和访客权限验证。不要在旁路模式下验证访客保护。
 

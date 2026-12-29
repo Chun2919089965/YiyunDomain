@@ -1,6 +1,13 @@
 # 不常改的设置。改完执行 /yd admin reload 生效；标着【重启】的，要重启服务器才生效。
 schema-version: 1
 
+# 启动日志【重启】。STANDARD 方块标识和摘要，MINIMAL 单行，DETAILED 追加诊断信息。
+# 字体不支持方块时关闭 ascii；颜色由控制台渲染。所有模式都保留警告和错误。
+logging:
+  startup: STANDARD
+  ascii: true
+  colors: true
+
 # 即使档案填了 -1 或管理员绕过，也要遵守。数值过大可能导致服务器卡顿。
 safety:
   # 一块选区最多覆盖的区块数（按实际跨过的区块计算）。

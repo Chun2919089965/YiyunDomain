@@ -13,6 +13,7 @@
 | [圈地、退款、买卖、出租、传送费、维护费、世界单价和档案优惠](#经济配置) | [economy.yml](../yiyundomain-paper/src/main/resources/economy.yml) |
 | [SQLite 备份与轮换](UPGRADE.md#sqlite-备份) | `backup.yml` |
 | [bStats 使用统计](#bstats-使用统计) | `config.yml` 的 `bstats.enabled`，默认开启 |
+| [启动日志](#启动日志) | 后端 `advanced/settings.yml`、Velocity `config.yml` 的 `logging` |
 | [版本检查与管理员提醒](#版本检查) | `config.yml` 末尾的 `updates` |
 | 玩家行为和环境规则，每个分类一个文件 | `flags/privilege/*.yml`、`flags/environment/*.yml` |
 | 附属注册的权限，按命名空间、类型和分类生成 | `flags/addons/<命名空间>/` |
@@ -43,6 +44,23 @@
 - **升级配置**：插件补充新选项和注释，保留已有设置，变更前的配置备份位于 `backups/`。这不等于[完整数据库备份](STORAGE.md#启用与备份)。
 - **卸载附属**：移走 JAR 并完整重启，未注册的权限自动失效，旧设置默认保留。确定不再使用时可[预览并清理失效附属权限](STORAGE.md#清理失效附属权限)。
 
+## 启动日志
+
+Paper / Folia 在 `advanced/settings.yml` 中设置，Velocity 在代理端的 `config.yml` 中设置。两端独立配置，缺少选项时使用以下默认值。面板只在启动时输出，重载不会重复打印。
+
+```yaml
+logging:
+  startup: STANDARD
+  ascii: true
+  colors: true
+```
+
+- `STANDARD`：显示方块字标 `YD`、版本、运行环境、状态和耗时。后端汇总领地数、限制档案数和存储类型，只在启用跨服或成功接入其他插件时显示相应行。代理显示中转方式和监听地址，使用 Redis 时不显示连接凭据。
+- `MINIMAL`：用一行显示启动摘要，不显示字标。仅观察模式、暂停修改和配置回退仍会提示。
+- `DETAILED`：后端额外显示档案名、权限数量和本次配置变更明细；代理额外显示守卫服务器数量和离线判定时间。
+
+终端字体显示不全时可设置 `ascii: false` 去掉字标和框线。设置 `colors: false` 或使用 `NO_COLOR` 环境变量可关闭面板配色；实际颜色由控制台渲染。以上选项不屏蔽警告、错误、TLS 指纹等必要信息，也不会修改服务端、数据库组件或其他插件的日志级别。
+
 ## bStats 使用统计
 
 仅 Paper / Folia 后端支持，Velocity 代理不重复上报。新安装和缺少此选项的旧配置默认开启，已设置的 `false` 会保留。无需另装插件。要关闭统计，在后端 `config.yml` 中将 `bstats.enabled` 改为 `false`，再执行 `/yd admin reload`。此设置不影响其他插件或版本检查。
@@ -51,11 +69,11 @@
 
 ## 版本检查
 
-默认不自动检查版本。要接收提醒，修改 `config.yml` 里**已有**的 `updates.enabled` 为 `true`，执行 `/yd admin reload`。版本检查只查询项目的 GitHub Releases，不下载、运行或替换 JAR。
+Paper / Folia 后端默认自动检查版本。新安装或旧配置缺少 `updates.enabled` 时默认开启，升级时保留已有的 `false`。要开启或关闭自动检查，在 `config.yml` 中将 `updates.enabled` 设为 `true` 或 `false`，再执行 `/yd admin reload`。版本检查只查询项目的 GitHub Releases，不下载、运行或替换 JAR。
 
 ```yaml
 updates:
-  enabled: false
+  enabled: true
   channel: AUTO
   startup-delay-seconds: 30
   interval-hours: 24

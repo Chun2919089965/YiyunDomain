@@ -1,18 +1,21 @@
 # 升级、恢复和离线迁移
 
-`1.0.0-beta.2` 以数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1 为起点。首次安装使用新目录和空库，**无需任何升级参数**。保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
+当前版本使用数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1。首次安装按[快速开始](GETTING-STARTED.md)操作，无需升级参数。升级前保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
 
-从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.4.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.4.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
+从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.5.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.5.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
 
 ## 升级窗口
+
+**`1.0.0-beta.4` → `1.0.0-beta.5`**：停服备份，替换代理和全部后端的通用 JAR 并完整重启。无需迁移数据库或重新生成配置。
+
+- 启动后核对面板中的保护状态。需要单行摘要时，将后端 `advanced/settings.yml` 或代理 `config.yml` 的 `logging.startup` 设为 `MINIMAL`，下次启动生效。详见[启动日志](CONFIGURATION.md#启动日志)。
+- 后端默认开启[版本检查](CONFIGURATION.md#版本检查)。如果旧 `config.yml` 里已有 `updates.enabled: false`，升级后仍为关闭。需要提醒时改为 `true`，执行 `/yd admin reload`，再用 `/yd admin update status` 核对。
 
 **`1.0.0-beta.3` → `1.0.0-beta.4`**：停服备份，代理与后端一起更换 JAR 并完整重启，无需迁移数据库。若手动建立过大小写不同的同名档案，先合并 `limitations/` 中的重复文件，以及同一 `profiles` 或 `groups` 节内的重复项。启动后执行 `/yd admin limits check` 和 `/yd admin economy check`，再用 `/yd admin limits list` 核对档案和继承顺序。
 
 **公开版 `1.0.0-beta.2` → `1.0.0-beta.3`**：停服备份后，替换代理和全部后端的 JAR 并完整重启。保留原数据库和配置，不需要迁移参数。连续执行两次 `/yd admin reload`，检查提示和前缀；群组服在后端新建测试领地，用 `/ydnet info <领地>` 和 `/ydnet search world:<世界名>` 核对位置。
 
-**首次公开测试前的构建不支持原地升级。** 即使版本号相同，也不要将本构建直接指向旧库。停服并保留旧环境的完整备份，按[新库初始化步骤](STORAGE.md#启用与备份)另建环境。新库不会保护旧领地。旧库、旧 ZIP 和旧领地 JSON 不能通过本版恢复或离线复制工具直接转换。需要保留数据时请在隔离副本上单独制定迁移和验收方案，完成前不要开放玩家访问。
-
-之后从已发布基线升级时，按目标版本的更新记录操作：
+跨版本升级时，逐项核对中间版本的变更，再按以下步骤操作：
 
 1. 关闭入口，排空跨服操作，停掉所有后端和代理。保留原 JAR、完整配置、附属、世界及经济插件的匹配快照。外部数据库须由管理员做一致性备份并在隔离库验证。
 2. 需要升级数据库结构时，等待旧节点心跳过期（至少五分钟），只启动一个升级节点。SQLite 自动创建并验证 `backups/before-v<原版本>-*.db`。外部库仅在已验证备份后，于该节点的 `-jar` 前添加 `-Dyiyundomain.backup-for-schema=<目标版本数字>`，升级后移除。插件申请数据库互斥锁，并在迁移前后检查业务关联。锁冲突或校验失败时不要强行重跑或修改迁移记录。
@@ -21,7 +24,7 @@
 
 ## 配置升级
 
-**经济配置归并（不涉及数据库）。** 首次启动时检测开发版旧字段，在副本中验证后，将原文件一起备份到 `backups/config-<编号>/`，再按新版注释模板生成 `economy.yml`。旧经济文件中的自定义注释可在备份中查阅。新旧键存在不同值、档案引用无效或有重复项时停止迁移，核对报错路径后再试，不要直接删掉旧文件。在线可先用 `/yd admin config upgrade preview` 查看变更；迁移后用 `/yd admin economy check` 检查，重载后用 `economy info` 核对实际价格。
+**经济配置归并（不涉及数据库）。** 启动时若检测到旧字段，插件在副本中验证后，将原文件一起备份到 `backups/config-<编号>/`，再按新版注释模板生成 `economy.yml`。旧经济文件中的自定义注释可在备份中查阅。新旧键存在不同值、档案引用无效或有重复项时停止迁移，核对报错路径后再试，不要直接删掉旧文件。在线可先用 `/yd admin config upgrade preview` 查看变更；迁移后用 `/yd admin economy check` 检查，重载后用 `economy info` 核对实际价格。
 
 | 原位置 | `economy.yml` 新位置 |
 |---|---|
@@ -33,11 +36,11 @@
 
 版本检查已并入 `config.yml` 的 `updates`。首次启动时，若主配置尚无该节且旧 `updates.yml` 有效，插件迁移原有开关、通道、间隔、通知和忽略列表，核对成功后将原文件移入 `backups/updates-*.yml.bak`。若两处都有配置，主配置优先，旧文件不覆盖新值。旧配置选择的 `STABLE` 会保留；需要跟随当前 Beta 版本时请改为 `AUTO`。配置和数据库版本仍为 V1。
 
-使用过未发布开发包的服主，请先备份整个插件目录。旧的语言 `.properties` 不再读取，也不会被自动删除。先在空目录生成新模板，按键将聊天、命令和通知迁入 `lang/<地区>/*.yml` 的 `messages`；菜单文案迁到对应 `ui/chest/`、`ui/dialog/` 页面的 `texts`，共享文字放在 `ui/common.yml`。代理语言文件使用 `lang/<地区>.yml`。旧文件的属性转义不等同于 YAML，不能直接改扩展名。详见[定制指南](UI.md)。
+自定义语言时，聊天、命令和通知放在 `lang/<地区>/*.yml` 的 `messages` 中；菜单文案放在对应 `ui/chest/`、`ui/dialog/` 页面的 `texts` 中，共享文字放在 `ui/common.yml`。代理语言文件使用 `lang/<地区>.yml`。详见[定制指南](UI.md)。
 
-后端以 `storage.yml` 为唯一存储配置。旧开发目录需要停服备份，把 `config.yml` 的 `database` 和 `advanced/settings.yml` 的 `database.pool-size` 合并到新文件的 `database` 下；将旧 `network.yml` 的内容（除 `schema-version`）缩进到 `network` 下。对照[默认文件](../yiyundomain-paper/src/main/resources/storage.yml)核对数据库和节点标识后，移除旧节并移走旧文件。不要把代理端 `config.yml` 一起改掉。检测到旧布局或已有数据却缺少存储配置时会拒绝启动，不回退到其他数据库。
+后端以 [storage.yml](../yiyundomain-paper/src/main/resources/storage.yml) 为唯一存储配置，代理单独使用 `config.yml`。升级时保留数据库连接和节点标识。检测到冲突的存储配置或已有数据却缺少存储配置时，插件会拒绝启动，不回退到其他数据库。
 
-后端和代理使用 `schema-version: 1`，拒绝重复、无效或更高的版本号。可识别的未标记文件按 V1 校验，受管理的配置在补齐时写入版本号。请从新模板配置 `claim.mode` 和 `claim.tool`，不要直接沿用开发版圈地设置。后端补齐缺项时保留明确值和注释，修改前写入 `backups/config-<编号>/`；每个文件单独替换，多文件写入失败时尽力还原。
+后端和代理使用 `schema-version: 1`，拒绝重复、无效或更高的版本号。可识别的未标记文件按 V1 校验，受管理的配置在补齐时写入版本号。后端补齐缺项时保留明确值和注释，修改前写入 `backups/config-<编号>/`；每个文件单独替换，多文件写入失败时尽力还原。
 
 `/yd admin config check` 在临时副本中加载设置和界面，不发布到线上。`config diff` 或 `config upgrade preview` 预览补齐项，`config upgrade confirm` 须由同一管理员在十分钟内执行，预览过期、被替换或原文改变时重新预览。写盘后按需[重载或重启](CONFIGURATION.md#重载与恢复)。
 
@@ -57,7 +60,7 @@
 
 `/yd admin integrity check full` 同时显示数据库和内存的领地数、未注册权限数、未加载世界、传送点告警及跨服状态。两个读数不是同一事务，写入或同步期间可能短暂不同；停写后复查。`teleportWarnings` 只提示核实传送点，不能据此自动改地或改坐标。`/yd admin audit` 查询本节点 UTC 日志，最多返回 50 条；日志可能含 UUID，需限制访问并自行管理留存。
 
-`/yd admin report` 仅生成本地汇总文本，不包含原始配置、密码、连接串、玩家名、坐标或 UUID；分享前仍需检查。`/yd admin integrations` 查看可选依赖启用状态。[版本检查](CONFIGURATION.md#版本检查)默认关闭自动联网；`/yd admin update check` 查询 GitHub 最近一页公开发行（最多 100 条），不下载、替换或运行远端代码。
+`/yd admin report` 仅生成本地汇总文本，不包含原始配置、密码、连接串、玩家名、坐标或 UUID；分享前仍需检查。`/yd admin integrations` 查看可选依赖启用状态。[版本检查](CONFIGURATION.md#版本检查)默认开启，升级时保留已有的 `updates.enabled: false`。自动检查和手动执行 `/yd admin update check` 都只查询 GitHub 最近一页公开发行（最多 100 条），不下载、替换或运行远端代码。
 
 ## 资金复核
 

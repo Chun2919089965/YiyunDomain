@@ -9,7 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
+import cn.chlchun.yiyundomain.network.EnvelopeCodec;
+import cn.chlchun.yiyundomain.network.RedisTransport;
+import cn.chlchun.yiyundomain.network.RelayServer;
 import java.io.IOException;
 import java.util.Locale;
 import java.nio.file.Files;
@@ -36,6 +41,36 @@ class ProxyConfigTest {
         assertNull(first.redis());
         assertEquals(first.secret(), ProxyConfig.load(directory).secret());
         assertFalse(first.toString().contains(first.secret()));
+    }
+
+    @Test
+    void loggingDefaultsAndOverridesDoNotExposeCredentials() throws IOException {
+        Path file = directory.resolve("config.yml");
+        String existing = "schema-version: 1\nsecret: '" + "x".repeat(64) + "'\n";
+        Files.writeString(file, existing);
+        var config = ProxyConfig.load(directory);
+        assertEquals(StartupBanner.Mode.STANDARD, config.startup());
+        assertTrue(config.ascii() && config.colors());
+        try (var relay = new RelayServer(new RelayServer.Options("127.0.0.1", 0, null), new EnvelopeCodec(config.secret()))) {
+            String text = YiyunDomainVelocity.startupBanner(config, relay, "Velocity 4", 42).plain();
+            assertTrue(text.contains("TCP  ·  127.0.0.1:" + relay.port()));
+            assertTrue(text.contains("✔ 跨服中转已就绪"));
+            assertFalse(text.contains(config.secret()));
+        }
+        Files.writeString(file, existing + "logging: {startup: DETAILED, ascii: false, colors: false}\n"
+                + "language: en_US\ntransport: REDIS\nredis: {tls: true, username: private-user, password: private-password}\n");
+        var custom = ProxyConfig.load(directory);
+        assertFalse(custom.ascii() || custom.colors());
+        try (var redis = new RedisTransport(custom.redis())) {
+            String text = YiyunDomainVelocity.startupBanner(custom, redis, "Velocity 4", 66).plain();
+            assertTrue(text.contains("Redis / TLS"));
+            assertTrue(text.contains("Guarded servers  0"));
+            assertTrue(text.contains("connecting to Redis"));
+            assertFalse(text.contains("ready") || text.contains("✔") || text.contains("█"));
+            assertFalse(text.contains("private-") || text.contains(custom.secret()));
+        }
+        Files.writeString(file, existing + "logging: {startup: UNKNOWN}\n");
+        assertThrows(IOException.class, () -> ProxyConfig.load(directory));
     }
 
     @Test

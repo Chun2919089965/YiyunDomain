@@ -8,14 +8,13 @@
 
 **首次安装**：每个方言只执行一份 `V1__domain_storage.sql`，直接建立 41 张业务表和 7 个只读视图，包含账务复核与附属玩家文档。SQLite、MySQL 和 PostgreSQL 各有一份[迁移脚本](../yiyundomain-storage/src/main/resources/db/migration)，MariaDB 复用 MySQL 脚本。与其他插件共用非空数据库时，Flyway 可能先记录版本 0 的基线标记，这不是业务结构版本。
 
-启动、SQLite 备份验证和离线整库复制都会检查迁移历史、脚本校验和、业务表及关键字段。后续发布在此基础上追加迁移，见[升级窗口](UPGRADE.md#升级窗口)。**首次公开测试前的数据库即使标为 V1，也不兼容。** 插件不会自动清空或改造旧库，不要手改 Flyway 记录、校验和或补列绕过检查。
+启动、SQLite 备份验证和离线整库复制都会检查迁移历史、脚本校验和、业务表及关键字段。升级已有服务器时，先核对[升级窗口](UPGRADE.md#升级窗口)，不要手改 Flyway 记录、校验和或补列绕过检查。
 
-领地 JSON 只接受同时带有 `"type":"yiyundomain:domains"` 和 `"format":1` 的文件。旧文件不是整库备份，不能只改文件头导入。需要保留旧数据时，先在副本上单独处理；以下步骤仅用于隔离旧环境、初始化新库：
+**备份与恢复**：领地 JSON 只接受同时带有 `"type":"yiyundomain:domains"` 和 `"format":1` 的文件。导出文件不包含完整的资金、历史和发件箱信息，不能代替整库备份。
 
-1. 停掉所有使用旧库的节点，保留旧插件、配置、附属和完整数据库备份。SQLite 可在原版停服前用 `/yd admin backup` 生成一致副本；离线移动时把 `data.db`、可能存在的 `data.db-wal` 和 `data.db-shm` 一起移出插件目录。不要只复制正在写入的主文件。
-2. SQLite 由插件创建新文件。MySQL、MariaDB、PostgreSQL 使用另一个空数据库并提供建表、建索引、建视图及正常读写权限。不要把新版本直接指向旧库，也不要把旧表逐张拷入新库。
-3. 群组服先启动一台后端完成初始化，检查日志，再启动相同版本的其余后端和代理。确认 `/yd admin database status` 和 `/yd admin database check` 正常。新库初始为空，旧领地不会自动获得保护。
-4. 回退时同时还原旧程序和匹配的旧库。领地 JSON 导出不是全库备份，不包含完整的资金、历史、发件箱等信息。
+1. SQLite 可用 `/yd admin backup` 生成一致副本。离线备份时先停服，一起保存 `data.db` 和可能存在的 `data.db-wal`、`data.db-shm`，不要只复制正在写入的主文件。
+2. MySQL、MariaDB 和 PostgreSQL 由数据库管理员做一致性备份，在隔离库验证。首次建库需要建表、建索引、建视图及正常读写权限。
+3. 恢复前停掉所有使用该库的节点，同时还原同一时间点的插件、配置、附属和数据库。群组服先启动一台后端，用 `/yd admin database status` 和 `/yd admin database check` 核对数据，再启动相同版本的其余后端和代理。
 
 ## 从 Dominion 或 Residence 导入
 

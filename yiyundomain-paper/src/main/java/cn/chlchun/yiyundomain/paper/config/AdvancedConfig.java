@@ -6,6 +6,7 @@
 package cn.chlchun.yiyundomain.paper.config;
 
 import cn.chlchun.yiyundomain.api.flag.PvpMode;
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.core.rules.RegionPolicy;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 /// `advanced/settings.yml`，不常改的设置。`downloads` 在下载依赖之前就要用，由加载器单独读取。
 @ConfigSerializable
 public record AdvancedConfig(
+        LoggingSection logging,
         SafetySection safety,
         ProtectionSection protection,
         FlightSection flight,
@@ -23,6 +25,9 @@ public record AdvancedConfig(
         MailSection mail,
         HistorySection history,
         AddonsSection addons) {
+
+    @ConfigSerializable
+    public record LoggingSection(StartupBanner.Mode startup, boolean ascii, boolean colors) { }
 
     @ConfigSerializable
     public record SafetySection(int maxClaimChunks, int maxNestingDepth, int maxRegions, int maxChildRegions,

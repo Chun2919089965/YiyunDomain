@@ -145,7 +145,7 @@ public final class RelayServer implements Transport {
             }
             Client self = client;
             Thread.ofVirtual().name("yiyundomain-relay-send").start(self::pump);
-            LOGGER.log(System.Logger.Level.INFO, "{0} 已连接到中转服务", server);
+            LOGGER.log(System.Logger.Level.DEBUG, "{0} 已连接到中转服务", server);
             while (true) {
                 Frames.Frame frame = Frames.read(in, Frames.MAX_DATA);
                 if (frame.type() == Frames.DATA) {

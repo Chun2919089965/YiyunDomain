@@ -137,8 +137,7 @@ class ReleaseCheckTest {
     void ignoreIsPersistentAndStaleButtonsCannotSkipANewerRelease(@TempDir Path folder) throws Exception {
         var files = new ConfigFiles(folder, getClass().getClassLoader());
         Path config = files.ensure("config.yml");
-        String original = Files.readString(config).replaceFirst("(?s)(\\nupdates:.*?enabled: )false", "$1true");
-        Files.writeString(config, original);
+        String original = Files.readString(config);
         var checker = new ReleaseCheck("1.0.0-beta.1", AUTO, timer, () -> RELEASES);
         checker.check(true);
         assertTrue(checker.changeIgnore(files, true, "v1.0.0-beta.2").isEmpty());

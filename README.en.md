@@ -42,7 +42,7 @@
 ## Installation
 
 1. **Download** the universal JAR from [Releases](https://github.com/Chun2919089965/YiyunDomain/releases). Review known issues and check the SHA-256 in the release notes. No compilation or separate API download is needed.
-2. **Install** the JAR in `plugins/` on Paper or Folia 26.1.2+ running Java 25. The first start downloads missing libraries. A standalone server uses SQLite by default. This beta starts at database schema V1. Databases from builds before the first public beta cannot be upgraded in place. Back up your existing installation and use a fresh directory and database. See [upgrade and recovery](docs/UPGRADE.md). Websites, bookmarks, recommendations and onboarding belong in [add-ons](docs/api/addons.md), not the core plugin.
+2. **Install** the JAR in `plugins/` on Paper or Folia 26.1.2+ running Java 25. The first start downloads missing libraries. A standalone server uses SQLite by default. Before upgrading, back up your installation and review the [upgrade and recovery guide](docs/UPGRADE.md). Websites, bookmarks, recommendations and onboarding belong in [add-ons](docs/api/addons.md), not the core plugin.
 3. **Verify** that `/yd` opens the main menu, then follow the [first claim guide (中文)](docs/GETTING-STARTED.md#用金锄圈地).
 
 For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and every backend. Backends share a MySQL, MariaDB or PostgreSQL database. Paid transactions require a compatible economy provider through Vault or VaultUnlocked and a shared balance across servers.
@@ -51,7 +51,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.4.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.5.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

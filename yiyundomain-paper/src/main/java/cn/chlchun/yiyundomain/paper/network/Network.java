@@ -57,7 +57,6 @@ public final class Network implements NetworkHandler {
         registryChanged();
         registerWorlds();
         crossings.start();
-        platform.plugin().getSLF4JLogger().info("已加入群组服：标识 {}，消息通道 {}", node.server(), node.transportName());
         Set<ServerId> known = peers.keySet();
         platform.snapshot().records().stream().map(record -> record.domain().server()).filter(server -> !known.contains(server))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).forEach((server, count) ->

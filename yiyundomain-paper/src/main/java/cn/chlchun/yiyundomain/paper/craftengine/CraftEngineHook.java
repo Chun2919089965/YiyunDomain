@@ -67,7 +67,7 @@ final class CraftEngineHook implements CraftEngineBridge, Listener {
     }
 
     @Override
-    public void start(@Nullable Guard guard) {
+    public boolean start(@Nullable Guard guard) {
         try {
             platform.plugin().getServer().getPluginManager().registerEvents(this, platform.plugin());
             if (guard != null) {
@@ -80,10 +80,13 @@ final class CraftEngineHook implements CraftEngineBridge, Listener {
             }
         } catch (LinkageError | RuntimeException e) {
             CraftEngineBridge.unsupported(platform, e);
-            return;
+            return false;
         }
-        platform.plugin().getSLF4JLogger().info("已对接 CraftEngine{}", guard == null ? "，家具、自定义方块和物品的保护已关闭" : "");
+        if (guard == null) {
+            platform.plugin().getSLF4JLogger().warn("CraftEngine 家具、自定义方块和物品的保护已关闭");
+        }
         platform.schedulers().io("读取 CraftEngine 资源包", this::readLast);
+        return true;
     }
 
     // ———————————————————————— 物品 ————————————————————————

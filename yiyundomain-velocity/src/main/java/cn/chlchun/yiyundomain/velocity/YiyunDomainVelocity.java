@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.velocity;
 
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.network.EnvelopeCodec;
 import cn.chlchun.yiyundomain.network.ProxyNode;
 import cn.chlchun.yiyundomain.network.RedisTransport;
@@ -24,6 +25,9 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -54,18 +58,54 @@ public final class YiyunDomainVelocity {
 
     @Subscribe
     void onProxyInitialize(ProxyInitializeEvent event) {
+        long started = System.nanoTime();
         try {
             ProxyConfig config = ProxyConfig.load(directory);
             guardedServers = config.guardedServers();
             EnvelopeCodec codec = new EnvelopeCodec(config.secret());
             texts = new ProxyTexts(config.language(), directory);
-            node = new ProxyNode(codec, transport(config, codec), Clock.systemUTC(), config.offlineAfter(), COMMAND_TIMEOUT, this::discovered);
+            Transport transport = transport(config, codec);
+            node = new ProxyNode(codec, transport, Clock.systemUTC(), config.offlineAfter(), COMMAND_TIMEOUT, this::discovered);
             node.start();
             proxy.getCommandManager().register(proxy.getCommandManager().metaBuilder("ydnet").plugin(this).build(),
                     new NetworkCommand(node, texts).create());
+            startup(config, transport, Duration.ofNanos(System.nanoTime() - started).toMillis());
         } catch (IOException | IllegalArgumentException e) {
             logger.error("YiyunDomain 没有启用：{}。后端服会改用数据库同步，不影响领地保护", e.getMessage());
         }
+    }
+
+    private void startup(ProxyConfig config, Transport transport, long millis) {
+        var version = proxy.getVersion();
+        var banner = startupBanner(config, transport, version.getName() + " " + version.getVersion(), millis);
+        banner.write(logger::info, parts -> {
+            var message = Component.text();
+            parts.forEach(part -> message.append(Component.text(part.text(), TextColor.color(part.rgb()))));
+            ComponentLogger.logger(logger.getName()).info(message.build());
+        });
+    }
+
+    static StartupBanner startupBanner(ProxyConfig config, Transport transport, String platform, long millis) {
+        var banner = new StartupBanner(config.startup(), config.ascii(), config.colors(), config.language(),
+                BuildConstants.VERSION, platform);
+        String channel;
+        if (transport instanceof RelayServer relay) {
+            channel = config.tls() ? "TCP / TLS" : "TCP";
+            banner.row(banner.local("中转", "Relay"), channel + "  ·  " + Objects.requireNonNull(config.relay()).getHostString() + ":" + relay.port());
+        } else {
+            channel = Objects.requireNonNull(config.redis()).tls() ? "Redis / TLS" : "Redis";
+            banner.row(banner.local("通信", "Transport"), channel);
+        }
+        if (config.startup() == StartupBanner.Mode.DETAILED) {
+            banner.row(banner.local("守卫", "Guarded servers"), String.valueOf(config.guardedServers().size()));
+            banner.row(banner.local("离线判定", "Offline timeout"), config.offlineAfter().toSeconds() + " s");
+        }
+        boolean connected = transport.isConnected();
+        String status = connected ? banner.local("跨服中转已就绪", "Relay ready")
+                : banner.local("代理已启动，正在连接 Redis", "Proxy started, connecting to Redis");
+        if (config.startup() == StartupBanner.Mode.MINIMAL) { status = channel + "  ·  " + status; }
+        banner.finish(status, connected ? StartupBanner.Status.READY : StartupBanner.Status.CONNECTING, millis);
+        return banner;
     }
 
     @Subscribe(priority = -100)
@@ -83,14 +123,12 @@ public final class YiyunDomainVelocity {
 
     private Transport transport(ProxyConfig config, EnvelopeCodec codec) throws IOException {
         if (config.redis() != null) {
-            logger.info("使用 Redis 和后端服通信");
             return new RedisTransport(config.redis());
         }
         Tls.Identity identity = config.tls() ? Tls.identity(directory.resolve("relay.p12")) : null;
         InetSocketAddress address = Objects.requireNonNull(config.relay());
         RelayServer relay = new RelayServer(new RelayServer.Options(address.getHostString(), address.getPort(),
                 identity == null ? null : identity.context()), codec);
-        logger.info("中转服务正在 {}:{} 等待后端服连接", address.getHostString(), relay.port());
         if (identity != null) {
             logger.info("已开启加密。请把证书指纹填进每台后端服的 storage.yml（network.proxy.fingerprint）：{}", identity.fingerprint());
         }

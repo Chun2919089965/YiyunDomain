@@ -8,6 +8,7 @@ import cn.chlchun.yiyundomain.paper.map.adapter.DynmapAdapter;
 import cn.chlchun.yiyundomain.paper.map.adapter.Pl3xAdapter;
 import cn.chlchun.yiyundomain.paper.map.adapter.SquaremapAdapter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +32,10 @@ public final class MapPlugins implements Listener {
     private MapConfig config;
 
     public MapPlugins(Plugin plugin, MapService maps) { this.plugin = plugin; this.maps = maps; }
+
+    public List<String> installed() {
+        return installed.keySet().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
 
     public void configure(MapConfig config) {
         this.config = config;

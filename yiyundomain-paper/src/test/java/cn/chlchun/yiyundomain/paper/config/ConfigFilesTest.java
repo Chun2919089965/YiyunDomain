@@ -16,6 +16,7 @@ import cn.chlchun.yiyundomain.api.flag.FlagKind;
 import cn.chlchun.yiyundomain.api.flag.FlagSpec;
 import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
 import cn.chlchun.yiyundomain.api.flag.TriState;
+import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.flag.FlagRegistry;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
@@ -85,6 +86,23 @@ class ConfigFilesTest {
     }
 
     @Test
+    void startupLoggingDefaultsAreMergedWithoutOverwritingOptOuts() throws Exception {
+        String path = "advanced/settings.yml";
+        var defaults = new AdvancedConfig.LoggingSection(StartupBanner.Mode.STANDARD, true, true);
+        assertEquals(defaults, advanced(files()).logging());
+        write(path, "schema-version: 1\ntool:\n  around-above: 12\n");
+        assertEquals(defaults, advanced(files()).logging());
+        files().addNewOptions();
+        assertTrue(text(path).contains("startup: STANDARD"));
+        assertEquals(12, advanced(files()).tool().aroundAbove());
+        write(path, "logging:\n  startup: MINIMAL\n  ascii: false\n  colors: false\n");
+        files().addNewOptions();
+        assertEquals(new AdvancedConfig.LoggingSection(StartupBanner.Mode.MINIMAL, false, false), advanced(files()).logging());
+        write(path, "logging:\n  startup: UNKNOWN\n");
+        assertThrows(ConfigException.class, () -> advanced(files()));
+    }
+
+    @Test
     void bstatsDefaultsOnAndPreservesExplicitOptOutAcrossUpgrades() throws Exception {
         assertTrue(main(files()).bstats().enabled());
         write("config.yml", "schema-version: 1\nupdates:\n  enabled: false # keep\n");
@@ -120,11 +138,25 @@ class ConfigFilesTest {
     }
 
     @Test
-    void updatesArePartOfMainAndOldSettingsMigrateOnceWithABackup() throws Exception {
+    void automaticUpdatesDefaultOnWithoutOverridingLegacyOptOuts() throws Exception {
         var defaults = main(files()).updates();
-        assertFalse(defaults.enabled());
+        assertTrue(defaults.enabled());
         assertEquals(UpdatePolicy.Channel.AUTO, defaults.channel());
         assertFalse(Files.exists(directory.resolve("updates.yml")));
+        for (String config : List.of("language: en_US\n", "updates:\n  interval-hours: 12\n")) {
+            write("config.yml", config);
+            assertTrue(main(files()).updates().enabled());
+            files().addNewOptions();
+            assertTrue(main(files()).updates().enabled());
+        }
+        write("config.yml", "language: en_US\n");
+        write("updates.yml", "enabled: false\n");
+        files().addNewOptions();
+        assertFalse(main(files()).updates().enabled());
+    }
+
+    @Test
+    void updatesArePartOfMainAndOldSettingsMigrateOnceWithABackup() throws Exception {
         write("config.yml", "schema-version: 1\nlanguage: en_US # keep\n");
         String old = "schema-version: 1\nenabled: true\nchannel: RC\ninterval-hours: 12\nnotify-admins: false\nignore: [v1.0.0-rc.1]\n";
         write("updates.yml", old);

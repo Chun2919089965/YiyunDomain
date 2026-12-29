@@ -9,6 +9,13 @@ guarded-servers: []
 # 控制台和日志的语言：zh_CN / en_US。玩家看到的跟着他自己的客户端
 language: zh_CN
 
+# 启动日志：STANDARD 方块标识和摘要，MINIMAL 单行，DETAILED 追加诊断信息。
+# 关闭 ascii 可去掉标识和框线；关闭 colors 可禁用彩色输出。
+logging:
+  startup: STANDARD
+  ascii: true
+  colors: true
+
 # 密钥，第一次启动时随机生成，不要告诉别人
 # 复制到每台子服的 plugins/YiyunDomain/storage.yml 的 network.secret
 secret: '{secret}'

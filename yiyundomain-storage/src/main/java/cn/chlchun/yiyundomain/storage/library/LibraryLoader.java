@@ -69,14 +69,20 @@ public final class LibraryLoader {
         manifest.stream().filter(library -> sets.contains(library.set()))
                 .forEach(library -> needed.putIfAbsent(library.path(), library));
         List<Path> files = new ArrayList<>();
+        List<Library> missing = new ArrayList<>();
+        for (Library library : needed.values()) {
+            Path file = directory.resolve(library.path());
+            if (!Files.isRegularFile(file) || !sha256(Files.readAllBytes(file)).equals(library.sha256())) {
+                missing.add(library);
+            }
+            files.add(file);
+        }
+        if (missing.isEmpty()) { return files; }
+        log.accept("正在下载并校验 " + missing.size() + " 个运行依赖…");
         try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
                 .followRedirects(HttpClient.Redirect.NORMAL).build()) {
-            for (Library library : needed.values()) {
-                Path file = directory.resolve(library.path());
-                if (!Files.isRegularFile(file) || !sha256(Files.readAllBytes(file)).equals(library.sha256())) {
-                    download(client, library, file);
-                }
-                files.add(file);
+            for (Library library : missing) {
+                download(client, library, directory.resolve(library.path()));
             }
         }
         return files;
@@ -89,7 +95,6 @@ public final class LibraryLoader {
         for (String repository : repositories) {
             URI uri = URI.create(repository + library.path());
             try {
-                log.accept("下载依赖 " + library.fileName());
                 HttpResponse<byte[]> response = client.send(
                         HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(2)).build(),
                         HttpResponse.BodyHandlers.ofByteArray());
