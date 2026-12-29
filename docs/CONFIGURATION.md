@@ -197,7 +197,9 @@ claim:
 
 执行 `/yd admin limits create VIP`，按下面的示例编辑 `limitations/vip.yml`。`VIP`、`Vip` 和 `vip` 指向同一档案，命令生成小写文件名和默认权限 `yiyundomain.limit.vip`，不会覆盖已有文件。档案只写与父档案不同的值，不必复制整个默认文件。
 
-档案名为 1～64 个英文字母、数字、下划线或短横线，以字母或数字开头。`default` 是保留名称，可继承但不能新建。编辑后执行 `/yd admin reload`，再用 `/yd admin limits create SVIP VIP` 创建继承 `vip` 的 `svip`。父档案可用 Tab 补全，或用 `/yd admin limits list` 查看已加载的档案。
+档案名长度为 1～64 个字符，以英文字母或数字开头，后面还可使用下划线 `_`、加号 `+` 和短横线 `-`。`default` 是保留名称，可继承但不能新建。编辑后执行 `/yd admin reload`，再用 `/yd admin limits create VIP+ VIP` 创建继承 `vip` 的 `vip+`。父档案可用 Tab 补全，或用 `/yd admin limits list` 查看已加载的档案。
+
+例如，`vip+` 默认匹配权限 `yiyundomain.limit.vip+`。如果玩家同时拥有 `vip` 和 `vip+` 权限，请把 `limitations/vip+.yml` 的 `priority` 设得比 `vip` 高，再执行 `/yd admin reload`。
 
 手写的 `Vip.yml` 也按 `vip` 加载，不会自动改名。`extends`、经济 `profiles` 和世界 `groups` 中的档案名同样不分大小写。不要同时保留 `VIP.yml` 和 `vip.yml`，也不要在同一节中重复写 `VIP` 和 `vip`，否则检查会报出冲突位置。世界名称和自定义权限保持原样。
 

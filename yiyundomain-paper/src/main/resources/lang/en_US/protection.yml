@@ -28,7 +28,7 @@ messages:
   denied.why: "<gray>Why: <reason>"
   limits.list: "Loaded <count> profiles in matching order"
   limits.profile: "<gold><name></gold> · priority <priority> · <permissions> · <chain>"
-  limits.invalid_name: "Invalid profile name <name>: use 1–64 English letters, digits, underscores or hyphens, starting with a letter or digit"
+  limits.invalid_name: "Invalid profile name <name>: use 1–64 English letters, digits, underscores, plus signs or hyphens, starting with a letter or digit"
   limits.reserved: "The default profile is reserved. You can inherit from it but cannot create it"
   limits.parent_missing: "Parent profile <parent> is not loaded. Check /yd admin limits list or run /yd admin reload for new profiles"
   limits.created: "<green>✔</green> Created limitations/<name>.yml; edit it and run /yd admin reload"

@@ -43,9 +43,21 @@ class CommandInputTest {
     }
 
     @Test
+    void createsProfilesWithPlusAndHyphenAndKeepsParentName(@TempDir Path folder) throws Exception {
+        var parent = new Creation("VIP+", "default");
+        assertNull(parent.problem("default"::equals));
+        parent.write(folder);
+        assertTrue(Files.readString(folder.resolve("vip+.yml")).contains("- yiyundomain.limit.vip+"));
+        var child = new Creation("VIP-Plus++", "ViP+");
+        assertNull(child.problem(List.of("default", "vip+")::contains));
+        child.write(folder);
+        assertTrue(Files.readString(folder.resolve("vip-plus++.yml")).contains("extends: \"vip+\""));
+    }
+
+    @Test
     void distinguishesInvalidReservedDuplicateAndMissingParent() {
         var loaded = List.of("default", "vip");
-        for (String invalid : List.of("", "_vip", "-vip", "vip.yml", "../vip", "会员", "K", "a".repeat(65))) {
+        for (String invalid : List.of("", "_vip", "-vip", "+vip", "vip.yml", "../vip", "vip+/x", "会员", "K", "a".repeat(65))) {
             assertEquals("limits.invalid_name", new Creation(invalid, "default").problem(loaded::contains), invalid);
         }
         assertNull(new Creation("A_1-".repeat(16), "DEFAULT").problem(loaded::contains));
