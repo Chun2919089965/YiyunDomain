@@ -21,7 +21,11 @@ public final class TierIndex {
     }
 
     public Tier named(@Nullable String name) {
-        return name == null ? ordered.getLast() : byName.getOrDefault(name, ordered.getLast());
+        return name == null ? ordered.getLast() : byName.getOrDefault(Limits.id(name), ordered.getLast());
+    }
+
+    public boolean contains(String name) {
+        return byName.containsKey(Limits.id(name));
     }
 
     public Tier match(Predicate<String> hasPermission) {

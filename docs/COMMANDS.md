@@ -58,7 +58,8 @@
 | 搜索、管理任意领地（冻结、转让、改权限、归档、恢复……） | `/yd admin search <条件>`、`/yd admin domain <领地> <操作>` |
 | 查看修改历史，退回到某次修改之前 | `/yd admin domain <领地> history`、`/yd admin domain <领地> rewind <编号> confirm` |
 | 查看档案匹配顺序、检查磁盘上的设置（不应用） | `/yd admin limits list`、`/yd admin limits check` |
-| 新建档案、查询玩家在指定世界的实际额度和来源 | `/yd admin limits create <档案名> [父档案]`、`/yd admin limits <玩家> [世界]` |
+| [新建档案](CONFIGURATION.md#经济配置)（名称不分大小写，Tab 补全已加载的父档案） | `/yd admin limits create <档案名> [父档案]`，如 `/yd admin limits create SVIP VIP` |
+| 查询玩家在指定世界的实际额度和来源 | `/yd admin limits <玩家> [世界]` |
 | [核对经济配置](CONFIGURATION.md#经济配置)（只检查不应用）、查询当前费率和来源 | `/yd admin economy check`、`/yd admin economy info <玩家> [世界]` |
 | 试算新建顶层领地，输入正整数格数，不检查选区、余额或额度，不扣款 | `/yd admin economy calculate <玩家> <世界> <格数>` |
 | 查看数据库状态、检查关联数据 | `/yd admin database status`、`/yd admin database check` |

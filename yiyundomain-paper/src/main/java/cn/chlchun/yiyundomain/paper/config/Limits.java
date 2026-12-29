@@ -6,13 +6,14 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.spongepowered.configurate.ConfigurationNode;
 
 public final class Limits {
     private static final String DEFAULT = "default";
-    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9_-]{0,63}");
+    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9_-]{0,63}", Pattern.CASE_INSENSITIVE);
     private static final KnownKeys RANGE = KnownKeys.of("min", "max");
     private static final KnownKeys SIZE = KnownKeys.of("min-distance").with("x", RANGE).with("y", RANGE)
             .with("z", RANGE).with("y-range", RANGE);
@@ -22,8 +23,26 @@ public final class Limits {
     private Limits() {
     }
 
+    public static String id(String name) {
+        return NAME.matcher(name).matches() ? name.toLowerCase(Locale.ROOT) : "";
+    }
+
     public static boolean validName(String name) {
-        return NAME.matcher(name).matches() && !DEFAULT.equals(name);
+        return NAME.matcher(name).matches() && !DEFAULT.equalsIgnoreCase(name);
+    }
+
+    static Map<String, ConfigurationNode> overrides(String file, ConfigurationNode section) throws ConfigException {
+        Map<String, ConfigurationNode> result = new LinkedHashMap<>();
+        for (var entry : section.childrenMap().entrySet()) {
+            String name = id(entry.getKey().toString());
+            var node = entry.getValue();
+            Settings.require(!name.isEmpty(), file, ConfigFiles.path(node), "档案名无效");
+            var previous = result.putIfAbsent(name, node);
+            if (previous != null) {
+                throw new ConfigException(file, ConfigFiles.path(node), "档案名不区分大小写，与 " + ConfigFiles.path(previous) + " 重复");
+            }
+        }
+        return result;
     }
 
     static List<String> strings(String file, ConfigurationNode node) throws ConfigException {
@@ -127,8 +146,12 @@ public final class Limits {
         Map<String, Layer> profiles = new LinkedHashMap<>();
         profiles.put(DEFAULT, new Layer(ConfigFiles.LIMITS, files.load(ConfigFiles.LIMITS, keys)));
         for (String file : files.profiles(ConfigFiles.LIMITS)) {
-            String name = ConfigFiles.profileName(file);
-            Settings.require(validName(name), file, "", "档案名须为 1 到 64 个小写字母、数字、下划线或短横线，开头不能是符号");
+            String name = id(ConfigFiles.profileName(file));
+            Settings.require(!name.isEmpty(), file, "", "档案名须为 1 到 64 个英文字母、数字、下划线或短横线，开头不能是符号");
+            Layer previous = profiles.get(name);
+            if (previous != null) {
+                throw new ConfigException(file, "", "档案名不区分大小写，与 " + previous.file() + " 重复");
+            }
             ConfigurationNode node = files.read(file, keys.with("permission", KnownKeys.ANY).with("permissions", KnownKeys.ANY)
                     .with("extends", KnownKeys.ANY).with("priority", KnownKeys.ANY));
             profiles.put(name, new Layer(file, node));
@@ -137,8 +160,8 @@ public final class Limits {
             keys.validateSections(profile.file(), profile.node());
         }
         for (WorldConfig.Source world : worlds.values()) {
-            for (Object group : world.node().node("groups").childrenMap().keySet()) {
-                Settings.require(profiles.containsKey(group.toString()), world.file(), "groups." + group, "limitations/ 中没有这个档案");
+            for (var group : world.groups().entrySet()) {
+                Settings.require(profiles.containsKey(group.getKey()), world.file(), ConfigFiles.path(group.getValue()), "limitations/ 中没有这个档案");
             }
         }
         List<Tier> tiers = new ArrayList<>();
@@ -163,8 +186,9 @@ public final class Limits {
             }
             Layer parent = layer.child("extends");
             parent.require(parent.node().virtual() || parent.node().rawScalar() instanceof String, "请填写父档案名");
-            current = parent.node().virtual() ? DEFAULT : parent.node().getString("").trim();
-            parent.require(profiles.containsKey(current), "找不到父档案 " + current);
+            String reference = parent.node().virtual() ? DEFAULT : parent.node().getString("").trim();
+            current = id(reference);
+            parent.require(profiles.containsKey(current), "找不到父档案 " + reference);
             parent.require(!ancestry.contains(current), "循环继承：" + String.join(" → ", ancestry) + " → " + current);
         }
         Layer own = chain.getFirst();
@@ -195,7 +219,10 @@ public final class Limits {
     }
 
     private static void addWorld(List<Layer> layers, WorldConfig.Source world, String name) {
-        layers.add(new Layer(world.file(), world.node().node("groups", name)));
+        ConfigurationNode group = world.groups().get(name);
+        if (group != null) {
+            layers.add(new Layer(world.file(), group));
+        }
         layers.add(new Layer(world.file(), world.node().node("limits")));
     }
 }

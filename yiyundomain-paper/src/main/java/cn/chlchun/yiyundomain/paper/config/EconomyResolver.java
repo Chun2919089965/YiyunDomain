@@ -32,11 +32,21 @@ public record EconomyResolver(Map<String, EconomyProfile> profiles, Map<String, 
         return profiles.getOrDefault(tier.name(), profiles.get("default"));
     }
 
+    static String template(ConfigurationNode root, String bundled) {
+        for (Object key : root.node("profiles").childrenMap().keySet()) {
+            if (key instanceof String name && !name.equals("default") && name.equalsIgnoreCase("default")) {
+                return bundled.replaceFirst("(?m)^  default:", "  " + name + ":");
+            }
+        }
+        return bundled;
+    }
+
     static EconomyResolver load(ConfigurationNode root, List<Tier> tiers) throws ConfigException {
         var names = tiers.stream().map(Tier::name).collect(Collectors.toSet());
-        var overrides = root.node("profiles");
-        for (var key : overrides.childrenMap().keySet()) {
-            Settings.require(key instanceof String && names.contains(key), FILE, "profiles." + key,
+        var overrides = Limits.overrides(FILE, root.node("profiles"));
+        for (var entry : overrides.entrySet()) {
+            var node = entry.getValue();
+            Settings.require(node.key() instanceof String && names.contains(entry.getKey()), FILE, ConfigFiles.path(node),
                     "limitations/ 中没有这个档案，请先创建同名档案");
         }
         var profiles = new HashMap<String, EconomyProfile>();
@@ -45,7 +55,10 @@ public record EconomyResolver(Map<String, EconomyProfile> profiles, Map<String, 
             Map<String, ConfigurationNode> values = new HashMap<>();
             values.put("teleport-cost", root.node("teleport", "cost"));
             for (String ancestor : tier.ancestry()) {
-                overrides.node(ancestor).childrenMap().forEach((key, value) -> values.put(key.toString(), value));
+                var override = overrides.get(ancestor);
+                if (override != null) {
+                    override.childrenMap().forEach((key, value) -> values.put(key.toString(), value));
+                }
             }
             values.forEach((key, value) -> sources.put(key, ConfigFiles.path(value)));
             profiles.put(tier.name(), new EconomyProfile(EconomyConfig.share(values.get("claim-multiplier")),

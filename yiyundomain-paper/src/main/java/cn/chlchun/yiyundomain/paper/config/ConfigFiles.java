@@ -276,7 +276,7 @@ public final class ConfigFiles {
         keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> warn(name, lines.line(path(unknown)),
                 "没有 " + path(unknown) + " 这个选项，已经忽略" + (hint.isEmpty() ? "" : "。" + hint)));
         if ((!name.startsWith("flags/") || name.equals(PERMISSIONS)) && isBundled(name)) {
-            var defaults = loadBundled(name);
+            var defaults = name.equals(ECONOMY) ? parse(name, EconomyResolver.template(node, bundledText(name))) : loadBundled(name);
             if (name.startsWith("ui/") || name.startsWith("lang/")) {
                 String section = name.startsWith("ui/") ? "texts" : "messages";
                 TextCatalog.checkArguments(node.node(section), defaults.node(section), (key, message) ->

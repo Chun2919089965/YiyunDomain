@@ -78,8 +78,9 @@ final class EconomyMigration {
         }
         rename(root.node("upkeep"), "per-block", "price-per-block");
         rename(root.node("promotion"), "rate", "multiplier");
-        ConfigFiles.fill(root, files.loadBundled(FILE));
-        String updated = ConfigText.economyTemplate(Objects.requireNonNullElse(original, ""), files.bundledText(FILE), root);
+        String template = EconomyResolver.template(root, files.bundledText(FILE));
+        ConfigFiles.fill(root, ConfigFiles.parse(FILE, template));
+        String updated = ConfigText.economyTemplate(Objects.requireNonNullElse(original, ""), template, root);
         plan.replace(FILE, original, updated, "统一价格、世界单价、档案倍率和传送费");
         files.checkEconomy(plan);
     }
@@ -94,7 +95,10 @@ final class EconomyMigration {
     }
 
     private static void profile(String file, ConfigurationNode node, ConfigurationNode root) throws ConfigException {
-        var target = root.node("profiles", ConfigFiles.profileName(file));
+        String name = Limits.id(ConfigFiles.profileName(file));
+        Settings.require(!name.isEmpty(), file, "", "档案名无效");
+        var profiles = root.node("profiles");
+        var target = Limits.overrides(FILE, profiles).getOrDefault(name, profiles.node(name));
         transfer(file, node.node("economy"), target, DISCOUNTS);
         var teleport = node.node("teleport");
         if (!teleport.node("cost").virtual()) {

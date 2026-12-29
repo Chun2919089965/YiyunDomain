@@ -51,7 +51,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.3.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.4.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

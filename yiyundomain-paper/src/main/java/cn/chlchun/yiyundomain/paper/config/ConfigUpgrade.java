@@ -77,7 +77,7 @@ public final class ConfigUpgrade {
             text = "schema-version: " + SCHEMA + (original.contains("\r\n") ? "\r\n" : "\n") + text;
             keys.add("schema-version");
         }
-        ConfigText.Update update = ConfigText.addMissing(text, defaults);
+        ConfigText.Update update = ConfigText.addMissing(text, name.equals(ConfigFiles.ECONOMY) ? EconomyResolver.template(node, defaults) : defaults);
         if (update != null) {
             keys.addAll(update.added());
             text = update.text();

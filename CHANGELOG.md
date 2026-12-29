@@ -2,6 +2,24 @@
 
 [项目首页](README.md) · [版本号与发布规划](docs/VERSIONING.md) · [升级与备份](docs/STORAGE.md#启用与备份) · [开发者 API](docs/API.md)
 
+## 1.0.0-beta.4
+
+修复 `/yd admin limits create VIP` 被误报为档案名无效的问题。档案名和父档案名不再区分大小写，命令统一生成小写文件名和默认权限。
+
+运行环境：Java 25，Paper 或 Folia 26.1.2+，可选 Velocity 4.x。
+
+从 `1.0.0-beta.3` 升级：停服备份，代理和后端一起更换通用 JAR，无需迁移数据库。若手动配置了仅大小写不同的同名档案或重复引用，请先合并。
+
+### 限制档案
+
+- `VIP`、`Vip` 和 `vip` 都对应 `limitations/vip.yml` 与 `yiyundomain.limit.vip`，重复创建不会覆盖文件。非法名称、保留名称 `default`、档案已存在和父档案未加载分别给出中英文提示。
+- 父档案支持 Tab 补全。创建 `VIP` 并执行 `/yd admin reload` 后，可用 `/yd admin limits create SVIP VIP` 继承它。
+- 手写的档案文件、`extends`、经济 `profiles` 和世界 `groups` 按同一个小写标识匹配。检查时指出大小写冲突，不自动改名或覆盖。世界名和自定义权限保留原样。
+
+### 兼容与回退
+
+数据库 V1、领地 JSON 格式 1、配置 V1、API 级别 1 和跨服协议 1 不变。升级后按[升级窗口](docs/UPGRADE.md#升级窗口)核对档案和经济配置。回退前停服，恢复同一时间点的程序、配置与数据，另行核对外部经济流水。旧版要求小写档案名，不能直接沿用新增的大写引用。
+
 ## 1.0.0-beta.3
 
 修复配置或语言重载后出现 `yiyundomain.*` 翻译键，以及 Velocity 查询新领地时世界名显示为 `?`、按世界搜索漏掉领地的问题。

@@ -11,7 +11,11 @@ import org.spongepowered.configurate.ConfigurationNode;
 
 record WorldConfig(boolean enabled, @Nullable ClaimMode mode, RuleSet wilderness, RuleSet permissions) {
 
-    record Source(String file, ConfigurationNode node) {
+    record Source(String file, ConfigurationNode node, Map<String, ConfigurationNode> groups) {
+        static Source of(String file, ConfigurationNode node) throws ConfigException {
+            return new Source(file, node, Limits.overrides(file, node.node("groups")));
+        }
+
         WorldConfig load(ConfigFiles files, FlagTable flags, @Nullable WorldConfig base) throws ConfigException {
             ConfigurationNode claim = node.node("claim");
             boolean enabled = claim.node("enabled").virtual() ? base == null || base.enabled()
@@ -37,14 +41,15 @@ record WorldConfig(boolean enabled, @Nullable ClaimMode mode, RuleSet wilderness
         Map<String, Source> result = new LinkedHashMap<>();
         ConfigurationNode defaults = files.load(ConfigFiles.WORLDS, keys);
         keys.validateSections(ConfigFiles.WORLDS, defaults);
-        result.put("", new Source(ConfigFiles.WORLDS, defaults));
+        result.put("", Source.of(ConfigFiles.WORLDS, defaults));
         for (String file : files.profiles(ConfigFiles.WORLDS)) {
             ConfigurationNode node = files.read(file, keys.with("worlds", KnownKeys.ANY));
             keys.validateSections(file, node);
             ConfigurationNode names = node.node("worlds");
             List<String> worlds = names.virtual() ? List.of(ConfigFiles.profileName(file)) : Limits.strings(file, names);
+            Source source = Source.of(file, node);
             for (String world : worlds) {
-                Source old = result.putIfAbsent(world, new Source(file, node));
+                Source old = result.putIfAbsent(world, source);
                 if (old != null) {
                     throw new ConfigException(file, "worlds", "世界 " + world + " 已在 " + old.file() + " 中配置");
                 }

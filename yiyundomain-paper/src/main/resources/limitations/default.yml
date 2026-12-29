@@ -1,6 +1,6 @@
 # 默认限制。没有匹配到其他档案的玩家使用这里的设置。
 # 本目录只设置额度和行为。圈地、维护费、卖家手续费优惠和传送价格请到 economy.yml 的 profiles 设置。
-# 用 /yd admin limits create vip 新建 limitations/vip.yml；未写的选项继承这里。
+# 用 /yd admin limits create VIP 新建 limitations/vip.yml；未写的选项继承这里。
 # /yd admin limits check 只检查；/yd admin reload 生效；/yd admin limits 玩家名 查看最终额度。
 # 例子：下面的四行去掉 #，单独放进 vip.yml，不要复制整份默认档案。
 # priority: 10
@@ -8,12 +8,12 @@
 #   max: 10
 #   max-total-area: 200000
 #
-# 文件名就是档案名。vip.yml 默认匹配 yiyundomain.limit.vip。
+# 档案名不分大小写。VIP 和 vip 是同一档案，默认匹配 yiyundomain.limit.vip，不要重复建文件。
 # permission: myserver.vip 可以改为自定义权限；多个可选权限用 permissions 列表：
 # permissions:
 #   - group.vip
 #   - myserver.vip
-# extends: vip 可继承另一个档案。权限和优先级不会继承，不能循环继承。
+# extends: VIP 可继承 vip。权限和优先级不会继承，不能循环继承。
 # 同时匹配时只用 priority 最大的一份（默认 0），同分时按档案名升序选择。
 # -1 只用于写明“不限”的上限；0 是零额度，不等于不限。
 schema-version: 1

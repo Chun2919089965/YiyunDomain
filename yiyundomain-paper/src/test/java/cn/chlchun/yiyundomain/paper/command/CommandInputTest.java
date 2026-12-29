@@ -6,14 +6,53 @@
 package cn.chlchun.yiyundomain.paper.command;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cn.chlchun.yiyundomain.api.domain.Face;
 import cn.chlchun.yiyundomain.paper.command.CommandInput.FaceStep;
 import cn.chlchun.yiyundomain.paper.command.CommandInput.SubjectText;
+import cn.chlchun.yiyundomain.paper.command.LimitCommands.Creation;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class CommandInputTest {
+
+    @Test
+    void createsLowercaseProfilesAndNeverOverwritesOtherSpellings(@TempDir Path folder) throws Exception {
+        var vip = new Creation("VIP", "DeFaUlT");
+        assertNull(vip.problem("default"::equals));
+        vip.write(folder);
+        var original = Files.readString(folder.resolve("vip.yml"));
+        assertTrue(original.contains("extends: \"default\""));
+        assertTrue(original.contains("- yiyundomain.limit.vip"));
+        assertThrows(FileAlreadyExistsException.class, () -> new Creation("Vip", "staff").write(folder));
+        assertEquals(original, Files.readString(folder.resolve("vip.yml")));
+        var child = new Creation("SVip", "VIP");
+        assertNull(child.problem(List.of("default", "vip")::contains));
+        child.write(folder);
+        assertTrue(Files.readString(folder.resolve("svip.yml")).contains("extends: \"vip\""));
+        Files.writeString(folder.resolve("Staff.yml"), "priority: 12");
+        assertThrows(FileAlreadyExistsException.class, () -> new Creation("STAFF", "default").write(folder));
+        assertEquals("priority: 12", Files.readString(folder.resolve("Staff.yml")));
+    }
+
+    @Test
+    void distinguishesInvalidReservedDuplicateAndMissingParent() {
+        var loaded = List.of("default", "vip");
+        for (String invalid : List.of("", "_vip", "-vip", "vip.yml", "../vip", "会员", "K", "a".repeat(65))) {
+            assertEquals("limits.invalid_name", new Creation(invalid, "default").problem(loaded::contains), invalid);
+        }
+        assertNull(new Creation("A_1-".repeat(16), "DEFAULT").problem(loaded::contains));
+        assertEquals("limits.reserved", new Creation("DEFAULT", "default").problem(loaded::contains));
+        assertEquals("limits.exists", new Creation("vIp", "default").problem(loaded::contains));
+        assertEquals("limits.parent_missing", new Creation("SVIP", "Missing").problem(loaded::contains));
+    }
 
     @Test
     void parsesSeveralFacesAtOnce() {

@@ -153,7 +153,11 @@ claim:
 
 ## 示例：给 VIP 十块地、圈地八折
 
-执行 `/yd admin limits create vip`，按下面的示例编辑 `limitations/vip.yml`。档案只写与父档案不同的值，不必复制整个默认文件。
+执行 `/yd admin limits create VIP`，按下面的示例编辑 `limitations/vip.yml`。`VIP`、`Vip` 和 `vip` 指向同一档案，命令生成小写文件名和默认权限 `yiyundomain.limit.vip`，不会覆盖已有文件。档案只写与父档案不同的值，不必复制整个默认文件。
+
+档案名为 1～64 个英文字母、数字、下划线或短横线，以字母或数字开头。`default` 是保留名称，可继承但不能新建。编辑后执行 `/yd admin reload`，再用 `/yd admin limits create SVIP VIP` 创建继承 `vip` 的 `svip`。父档案可用 Tab 补全，或用 `/yd admin limits list` 查看已加载的档案。
+
+手写的 `Vip.yml` 也按 `vip` 加载，不会自动改名。`extends`、经济 `profiles` 和世界 `groups` 中的档案名同样不分大小写。不要同时保留 `VIP.yml` 和 `vip.yml`，也不要在同一节中重复写 `VIP` 和 `vip`，否则检查会报出冲突位置。世界名称和自定义权限保持原样。
 
 ```yaml
 schema-version: 1
@@ -194,7 +198,7 @@ profiles:
 
 执行 `/yd admin economy check` 检查磁盘上的经济配置、世界和档案引用，再用 `/yd admin reload` 应用。`/yd admin economy info Steve world_nether` 显示当前单价、折扣和具体来源；`/yd admin economy calculate Steve world_nether 1000` 试算新建顶层领地，不扣款。按上例，无阶梯、加价和附属调价时，VIP 应付 `5 × 1000 × 0.8 = 4000`；若再开启七折活动且 `promotion.stack: true`，则应付 `2800`，不叠加时为 `3500`。
 
-- 列表中任一权限即可匹配。省略权限时按 `yiyundomain.limit.<档案名>` 匹配。优先级越高越优先，同分按文件名升序，只用第一份。继承不复制权限和优先级。
+- 列表中任一权限即可匹配。省略权限时按 `yiyundomain.limit.<小写档案名>` 匹配。优先级越高越优先，同分按小写档案名升序，只用第一份。继承不复制权限和优先级。
 - 上限填 `-1` 表示不限，`0` 不是不限。最小尺寸、间距、费用和等待时间不接受负数；`size.y-range: WORLD` 跟随世界高度，坐标里的负一仍是 Y = -1。区块数量和嵌套层数还有独立的服务器安全上限。
 - 若要下界普通玩家最多两块、VIP 四块，新建 `worlds/world_nether.yml`。此处的数量上限与总名额同时生效。
 

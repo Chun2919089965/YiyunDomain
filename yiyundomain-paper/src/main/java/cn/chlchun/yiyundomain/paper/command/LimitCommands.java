@@ -20,11 +20,13 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -42,8 +44,9 @@ final class LimitCommands {
                 .then(literal("check").executes(commands.run((call, _) -> check(call))))
                 .then(literal("create").then(argument("name", StringArgumentType.word())
                         .executes(commands.run((call, context) -> create(call, string(context, "name"), "default")))
-                        .then(argument("parent", StringArgumentType.word()).executes(commands.run((call, context) ->
-                                create(call, string(context, "name"), string(context, "parent")))))))
+                        .then(argument("parent", StringArgumentType.word())
+                                .suggests(commands.suggest((platform, _) -> platform.settings().tiers().stream().map(Tier::name).toList()))
+                                .executes(commands.run((call, context) -> create(call, string(context, "name"), string(context, "parent")))))))
                 .then(commands.playerArgument().executes(commands.run((call, context) -> show(call, string(context, "player"), null)))
                         .then(argument("world", StringArgumentType.greedyString()).executes(commands.run((call, context) ->
                                 show(call, string(context, "player"), string(context, "world"))))));
@@ -58,31 +61,57 @@ final class LimitCommands {
         }
     }
 
+    record Creation(String name, String parent) {
+        Creation {
+            name = Limits.id(name);
+            parent = Limits.id(parent);
+        }
+
+        @Nullable String problem(Predicate<String> loaded) {
+            if (name.equals("default")) { return "limits.reserved"; }
+            if (!Limits.validName(name)) { return "limits.invalid_name"; }
+            if (loaded.test(name)) { return "limits.exists"; }
+            return loaded.test(parent) ? null : "limits.parent_missing";
+        }
+
+        void write(Path directory) throws IOException {
+            Files.createDirectories(directory);
+            String filename = name + ".yml";
+            try (var files = Files.list(directory)) {
+                if (files.anyMatch(file -> filename.equalsIgnoreCase(file.getFileName().toString()))) {
+                    throw new FileAlreadyExistsException(filename);
+                }
+            }
+            String content = """
+                    # 只填写与父档案不同的选项。参考 default.yml；修改后执行 /yd admin reload。
+                    schema-version: 1
+                    extends: "%s"
+                    # 同时有多项权限时，优先级高的生效。
+                    priority: 0
+                    permissions:
+                      - yiyundomain.limit.%s
+                    # 示例：去掉下面两行的注释后，名额为 10。
+                    # domains:
+                    #   max: 10
+                    # 折扣和传送费用在 economy.yml 的 profiles.%s 下设置，未写的选项继承父档案。
+                    """.formatted(parent, name, name);
+            Files.writeString(directory.resolve(filename), content, StandardOpenOption.CREATE_NEW);
+        }
+    }
+
     private static void create(Call call, String name, String parent) {
-        if (!Limits.validName(name) || !call.platform().settings().tier(parent).name().equals(parent)) {
-            call.send("limits.invalid");
+        var creation = new Creation(name, parent);
+        String problem = creation.problem(call.platform().settings().tierIndex()::contains);
+        if (problem != null) {
+            call.send(problem, arg("name", name), arg("parent", parent));
             return;
         }
         call.platform().schedulers().io("创建限制档案", () -> {
             try {
-                var directory = Files.createDirectories(call.platform().plugin().getDataPath().resolve("limitations"));
-                String content = """
-                        # 只填写与父档案不同的选项。参考 default.yml；修改后执行 /yd admin reload。
-                        schema-version: 1
-                        extends: "%s"
-                        # 同时有多项权限时，优先级高的生效。
-                        priority: 0
-                        permissions:
-                          - yiyundomain.limit.%s
-                        # 示例：去掉下面两行的注释后，名额为 10。
-                        # domains:
-                        #   max: 10
-                        # 折扣和传送费用在 economy.yml 的 profiles.%s 下设置，未写的选项继承父档案。
-                        """.formatted(parent, name, name);
-                Files.writeString(directory.resolve(name + ".yml"), content, StandardOpenOption.CREATE_NEW);
-                call.send("limits.created", arg("name", name));
+                creation.write(call.platform().plugin().getDataPath().resolve("limitations"));
+                call.send("limits.created", arg("name", creation.name()));
             } catch (FileAlreadyExistsException exists) {
-                call.send("limits.exists", arg("name", name));
+                call.send("limits.exists", arg("name", creation.name()));
             } catch (IOException error) {
                 call.send("limits.failed", arg("reason", String.valueOf(error.getMessage())));
             }

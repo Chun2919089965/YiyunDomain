@@ -653,10 +653,78 @@ class ConfigFilesTest {
     }
 
     @Test
+    void profileReferencesIgnoreCaseWithoutChangingWorldNamesPermissionsOrSources() throws Exception {
+        write("limitations/Vip.yml", "extends: DEFAULT\ndomains: {max: 12}\n");
+        write("limitations/svip.yml", "extends: vIP\npermission: MyServer.SVIP\n");
+        write("worlds/NetherZone.yml", "groups: {SvIp: {max-domains: 3}}\n");
+        write("economy.yml", """
+                profiles:
+                  DEFAULT:
+                    upkeep-multiplier: 0.9
+                  VIP: {claim-multiplier: 0.8}
+                worlds: {NetherZone: {claim-price-per-block: 5}}
+                """);
+        var files = files();
+        var tiers = tiers(files);
+        var index = new TierIndex(tiers);
+        assertTrue(index.contains("VIP"));
+        assertFalse(index.contains("missing"));
+        assertEquals("default", index.named("missing").name());
+        assertEquals(List.of("yiyundomain.limit.vip"), index.named("ViP").permissions());
+        var child = index.named("SVIP");
+        assertEquals(List.of("default", "vip", "svip"), child.ancestry());
+        assertEquals(List.of("MyServer.SVIP"), child.permissions());
+        assertEquals(12, child.base().maxDomains());
+        assertEquals("limitations/Vip.yml", child.sources().get(":domains.max"));
+        assertEquals(3, child.limits("NetherZone").maxDomainsInWorld());
+        assertEquals(Integer.MAX_VALUE, child.limits("netherzone").maxDomainsInWorld());
+        var resolver = EconomyConfig.load(files, tiers).resolver();
+        assertEquals(new BigDecimal("0.8"), resolver.profile(child).claimMultiplier());
+        assertEquals(new BigDecimal("0.9"), resolver.profile(child).upkeepMultiplier());
+        assertEquals("profiles.VIP.claim-multiplier", resolver.profile(child).sources().get("claim-multiplier"));
+        assertTrue(resolver.worlds().containsKey("NetherZone"));
+        assertEquals(List.of(), files.warnings());
+        files.addNewOptions();
+        assertFalse(text("economy.yml").contains("\n  default:"));
+        assertEquals(List.of(), files().checkEconomy());
+    }
+
+    @Test
+    void rejectsAmbiguousProfileFilesAndOverridesInsteadOfPickingOne() throws Exception {
+        write("limitations/vip.yml", "priority: 1\n");
+        write("worlds/Realm.yml", "groups: {VIP: {max-domains: 2}, vip: {max-domains: 3}}\n");
+        var groups = assertThrows(ConfigException.class, () -> tiers(files()));
+        assertTrue(groups.getMessage().contains("groups.VIP") && groups.getMessage().contains("groups.vip"), groups::getMessage);
+        write("worlds/Realm.yml", "groups: {}\n");
+        write("economy.yml", "profiles: {Vip: {claim-multiplier: 0.1}, VIP: {claim-multiplier: 0.2}}\n");
+        var prices = assertThrows(ConfigException.class, () -> EconomyConfig.load(files(), tiers(files())));
+        assertTrue(prices.getMessage().contains("profiles.Vip") && prices.getMessage().contains("profiles.VIP"), prices::getMessage);
+        if (Files.notExists(directory.resolve("limitations/VIP.yml"))) {
+            write("limitations/VIP.yml", "priority: 2\n");
+            var duplicate = assertThrows(ConfigException.class, () -> tiers(files()));
+            assertTrue(duplicate.getMessage().contains("VIP.yml") && duplicate.getMessage().contains("vip.yml"), duplicate::getMessage);
+        }
+    }
+
+    @Test
+    void migrationMergesMixedCaseReferencesIntoTheExistingProfile() throws Exception {
+        write("limitations/VIP.yml", "economy: {claim-rate: 0.8}\n");
+        write("economy.yml", "profiles: {ViP: {teleport-cost: 0}, DEFAULT: {upkeep-multiplier: 0.9}}\n");
+        files().addNewOptions();
+        var tiers = tiers(files());
+        var profile = EconomyConfig.load(files(), tiers).resolver().profile(new TierIndex(tiers).named("VIP"));
+        assertTrue(profile.teleportCost().isZero());
+        assertEquals(new BigDecimal("0.8"), profile.claimMultiplier());
+        assertEquals(new BigDecimal("0.9"), profile.upkeepMultiplier());
+        assertEquals("profiles.ViP.claim-multiplier", profile.sources().get("claim-multiplier"));
+        assertEquals(List.of(), files().addNewOptions());
+    }
+
+    @Test
     void rejectsBadInheritanceAndNegativeOrExcessiveValues() throws Exception {
-        write("limitations/vip.yml", "extends: elite\n");
+        write("limitations/vip.yml", "extends: ELITE\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("父档案"));
-        write("limitations/elite.yml", "extends: vip\n");
+        write("limitations/elite.yml", "extends: Vip\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("循环继承"));
         for (String invalid : List.of("domains: 5", "size:\n  x: 1", "size:\n  x:\n    min: -1", "domains:\n  max: -2", "teleport:\n  cooldown: -1",
                 "size:\n  y-range: -1", "economy:\n  claim-rate: 1.01", "permission: my.vip\npermissions:\n  - my.other")) {
