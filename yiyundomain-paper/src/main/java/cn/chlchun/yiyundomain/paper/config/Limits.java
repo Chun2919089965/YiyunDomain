@@ -13,7 +13,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 
 public final class Limits {
     private static final String DEFAULT = "default";
-    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9_-]{0,63}", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9_+-]{0,63}", Pattern.CASE_INSENSITIVE);
     private static final KnownKeys RANGE = KnownKeys.of("min", "max");
     private static final KnownKeys SIZE = KnownKeys.of("min-distance").with("x", RANGE).with("y", RANGE)
             .with("z", RANGE).with("y-range", RANGE);
@@ -147,7 +147,7 @@ public final class Limits {
         profiles.put(DEFAULT, new Layer(ConfigFiles.LIMITS, files.load(ConfigFiles.LIMITS, keys)));
         for (String file : files.profiles(ConfigFiles.LIMITS)) {
             String name = id(ConfigFiles.profileName(file));
-            Settings.require(!name.isEmpty(), file, "", "档案名须为 1 到 64 个英文字母、数字、下划线或短横线，开头不能是符号");
+            Settings.require(!name.isEmpty(), file, "", "档案名须为 1 到 64 个英文字母、数字、下划线、加号或短横线，开头不能是符号");
             Layer previous = profiles.get(name);
             if (previous != null) {
                 throw new ConfigException(file, "", "档案名不区分大小写，与 " + previous.file() + " 重复");

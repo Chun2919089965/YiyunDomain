@@ -712,6 +712,26 @@ class ConfigFilesTest {
     }
 
     @Test
+    void plusProfilesWorkWithPermissionsInheritanceAndOverrides() throws Exception {
+        write("limitations/vip.yml", "domains: {max: 12}\n");
+        write("limitations/vip+.yml", "extends: vip\npriority: 10\n");
+        write("limitations/vip++.yml", "extends: VIP+\n");
+        write("worlds/Realm.yml", "groups: {VIP+: {max-domains: 3}}\n");
+        write("economy.yml", "profiles: {vip+: {claim-multiplier: 0.8}}\n");
+        var files = files();
+        var tiers = tiers(files);
+        var index = new TierIndex(tiers);
+        var plus = index.named("VIP+");
+        assertEquals("vip+", plus.name());
+        assertEquals(plus, index.match(List.of("yiyundomain.limit.vip", "yiyundomain.limit.vip+")::contains));
+        assertEquals(3, plus.limits("Realm").maxDomainsInWorld());
+        var child = index.named("vip++");
+        assertEquals(List.of("default", "vip", "vip+", "vip++"), child.ancestry());
+        assertEquals(12, child.base().maxDomains());
+        assertEquals(new BigDecimal("0.8"), EconomyConfig.load(files, tiers).resolver().profile(child).claimMultiplier());
+    }
+
+    @Test
     void profileReferencesIgnoreCaseWithoutChangingWorldNamesPermissionsOrSources() throws Exception {
         write("limitations/Vip.yml", "extends: DEFAULT\ndomains: {max: 12}\n");
         write("limitations/svip.yml", "extends: vIP\npermission: MyServer.SVIP\n");
