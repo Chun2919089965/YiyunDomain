@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.2/YiyunDomain-1.0.0-beta.2.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.2-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.2 通用 JAR"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.6/YiyunDomain-1.0.0-beta.6.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.6-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.6 通用 JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
 </p>
 
