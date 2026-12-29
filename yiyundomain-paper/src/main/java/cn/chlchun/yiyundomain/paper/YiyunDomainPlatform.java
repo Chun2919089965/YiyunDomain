@@ -38,6 +38,7 @@ import cn.chlchun.yiyundomain.paper.admin.AdminDomainCommand;
 import cn.chlchun.yiyundomain.paper.admin.FlagMaintenance;
 import cn.chlchun.yiyundomain.paper.admin.JsonTransfer;
 import cn.chlchun.yiyundomain.paper.admin.ReleaseCheck;
+import cn.chlchun.yiyundomain.paper.admin.ReleaseCheck.Trigger;
 import cn.chlchun.yiyundomain.paper.admin.ReleaseMessages;
 import cn.chlchun.yiyundomain.paper.border.Borders;
 import cn.chlchun.yiyundomain.paper.config.ConfigException;
@@ -85,6 +86,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -144,6 +146,7 @@ public final class YiyunDomainPlatform implements Listener {
     private final cn.chlchun.yiyundomain.paper.admin.OperationsJournal journal;
     private volatile boolean overloaded;
     private final ReleaseCheck updates;
+    private final AtomicBoolean updateQueued = new AtomicBoolean();
     private final PluginMetrics metrics;
     private final AdminDomainCommand adminCommands;
     private final JsonTransfer transfer;
@@ -402,7 +405,7 @@ public final class YiyunDomainPlatform implements Listener {
             if (warning) { plugin.getSLF4JLogger().warn("领地写入延迟告警：队列 {}，上次提交 {} ms", queued, millis); }
             else { plugin.getSLF4JLogger().info("领地写入延迟恢复正常"); }
         }
-        checkUpdates();
+        queueUpdateCheck(Trigger.SCHEDULED);
         schedulers.io("检查未结算流水", () -> {
             try { checkSettlement(Instant.now().minusSeconds(300)); }
             catch (StoreException failure) {
@@ -426,23 +429,29 @@ public final class YiyunDomainPlatform implements Listener {
     private void scheduleUpdates() {
         var policy = updates.status().policy();
         if (policy.enabled()) {
-            schedulers.asyncLater(Duration.ofSeconds(policy.startupDelaySeconds()), this::checkUpdates);
+            schedulers.asyncLater(Duration.ofSeconds(policy.startupDelaySeconds()), () -> queueUpdateCheck(Trigger.SCHEDULED));
         }
     }
 
-    private void checkUpdates() {
-        if (!updates.due()) { return; }
+    private void queueUpdateCheck(Trigger trigger) {
+        if (!updates.due(trigger) || !updateQueued.compareAndSet(false, true)) { return; }
         schedulers.io("检查发行版", () -> {
             try {
-                checkUpdates(null);
+                checkUpdates(trigger, null);
             } catch (IOException failure) {
                 plugin.getSLF4JLogger().warn("检查发行版失败：{}，下次尝试：{}", failure.getMessage(), updates.status().nextAttempt());
+            } finally {
+                updateQueued.set(false);
             }
         });
     }
 
-    public void checkUpdates(@Nullable CommandSender requester) throws IOException, InterruptedException {
-        var result = updates.check(requester != null);
+    public void checkUpdates(CommandSender requester) throws IOException, InterruptedException {
+        checkUpdates(Trigger.MANUAL, requester);
+    }
+
+    private void checkUpdates(Trigger trigger, @Nullable CommandSender requester) throws IOException, InterruptedException {
+        var result = updates.check(trigger);
         if (!result.policy().enabled() || result.available().isEmpty() || result.failures() > 0 || !plugin.isEnabled()) { return; }
         if (requester instanceof Player player) { updates.notification(player.getUniqueId().toString(), false); }
         else if (requester instanceof org.bukkit.command.ConsoleCommandSender) { updates.notification("console", true); }
@@ -486,8 +495,9 @@ public final class YiyunDomainPlatform implements Listener {
         Player player = event.getPlayer();
         services.inactivity().returned(player.getUniqueId());
         schedulers.entityLater(player, 40, () -> {
-            notifyUpdate(player);
             if (player.hasPermission(Permissions.ADMIN)) {
+                if (updates.due(Trigger.ADMIN_JOIN)) { queueUpdateCheck(Trigger.ADMIN_JOIN); }
+                else { notifyUpdate(player); }
                 broken.forEach(problem -> messages.send(player, text("admin.config_broken", arg("reason", String.valueOf(problem.getMessage())))));
             }
             int pending = writer.mailbox().attention(player.getUniqueId()).size();

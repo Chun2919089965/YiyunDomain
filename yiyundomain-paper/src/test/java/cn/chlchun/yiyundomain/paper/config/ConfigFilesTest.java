@@ -162,6 +162,13 @@ class ConfigFilesTest {
         var defaults = main(files()).updates();
         assertTrue(defaults.enabled());
         assertEquals(UpdatePolicy.Channel.AUTO, defaults.channel());
+        assertEquals(10, defaults.startupDelaySeconds());
+        assertEquals(6, defaults.intervalHours());
+        assertEquals(60, defaults.joinRefreshMinutes());
+        assertEquals(12, defaults.remindHours());
+        write("config.yml", "updates:\n  startup-delay-seconds: 30\n  interval-hours: 24\n  notify-admins: false\n");
+        files().addNewOptions();
+        assertEquals(new UpdatePolicy(true, UpdatePolicy.Channel.AUTO, 30, 24, false, 60, 12, List.of()), main(files()).updates());
         assertFalse(Files.exists(directory.resolve("updates.yml")));
         for (String config : List.of("language: en_US\n", "updates:\n  interval-hours: 12\n")) {
             write("config.yml", config);
@@ -181,7 +188,7 @@ class ConfigFilesTest {
         String old = "schema-version: 1\nenabled: true\nchannel: RC\ninterval-hours: 12\nnotify-admins: false\nignore: [v1.0.0-rc.1]\n";
         write("updates.yml", old);
         files().addNewOptions();
-        assertEquals(new UpdatePolicy(true, UpdatePolicy.Channel.RC, 30, 12, false, List.of("1.0.0-rc.1")), main(files()).updates());
+        assertEquals(new UpdatePolicy(true, UpdatePolicy.Channel.RC, 10, 12, false, 60, 12, List.of("1.0.0-rc.1")), main(files()).updates());
         assertTrue(main(files()).bstats().enabled());
         assertTrue(text("config.yml").contains("language: en_US # keep"));
         assertTrue(text("config.yml").contains("# AUTO"));

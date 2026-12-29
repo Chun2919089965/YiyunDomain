@@ -2,6 +2,39 @@
 
 [项目首页](README.md) · [版本号与发布规划](docs/VERSIONING.md) · [升级与备份](docs/STORAGE.md#启用与备份) · [开发者 API](docs/API.md)
 
+## 1.0.0-beta.7
+
+管理员进服时，超过一小时的版本信息会在后台刷新。
+游戏内用一张卡片展示版本变化和更新摘要，可直接打开发行页。
+检查失败时可以看到原因和重试时间，不再需要先翻服务端日志。
+
+### 🔔 什么时候会收到提醒？
+
+| 场景 | 默认行为 |
+| --- | --- |
+| 启动服务器 | 10 秒后首次检查，成功后每 6 小时再查 |
+| 管理员进服 | 缓存满 60 分钟时异步刷新，多人同时进服只查一次 |
+| 再次遇到同一版本 | 每位管理员 12 小时内只自动提醒一次，新版本单独提醒 |
+| GitHub 暂时不可用 | 从 5 分钟开始逐步延长重试间隔，进服不会反复请求 |
+
+### 💬 聊天栏里直接处理
+
+- **查看更新日志**：默认展示 3 条摘要，点击可展开至 8 条。过滤表格、下载区和 Markdown 标记。
+- **前往下载**：打开对应版本的 GitHub 发行页面。插件不会自动下载或替换文件。
+- **忽略此版本**：只跳过卡片对应的版本。用 `/yd admin update unignore` 撤销最近一次忽略。
+
+### 🛠 升级与检查
+
+从 Beta 6 升级：停服备份，替换代理和全部后端的通用 JAR，重启即可。无需迁移数据库。运行环境：Java 25 · Paper / Folia 26.1.2+ · 可选 Velocity 4.x。
+
+> **已有配置会保留。** 后端 `config.yml` 中的 `updates.enabled` 和 `notify-admins` 都要开启，拥有 `yiyundomain.admin` 的玩家才会自动收到提醒。想使用新的定时默认值，可将 `startup-delay-seconds` 设为 `10`、`interval-hours` 设为 `6`，执行 `/yd admin reload`。
+
+用 `/yd admin update status` 核对设置和检查时间，或执行 `/yd admin update check` 立即检查。新增的 `join-refresh-minutes` 和 `remind-hours` 设为 `0` 可分别关闭进服刷新和重复提醒。
+
+### 兼容与回退
+
+数据库 V1、配置 V1、跨服协议 1、领地 JSON 格式 1 和 API 级别 1 不变。详见[版本检查](docs/CONFIGURATION.md#版本检查)和[升级窗口](docs/UPGRADE.md#升级窗口)。回退时停服并恢复同一时间点的程序、配置和数据。
+
 ## 1.0.0-beta.6
 
 计分板可以显示完整领地路径、剩余额度和可见报价。PlaceholderAPI 与 MiniPlaceholders 现支持 57 个固定变量和 5 类动态变量。

@@ -56,6 +56,7 @@ public final class UpdateConfig {
         String defaults = replace(files.bundledText(MAIN), Map.of(
                 "enabled", Boolean.toString(policy.enabled()), "channel", policy.channel().name(),
                 "interval-hours", Integer.toString(policy.intervalHours()), "notify-admins", Boolean.toString(policy.notifyAdmins()),
+                "join-refresh-minutes", Integer.toString(policy.joinRefreshMinutes()), "remind-hours", Integer.toString(policy.remindHours()),
                 "startup-delay-seconds", Integer.toString(policy.startupDelaySeconds()), "ignore", list(policy)));
         if (original == null) {
             Files.writeString(main, defaults, StandardOpenOption.CREATE_NEW);

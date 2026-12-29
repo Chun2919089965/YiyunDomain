@@ -97,12 +97,15 @@ updates:
   # 也可指定最低发布阶段：ALPHA → BETA → RC → STABLE（正式版），包含所选阶段及右侧各阶段。
   channel: AUTO
   # 启动或重新开启自动检查后，等待多少秒再首次查询（1～3600）
-  startup-delay-seconds: 30
+  startup-delay-seconds: 10
   # 成功检查后的间隔，单位为小时（1～720）。失败后从 5 分钟开始逐步延长重试间隔。
-  interval-hours: 24
-  # 发现更新时通知在线管理员，离线管理员下次进服时补发；同一版本每次开服只提醒每人一次。
-  # 设为 false 时只通知控制台。管理员权限：yiyundomain.admin
+  interval-hours: 6
+  # 发现更新时通知拥有 yiyundomain.admin 的玩家。设为 false 时只通知控制台，不触发进服刷新。
   notify-admins: true
+  # 管理员进服时，距离上次成功检查达到此分钟数就异步刷新（1～43200，0 只读缓存）。失败时遵守重试间隔。
+  join-refresh-minutes: 60
+  # 同一管理员、同一版本的自动提醒最小间隔（1～720 小时，0 每次开服只提醒一次）。新版本不受影响。
+  remind-hours: 12
   # 只跳过指定版本，不影响后续版本。示例：["1.0.0-beta.3", "1.0.0-rc.1"]
   # /yd admin update ignore 忽略本次更新，unignore 恢复最近忽略的版本。命令会保存到此列表。
   ignore: []

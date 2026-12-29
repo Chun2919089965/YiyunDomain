@@ -276,7 +276,7 @@ final class OperationsCommands {
                 logger.warn("audit actor={} action={} failed", owner, action, failure);
                 String reason = failure instanceof ConfigException ? failure.getMessage() : failure.getClass().getSimpleName();
                 AdminCommands.respond(call, () -> {
-                    if (action.equals("update.check")) { call.send("ops.update_failed"); }
+                    if (action.equals("update.check")) { ReleaseMessages.failure(call.messages(), call.sender(), call.platform().updates().status()); }
                     else { call.send("ops.failed", arg("error", reason)); }
                 });
             }

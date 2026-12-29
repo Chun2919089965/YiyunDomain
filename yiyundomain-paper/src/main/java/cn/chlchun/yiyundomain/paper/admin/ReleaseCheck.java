@@ -8,21 +8,27 @@ import cn.chlchun.yiyundomain.paper.config.UpdatePolicy.Channel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.ProtocolException;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.channels.UnresolvedAddressException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import javax.net.ssl.SSLException;
 import org.jspecify.annotations.Nullable;
 
 public final class ReleaseCheck {
@@ -37,18 +43,39 @@ public final class ReleaseCheck {
     private record Version(int major, int minor, int patch, Channel channel, int build) { }
     private record Candidate(Version version, Release release) { }
 
-    public record Release(String tag, String published, List<String> notes) {
+    public enum Trigger { SCHEDULED, ADMIN_JOIN, MANUAL }
+
+    public record Release(String tag, Channel channel, String published, List<String> notes) {
         public String url() { return "https://github.com/" + REPOSITORY + "/releases/tag/" + tag; }
     }
 
+    public record Problem(String key, String detail) {
+        static Problem from(Exception failure) {
+            for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+                if (cause instanceof UnknownHostException || cause instanceof UnresolvedAddressException) {
+                    return new Problem("ops.update_dns", "");
+                }
+            }
+            return switch (failure) {
+                case HttpTimeoutException _ -> new Problem("ops.update_timeout", "");
+                case SSLException _ -> new Problem("ops.update_tls", "");
+                case ConnectException _ -> new Problem("ops.update_connect", "");
+                case ProtocolException _ -> new Problem("ops.update_invalid", "");
+                case InterruptedException _ -> new Problem("ops.update_interrupted", "");
+                default -> failure.getMessage() != null && failure.getMessage().matches("GitHub HTTP [0-9]{3}")
+                        ? new Problem("ops.update_http", failure.getMessage()) : new Problem("ops.update_io", "");
+            };
+        }
+    }
+
     public record Status(UpdatePolicy policy, Channel channel, @Nullable Instant lastAttempt, @Nullable Instant lastSuccess,
-                         Instant nextAttempt, int failures, Optional<Release> available) { }
+                         Instant nextAttempt, int failures, @Nullable Problem problem, Optional<Release> available) { }
 
     private final String current;
     private final Clock clock;
     private final Source source;
     private final Object requests = new Object();
-    private final Set<String> notified = new HashSet<>();
+    private final Map<String, Instant> reminders = new HashMap<>();
     private List<Candidate> candidates = List.of();
     private volatile Status status;
 
@@ -72,7 +99,7 @@ public final class ReleaseCheck {
             channel = parse(current).map(Version::channel).orElse(Channel.STABLE);
             if (channel == Channel.DEV) { channel = Channel.ALPHA; }
         }
-        return new Status(policy, channel, null, null, clock.instant().plusSeconds(policy.startupDelaySeconds()), 0, Optional.empty());
+        return new Status(policy, channel, null, null, clock.instant().plusSeconds(policy.startupDelaySeconds()), 0, null, Optional.empty());
     }
 
     public synchronized boolean configure(UpdatePolicy policy) {
@@ -82,15 +109,32 @@ public final class ReleaseCheck {
         return true;
     }
 
-    public boolean due() {
-        Status snapshot = status;
-        return snapshot.policy().enabled() && !clock.instant().isBefore(snapshot.nextAttempt());
+    public boolean due(Trigger trigger) {
+        return due(status, trigger, clock.instant());
+    }
+
+    private static boolean due(Status snapshot, Trigger trigger, Instant now) {
+        var policy = snapshot.policy();
+        if (trigger == Trigger.MANUAL) {
+            return snapshot.lastAttempt() == null || !now.isBefore(snapshot.lastAttempt().plusSeconds(60));
+        }
+        if (!policy.enabled()) { return false; }
+        if (trigger == Trigger.SCHEDULED) { return !now.isBefore(snapshot.nextAttempt()); }
+        if (!policy.notifyAdmins() || policy.joinRefreshMinutes() == 0) { return false; }
+        if (snapshot.lastSuccess() == null || snapshot.failures() > 0) { return !now.isBefore(snapshot.nextAttempt()); }
+        return !now.isBefore(snapshot.lastSuccess().plus(Duration.ofMinutes(policy.joinRefreshMinutes())));
     }
 
     public synchronized Optional<Release> notification(String recipient, boolean console) {
         var policy = status.policy();
         if (!policy.enabled() || status.failures() > 0 || !console && !policy.notifyAdmins()) { return Optional.empty(); }
-        return status.available().filter(release -> notified.add(recipient + ":" + UpdatePolicy.normalize(release.tag())));
+        return status.available().filter(release -> {
+            String key = recipient + ":" + UpdatePolicy.normalize(release.tag());
+            Instant now = clock.instant();
+            if (now.isBefore(reminders.getOrDefault(key, Instant.MIN))) { return false; }
+            reminders.put(key, console || policy.remindHours() == 0 ? Instant.MAX : now.plus(Duration.ofHours(policy.remindHours())));
+            return true;
+        });
     }
 
     private static Optional<Version> parse(String tag) {
@@ -106,38 +150,46 @@ public final class ReleaseCheck {
         return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : "";
     }
 
-    private static Release describe(JsonObject object, String tag) {
+    private static Release describe(JsonObject object, String tag, Channel channel) {
         String published = field(object, "published_at");
         if (!published.isEmpty()) {
             try { published = Instant.parse(published).toString().substring(0, 10); }
             catch (java.time.format.DateTimeParseException invalid) { published = ""; }
         }
-        var notes = field(object, "body").lines().map(line -> line.replaceAll("[\\p{Cc}\\p{Cf}§]", "").strip())
-                .filter(line -> !line.isEmpty()).limit(8)
-                .map(line -> line.codePointCount(0, line.length()) <= 160 ? line : line.substring(0, line.offsetByCodePoints(0, 160)) + "…").toList();
-        return new Release(tag, published, notes);
+        var notes = field(object, "body").lines().limit(100).map(String::strip)
+                .takeWhile(line -> !line.startsWith("### 📦") && !line.startsWith("```") && !line.equals("---"))
+                .filter(line -> !line.startsWith("#") && !line.startsWith("|") && !line.startsWith("运行环境")
+                        && !(line.startsWith("从 ") && line.contains("升级")))
+                .map(line -> line.replaceAll("[\\p{Cc}\\p{Cf}§]", "").replaceFirst("^[-*+]\\s+", "")
+                        .replaceAll("\\[([^\\]]{1,160})]\\([^)]*\\)", "$1").replace("**", "").replace("`", "").strip())
+                .filter(line -> !line.isEmpty()).limit(8).map(line -> shorten(line, 160)).toList();
+        return new Release(tag, channel, published, notes);
+    }
+
+    static String shorten(String line, int limit) {
+        return line.codePointCount(0, line.length()) <= limit ? line : line.substring(0, line.offsetByCodePoints(0, limit)) + "…";
     }
 
     private List<Candidate> releases(String json, Channel channel) throws IOException {
-        var installed = parse(current).orElseThrow(() -> new IOException("无法识别当前版本：" + current));
+        var installed = parse(current).orElseThrow(() -> new ProtocolException("无法识别当前版本：" + current));
         List<Candidate> found = new ArrayList<>();
         try {
             for (var element : JsonParser.parseString(json).getAsJsonArray()) {
                 var release = element.getAsJsonObject();
                 if (!release.has("draft") || !release.has("prerelease") || !release.getAsJsonPrimitive("draft").isBoolean()
-                        || !release.getAsJsonPrimitive("prerelease").isBoolean()) { throw new IOException("发行状态无效"); }
+                        || !release.getAsJsonPrimitive("prerelease").isBoolean()) { throw new ProtocolException("发行状态无效"); }
                 if (release.get("draft").getAsBoolean()) { continue; }
                 String tag = field(release, "tag_name");
-                if (tag.isBlank()) { throw new IOException("发行信息缺少版本标签"); }
+                if (tag.isBlank()) { throw new ProtocolException("发行信息缺少版本标签"); }
                 var parsed = parse(tag);
                 if (parsed.isEmpty()) { continue; }
                 Version version = parsed.get();
                 if (version.channel().compareTo(channel) < 0 || ORDER.compare(version, installed) <= 0
                         || release.get("prerelease").getAsBoolean() && version.channel() == Channel.STABLE) { continue; }
-                found.add(new Candidate(version, describe(release, tag)));
+                found.add(new Candidate(version, describe(release, tag, version.channel())));
             }
         } catch (RuntimeException invalid) {
-            throw new IOException("发行信息格式无效", invalid);
+            throw (ProtocolException) new ProtocolException("发行信息格式无效").initCause(invalid);
         }
         found.sort(Comparator.comparing(Candidate::version, ORDER).reversed());
         return List.copyOf(found);
@@ -147,12 +199,11 @@ public final class ReleaseCheck {
         return candidates.stream().map(Candidate::release).filter(release -> !policy.ignore().contains(UpdatePolicy.normalize(release.tag()))).findFirst();
     }
 
-    public Status check(boolean manual) throws IOException, InterruptedException {
+    public Status check(Trigger trigger) throws IOException, InterruptedException {
         synchronized (requests) {
             Status before = status;
             Instant now = clock.instant();
-            if (manual ? before.lastAttempt() != null && now.isBefore(before.lastAttempt().plusSeconds(60))
-                    : !before.policy().enabled() || now.isBefore(before.nextAttempt())) { return before; }
+            if (!due(before, trigger, now)) { return before; }
             List<Candidate> found;
             try {
                 found = releases(source.fetch(), before.channel());
@@ -162,7 +213,7 @@ public final class ReleaseCheck {
                         int count = Math.min(30, before.failures() + 1);
                         long minutes = Math.min(5L << (count - 1), Math.min(360, before.policy().intervalHours() * 60));
                         status = new Status(before.policy(), before.channel(), now, before.lastSuccess(), clock.instant().plusSeconds(minutes * 60),
-                                count, before.available());
+                                count, Problem.from(failure), before.available());
                     }
                 }
                 throw failure;
@@ -171,8 +222,9 @@ public final class ReleaseCheck {
                 if (status != before) { return status; }
                 candidates = found;
                 Instant finished = clock.instant();
+                reminders.values().removeIf(expiry -> !finished.isBefore(expiry));
                 status = new Status(before.policy(), before.channel(), now, finished, finished.plus(Duration.ofHours(before.policy().intervalHours())),
-                        0, select(before.policy()));
+                        0, null, select(before.policy()));
                 return status;
             }
         }
@@ -197,7 +249,8 @@ public final class ReleaseCheck {
             UpdateConfig.saveIgnore(files, before.policy(), updated);
             synchronized (this) {
                 if (status != before) { throw new ConfigException("config.yml", "updates.ignore", "配置发生变化，请重新加载"); }
-                status = new Status(updated, before.channel(), before.lastAttempt(), before.lastSuccess(), before.nextAttempt(), before.failures(), select(updated));
+                status = new Status(updated, before.channel(), before.lastAttempt(), before.lastSuccess(), before.nextAttempt(),
+                        before.failures(), before.problem(), select(updated));
             }
             return Optional.of(tag);
         }

@@ -5,9 +5,11 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.paper.text.Messages;
 import cn.chlchun.yiyundomain.paper.text.Texts;
+import cn.chlchun.yiyundomain.paper.config.UpdatePolicy;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,19 +23,31 @@ public final class ReleaseMessages {
     }
 
     private static void show(Messages messages, CommandSender to, ReleaseCheck updates, ReleaseCheck.Release release, boolean notes) {
-        var link = ClickEvent.openUrl(release.url());
-        messages.send(to, "ops.update", arg("current", updates.current()), arg("version", release.tag()),
-                arg("channel", updates.status().channel()), arg("date", release.published().isEmpty() ? "—" : release.published()),
-                arg("url", Component.text(release.url()).clickEvent(link)));
-        if (notes && release.notes().isEmpty()) { messages.line(to, text("ops.update_no_notes")); }
-        release.notes().stream().limit(notes ? 8 : 3).forEach(line ->
-                messages.line(to, text("ops.update_note", arg("line", Texts.inert(Component.text(line))))));
         if (to instanceof Player) {
-            messages.line(to, text("ops.update_actions",
-                    arg("changelog", Messages.button("ops.update_notes_button", "/yd admin update changelog")),
-                    arg("download", text("ops.update_download_button").clickEvent(link)),
-                    arg("ignore", Messages.button("ops.update_ignore_button", "/yd admin update ignore " + release.tag()))));
+            messages.line(to, card(updates.current(), release, notes));
+            return;
         }
+        messages.send(to, "ops.update", arg("current", updates.current()), arg("version", release.tag()),
+                arg("channel", release.channel()), arg("date", release.published().isEmpty() ? "—" : release.published()),
+                arg("url", Component.text(release.url()).clickEvent(ClickEvent.openUrl(release.url()))));
+        if (!notes) { return; }
+        if (release.notes().isEmpty()) { messages.line(to, text("ops.update_no_notes")); }
+        release.notes().forEach(line ->
+                messages.line(to, text("ops.update_note", arg("line", Texts.inert(Component.text(line))))));
+    }
+
+    static Component card(String current, ReleaseCheck.Release release, boolean expanded) {
+        var lines = release.notes().stream().limit(expanded ? 8 : 3)
+                .map(line -> text("ops.update_bullet", arg("line", Texts.inert(Component.text(expanded ? line : ReleaseCheck.shorten(line, 46))))))
+                .toList();
+        var summary = lines.isEmpty() ? text("ops.update_no_notes") : Component.join(JoinConfiguration.newlines(), lines);
+        var actions = text("ops.update_actions",
+                arg("changelog", Messages.button("ops.update_notes_button", "/yd admin update changelog")),
+                arg("download", text("ops.update_download_button").clickEvent(ClickEvent.openUrl(release.url()))),
+                arg("ignore", Messages.button("ops.update_ignore_button", "/yd admin update ignore " + release.tag())));
+        return text("ops.update_card", arg("current", current), arg("version", UpdatePolicy.normalize(release.tag())),
+                arg("channel", release.channel()), arg("date", release.published().isEmpty() ? "—" : release.published()),
+                arg("summary", summary), arg("actions", actions));
     }
 
     public static void status(Messages messages, CommandSender to, ReleaseCheck updates) {
@@ -42,9 +56,19 @@ public final class ReleaseMessages {
         messages.send(to, "ops.update_status", arg("current", updates.current()), arg("mode", policy.channel()),
                 arg("channel", state.channel()), arg("enabled", text(policy.enabled() ? "ops.update_enabled" : "ops.update_disabled")),
                 arg("interval", policy.intervalHours()), arg("version", state.available().map(ReleaseCheck.Release::tag).orElse("—")));
+        messages.line(to, text("ops.update_policy", arg("notify", text(policy.notifyAdmins() ? "ops.update_enabled" : "ops.update_disabled")),
+                arg("refresh", policy.joinRefreshMinutes()), arg("remind", policy.remindHours())));
         messages.line(to, text("ops.update_times", arg("attempt", time(state.lastAttempt())), arg("success", time(state.lastSuccess())),
                 arg("next", policy.enabled() ? time(state.nextAttempt()) : "—"), arg("failures", state.failures())));
         messages.line(to, text("ops.update_ignored_list", arg("versions", policy.ignore().isEmpty() ? "—" : String.join(", ", policy.ignore()))));
+        if (state.problem() != null) { failure(messages, to, state); }
+    }
+
+    public static void failure(Messages messages, CommandSender to, ReleaseCheck.Status state) {
+        var problem = state.problem();
+        if (problem == null) { messages.send(to, "ops.update_failed"); return; }
+        messages.send(to, "ops.update_problem", arg("reason", text(problem.key(), arg("detail", problem.detail()))),
+                arg("retry", state.policy().enabled() ? text("ops.update_retry", arg("time", time(state.nextAttempt()))) : text("ops.update_manual")));
     }
 
     private static String time(@Nullable Instant instant) {
@@ -54,7 +78,7 @@ public final class ReleaseMessages {
     public static void result(Messages messages, CommandSender to, ReleaseCheck updates, boolean notes) {
         var state = updates.status();
         if (state.failures() > 0) {
-            messages.send(to, "ops.update_failed");
+            failure(messages, to, state);
             if (!notes || state.available().isEmpty()) { return; }
         }
         if (state.available().isEmpty()) {

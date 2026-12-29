@@ -75,15 +75,21 @@ Paper / Folia 后端默认自动检查版本。新安装或旧配置缺少 `upda
 updates:
   enabled: true
   channel: AUTO
-  startup-delay-seconds: 30
-  interval-hours: 24
+  startup-delay-seconds: 10
+  interval-hours: 6
   notify-admins: true
+  join-refresh-minutes: 60
+  remind-hours: 12
   ignore: []
 ```
 
 - `AUTO` 跟随当前版本。手动选择时，按 `ALPHA` → `BETA` → `RC` → `STABLE` 接收所选阶段及之后的阶段。例如 `1.0.0-beta.2` 使用 `AUTO` 时会提示更新的 Beta、RC 和正式版，不提示 Alpha。只想接收正式版就选 `STABLE`。
 - 首次检查延迟 1～3600 秒；成功后每 1～720 小时检查一次。失败后依次等待 5、10、20 分钟等，最长为 6 小时或配置的正常间隔，取较小值。每分钟轮询到期任务。上次成功的结果会保留，检查失败不等于已是最新版。
-- 自动发现更新时通知控制台。`notify-admins: true` 同时通知拥有 `yiyundomain.admin` 的在线玩家，离线管理员下次进服时补发。同一次启动中，每个接收者对同一版本只收到一次自动提醒。提示文案在 `lang/<地区>/admin.yml` 的 `ops.update*` 中。
+- 保留旧配置里的启动延迟、检查间隔、开关和忽略列表。新安装默认在启动 10 秒后首次查询，成功后 6 小时再查。进服刷新和手动检查成功后也从本次成功时间重新计时。
+- `notify-admins: true` 时，拥有 `yiyundomain.admin` 的玩家进服约 2 秒后读取缓存。距离上次成功检查达到 `join-refresh-minutes`（默认 60 分钟）时，后台刷新后再提醒。多人同时进服共用一次查询，启动等待和失败退避期间不会抢先查询。设为 `0` 只读缓存；`notify-admins: false` 关闭进服刷新和自动玩家提醒，保留控制台提醒。
+- `remind-hours`（默认 12 小时）是每位管理员对同一版本的最小自动提醒间隔。间隔过后，在下次成功检查或进服时提醒，不单独定时弹出。设为 `0` 则每次开服只提醒一次。不同版本单独计时，重启会清空提醒记录。控制台同一版本每次启动只自动通知一次。
+- 游戏内卡片提供摘要、发行页面和忽略按钮。按钮中的版本号能防止误忽略后续版本。卡片文案在 `lang/<地区>/admin.yml` 的 `ops.update_card`、`ops.update_bullet` 和 `ops.update_actions` 中。
+- 没收到提醒时，先执行 `/yd admin update status` 核对当前版本、通道、开关、上次成功时间和忽略列表，再用 `/yd admin update check` 手动检查。失败时显示原因及下次自动重试时间（UTC）。如果关闭了自动检查，则只提示手动重试。
 - `/yd admin update check` 可以在关闭自动检查时手动使用，60 秒内复用最近结果。通知显示前 3 行摘要。`status` 查看实际通道、最近结果、下次检查时间和忽略列表；`changelog` 读取已缓存的更新摘要（最多 8 行），二者不发起网络请求。完整日志和下载请打开发行页面。
 - `ignore` 跳过当前推荐版本，`unignore` 恢复最近忽略的版本。也可用 `/yd admin update unignore 1.0.0-beta.3` 指定版本。修改立即生效并备份、写回本机 `config.yml` 的 `updates.ignore`，不会忽略更高版本。手动编辑示例：`ignore: ["1.0.0-beta.3"]`。若已在磁盘上修改更新设置，请先重载再执行命令。
 
