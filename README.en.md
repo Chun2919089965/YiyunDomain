@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.7/YiyunDomain-1.0.0-beta.7.jar"><img src="https://img.shields.io/badge/Download_Beta-1.0.0--beta.7-126b74?style=for-the-badge&amp;logo=github" alt="Download 1.0.0-beta.7 universal JAR"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.8/YiyunDomain-1.0.0-beta.8.jar"><img src="https://img.shields.io/badge/Download_Beta-1.0.0--beta.8-126b74?style=for-the-badge&amp;logo=github" alt="Download 1.0.0-beta.8 universal JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 
