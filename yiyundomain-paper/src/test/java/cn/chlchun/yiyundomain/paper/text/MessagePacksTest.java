@@ -10,6 +10,7 @@ import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import java.util.Set;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -21,6 +22,35 @@ class MessagePacksTest {
     @TempDir Path directory;
 
     private ConfigFiles files() { return new ConfigFiles(directory, getClass().getClassLoader()); }
+
+    @Test
+    void repeatedReloadsKeepOneLiveTranslationSourceUntilUnload() throws Exception {
+        var messages = new Messages(getClass().getClassLoader(), directory);
+        try {
+            messages.load(Locale.CHINA);
+            messages.load(Locale.CHINA);
+            assertEquals("刚刚", plain("time.now", Locale.CHINA));
+            assertEquals("just now", plain("time.now", Locale.US));
+            Path common = directory.resolve("lang/en_US/common.yml");
+            Files.writeString(common, "\nunknown-option: true\n", StandardOpenOption.APPEND);
+            var config = files();
+            messages.apply(Messages.prepare(Locale.CHINA, config, null));
+            assertFalse(config.warnings().isEmpty());
+            var warning = Messages.text("admin.reloaded_warnings", Messages.arg("count", 1), Messages.arg("list", "unknown-option"));
+            String rendered = PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(warning, Locale.US));
+            assertTrue(rendered.contains("Configuration reloaded"));
+            assertTrue(rendered.contains("unknown-option"));
+            Files.writeString(common, Files.readString(common).replace("just now", "right now"));
+            messages.load(Locale.US);
+            messages.load(Locale.US);
+            assertEquals("right now", plain("time.now", Locale.JAPAN));
+            assertEquals("刚刚", plain("time.now", Locale.CHINA));
+            messages.unload();
+            assertEquals("yiyundomain.time.now", plain("time.now", Locale.US));
+            messages.load(Locale.US);
+            assertEquals("right now", plain("time.now", Locale.US));
+        } finally { messages.unload(); }
+    }
 
     @Test
     void overridesAreSafeAndBadReloadKeepsCurrentTranslations() throws Exception {

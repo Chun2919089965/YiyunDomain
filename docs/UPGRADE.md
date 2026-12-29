@@ -2,9 +2,11 @@
 
 `1.0.0-beta.2` 以数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1 为起点。首次安装使用新目录和空库，**无需任何升级参数**。保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
 
-从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.2.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.2.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
+从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.3.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.3.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
 
 ## 升级窗口
+
+**公开版 `1.0.0-beta.2` → `1.0.0-beta.3`**：停服备份后，替换代理和全部后端的 JAR 并完整重启。保留原数据库和配置，不需要迁移参数。连续执行两次 `/yd admin reload`，检查提示和前缀；群组服在后端新建测试领地，用 `/ydnet info <领地>` 和 `/ydnet search world:<世界名>` 核对位置。
 
 **首次公开测试前的构建不支持原地升级。** 即使版本号相同，也不要将本构建直接指向旧库。停服并保留旧环境的完整备份，按[新库初始化步骤](STORAGE.md#启用与备份)另建环境。新库不会保护旧领地。旧库、旧 ZIP 和旧领地 JSON 不能通过本版恢复或离线复制工具直接转换。需要保留数据时请在隔离副本上单独制定迁移和验收方案，完成前不要开放玩家访问。
 

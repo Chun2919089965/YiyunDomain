@@ -69,6 +69,8 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
     private final Map<UUID, CompletableFuture<List<String>>> commands = new ConcurrentHashMap<>();
     /// 正在接收的目录，只在网络线程上使用。
     private @Nullable Assembly assembly;
+    private @Nullable ServerId worldRefresh;
+    private Instant nextWorldRefresh = Instant.MIN;
     /// 接收目录期间收到的删除，防止较早生成的目录把它们加回来。
     private final Set<DomainId> removedMeanwhile = new HashSet<>();
     private volatile @Nullable Instant loadedAt;
@@ -126,8 +128,13 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
         }
         switch (envelope.body()) {
             case Message.Heartbeat beat -> heartbeat(envelope.from(), beat);
-            case Message.Changed(var changed, var removed, _, _) -> {
-                changed.forEach(record -> put(Message.Listing.of(record.domain())));
+            case Message.Changed(var changed, var removed, _, _, var worldNames) -> {
+                worldNames.forEach(worlds::putIfAbsent);
+                for (var record : changed) {
+                    var listing = Message.Listing.of(record.domain());
+                    if (!worlds.containsKey(listing.world())) { worldRefresh = listing.server(); }
+                    put(listing);
+                }
                 removed.keySet().forEach(id -> {
                     listings.remove(id);
                     removedMeanwhile.add(id);
@@ -155,8 +162,12 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
             return;
         }
         Backend backend = new Backend(server, beat.displayName(), beat.players(), clock.instant(), !beat.stopping());
-        if (backends.put(server, backend) == null) {
+        Backend previous = backends.put(server, backend);
+        if (previous == null) {
             discovered.accept(backend);
+        }
+        if (backend.online() && (previous == null || !previous.online()) && (loadedAt != null || assembly != null)) {
+            worldRefresh = server;
         }
     }
 
@@ -199,11 +210,17 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
         if (assembly != null && assembly.startedAt().plus(RETRY).isAfter(now)) {
             return;
         }
-        if (assembly == null && !stale && loadedAt != null && loadedAt.plus(REFRESH).isAfter(now)) {
+        boolean needsWorlds = worldRefresh != null && !now.isBefore(nextWorldRefresh);
+        if (assembly == null && !stale && !needsWorlds && loadedAt != null && loadedAt.plus(REFRESH).isAfter(now)) {
             return;
         }
-        Backend source = anyOnline();
+        Backend source = needsWorlds ? backends.get(worldRefresh) : null;
+        if (source == null || !source.online()) { source = anyOnline(); }
         if (source != null) {
+            if (needsWorlds) {
+                worldRefresh = null;
+                nextWorldRefresh = now.plus(RETRY);
+            }
             stale = false;
             removedMeanwhile.clear();
             Envelope request = envelope(source.id(), new Message.DirectoryRequest());

@@ -118,6 +118,17 @@ class RecordCodecTest {
     }
 
     @Test
+    void changeMessagesAcceptStoredProtocolOnePayloadsWithoutWorldNames() {
+        var change = new Message.Changed(List.of(full()), Map.of(), List.of(), SideEffects.NONE, Map.of(WORLD, "主世界"));
+        roundTrip(change, Message.class);
+        var original = RecordCodec.encode(change, Message.class).getAsJsonObject();
+        original.remove("worlds");
+        var decoded = assertInstanceOf(Message.Changed.class, RecordCodec.decode(original, Message.class));
+        assertTrue(decoded.worlds().isEmpty());
+        assertEquals(change.changed(), decoded.changed());
+    }
+
+    @Test
     void everyActionAndFailureCanBeSent() {
         DomainId id = newId();
         Actor actor = Actor.player(ALICE, "Alice").withScope(new AdminScope(false, Set.of(SERVER)));

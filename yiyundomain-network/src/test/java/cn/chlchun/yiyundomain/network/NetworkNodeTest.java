@@ -32,7 +32,9 @@ import cn.chlchun.yiyundomain.core.model.RoleId;
 import cn.chlchun.yiyundomain.core.model.ServerId;
 import cn.chlchun.yiyundomain.core.network.NetworkStore;
 import cn.chlchun.yiyundomain.core.network.OutboxMessage;
+import cn.chlchun.yiyundomain.core.network.WorldRecord;
 import cn.chlchun.yiyundomain.core.permission.WorldRules;
+import cn.chlchun.yiyundomain.core.query.DomainSearch;
 import cn.chlchun.yiyundomain.core.rules.DomainRules;
 import cn.chlchun.yiyundomain.core.rules.LimitProfile;
 import cn.chlchun.yiyundomain.core.rules.WorldBounds;
@@ -267,6 +269,25 @@ class NetworkNodeTest {
 
     private static boolean same(Server a, Server b) {
         return new HashSet<>(a.snapshot().records()).equals(new HashSet<>(b.snapshot().records()));
+    }
+
+    @Test
+    void proxyCanSearchTheFirstClaimInANewWorldWithoutAnotherDirectory() throws Exception {
+        Server survival = new Server(SURVIVAL);
+        try (var proxy = new ProxyNode(new EnvelopeCodec("0123456789abcdef"), bus.new Port(), Clock.systemUTC(),
+                Duration.ofSeconds(30), Duration.ofSeconds(5), _ -> { })) {
+            proxy.start();
+            await(proxy::isReady);
+            assertNull(proxy.world(WORLD));
+            survival.node.worlds(List.of(new WorldRecord(SURVIVAL, WORLD, "islands", WorldBounds.OVERWORLD),
+                    new WorldRecord(SURVIVAL, WORLD_2, "unused", WorldBounds.OVERWORLD)));
+            Domain town = survival.create("Town", 0);
+            await(() -> proxy.find("Town") != null);
+            assertEquals("islands", proxy.world(WORLD));
+            assertNull(proxy.world(WORLD_2));
+            var query = DomainSearch.parse("world:islands", proxy, Instant.now());
+            assertEquals(List.of(Message.Listing.of(town)), proxy.search(query));
+        }
     }
 
     @Test

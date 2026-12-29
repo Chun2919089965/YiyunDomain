@@ -12,6 +12,7 @@ import cn.chlchun.yiyundomain.paper.config.KnownKeys;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,11 +22,14 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import net.kyori.adventure.text.minimessage.translation.MiniMessageTranslationStore;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
+import net.kyori.adventure.translation.Translator;
+import net.kyori.adventure.util.TriState;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -38,6 +42,18 @@ public final class Messages {
     private final Path directory;
     private volatile java.util.function.Function<java.util.UUID, String> preference = _ -> "auto";
     private volatile Snapshot active;
+    private final Translator source = new Translator() {
+        @Override public Key name() { return active.store().name(); }
+        @Override public TriState hasAnyTranslations() { return active.store().hasAnyTranslations(); }
+        @Override public boolean canTranslate(String key, Locale locale) { return active.store().canTranslate(key, locale); }
+        @Override public @Nullable MessageFormat translate(String key, Locale locale) {
+            return active.store().translate(key, locale);
+        }
+        @Override public @Nullable Component translate(TranslatableComponent input, Locale locale) {
+            return active.store().translate(input, locale);
+        }
+    };
+    private boolean registered;
     private @Nullable Schedulers timers;
 
     public record Entry(String file, String template) { }
@@ -137,10 +153,10 @@ public final class Messages {
     }
 
     public synchronized void apply(Snapshot snapshot) {
-        Snapshot previous = active;
-        GlobalTranslator.translator().addSource(snapshot.store());
         active = snapshot;
-        if (previous != null) { GlobalTranslator.translator().removeSource(previous.store()); }
+        if (!registered) {
+            registered = GlobalTranslator.translator().addSource(source);
+        }
     }
 
     public Snapshot snapshot() { return active; }
@@ -158,7 +174,10 @@ public final class Messages {
     }
 
     public synchronized void unload() {
-        if (active != null) { GlobalTranslator.translator().removeSource(active.store()); }
+        if (registered) {
+            GlobalTranslator.translator().removeSource(source);
+            registered = false;
+        }
     }
 
     /// 接收者的语言下的纯文本，用于比较玩家输入的名称。

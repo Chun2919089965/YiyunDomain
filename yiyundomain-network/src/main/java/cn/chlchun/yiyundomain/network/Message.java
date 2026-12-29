@@ -48,7 +48,15 @@ public sealed interface Message {
     ///
     /// @param removed 删除的领地和删除时的版本号
     /// @param roles   改动过的身份
-    record Changed(List<DomainRecord> changed, Map<DomainId, Long> removed, List<RoleBook> roles, SideEffects effects) implements Message {
+    record Changed(List<DomainRecord> changed, Map<DomainId, Long> removed, List<RoleBook> roles, SideEffects effects,
+                   Map<UUID, String> worlds) implements Message {
+        public Changed {
+            worlds = worlds == null ? Map.of() : Map.copyOf(worlds);
+        }
+
+        public Changed(List<DomainRecord> changed, Map<DomainId, Long> removed, List<RoleBook> roles, SideEffects effects) {
+            this(changed, removed, roles, effects, Map.of());
+        }
     }
 
     /// 已经提交的修改，因为太大只说明哪些变了，接收方自己从数据库读取。

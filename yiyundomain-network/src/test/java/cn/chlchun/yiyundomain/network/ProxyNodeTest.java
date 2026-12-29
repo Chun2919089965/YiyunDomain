@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
 class ProxyNodeTest {
 
     private static final ServerId SURVIVAL = new ServerId("survival");
+    private static final ServerId LOBBY = new ServerId("lobby");
 
     private final EnvelopeCodec codec = new EnvelopeCodec("0123456789abcdef");
     private final List<Envelope> sent = new CopyOnWriteArrayList<>();
@@ -65,7 +66,8 @@ class ProxyNodeTest {
         @Override
         public CompletableFuture<Boolean> send(String text) {
             try {
-                Envelope envelope = Objects.requireNonNull(codec.decode(text, SURVIVAL));
+                Envelope envelope = codec.decode(text, SURVIVAL);
+                if (envelope == null) { envelope = Objects.requireNonNull(codec.decode(text, LOBBY)); }
                 proxy = envelope.from();
                 sent.add(envelope);
             } catch (EnvelopeCodec.RejectedException e) {
@@ -140,6 +142,40 @@ class ProxyNodeTest {
         say(null, new Message.PlayerSeen(BOB, "Bobby", "en_us", null, Instant.now(), true));
         await(() -> node.name(BOB).equals("Bobby"));
         assertNull(node.find("Town"));
+    }
+
+    @Test
+    void unknownWorldChangesShareOneDirectoryRefresh() throws Exception {
+        Envelope initial = directoryRequest();
+        say(proxy, new Message.DirectoryPage(initial.id(), 0, 1, List.of(), Map.of(), Map.of()));
+        await(node::isReady);
+        sent.clear();
+        Domain town = top("Town", ALICE, column(0, 0, 9, 9));
+        for (int repeat = 0; repeat < 10; repeat++) {
+            say(null, new Message.Changed(List.of(DomainRecord.of(town)), Map.of(), List.of(), SideEffects.NONE));
+        }
+        Envelope refresh = directoryRequest();
+        say(proxy, new Message.DirectoryPage(refresh.id(), 0, 1, List.of(Message.Listing.of(town)),
+                Map.of(ALICE, "Alice"), Map.of(WORLD, "world")));
+        await(() -> node.world(WORLD) != null);
+        assertEquals(1, sent.size());
+        assertEquals(1, node.search(DomainSearch.parse("world:world", node, Instant.now())).size());
+    }
+
+    @Test
+    void aLateBackendSuppliesItsWorldDirectory() {
+        Envelope initial = directoryRequest();
+        say(proxy, new Message.DirectoryPage(initial.id(), 0, 1, List.of(), Map.of(), Map.of()));
+        await(node::isReady);
+        sent.clear();
+        receiver.accept(codec.encode(new Envelope(UUID.randomUUID(), LOBBY, null, Instant.now(),
+                new Message.Heartbeat(UUID.randomUUID(), "Lobby", EnvelopeCodec.PROTOCOL, 0, false))));
+        Envelope refresh = directoryRequest();
+        assertEquals(LOBBY, refresh.to());
+        receiver.accept(codec.encode(new Envelope(UUID.randomUUID(), LOBBY, proxy, Instant.now(),
+                new Message.DirectoryPage(refresh.id(), 0, 1, List.of(), Map.of(), Map.of(WORLD, "lobby_world")))));
+        await(() -> "lobby_world".equals(node.world(WORLD)));
+        assertEquals(1, sent.size());
     }
 
     @Test

@@ -111,6 +111,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
     private final AtomicLong rejected = new AtomicLong();
     private final AtomicLong receivedCount = new AtomicLong();
     private volatile Map<UUID, WorldRecord> worlds = Map.of();
+    private volatile Map<UUID, WorldRecord> localWorlds = Map.of();
     private volatile NetworkHandler handler = new NetworkHandler() { };
     private volatile @Nullable DomainWriter writer;
     private volatile @Nullable Services services;
@@ -224,8 +225,17 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
         }
         Map<DomainId, Long> removed = new HashMap<>();
         commit.changes().removals().forEach(id -> removed.put(id, Objects.requireNonNull(before.domain(id)).version()));
-        Envelope envelope = envelope(null, new Message.Changed(List.copyOf(commit.changes().upserts()), removed,
-                List.copyOf(commit.changes().roles().values()), commit.effects()));
+        var changed = List.copyOf(commit.changes().upserts());
+        Map<UUID, String> names = new HashMap<>();
+        var local = localWorlds;
+        var registered = worlds;
+        for (var record : changed) {
+            UUID world = record.domain().world();
+            WorldRecord known = local.getOrDefault(world, registered.get(world));
+            if (known != null) { names.put(world, known.name()); }
+        }
+        Envelope envelope = envelope(null, new Message.Changed(changed, removed,
+                List.copyOf(commit.changes().roles().values()), commit.effects(), names));
         String text = codec.encode(envelope);
         if (text.length() > MAX_INLINE) {
             List<DomainId> ids = Stream.concat(commit.changes().upserts().stream().map(record -> record.domain().id()),
@@ -482,6 +492,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
         int pages = Math.max(1, (all.size() + DIRECTORY_PAGE - 1) / DIRECTORY_PAGE);
         Map<UUID, String> worldNames = new HashMap<>();
         worlds.forEach((id, world) -> worldNames.put(id, world.name()));
+        localWorlds.forEach((id, world) -> worldNames.put(id, world.name()));
         for (int page = 0; page < pages; page++) {
             List<Message.Listing> part = all.subList(page * DIRECTORY_PAGE, Math.min(all.size(), (page + 1) * DIRECTORY_PAGE));
             Set<UUID> owners = part.stream().map(Message.Listing::owner).collect(Collectors.toSet());
@@ -754,6 +765,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
 
     /// 登记本服的世界。
     public void worlds(List<WorldRecord> own) {
+        localWorlds = index(own);
         execute(() -> {
             if (suspended) {
                 return;
