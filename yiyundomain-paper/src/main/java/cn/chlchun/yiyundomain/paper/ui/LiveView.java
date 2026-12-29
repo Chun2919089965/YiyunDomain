@@ -166,6 +166,11 @@ class LiveView implements View {
     }
 
     @Override
+    public Actor resizeActor(Domain domain) {
+        return platform.editor().resizeActor(bukkit, domain);
+    }
+
+    @Override
     public boolean isBypassing() {
         return platform.sessions().isBypassing(player());
     }

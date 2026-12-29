@@ -279,11 +279,17 @@ final class BuildingModule implements Listener, NewerEvents {
     void onChangeBlock(EntityChangeBlockEvent event) {
         Entity entity = event.getEntity();
         UUID culprit = Culprit.resolve(entity);
-        if (culprit != null) {
-            int flag = event.getBlock().getType() == Material.FARMLAND ? trample : breaking;
-            if (guard.denies(culprit, event.getBlock(), flag)) {
-                event.setCancelled(true);
-            }
-        }
+        if (culprit == null) { return; }
+        Block block = event.getBlock();
+        Material from = block.getType();
+        Material to = event.getTo();
+        boolean denied = switch (ActionPolicy.change(from.isAir(), to.isAir(), from == to,
+                from == Material.FARMLAND && to == Material.DIRT)) {
+            case TRAMPLE -> guard.denies(culprit, block, trample);
+            case PLACE -> guard.denies(culprit, block, place);
+            case BREAK, UPDATE -> guard.denies(culprit, block, breaking);
+            case REPLACE -> guard.denies(culprit, block, breaking) || guard.denies(culprit, block, place);
+        };
+        if (denied) { event.setCancelled(true); }
     }
 }

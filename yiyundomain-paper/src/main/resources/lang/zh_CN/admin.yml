@@ -31,7 +31,7 @@ messages:
   admin.debug: "快照版本 <version>，领地 <domains>，写队列 <queue>，权限项 <flags>"
   admin.debug_world: "<gray>- <world>：索引页 <pages>，瓦片 <tiles>，约 <bytes> 字节"
   admin.inspect_empty: "本次在线期间还没有被保护规则拒绝的记录"
-  admin.inspect: "<player> · <seconds> 秒前 · <world> <east> <height> <south> · 领地 <domain> · <key> · 原因 <reason> · 仅观察 <observe>"
+  admin.inspect: "<player> · <seconds> 秒前 · <world> <east> <height> <south> · 领地 <domain> · <key><action> · 原因 <reason> · 仅观察 <observe>"
   admin.flight: "<player> · <domain> · <policy> · 许可 <permit>（<permission_reason>）· 授飞 <grant>（<grant_reason>）· 可飞 <allowed> · 飞行中 <flying> · 本插件管理 <managed> · 来源 <providers> · 下落保护 <protected>"
   admin.delivery.clear: "没有待处理的交付"
   admin.delivery.held: "待交付：<provider> · <reason>"

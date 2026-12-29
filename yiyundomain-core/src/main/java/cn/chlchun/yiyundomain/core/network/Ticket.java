@@ -14,7 +14,7 @@ import java.util.UUID;
 /// 跨服传送票据。
 ///
 /// @param action 到达之后做什么
-/// @param bypass 发起时已经确认是管理员，到达时不再检查权限
+/// @param bypass 发起时使用管理员资格，到达时仍需在目标服复核
 /// @param cost   已经收取的费用，传送没有成功时退还
 public record Ticket(UUID id, UUID player, DomainId domain, ServerId origin, ServerId target, Action action,
                      boolean bypass, Money cost, Instant expiresAt) {

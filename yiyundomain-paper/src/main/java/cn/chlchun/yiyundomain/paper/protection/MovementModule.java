@@ -9,6 +9,7 @@ import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.paper.session.PlayerSession;
+import io.papermc.paper.event.entity.EntityLungeEvent;
 import io.papermc.paper.event.entity.EntityMoveEvent;
 import java.util.UUID;
 import org.bukkit.Location;
@@ -48,6 +49,7 @@ final class MovementModule implements Listener {
     private final int enter;
     private final int elytra;
     private final int riptide;
+    private final int lunge;
     private final int pearl;
     private final int chorus;
 
@@ -60,6 +62,7 @@ final class MovementModule implements Listener {
         enter = guard.id("movement.enter");
         elytra = guard.id("movement.elytra");
         riptide = guard.id("movement.riptide");
+        lunge = guard.id("movement.lunge");
         pearl = guard.id("movement.ender_pearl");
         chorus = guard.id("movement.chorus_fruit");
     }
@@ -263,6 +266,13 @@ final class MovementModule implements Listener {
     void onGlide(EntityToggleGlideEvent event) {
         if (event.isGliding() && event.getEntity() instanceof Player player
                 && guard.denies(player, player.getLocation(), elytra)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    void onLunge(EntityLungeEvent event) {
+        if (event.getEntity() instanceof Player player && guard.denies(player, player.getLocation(), lunge)) {
             event.setCancelled(true);
         }
     }

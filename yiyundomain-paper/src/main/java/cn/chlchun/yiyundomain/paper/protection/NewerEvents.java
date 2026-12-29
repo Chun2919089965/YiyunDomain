@@ -8,7 +8,10 @@ package cn.chlchun.yiyundomain.paper.protection;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.util.List;
+import java.util.function.BiPredicate;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventException;
@@ -22,6 +25,28 @@ import org.jspecify.annotations.Nullable;
 public interface NewerEvents {
 
     void registerNewer(Plugin plugin);
+
+    static void onCollision(Plugin plugin, Listener listener, BiPredicate<Player, Entity> denies) {
+        try {
+            var type = Class.forName("io.papermc.paper.event.entity.EntityCollideWithEntityEvent").asSubclass(Event.class);
+            MethodHandle entities = MethodHandles.publicLookup().unreflect(type.getMethod("getEntities"));
+            plugin.getServer().getPluginManager().registerEvent(type, listener, EventPriority.LOW, (_, event) -> {
+                try {
+                    var pair = (List<?>) entities.invoke(event);
+                    if (pair.size() != 2 || !(pair.get(0) instanceof Entity first) || !(pair.get(1) instanceof Entity second)
+                            || (first instanceof Player) == (second instanceof Player)) { return; }
+                    boolean blocked = first instanceof Player player ? denies.test(player, second) : denies.test((Player) second, first);
+                    if (blocked) { ((Cancellable) event).setCancelled(true); }
+                } catch (Throwable failure) {
+                    throw new EventException(failure);
+                }
+            }, plugin, true);
+        } catch (ClassNotFoundException _) {
+            return;
+        } catch (ReflectiveOperationException failure) {
+            plugin.getSLF4JLogger().warn("无法注册实体碰撞保护", failure);
+        }
+    }
 
     /// 坐垫这类贴着方块、又不是画和展示框的实体（26.1 还没有）被拆掉时触发。
     static void onEntityBreak(Plugin plugin, Listener listener, BreakCheck check) {

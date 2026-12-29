@@ -50,6 +50,17 @@ class ReleaseCheckTest {
     private final Timer timer = new Timer();
 
     @Test
+    void betaUpdatesUseDottedNumbersAndNumericOrdering() throws Exception {
+        var installed = new ReleaseCheck("1.0.0-beta.8", AUTO, timer, () -> RELEASES);
+        assertEquals(UpdatePolicy.Channel.BETA, installed.status().channel());
+        assertEquals("v1.0.0-beta.10", installed.check(Trigger.MANUAL).available().orElseThrow().tag());
+        String releases = RELEASES.replace("beta.10", "beta.8");
+        var previous = new ReleaseCheck("1.0.0-beta.7", AUTO, timer, () -> releases);
+        assertEquals("v1.0.0-beta.8", previous.check(Trigger.MANUAL).available().orElseThrow().tag());
+        assertTrue(new ReleaseCheck("1.0.0-beta.8", AUTO, timer, () -> releases).check(Trigger.MANUAL).available().isEmpty());
+    }
+
+    @Test
     void selectsByNumericVersionAndChannelRatherThanResponseOrder() throws Exception {
         var stable = new UpdatePolicy(false, UpdatePolicy.Channel.STABLE, 30, 24, true, 60, 12, List.of());
         var manual = new ReleaseCheck("0.6.1-dev", stable, timer, () -> RELEASES);

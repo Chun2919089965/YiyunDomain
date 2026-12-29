@@ -112,3 +112,35 @@ flags:
     admin-only: false
     force: none
     material: WHEAT
+
+  # 生物拾取掉落物
+  mob.pickup:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: ALLAY_SPAWN_EGG
+
+  # 生物自行登上载具
+  mob.board:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: MINECART
+
+  # 自然雷击改变生物
+  mob.lightning:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: LIGHTNING_ROD
+
+  # 药水效果生成生物
+  mob.effect_spawn:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: SLIME_BALL

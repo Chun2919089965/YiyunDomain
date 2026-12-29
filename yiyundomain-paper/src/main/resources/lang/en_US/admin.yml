@@ -31,7 +31,7 @@ messages:
   admin.debug: "Snapshot <version>, domains <domains>, write queue <queue>, permissions <flags>"
   admin.debug_world: "<gray>- <world>: <pages> pages, <tiles> tiles, about <bytes> bytes"
   admin.inspect_empty: "No protection denials during this session"
-  admin.inspect: "<player> · <seconds>s ago · <world> <east> <height> <south> · claim <domain> · <key> · reason <reason> · observe only <observe>"
+  admin.inspect: "<player> · <seconds>s ago · <world> <east> <height> <south> · claim <domain> · <key><action> · reason <reason> · observe only <observe>"
   admin.flight: "<player> · <domain> · <policy> · permission <permit> (<permission_reason>) · grant <grant> (<grant_reason>) · allowed <allowed> · flying <flying> · managed <managed> · providers <providers> · fall protection <protected>"
   admin.delivery.clear: "No pending delivery"
   admin.delivery.held: "Pending delivery: <provider> · <reason>"

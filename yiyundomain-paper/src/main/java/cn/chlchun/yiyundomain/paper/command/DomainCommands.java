@@ -747,12 +747,8 @@ public final class DomainCommands {
         LiteralArgumentBuilder<CommandSourceStack> admin = literal("admin")
                 .requires(source -> Permissions.isAdmin(source.getSender()))
                 .then(literal("bypass").requires(permission(Permissions.ADMIN_BYPASS)).executes(runPlayer((call, player) -> {
-                    PlayerSession session = call.platform().sessions().of(player);
-                    session.bypass(!session.bypass());
-                    call.platform().journal().record(player.getUniqueId().toString(), "bypass", Boolean.toString(session.bypass()));
-                    call.platform().plugin().getSLF4JLogger().info("audit actor={} action=bypass enabled={}", player.getUniqueId(), session.bypass());
-                    call.platform().flight().refresh(player.getUniqueId());
-                    call.send(session.bypass() ? "bypass.enabled" : "bypass.disabled");
+                    boolean enabled = call.platform().sessions().toggleBypass(player, "bypass");
+                    call.send(enabled ? "bypass.enabled" : "bypass.disabled");
                 })))
                 .then(literal("reload").requires(permission(Permissions.ADMIN)).executes(run((call, _) -> reload(call))))
                 .then(mapCommands())

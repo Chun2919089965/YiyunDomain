@@ -2,7 +2,7 @@
 
 [文档中心](README.md) · [第一个插件](api/getting-started.md) · [可编译示例](examples) · [接口源码](../yiyundomain-api/src/main/java/cn/chlchun/yiyundomain/api) · [MIT](../yiyundomain-api/LICENSE)
 
-适用于 `1.0.0-beta.7`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
+适用于 `1.0.0-beta.8`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
 
 ## 引入 API
 

@@ -28,7 +28,7 @@ final class ContainerAccess {
             return false;
         }
         if (!(mount.getHolder(false) instanceof Entity entity) || !Bukkit.isOwnedByCurrentRegion(entity) || ownedBy(player, entity)) { return false; }
-        return (equipment || event.getCurrentItem() != null && EntityModule.equipment(entity, event.getCurrentItem().getType()))
+        return (equipment || event.getCurrentItem() != null && EntityActions.equipment(entity, event.getCurrentItem().getType()))
                 && guard.denies(player, entity.getLocation(), guard.id("entity.equip"));
     }
 

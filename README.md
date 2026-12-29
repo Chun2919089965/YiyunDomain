@@ -29,7 +29,7 @@
 
 <table>
   <tr>
-    <td align="center" width="220"><strong>183 项</strong><br><a href="yiyundomain-paper/src/main/resources/flags">可配置保护规则</a></td>
+    <td align="center" width="220"><strong>196 项</strong><br><a href="yiyundomain-paper/src/main/resources/flags">可配置保护规则</a></td>
     <td align="center" width="220"><strong>32 层</strong><br><a href="docs/REGIONS.md#子领地与楼层">单次分层上限</a></td>
     <td align="center" width="220"><strong>256 块</strong><br><a href="docs/REGIONS.md#修改已有领地">每组领地上限</a></td>
     <td align="center" width="220"><strong>4 款</strong><br><a href="docs/MAPS.md">内置地图适配</a></td>
@@ -80,7 +80,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.7.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.8.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

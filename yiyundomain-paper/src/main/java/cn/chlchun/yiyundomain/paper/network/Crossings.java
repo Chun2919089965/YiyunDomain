@@ -15,14 +15,10 @@ import cn.chlchun.yiyundomain.core.model.Money;
 import cn.chlchun.yiyundomain.core.model.ServerId;
 import cn.chlchun.yiyundomain.core.network.NetworkStore;
 import cn.chlchun.yiyundomain.core.network.Ticket;
-import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.service.DomainStore.StoreException;
 import cn.chlchun.yiyundomain.network.Message;
 import cn.chlchun.yiyundomain.network.NetworkNode;
-import cn.chlchun.yiyundomain.paper.Permissions;
 import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
-import cn.chlchun.yiyundomain.paper.presence.Teleports;
-import cn.chlchun.yiyundomain.paper.session.PlayerSession;
 import cn.chlchun.yiyundomain.paper.text.Texts;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import java.io.ByteArrayOutputStream;
@@ -36,16 +32,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.jspecify.annotations.Nullable;
 
-/// 跨服传送：出发时写票据并请求代理切换服务器，到达时直接出生在领地里。
+/// 跨服传送：先取票，再在玩家线程核对目标服权限。
 ///
 /// 费用由出发的服务器收取。没有到达，或者到达后被拒绝，都由出发的服务器退还。
 public final class Crossings implements Listener {
@@ -58,18 +51,11 @@ public final class Crossings implements Listener {
     private record Departure(UUID player, String name, DomainId domain, Money cost) {
     }
 
-    /// 已经读出票据、等待玩家进入世界。
-    ///
-    /// @param placed 出生点是否已经设置好
-    /// @param denial 不能传送的原因
-    private record Arrival(Ticket ticket, boolean placed, @Nullable Component denial) {
-    }
-
     private final YiyunDomainPlatform platform;
     private final Network network;
     private final NetworkStore store;
     private final Map<UUID, Departure> departures = new ConcurrentHashMap<>();
-    private final Map<UUID, Arrival> arrivals = new ConcurrentHashMap<>();
+    private final Map<UUID, Ticket> arrivals = new ConcurrentHashMap<>();
 
     Crossings(YiyunDomainPlatform platform, Network network, NetworkStore store) {
         this.platform = platform;
@@ -85,7 +71,7 @@ public final class Crossings implements Listener {
     // ———————————————————————— 出发 ————————————————————————
 
     /// 已经通过权限、冷却和余额检查。在玩家线程上调用。
-    public void depart(Player player, Domain domain, Ticket.Action action, boolean bypass, Money cost, UUID operation) {
+    public void depart(Player player, Domain domain, Ticket.Action action, boolean bypass, Money cost, UUID operation, int request) {
         ServerId target = domain.server();
         if (!network.isOnline(target)) {
             platform.messages().send(player, "tp.server_offline", arg("server", network.displayName(target)));
@@ -111,21 +97,53 @@ public final class Crossings implements Listener {
             Ticket ticket = new Ticket(operation, id, domain.id(), network.self(), target, action, bypass, cost,
                     Instant.now().plus(timeout).truncatedTo(ChronoUnit.MILLIS));
             departures.put(ticket.id(), new Departure(id, name, domain.id(), cost));
-            platform.schedulers().io("写入传送票据", () -> {
-                try {
-                    store.offer(ticket);
-                } catch (StoreException e) {
+            platform.schedulers().entity(player, () -> {
+                if (!validDeparture(player, domain, ticket, request)) {
                     refund(ticket.id());
-                    report(ticket, TeleportResult.STORAGE_FAILED);
-                    platform.schedulers().entity(player, () -> platform.messages().send(player, "failure.storage"));
-                    throw e;
+                    report(ticket, TeleportResult.DENIED);
+                    platform.messages().fail(player, text("denied.teleport", arg("domain", Texts.domain(domain))));
+                    return;
                 }
-                platform.schedulers().entity(player, () -> {
-                    platform.messages().actionBar(player, text("tp.crossing", arg("server", network.displayName(target))));
-                    player.sendPluginMessage(platform.plugin(), CHANNEL, connect(target));
-                });
-                platform.schedulers().asyncLater(timeout, () -> platform.schedulers().io("作废传送票据", () -> expire(player, ticket)));
+                platform.schedulers().io("写入传送票据", () -> offer(player, domain, ticket, request, timeout));
+            }, () -> {
+                refund(ticket.id());
+                report(ticket, TeleportResult.OFFLINE);
             });
+        });
+    }
+
+    private boolean validDeparture(Player player, Domain domain, Ticket ticket, int request) {
+        return ticket.expiresAt().isAfter(Instant.now()) && network.isOnline(ticket.target())
+                && platform.teleports().validDeparture(player, domain, ticket.bypass(), ticket.cost(), request);
+    }
+
+    private void offer(Player player, Domain domain, Ticket ticket, int request, Duration timeout) throws StoreException {
+        try {
+            store.offer(ticket);
+        } catch (StoreException failure) {
+            refund(ticket.id());
+            report(ticket, TeleportResult.STORAGE_FAILED);
+            platform.schedulers().entity(player, () -> platform.messages().send(player, "failure.storage"));
+            throw failure;
+        }
+        platform.schedulers().entity(player, () -> {
+            if (!validDeparture(player, domain, ticket, request)) {
+                cancel(ticket, TeleportResult.DENIED);
+                platform.messages().fail(player, text("denied.teleport", arg("domain", Texts.domain(domain))));
+                return;
+            }
+            platform.messages().actionBar(player, text("tp.crossing", arg("server", network.displayName(ticket.target()))));
+            player.sendPluginMessage(platform.plugin(), CHANNEL, connect(ticket.target()));
+        }, () -> cancel(ticket, TeleportResult.OFFLINE));
+        platform.schedulers().asyncLater(timeout, () -> platform.schedulers().io("作废传送票据", () -> expire(player, ticket)));
+    }
+
+    private void cancel(Ticket ticket, TeleportResult result) {
+        platform.schedulers().io("取消失效传送", () -> {
+            if (store.cancel(ticket.id())) {
+                refund(ticket.id());
+                report(ticket, result);
+            }
         });
     }
 
@@ -189,27 +207,12 @@ public final class Crossings implements Listener {
         }
         try {
             Ticket ticket = store.take(player, network.self());
-            Arrival previous = arrivals.remove(player);
-            if (previous != null) {
-                finish(previous.ticket(), TeleportResult.SUPERSEDED);
-            }
-            if (ticket == null) {
-                return;
-            }
-            var snapshot = platform.snapshot();
-            Domain domain = snapshot.domain(ticket.domain());
-            Component denial = domain == null || !snapshot.isLocal(domain) || ticket.expiresAt().plus(GRACE).isBefore(Instant.now())
-                    ? text("failure.not_found") : platform.teleports().denial(snapshot, ticket.player(), ticket.bypass(), domain);
-            Location spot = denial != null || domain == null ? null : Teleports.saved(domain);
-            if (spot != null) {
-                event.setSpawnLocation(spot);
-            }
-            Arrival arrival = new Arrival(ticket, spot != null, denial);
-            arrivals.put(player, arrival);
+            Ticket previous = arrivals.remove(player);
+            if (previous != null) { finish(previous, TeleportResult.SUPERSEDED); }
+            if (ticket == null) { return; }
+            arrivals.put(player, ticket);
             platform.schedulers().asyncLater(GRACE, () -> {
-                if (arrivals.remove(player, arrival)) {
-                    finish(ticket, TeleportResult.TIMED_OUT);
-                }
+                if (arrivals.remove(player, ticket)) { finish(ticket, TeleportResult.TIMED_OUT); }
             });
         } catch (StoreException e) {
             platform.plugin().getSLF4JLogger().error("读取传送票据失败", e);
@@ -219,48 +222,35 @@ public final class Crossings implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Arrival arrival = arrivals.remove(player.getUniqueId());
-        if (arrival != null) {
-            arrive(player, arrival);
-        }
-    }
-
-    private void arrive(Player player, Arrival arrival) {
-        Ticket ticket = arrival.ticket();
-        Domain domain = platform.snapshot().domain(ticket.domain());
-        Component denial = arrival.denial();
+        Ticket ticket = arrivals.remove(player.getUniqueId());
+        if (ticket == null) { return; }
         platform.schedulers().entityLater(player, 1, () -> {
-            if (denial != null || domain == null) {
-                finish(ticket, domain == null ? TeleportResult.UNAVAILABLE : TeleportResult.DENIED);
-                platform.messages().fail(player, denial == null ? text("failure.not_found") : denial);
+            var snapshot = platform.snapshot();
+            Domain domain = snapshot.domain(ticket.domain());
+            if (domain == null || !snapshot.isLocal(domain) || !ticket.expiresAt().isAfter(Instant.now())) {
+                finish(ticket, domain == null || !snapshot.isLocal(domain) ? TeleportResult.UNAVAILABLE : TeleportResult.TIMED_OUT);
+                platform.messages().fail(player, text("failure.not_found"));
                 return;
             }
-            if (arrival.placed()) {
-                Location actual = player.getLocation();
-                if (!domain.world().equals(actual.getWorld().getUID())
-                        || !domain.shape().contains(actual.getBlockX(), actual.getBlockY(), actual.getBlockZ())) {
-                    finish(ticket, TeleportResult.FAILED);
-                    platform.messages().send(player, "tp.failed");
-                    return;
-                }
-                finish(ticket, TeleportResult.ARRIVED);
-                platform.messages().send(player, "tp.done", arg("domain", Texts.domain(domain)));
-                act(player, domain, ticket.action());
-            } else {
-                platform.teleports().arrive(player, domain, result -> {
-                    finish(ticket, result);
-                    if (result == TeleportResult.ARRIVED || result == TeleportResult.FAILED) {
-                        platform.schedulers().entity(player, () -> {
-                            if (result == TeleportResult.ARRIVED) {
-                                platform.messages().send(player, "tp.done", arg("domain", Texts.domain(domain)));
-                                act(player, domain, ticket.action());
-                            } else {
-                                platform.messages().send(player, "tp.failed", arg("domain", Texts.domain(domain)));
-                            }
-                        });
-                    }
-                });
+            if (!platform.teleports().stillAllowed(player, domain, ticket.bypass(), true)) {
+                finish(ticket, TeleportResult.DENIED);
+                platform.messages().fail(player, text("denied.teleport", arg("domain", Texts.domain(domain))));
+                return;
             }
+            platform.teleports().arrive(player, domain, ticket, result -> {
+                finish(ticket, result);
+                if (result == TeleportResult.ARRIVED || result == TeleportResult.FAILED || result == TeleportResult.DENIED
+                        || result == TeleportResult.TIMED_OUT) {
+                    platform.schedulers().entity(player, () -> {
+                        if (result != TeleportResult.ARRIVED) {
+                            platform.messages().send(player, "tp.failed", arg("domain", Texts.domain(domain)));
+                            return;
+                        }
+                        platform.messages().send(player, "tp.done", arg("domain", Texts.domain(domain)));
+                        if (platform.teleports().stillAllowed(player, domain, ticket.bypass(), true)) { act(player, domain, ticket); }
+                    });
+                }
+            });
         }, () -> finish(ticket, TeleportResult.OFFLINE));
     }
 
@@ -278,21 +268,12 @@ public final class Crossings implements Listener {
                 ticket.origin().value(), ticket.target().value(), result);
     }
 
-    private void act(Player player, Domain domain, Ticket.Action action) {
-        switch (action) {
+    private void act(Player player, Domain domain, Ticket ticket) {
+        switch (ticket.action()) {
             case NONE -> { }
             case BORDER -> platform.editor().inspect(player, domain);
             case RESIZE -> {
-                PlayerSession session = platform.sessions().of(player);
-                // 管理员从其他服过来调整别人的领地：到了这里要有本服的绕过模式才能编辑。
-                if (!session.bypass() && player.hasPermission(Permissions.ADMIN_BYPASS)
-                        && !Role.of(platform.snapshot(), domain, player.getUniqueId()).atLeast(Role.OWNER)) {
-                    session.bypass(true);
-                    platform.messages().send(player, "bypass.enabled");
-                }
-                if (platform.editor().begin(player, domain)) {
-                    platform.editor().panel(player);
-                }
+                if (platform.editor().beginArrival(player, domain, ticket.bypass())) { platform.editor().panel(player); }
             }
         }
     }

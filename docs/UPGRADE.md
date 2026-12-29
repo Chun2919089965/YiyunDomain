@@ -2,9 +2,11 @@
 
 当前版本使用数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1。首次安装按[快速开始](GETTING-STARTED.md)操作，无需升级参数。升级前保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
 
-从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.7.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.7.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
+从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.8.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.8.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
 
 ## 升级窗口
+
+**`1.0.0-beta.7` → `1.0.0-beta.8`**：数据库及跨服协议不变。备份后同步更换后端和代理并重启。默认补齐 13 项[特殊行为规则](CONFIGURATION.md#特殊行为保护)；关闭了 `append-missing-flags` 的服务器可对照新版 `flags/` 手动补齐。
 
 **`1.0.0-beta.6` → `1.0.0-beta.7`**：停服备份，代理和所有后端一起更换通用 JAR 并重启。无需迁移数据库。后端会保留已有的 `updates` 开关、启动延迟、检测间隔和忽略列表。想采用新的定时设置，请将 `config.yml` 的 `updates.startup-delay-seconds` 改为 `10`，`updates.interval-hours` 改为 `6`。新增的[进服刷新和重复提醒](CONFIGURATION.md#版本检查)缺项时分别使用 60 分钟和 12 小时。用 `/yd admin update status` 核对实际设置。
 

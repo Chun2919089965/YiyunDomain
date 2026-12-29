@@ -549,7 +549,8 @@ final class AdminCommands {
         if (denial == null) { call.send("admin.inspect_empty"); return; }
         call.send("admin.inspect", arg("player", name), arg("seconds", Math.max(0, System.currentTimeMillis() - denial.time()) / 1000),
                 arg("world", denial.world()), arg("east", denial.east()), arg("height", denial.height()), arg("south", denial.south()),
-                arg("domain", denial.domain()), arg("key", denial.key()), arg("reason", denial.reason()), arg("observe", denial.observed()));
+                arg("domain", denial.domain()), arg("key", denial.key()), arg("reason", denial.reason()), arg("observe", denial.observed()),
+                arg("action", denial.action().isEmpty() ? "" : " · " + denial.action()));
     }
 
     private static void flight(Call call, String name) {

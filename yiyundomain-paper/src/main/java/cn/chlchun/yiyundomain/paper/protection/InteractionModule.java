@@ -6,20 +6,18 @@
 package cn.chlchun.yiyundomain.paper.protection;
 
 import cn.chlchun.yiyundomain.paper.config.Interactions;
+import com.destroystokyo.paper.event.block.AnvilDamagedEvent;
 import io.papermc.paper.event.block.TargetHitEvent;
 import io.papermc.paper.event.player.PlayerInsertLecternBookEvent;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Beehive;
 import org.bukkit.entity.AbstractWindCharge;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryOpenEvent;
-import org.bukkit.block.Block;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,6 +26,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BellRingEvent;
 import org.bukkit.event.block.CauldronLevelChangeEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.inventory.ItemStack;
@@ -37,6 +38,8 @@ import org.bukkit.inventory.PlayerInventory;
 final class InteractionModule implements Listener {
 
     private final Guard guard;
+    private final int anvilDamage;
+    private final int pour;
     private final int honey;
     private final int mobTrigger;
     private final int projectileTrigger;
@@ -50,6 +53,8 @@ final class InteractionModule implements Listener {
 
     InteractionModule(Guard guard) {
         this.guard = guard;
+        anvilDamage = guard.id("block.anvil_damage");
+        pour = guard.id("build.liquid.place");
         honey = guard.id("farming.honey");
         mobTrigger = guard.id("trigger.mob");
         projectileTrigger = guard.id("trigger.projectile");
@@ -63,13 +68,20 @@ final class InteractionModule implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    void onAnvilDamage(AnvilDamagedEvent event) {
+        var location = event.getInventory().getLocation();
+        if (location != null && guard.deniesEnvironment(location, anvilDamage)) { event.setCancelled(true); }
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
     void onInteract(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
-        if (block == null) {
+        boolean blockDenied = event.useInteractedBlock() == Event.Result.DENY;
+        if (block == null || blockDenied && (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY)) {
             return;
         }
         int flag = switch (event.getAction()) {
-            case RIGHT_CLICK_BLOCK -> usesBlock(event) ? guard.interactions().block(block.getType()) : Interactions.NONE;
+            case RIGHT_CLICK_BLOCK -> !blockDenied && usesBlock(event) ? guard.interactions().block(block.getType()) : Interactions.NONE;
             case PHYSICAL -> guard.interactions().block(block.getType());
             // 左键就会触发的方块；其他方块的左键是破坏，由建造模块检查。
             case LEFT_CLICK_BLOCK -> block.getType() == Material.NOTE_BLOCK || block.getType() == Material.DRAGON_EGG
@@ -84,6 +96,10 @@ final class InteractionModule implements Listener {
             return;
         }
         Material held = event.getItem().getType();
+        if (held.name().equals("SULFUR_CUBE_BUCKET") && guard.denies(event.getPlayer(), block.getRelative(event.getBlockFace()), pour)) {
+            event.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
         if ((held == Material.GLASS_BOTTLE || held == Material.SHEARS) && block.getBlockData() instanceof Beehive hive
                 && hive.getHoneyLevel() == hive.getMaximumHoneyLevel() && guard.denies(event.getPlayer(), block, honey)) {
             event.setCancelled(true);

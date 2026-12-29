@@ -88,3 +88,11 @@ flags:
     admin-only: false
     force: none
     material: FARMLAND
+
+  # 织网效果生成蜘蛛网
+  mob_griefing.weaving:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: COBWEB

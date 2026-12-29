@@ -145,7 +145,7 @@ public final class FlightManager implements PaperFlight {
         flight.domain = domain == null ? null : domain.id();
         Policy previous = flight.policy;
         boolean active = active() && survival(player) && !player.isDead();
-        Policy policy = active ? resolver.policy(snapshot, world, domain, session.player(), session.bypass()) : Policy.PASS_THROUGH;
+        Policy policy = active ? resolver.policy(snapshot, world, domain, session.player(), platform.sessions().isBypassing(session.player())) : Policy.PASS_THROUGH;
         flight.policy = policy;
         flight.providers = active ? providers.active(player) : Set.of();
         if (!survival(player) || player.isDead()) {

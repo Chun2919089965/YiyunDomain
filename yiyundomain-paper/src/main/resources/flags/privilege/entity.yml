@@ -136,3 +136,43 @@ flags:
     admin-only: false
     force: none
     material: LEAD
+
+  # 用鱼钩拖动实体
+  entity.pull:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: FISHING_ROD
+
+  # 碰撞推动生物或载具
+  entity.push:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: PISTON
+
+  # 操控载具装载生物
+  entity.board:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: OAK_BOAT
+
+  # 给铜傀儡上蜡或刮蜡
+  entity.maintain:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: HONEYCOMB
+
+  # 引雷改变生物
+  entity.transform:
+    enabled: true
+    default: deny
+    admin-only: false
+    force: none
+    material: TRIDENT

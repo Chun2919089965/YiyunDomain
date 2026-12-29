@@ -111,6 +111,19 @@ public final class BuiltinFlags {
         t.environmentChild("cross", "vehicle", true);
         t.environment("portal", false, "minecraft:obsidian",
                 "nether", "end_platform");
+        t.privilegeChild("entity", "pull", false);
+        t.privilegeChild("entity", "push", false);
+        t.privilegeChild("entity", "board", false);
+        t.privilegeChild("entity", "maintain", false);
+        t.privilegeChild("entity", "transform", false);
+        t.privilegeChild("movement", "lunge", true);
+        t.environmentChild("mob", "pickup", true);
+        t.environmentChild("mob", "board", true);
+        t.environmentChild("mob", "lightning", false);
+        t.environmentChild("mob", "effect_spawn", true);
+        t.environmentChild("mob_griefing", "weaving", false);
+        t.environmentChild("block", "copper_statue", true);
+        t.environmentChild("block", "anvil_damage", true);
         return List.copyOf(t.out);
     }
 

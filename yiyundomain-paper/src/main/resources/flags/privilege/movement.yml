@@ -90,3 +90,11 @@ flags:
     admin-only: false
     force: none
     material: LEATHER_BOOTS
+
+  # 用长矛突刺
+  movement.lunge:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: IRON_SPEAR

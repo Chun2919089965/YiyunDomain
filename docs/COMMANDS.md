@@ -50,7 +50,7 @@
 | 重载配置、查看在线节点 | `/yd admin reload`、`/yd admin servers` |
 | 查看边界与圈地预览的耗时、缓存、粒子和展示实体发包 | `/yd admin performance border` |
 | 查看玩家的线框锚点交接、实体数量和最近更新原因 | `/yd admin performance border <在线玩家>` |
-| 查看在线玩家本次登录最近一次被拒绝的权限、位置、判定原因和观察状态 | `/yd admin inspect <在线玩家>` |
+| 查看在线玩家最近一次被拒绝的权限、位置、原因和观察状态；实体交互还会显示主副手、鱼钩命中或收竿等动作及目标类型 | `/yd admin inspect <在线玩家>` |
 | 诊断飞行许可、授飞规则、运行策略、能力来源和下落保护 | `/yd admin flight <在线玩家>` |
 | [检查和重载界面](UI.md)，预览页面、补写缺失的布局（可指定 `chest` 或 `dialog`） | `/yd ui check`、`/yd ui reload`、`/yd ui preview <页面> [类型]`、`/yd ui export <页面> [类型]` |
 | 列出语言，检查、对比、重载非界面消息与投递规则 | `/yd admin lang list`、`/yd admin lang check`、`/yd admin lang diff`、`/yd admin lang reload` |
@@ -79,7 +79,7 @@
 |---|---|---|
 | `yiyundomain.use` | 所有人 | 使用主命令 |
 | `yiyundomain.create` | 所有人 | 圈地，仍须满足世界规则、限额与价格 |
-| `yiyundomain.teleport` | 所有人 | 使用领地传送 |
+| `yiyundomain.teleport` | 所有人 | 普通领地传送，包括市场看地和附属发起的传送；预热期间撤销会取消传送 |
 | `yiyundomain.wand` | OP | 直接领取工具，不是使用金锄的前提 |
 | `yiyundomain.admin` | OP | 管理本服领地 |
 | `yiyundomain.admin.bypass` | OP | 使用旁路模式 |

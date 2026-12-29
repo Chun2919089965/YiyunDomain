@@ -8,7 +8,7 @@
 
 如需接入网站或自建可视化工具，请使用[公开地图 Java API](api/maps.md)读取快照、分页或订阅变化。本体只提供数据与地图插件适配，不启动 HTTP 服务。
 
-1. 将 `build/libs/YiyunDomain-1.0.0-beta.7.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
+1. 将 `build/libs/YiyunDomain-1.0.0-beta.8.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
 2. 启动后检查 `plugins/YiyunDomain/maps.yml`。默认 `enabled: true`，自动对接已启用的四款地图，范围为本服。正式公开前请核对 `display`。只想使用第三方适配器，可单独关闭 `adapters` 下的 `bluemap`、`squaremap`、`dynmap` 和 `pl3xmap`。顶层 `enabled: false` 会让 Java 查询和订阅也只得到空的领地集。
 3. 使用 `/yd admin map adapters` 查看已注册适配器及能力。在有公开领地的世界检查图层和提示。打开默认折叠的子领地、标注图层；没有对应领地时不一定创建图层。地图自己的标记刷新间隔会带来额外延迟。
 

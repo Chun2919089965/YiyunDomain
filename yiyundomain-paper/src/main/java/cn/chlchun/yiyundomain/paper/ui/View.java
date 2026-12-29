@@ -186,6 +186,8 @@ public interface View {
     /// 操作者。对其他服领地的管理范围也写在里面。
     Actor actor();
 
+    default Actor resizeActor(Domain domain) { return actor(); }
+
     /// 在领地中的身份。绕过模式下、或者远程管理其他服的领地时视为主人。
     default Role role(Domain domain) {
         return (isRemote(domain) ? administers(domain) : isBypassing()) ? Role.OWNER : Role.of(snapshot(), domain, player());

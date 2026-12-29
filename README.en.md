@@ -31,7 +31,7 @@
 
 - **Multi-region claims.** Join boxes into an L-shaped building or cut out a public road. Save each change to an existing claim directly. Drafts for new claims support up to 100 undo and redo steps.
 - **Subclaims and groups.** Create up to 32 floors in one batch. Group up to 256 claims across worlds to manage members without merging ownership or leases.
-- **Protection.** Configure 102 player actions and 81 environmental rules. Give visitors access to doors but not storage, and control whether hoppers, pistons or fluids can cross borders. Furniture interaction requires CraftEngine.
+- **Protection.** Configure 108 player actions and 88 environmental rules. Give visitors access to doors but not storage, and control whether hoppers, pistons or fluids can cross borders. Furniture interaction requires CraftEngine.
 - **Visual editing.** Sneak and scroll to move a selection face. Contiguous regions share an outline, with optional dividers and terrain tracing. Choose between chest menus and native dialogs.
 - **Property market.** Sell claims or rent out independent subclaims. Offer a private lease, set a renewal budget, and track deposits and refunds.
 - **Web maps.** BlueMap can render claims at their actual heights. squaremap, Dynmap and Pl3xMap show the footprint, including holes. These adapters ship with the plugin and respect map privacy settings.
@@ -52,7 +52,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.7.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.8.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

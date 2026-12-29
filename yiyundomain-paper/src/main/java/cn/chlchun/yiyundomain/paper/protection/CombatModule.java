@@ -11,19 +11,22 @@ import java.util.Collection;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.entity.Projectile;
-import org.bukkit.entity.TNTPrimed;
+import org.bukkit.Tag;
 import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Golem;
 import org.bukkit.entity.Hanging;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.Vehicle;
 import org.bukkit.event.EventHandler;
@@ -33,9 +36,11 @@ import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.raid.RaidTriggerEvent;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionEffectTypeCategory;
 import org.jspecify.annotations.Nullable;
 
@@ -55,6 +60,8 @@ final class CombatModule implements Listener {
     private final int breaking;
     private final int decoration;
     private final int itemFrame;
+    private final int pull;
+    private final int pickup;
 
     CombatModule(Guard guard) {
         this.guard = guard;
@@ -70,6 +77,8 @@ final class CombatModule implements Listener {
         breaking = guard.id("build.break");
         decoration = guard.id("build.decoration");
         itemFrame = guard.id("container.item_frame");
+        pull = guard.id("entity.pull");
+        pickup = guard.id("item.pickup");
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -128,20 +137,37 @@ final class CombatModule implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    void onFish(PlayerFishEvent event) {
-        if (event.getState() == PlayerFishEvent.State.CAUGHT_ENTITY && event.getCaught() != null
-                && denies(event.getPlayer().getUniqueId(), event.getCaught(), event.getHook())) {
-            event.setCancelled(true);
+    void onHook(ProjectileHitEvent event) {
+        if (event.getEntity() instanceof FishHook hook && event.getHitEntity() != null) {
+            UUID player = Culprit.resolve(hook);
+            if (player != null && deniesPull(player, event.getHitEntity(), hook, "HOOK_HIT")) {
+                event.setCancelled(true);
+            }
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    void onFish(PlayerFishEvent event) {
+        if (event.getState() == PlayerFishEvent.State.CAUGHT_ENTITY && event.getCaught() != null
+                && deniesPull(event.getPlayer().getUniqueId(), event.getCaught(), event.getHook(), "HOOK_REEL")) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean deniesPull(UUID player, Entity target, FishHook hook, String phase) {
+        if (player.equals(target.getUniqueId()) || target instanceof Tameable pet && player.equals(pet.getOwnerUniqueId())) {
+            return false;
+        }
+        if (target instanceof Item && guard.deniesAction(player, target, pickup, phase)) { return true; }
+        return guard.deniesAction(player, target, pull, phase) || denies(player, target, hook);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     void onSplash(PotionSplashEvent event) {
-        if (isHarmful(event.getPotion().getEffects())) {
-            for (LivingEntity victim : event.getAffectedEntities()) {
-                if (deniesAny(event.getEntity(), victim, false)) {
-                    event.setIntensity(victim, 0);
-                }
+        var effects = event.getPotion().getEffects();
+        for (LivingEntity victim : event.getAffectedEntities()) {
+            if (event.getIntensity(victim) > 0 && isHarmful(effects, victim) && deniesAny(event.getEntity(), victim, false)) {
+                event.setIntensity(victim, 0);
             }
         }
     }
@@ -149,11 +175,10 @@ final class CombatModule implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     void onCloud(AreaEffectCloudApplyEvent event) {
         AreaEffectCloud cloud = event.getEntity();
-        boolean harmful = isHarmful(cloud.getCustomEffects())
-                || cloud.getBasePotionType() != null && isHarmful(cloud.getBasePotionType().getPotionEffects());
-        if (harmful) {
-            event.getAffectedEntities().removeIf(victim -> deniesAny(cloud, victim, false));
-        }
+        var custom = cloud.getCustomEffects();
+        var base = cloud.getBasePotionType();
+        event.getAffectedEntities().removeIf(victim -> (isHarmful(custom, victim)
+                || base != null && isHarmful(base.getPotionEffects(), victim)) && deniesAny(cloud, victim, false));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -165,9 +190,17 @@ final class CombatModule implements Listener {
         }
     }
 
-    private static boolean isHarmful(Collection<PotionEffect> effects) {
-        // 瞬间治疗会伤害亡灵生物，但对玩家和动物无害，按有益处理。
-        return effects.stream().anyMatch(effect -> effect.getType().getCategory() == PotionEffectTypeCategory.HARMFUL);
+    private static boolean isHarmful(Collection<PotionEffect> effects, LivingEntity victim) {
+        for (PotionEffect effect : effects) {
+            PotionEffectType type = effect.getType();
+            var kind = type.equals(PotionEffectType.INSTANT_HEALTH) ? ActionPolicy.Effect.HEAL
+                    : type.equals(PotionEffectType.INSTANT_DAMAGE) ? ActionPolicy.Effect.HARM
+                    : type.equals(PotionEffectType.POISON) ? ActionPolicy.Effect.POISON
+                    : type.getCategory() == PotionEffectTypeCategory.HARMFUL ? ActionPolicy.Effect.NEGATIVE : ActionPolicy.Effect.OTHER;
+            if (ActionPolicy.harmful(kind, Tag.ENTITY_TYPES_INVERTED_HEALING_AND_HARM.isTagged(victim.getType()),
+                    Tag.ENTITY_TYPES_IGNORES_POISON_AND_REGEN.isTagged(victim.getType()))) { return true; }
+        }
+        return false;
     }
 
     private boolean denies(@Nullable UUID attacker, Entity victim, @Nullable Entity source) {

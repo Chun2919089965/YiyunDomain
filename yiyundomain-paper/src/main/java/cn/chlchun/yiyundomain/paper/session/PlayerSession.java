@@ -42,11 +42,11 @@ public final class PlayerSession {
 
     private final Map<String, Long> cooldowns = new HashMap<>();
     /// 保护检查可能在其他区域的线程上读取它（例如这名玩家射出的箭命中远处）。
-    private volatile boolean bypass;
+    final BypassState bypass = new BypassState();
     private volatile @Nullable Denial lastDenial;
 
     public record Denial(long time, String world, int east, int height, int south, String domain, String key,
-                         String reason, boolean observed) {}
+                         String reason, boolean observed, String action) {}
 
     public void lastDenial(Denial denial) { lastDenial = denial; }
     public @Nullable Denial lastDenial() { return lastDenial; }
@@ -66,7 +66,7 @@ public final class PlayerSession {
         this.overlay = overlay;
         this.signs = signs;
         this.preferences = preferences;
-        this.bypass = bypass;
+        this.bypass.set(bypass, bypass, System.nanoTime());
     }
 
     public UUID player() {
@@ -121,11 +121,7 @@ public final class PlayerSession {
     }
 
     public boolean bypass() {
-        return bypass;
-    }
-
-    public void bypass(boolean enabled) {
-        bypass = enabled;
+        return bypass.valid(System.nanoTime());
     }
 
     public @Nullable DomainId currentDomain() {

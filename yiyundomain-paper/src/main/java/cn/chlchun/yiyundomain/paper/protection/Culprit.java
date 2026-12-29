@@ -5,7 +5,9 @@
  */
 package cn.chlchun.yiyundomain.paper.protection;
 
+import io.papermc.paper.entity.Leashable;
 import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.ComplexEntityPart;
 import org.bukkit.entity.Entity;
@@ -44,15 +46,17 @@ public final class Culprit {
         }
         return switch (entity) {
             case Player player -> player.getUniqueId();
-            case Projectile projectile -> projectile.getShooter() instanceof Entity shooter
-                    ? resolve(shooter, depth + 1)
-                    // 发射者下线或不在附近时只剩 UUID；由发射器射出的没有 UUID。
-                    : projectile.getShooter() == null ? projectile.getOwnerUniqueId() : null;
+            case Projectile projectile -> {
+                var shooter = projectile.getShooter();
+                yield shooter instanceof Entity source ? resolve(source, depth + 1)
+                        : shooter == null ? projectile.getOwnerUniqueId() : null;
+            }
             case TNTPrimed tnt -> resolve(tnt.getSource(), depth + 1);
             case AreaEffectCloud cloud -> cloud.getSource() instanceof Entity source
                     ? resolve(source, depth + 1) : cloud.getOwnerUniqueId();
             case LightningStrike lightning -> resolve(lightning.getCausingEntity(), depth + 1);
             case EvokerFangs fangs -> resolve(fangs.getOwner(), depth + 1);
+            case ComplexEntityPart part -> resolve(part.getParent(), depth + 1);
             case Tameable pet when pet.getOwnerUniqueId() != null -> pet.getOwnerUniqueId();
             case Vehicle vehicle -> rider(vehicle);
             default -> null;
@@ -80,12 +84,16 @@ public final class Culprit {
         };
     }
 
-    private static @Nullable UUID rider(Entity vehicle) {
-        for (Entity passenger : vehicle.getPassengers()) {
-            if (passenger instanceof Player player) {
-                return player.getUniqueId();
-            }
+    static @Nullable UUID controller(Entity vehicle) {
+        if (!Bukkit.isOwnedByCurrentRegion(vehicle)) { return null; }
+        if (vehicle instanceof Leashable leash && leash.isLeashed() && leash.getLeashHolder() instanceof Player player) {
+            return player.getUniqueId();
         }
-        return null;
+        return rider(vehicle);
+    }
+
+    private static @Nullable UUID rider(Entity vehicle) {
+        var passengers = vehicle.getPassengers();
+        return !passengers.isEmpty() && passengers.getFirst() instanceof Player player ? player.getUniqueId() : null;
     }
 }

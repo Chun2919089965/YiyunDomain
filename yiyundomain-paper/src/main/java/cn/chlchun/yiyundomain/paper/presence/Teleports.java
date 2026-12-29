@@ -64,7 +64,7 @@ public final class Teleports {
     }
 
     /// 能不能传送过去；不能时返回原因。
-    public @Nullable Component denial(DomainSnapshot snapshot, UUID player, boolean bypass, Domain domain) {
+    private @Nullable Component denial(DomainSnapshot snapshot, Player online, boolean bypass, Domain domain) {
         // 其他服的世界这里没有加载，由那台服自己检查。
         if (!domain.state().isInWorld() || !platform.network().isRemote(domain)
                 && platform.plugin().getServer().getWorld(domain.world()) == null) {
@@ -73,6 +73,8 @@ public final class Teleports {
         if (bypass) {
             return null;
         }
+        if (!online.hasPermission(Permissions.TELEPORT)) { return text("ui.need.permission"); }
+        UUID player = online.getUniqueId();
         // 冻结期间只有主人自己可以传送过来。
         if (domain.state() == DomainState.FROZEN && Role.of(snapshot, domain, player) != Role.OWNER) {
             return text("tp.frozen", arg("domain", Texts.domain(domain)));
@@ -100,8 +102,11 @@ public final class Teleports {
         boolean remote = platform.network().isRemote(domain);
         boolean cancellable = DomainTeleportingEvent.getHandlerList().getRegisteredListeners().length > 0;
         UUID operation = remote || cancellable || platform.extensions().events().observesTeleports() ? UuidV7.next() : null;
-        boolean bypass = remote ? Permissions.administers(platform, player, domain) : session.bypass();
-        Component denial = denial(platform.snapshot(), player.getUniqueId(), bypass, domain);
+        boolean bypass = remote ? Permissions.administers(platform, player, domain) : platform.sessions().isBypassing(player.getUniqueId());
+        var snapshot = platform.snapshot();
+        Domain current = snapshot.domain(domain.id());
+        Component denial = current == null || current.version() != domain.version() ? text("failure.not_found")
+                : denial(snapshot, player, bypass, current);
         if (denial != null) {
             platform.messages().fail(player, denial);
             result(operation, player, domain, TeleportResult.DENIED);
@@ -133,14 +138,14 @@ public final class Teleports {
             return false;
         }
         int ticks = bypass ? 0 : rule.warmupSeconds() * 20;
+        int ticket = session.nextTeleport();
         if (ticks == 0) {
-            depart(player, domain, action, bypass, cost, operation);
+            depart(player, domain, action, bypass, cost, operation, ticket);
             return true;
         }
         Location origin = player.getLocation();
-        int ticket = session.nextTeleport();
         platform.messages().actionBar(player, text("tp.warmup", arg("seconds", rule.warmupSeconds())));
-        countdown(player, session, ticket, origin, ticks, () -> depart(player, domain, action, false, cost, operation),
+        countdown(player, session, ticket, origin, ticks, () -> depart(player, domain, action, false, cost, operation, ticket),
                 reason -> result(operation, player, domain, reason));
         return true;
     }
@@ -178,18 +183,49 @@ public final class Teleports {
         }, () -> failed.accept(TeleportResult.OFFLINE));
     }
 
-    private void depart(Player player, Domain domain, Ticket.Action action, boolean bypass, Money cost, @Nullable UUID operation) {
+    public boolean stillAllowed(Player player, Domain original, boolean bypass, boolean crossing) {
+        DomainSnapshot snapshot = platform.snapshot();
+        Domain current = snapshot.domain(original.id());
+        if (current == null || current.version() != original.version() || !current.server().equals(original.server())) { return false; }
+        if (bypass && !(crossing ? Permissions.administers(platform, player, current)
+                : platform.sessions().isBypassing(player.getUniqueId()))) { return false; }
+        return denial(snapshot, player, bypass, current) == null;
+    }
+
+    public boolean validDeparture(Player player, Domain domain, boolean bypass, Money cost, int ticket) {
+        if (platform.sessions().of(player).teleport() != ticket || !stillAllowed(player, domain, bypass, platform.network().isRemote(domain))) {
+            return false;
+        }
+        if (bypass) { return true; }
+        Tier tier = platform.tier(player);
+        Money current = platform.economyAvailable() ? platform.settings().economy().resolver().profile(tier).teleportCost() : Money.ZERO;
+        return tier.teleport().enabled() && current.equals(cost);
+    }
+
+    private void depart(Player player, Domain domain, Ticket.Action action, boolean bypass, Money cost, @Nullable UUID operation, int ticket) {
+        if (!validDeparture(player, domain, bypass, cost, ticket)) {
+            platform.messages().fail(player, text("denied.teleport", arg("domain", Texts.domain(domain))));
+            result(operation, player, domain, TeleportResult.DENIED);
+            return;
+        }
         if (platform.network().isRemote(domain)) {
             platform.sessions().of(player).tryUse("teleport", 0);
-            platform.network().crossings().depart(player, domain, action, bypass, cost, Objects.requireNonNull(operation));
+            platform.network().crossings().depart(player, domain, action, bypass, cost, Objects.requireNonNull(operation), ticket);
         } else {
-            find(player, domain, to -> go(player, domain, to, cost, operation), reason -> result(operation, player, domain, reason));
+            find(player, domain, to -> go(player, domain, to, cost, operation, bypass, ticket), reason -> result(operation, player, domain, reason));
         }
     }
 
-    /// 从其他服过来、领地没有设置传送点的玩家：费用已经在出发的服务器收过。
-    public void arrive(Player player, Domain domain, Consumer<TeleportResult> done) {
-        find(player, domain, to -> move(player, to, done), done);
+    /// 从其他服过来的玩家：费用已经在出发的服务器收过。
+    public void arrive(Player player, Domain domain, Ticket ticket, Consumer<TeleportResult> done) {
+        var session = platform.sessions().of(player);
+        int transfer = session.nextTeleport();
+        find(player, domain, to -> {
+            if (session.teleport() != transfer) { done.accept(TeleportResult.SUPERSEDED); }
+            else if (!ticket.expiresAt().isAfter(java.time.Instant.now())) { done.accept(TeleportResult.TIMED_OUT); }
+            else if (!stillAllowed(player, domain, ticket.bypass(), true)) { done.accept(TeleportResult.DENIED); }
+            else { move(player, to, done); }
+        }, done);
     }
 
     private void move(Player player, Location to, Consumer<TeleportResult> done) {
@@ -252,7 +288,12 @@ public final class Teleports {
         });
     }
 
-    private void go(Player player, Domain domain, Location to, Money cost, @Nullable UUID operation) {
+    private void go(Player player, Domain domain, Location to, Money cost, @Nullable UUID operation, boolean bypass, int ticket) {
+        if (!validDeparture(player, domain, bypass, cost, ticket)) {
+            result(operation, player, domain, TeleportResult.DENIED);
+            platform.messages().fail(player, text("denied.teleport", arg("domain", Texts.domain(domain))));
+            return;
+        }
         UUID playerId = player.getUniqueId();
         String name = player.getName();
         Runnable refund = () -> {
@@ -271,7 +312,7 @@ public final class Teleports {
                 }
                 return;
             }
-            platform.schedulers().entity(player, () -> move(player, to, outcome -> {
+            Consumer<TeleportResult> complete = outcome -> {
                 boolean success = outcome == TeleportResult.ARRIVED;
                 if (!success) {
                     refund.run();
@@ -283,7 +324,12 @@ public final class Teleports {
                     }
                     platform.messages().send(player, success ? "tp.done" : "tp.failed", arg("domain", Texts.domain(domain)));
                 });
-            }), () -> {
+            };
+            platform.schedulers().entity(player, () -> {
+                if (platform.sessions().of(player).teleport() != ticket) { complete.accept(TeleportResult.SUPERSEDED); }
+                else if (!validDeparture(player, domain, bypass, cost, ticket)) { complete.accept(TeleportResult.DENIED); }
+                else { move(player, to, complete); }
+            }, () -> {
                 refund.run();
                 result(operation, player, domain, TeleportResult.OFFLINE);
             });

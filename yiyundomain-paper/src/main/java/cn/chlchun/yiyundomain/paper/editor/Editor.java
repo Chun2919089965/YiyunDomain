@@ -27,6 +27,7 @@ import cn.chlchun.yiyundomain.core.model.Draft;
 import cn.chlchun.yiyundomain.core.model.RuleSet;
 import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.rules.WorldBounds;
+import cn.chlchun.yiyundomain.core.service.Actor;
 import cn.chlchun.yiyundomain.core.service.DomainService;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.paper.Permissions;
@@ -79,6 +80,8 @@ public final class Editor {
 
     /// 每 2 tick 一次。
     public void tick(Player player, PlayerSession session) {
+        var state = session.editor();
+        if (state.authorizedResize != null) { checkResizeGrant(player, state); }
         settle(session.editor());
         view.tick(player, session);
         var events = platform.extensions().events();
@@ -199,23 +202,42 @@ public final class Editor {
     ///
     /// @return 是否已经处于这块领地的编辑中
     public boolean begin(Player player, Domain domain) {
+        return begin(player, domain, false);
+    }
+
+    public boolean beginArrival(Player player, Domain domain, boolean adminTicket) {
+        boolean scoped = adminTicket
+                && player.hasPermission(Permissions.ADMIN_BYPASS) && Permissions.administers(platform, player, domain)
+                && !Role.of(platform.snapshot(), domain, player.getUniqueId()).atLeast(Role.OWNER)
+                && !platform.sessions().isBypassing(player.getUniqueId());
+        return begin(player, domain, scoped);
+    }
+
+    private boolean begin(Player player, Domain domain, boolean scoped) {
         PlayerSession session = platform.sessions().of(player);
         EditorState state = session.editor();
-        if (state.regions != null || state.binding != null || state.floorParent != null) {
+        if (state.regions != null || state.binding != null || state.floorParent != null || scoped && state.requested != null) {
             platform.messages().fail(player, text("ui.regions.busy"));
             return false;
         }
-        if (!platform.sessions().isBypassing(player.getUniqueId())
+        if (!scoped && !platform.sessions().isBypassing(player.getUniqueId())
                 && !Role.of(platform.snapshot(), domain, player.getUniqueId()).atLeast(Role.OWNER)) {
             platform.messages().fail(player, platform.failures(List.of(new Failure.NoPermission(domain.id(), true))));
             return false;
         }
         List<Failure> failures = platform.service().rules().checkEditable(platform.snapshot(), domain.id());
-        if (!failures.isEmpty() && !platform.sessions().isBypassing(player.getUniqueId())) {
+        if (!failures.isEmpty() && !scoped && !platform.sessions().isBypassing(player.getUniqueId())) {
             platform.messages().fail(player, platform.failures(failures));
             return false;
         }
         if (domain.shape().regions().size() > 1) {
+            if (scoped) {
+                if (state.selection != null || !track(player, RegionDraft.edit(domain))) {
+                    platform.messages().fail(player, text("ui.regions.busy"));
+                    return false;
+                }
+                authorizeResize(player, state, domain);
+            }
             platform.ui().open(player, new RegionsPage(domain.id()));
             return false;
         }
@@ -223,8 +245,35 @@ public final class Editor {
             state.edit = EditSession.of(domain);
             platform.messages().send(player, "edit.started", arg("domain", Texts.domain(domain)));
         }
+        if (scoped) { authorizeResize(player, state, domain); }
         state.touch();
         return true;
+    }
+
+    private void authorizeResize(Player player, EditorState state, Domain domain) {
+        state.authorizedResize = new EditorState.ResizeGrant(domain.id(), domain.version(), state.edit, state.regions,
+                System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(5));
+        platform.journal().record(player.getUniqueId().toString(), "resize.temporary", domain.id().toString());
+    }
+
+    private @Nullable Domain checkResizeGrant(Player player, EditorState state) {
+        var grant = state.authorizedResize;
+        if (grant == null) { return null; }
+        Domain current = platform.snapshot().domain(grant.domain());
+        if (current == null || !grant.matches(state, current, System.nanoTime())
+                || !player.hasPermission(Permissions.ADMIN_BYPASS) || !Permissions.administers(platform, player, current)) {
+            state.authorizedResize = null;
+            platform.journal().record(player.getUniqueId().toString(), "resize.ended", String.valueOf(grant.domain()));
+            return null;
+        }
+        return current;
+    }
+
+    public Actor resizeActor(Player player, @Nullable Domain domain) {
+        Actor actor = platform.sessions().actor(player);
+        if (domain == null || actor.bypassChecks()) { return actor; }
+        Domain allowed = checkResizeGrant(player, platform.sessions().of(player).editor());
+        return allowed != null && domain.id().equals(allowed.id()) && domain.version() == allowed.version() ? actor.withBypass() : actor;
     }
 
     /// 附属插件请求玩家编辑一块领地。回调在玩家线程上执行一次。
@@ -543,8 +592,8 @@ public final class Editor {
         Domain before = platform.snapshot().domain(edit.domain());
         BigDecimal price = before == null ? BigDecimal.ZERO : rules.price(player, edit.world(), before, submitted);
         Component refund = Texts.refunded(price.negate(), platform::money);
-        platform.respond(player, platform.service().resize(platform.sessions().actor(player), edit.domain(), submitted,
-                edit.baseVersion(), rules.limits(player), height(world), expected == null ? price : expected), domain -> {
+        platform.respond(player, platform.service().resize(resizeActor(player, before), edit.domain(), submitted,
+                edit.baseVersion(), rules.limits(player, before), height(world), expected == null ? price : expected), domain -> {
             if (state.edit == edit) {
                 state.edit = null;
             }

@@ -132,8 +132,8 @@ public final class EditPage extends Page implements Page.Editing {
                 .about(text(saving ? "ui.edit.confirm.desc" : work != null ? "ui.edit.staged"
                         : draft.staged() ? "ui.edit.requested" : "ui.edit.next"))
                 .on((next, _) -> applyInputs(next, moved -> {
-                    if (moved && domain != null && next.balance() != null && !next.isBypassing()
-                            && (expected.signum() != 0 || next.services().domains().resizePrice(next.snapshot(), next.actor(), domain, rendered).signum() != 0)) {
+                    if (moved && domain != null && next.balance() != null && !next.resizeActor(domain).bypassChecks()
+                            && (expected.signum() != 0 || next.services().domains().resizePrice(next.snapshot(), next.resizeActor(domain), domain, rendered).signum() != 0)) {
                         next.notice(text("ui.edit.updated"));
                     } else { confirm(next); }
                 }));
@@ -174,9 +174,10 @@ public final class EditPage extends Page implements Page.Editing {
         }
         BigDecimal balance = view.balance();
         var service = view.services().domains();
-        var quote = domain != null ? service.resizeQuote(view.snapshot(), view.actor(), domain, box)
+        var actor = domain == null ? view.actor() : view.resizeActor(domain);
+        var quote = domain != null ? service.resizeQuote(view.snapshot(), actor, domain, box)
                 : service.createQuote(view.snapshot(), view.player(), draft.session().world(), box);
-        BigDecimal price = view.isBypassing() ? BigDecimal.ZERO : quote.total();
+        BigDecimal price = actor.bypassChecks() ? BigDecimal.ZERO : quote.total();
         if (balance != null) {
             CreatePage.discount(view, screen, quote);
             screen.info(domain == null ? "ui.create.price" : price.signum() < 0 ? "ui.edit.refund" : "ui.edit.difference",
@@ -293,8 +294,9 @@ public final class EditPage extends Page implements Page.Editing {
         if (view.dialog() && hasTypedCoordinates()) {
             applyInputs(view, _ -> {
                 if (domain != null) {
-                    expected = view.isBypassing() ? BigDecimal.ZERO
-                            : view.services().domains().resizePrice(view.snapshot(), view.actor(), domain, rendered);
+                    var actor = view.resizeActor(domain);
+                    expected = actor.bypassChecks() ? BigDecimal.ZERO
+                            : view.services().domains().resizePrice(view.snapshot(), actor, domain, rendered);
                 }
                 ask(view);
             });

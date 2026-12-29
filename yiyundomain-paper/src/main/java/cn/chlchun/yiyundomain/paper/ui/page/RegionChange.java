@@ -42,7 +42,7 @@ record RegionChange(Domain before, DomainShape after, WorldBounds height, BigDec
         if (!current.equals(snapshot.domain(current.id()))) { failure.accept(text("ui.regions.stale")); return null; }
         var service = view.services().domains();
         if (!service.rules().safe(shape, 0)) { failure.accept(text("ui.regions.invalid")); return null; }
-        var check = service.assessResize(snapshot, view.actor(), current, shape, view.limits(current), height);
+        var check = service.assessResize(snapshot, view.resizeActor(current), current, shape, view.limits(current), height);
         if (!check.failures().isEmpty()) { failure.accept(view.failures(check.failures())); return null; }
         return new RegionChange(current, check.shape(), height, check.price());
     }
@@ -98,7 +98,7 @@ record RegionChange(Domain before, DomainShape after, WorldBounds height, BigDec
 
     private void submit(View view, Consumer<Domain> saved) {
         if (!before.equals(view.snapshot().domain(before.id()))) { view.fail(text("ui.regions.stale")); return; }
-        view.run(() -> view.services().domains().reshape(view.actor(), before.id(), after, before.version(),
+        view.run(() -> view.services().domains().reshape(view.resizeActor(before), before.id(), after, before.version(),
                 view.limits(before), height, price), saved);
     }
 }

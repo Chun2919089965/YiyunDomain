@@ -872,7 +872,7 @@ class ConfigFilesTest {
         FlagTable initial = loaded.flags();
         var menus = loaded.flagMenus();
         assertEquals(List.of(), files.warnings());
-        assertEquals(183, menus.icons().size());
+        assertEquals(196, menus.icons().size());
         menus.groups().forEach(group -> assertEquals(group, menus.byKey().get(group.key())));
         assertThrows(UnsupportedOperationException.class, () -> menus.byKey().clear());
         assertFalse(menus.groups().stream().anyMatch(group -> group.id().equals("other")));

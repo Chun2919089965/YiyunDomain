@@ -10,7 +10,6 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 import cn.chlchun.yiyundomain.api.domain.DomainState;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.paper.Permissions;
-import cn.chlchun.yiyundomain.paper.session.PlayerSession;
 import cn.chlchun.yiyundomain.paper.ui.Page;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
 import cn.chlchun.yiyundomain.paper.ui.View;
@@ -48,11 +47,7 @@ public final class AdminPage extends Page {
         screen.button("bypass", Icons.WAND).desc().state(view.isBypassing()).hint(text("ui.hint.toggle"))
                 .blocked(view.has(Permissions.ADMIN_BYPASS) ? null : text("ui.need.permission")).on((v, _) ->
                         v.act((platform, player) -> {
-                            PlayerSession session = platform.sessions().of(player);
-                            session.bypass(!session.bypass());
-                            platform.journal().record(player.getUniqueId().toString(), "bypass.gui", Boolean.toString(session.bypass()));
-                            platform.plugin().getSLF4JLogger().info("audit actor={} action=bypass enabled={}", player.getUniqueId(), session.bypass());
-                            platform.flight().refresh(player.getUniqueId());
+                            platform.sessions().toggleBypass(player, "bypass.gui");
                             v.refresh();
                         }));
         screen.button("reload", Icons.REDO).desc().blocked(view.has(Permissions.ADMIN) ? null : text("ui.need.permission")).on((v, _) -> v.act((platform, player) -> platform.reload(player, v::notice, v::fail)));

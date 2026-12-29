@@ -19,6 +19,7 @@ import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.service.RentalService;
 import cn.chlchun.yiyundomain.core.service.SaleService;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
+import cn.chlchun.yiyundomain.paper.Permissions;
 import cn.chlchun.yiyundomain.paper.text.Texts;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
 import cn.chlchun.yiyundomain.paper.ui.View;
@@ -62,10 +63,11 @@ public final class OfferPage extends DomainPage {
         if (balance != null) {
             screen.info("ui.main.balance", view.money(balance));
         }
-        screen.button("visit", Icons.TELEPORT).desc().on((v, _) -> {
-            v.close();
-            v.act((platform, player) -> platform.teleports().start(player, current));
-        });
+        screen.button("visit", Icons.TELEPORT).desc().blocked(view.has(Permissions.TELEPORT) ? null : text("ui.need.permission"))
+                .on((v, _) -> {
+                    v.close();
+                    v.act((platform, player) -> platform.teleports().start(player, current));
+                });
     }
 
     private void buy(View view, DomainRecord record, SaleListing sale, Screen.Builder screen) {

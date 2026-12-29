@@ -41,6 +41,10 @@ final class EditRules {
         return platform.sessions().isBypassing(player.getUniqueId()) ? LimitProfile.UNLIMITED : platform.limits(player);
     }
 
+    LimitProfile limits(Player player, @Nullable Domain domain) {
+        return platform.editor().resizeActor(player, domain).bypassChecks() ? LimitProfile.UNLIMITED : platform.limits(player);
+    }
+
     @Nullable World world(EditSession session) {
         return platform.plugin().getServer().getWorld(session.world());
     }
@@ -61,7 +65,7 @@ final class EditRules {
             Domain edited = work.domain() == null ? null : snapshot.domain(work.domain());
             if (work.domain() != null && edited == null) { return null; }
             FaceLimits faces = edited == null ? selecting(player, world, session.draft())
-                    : FaceLimits.of(snapshot, edited, limits(player), Editor.height(world));
+                    : FaceLimits.of(snapshot, edited, limits(player, edited), Editor.height(world));
             var checks = new ArrayList<EditLimit>();
             if (edited == null) { checks.addAll(extra(player, session.world(), null)); }
             if (work.resizing() != null) {
@@ -80,7 +84,7 @@ final class EditRules {
             return selecting(player, world, session.draft()).with(extra(player, session.world(), null));
         }
         Domain domain = snapshot.domain(session.domain());
-        return domain == null ? null : FaceLimits.of(snapshot, domain, limits(player), Editor.height(world)).with(extra(player, session.world(), domain));
+        return domain == null ? null : FaceLimits.of(snapshot, domain, limits(player, domain), Editor.height(world)).with(extra(player, session.world(), domain));
     }
 
     private FaceLimits selecting(Player player, World world, Cuboid area) {
@@ -130,7 +134,7 @@ final class EditRules {
         limits.add(proposed -> rules.safe(proposed, domain == null ? 0 : domain.depth()) ? null
                 : new FaceStop.Constraint("yiyundomain", "yiyundomain.failure.unsafe_selection"));
         Treasury treasury = platform.writer().treasury();
-        if (platform.sessions().isBypassing(player.getUniqueId()) || !treasury.available()
+        if (!treasury.available() || platform.editor().resizeActor(player, domain).bypassChecks()
                 || platform.service().prices().isFree()) {
             return limits;
         }
@@ -144,16 +148,16 @@ final class EditRules {
 
     /// 选区是总价，已有领地是差价（负数为退款）。绕过限制的管理员不收也不退。
     BigDecimal price(Player player, UUID world, @Nullable Domain domain, Cuboid bounds) {
-        Actor actor = platform.sessions().actor(player);
+        Actor actor = platform.editor().resizeActor(player, domain);
         return domain != null ? platform.service().resizePrice(platform.snapshot(), actor, domain, bounds)
                 : actor.bypassChecks() ? BigDecimal.ZERO : platform.service().createPrice(platform.snapshot(), player.getUniqueId(), world, bounds).amount();
     }
 
     /// 现在提交会遇到的问题。
     List<Failure> check(Player player, World world, @Nullable Domain domain, Cuboid bounds) {
-        Actor actor = platform.sessions().actor(player);
+        Actor actor = platform.editor().resizeActor(player, domain);
         return domain != null
-                ? platform.service().checkResize(platform.snapshot(), actor, domain, bounds, limits(player), Editor.height(world))
+                ? platform.service().checkResize(platform.snapshot(), actor, domain, bounds, limits(player, domain), Editor.height(world))
                 : platform.service().checkCreate(platform.snapshot(), actor, player.getName(), player.getUniqueId(), world.getUID(), bounds,
                         limits(player), Editor.height(world));
     }

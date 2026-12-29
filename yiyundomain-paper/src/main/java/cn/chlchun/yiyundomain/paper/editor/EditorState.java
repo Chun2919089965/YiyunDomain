@@ -7,6 +7,7 @@ package cn.chlchun.yiyundomain.paper.editor;
 
 import cn.chlchun.yiyundomain.api.DomainPlayers.Selection;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
+import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
 import cn.chlchun.yiyundomain.core.edit.EditSession;
@@ -103,6 +104,15 @@ public final class EditorState {
         rendered = null;
     }
     @Nullable EditSession edit;
+    @Nullable ResizeGrant authorizedResize;
+
+    record ResizeGrant(DomainId domain, long version, @Nullable EditSession edit, @Nullable RegionDraft regions, long deadline) {
+        boolean matches(EditorState state, @Nullable Domain current, long now) {
+            return current != null && domain.equals(current.id()) && current.version() == version && now - deadline < 0
+                    && (edit != null && edit == state.edit && edit.baseVersion() == version
+                    || regions != null && regions == state.regions && regions.version() == version);
+        }
+    }
     @Nullable Pending pending;
     /// 只点了一个角时，准星最近指着的方块。指向天空时保持上一个。
     @Nullable Corner aim;

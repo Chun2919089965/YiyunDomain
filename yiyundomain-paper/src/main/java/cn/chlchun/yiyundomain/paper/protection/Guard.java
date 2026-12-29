@@ -129,12 +129,35 @@ public final class Guard {
                 && enforce(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
     }
 
+    boolean deniesCollision(Player player, Location at, int flag) {
+        UUID id = player.getUniqueId();
+        if (allows(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag)) { return false; }
+        PlayerSession session = platform.sessions().find(id);
+        if (session != null && Bukkit.isOwnedByCurrentRegion(player) && !session.tryUse("collision-denial", 1000)) {
+            denials.increment();
+            return !platform.settings().advanced().protection().observeOnly();
+        }
+        return enforce(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
+    }
+
     public boolean denies(UUID player, Block block, int flag) {
         return denies(player, block.getWorld(), block.getX(), block.getY(), block.getZ(), flag);
     }
 
     boolean denies(UUID player, Location at, int flag) {
         return denies(player, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
+    }
+
+    boolean deniesAction(UUID player, Entity target, int flag, String action) {
+        Location at = target.getLocation();
+        World world = at.getWorld();
+        int east = at.getBlockX();
+        int height = at.getBlockY();
+        int south = at.getBlockZ();
+        if (allows(player, world, east, height, south, flag)) { return false; }
+        if (!enforce(player, world, east, height, south, flag, PvpDenial.NONE, action + " → " + target.getType().name())) { return false; }
+        notify(player, world, east, height, south, flag);
+        return true;
     }
 
     private boolean denies(UUID player, World world, int x, int y, int z, int flag) {
@@ -361,6 +384,10 @@ public final class Guard {
     }
 
     private boolean enforce(@Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp) {
+        return enforce(player, world, east, height, south, flag, pvp, "");
+    }
+
+    private boolean enforce(@Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp, String action) {
         denials.increment();
         boolean observe = platform.settings().advanced().protection().observeOnly();
         PlayerSession session = player == null ? null : platform.sessions().find(player);
@@ -372,14 +399,14 @@ public final class Guard {
                     ? snapshot.explainPrivilege(world.getUID(), east, height, south, player, key).reason().name()
                     : "PVP_" + pvp.name();
             session.lastDenial(new PlayerSession.Denial(System.currentTimeMillis(), world.getName(), east, height, south,
-                    domain == null ? "-" : domain.name(), key.asString(), reason, observe));
+                    domain == null ? "-" : domain.name(), key.asString(), reason, observe, action));
         }
         if (!observe) {
             return true;
         }
         String who = player == null ? "环境" : "玩家 " + platform.names().name(player);
-        platform.plugin().getSLF4JLogger().info("[仅观察] 本应拦截: {} {} @ {} {} {} {}", who,
-                platform.snapshot().flags().key(flag), world.getName(), east, height, south);
+        platform.plugin().getSLF4JLogger().info("[仅观察] 本应拦截: {} {} @ {} {} {} {}{}", who,
+                platform.snapshot().flags().key(flag), world.getName(), east, height, south, action.isEmpty() ? "" : " · " + action);
         return false;
     }
 }

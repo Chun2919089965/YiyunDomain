@@ -200,11 +200,11 @@ final class EditorView {
                         : work.operation() == null ? work.shape() : work.preview(cursor);
             }
             if (proposed != null) {
-                var actor = platform.sessions().actor(player);
+                var actor = platform.editor().resizeActor(player, edited);
                 var service = platform.service();
                 if (work != null && work.domain() != null) {
                     if (edited == null || edited.version() != work.version()) { return text("ui.regions.stale"); }
-                    var check = service.assessResize(snapshot, actor, edited, proposed, rules.limits(player), Editor.height(world));
+                    var check = service.assessResize(snapshot, actor, edited, proposed, rules.limits(player, edited), Editor.height(world));
                     problems.addAll(check.failures());
                     price = check.price();
                 } else {

@@ -6,12 +6,15 @@
 package cn.chlchun.yiyundomain.paper.protection;
 
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Animals;
+import org.bukkit.entity.CopperGolem;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Ravager;
 import org.bukkit.entity.Silverfish;
 import org.bukkit.entity.Wither;
@@ -22,6 +25,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityBreakDoorEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
+import org.bukkit.potion.PotionEffectType;
 
 /// 生物自然生成、刷怪笼，以及生物破坏方块。
 final class SpawningModule implements Listener {
@@ -45,6 +49,9 @@ final class SpawningModule implements Listener {
     private final int silverfish;
     private final int door;
     private final int wither;
+    private final int statue;
+    private final int weaving;
+    private final int effectSpawn;
 
     SpawningModule(Guard guard) {
         this.guard = guard;
@@ -66,6 +73,9 @@ final class SpawningModule implements Listener {
         silverfish = guard.id("mob_griefing.silverfish");
         door = guard.id("mob_griefing.zombie_door");
         wither = guard.id("mob_griefing.wither");
+        statue = guard.id("block.copper_statue");
+        weaving = guard.id("mob_griefing.weaving");
+        effectSpawn = guard.id("mob.effect_spawn");
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -76,6 +86,7 @@ final class SpawningModule implements Listener {
             case BUILD_WITHER -> buildWither;
             case BUILD_IRONGOLEM, BUILD_SNOWMAN, BUILD_COPPERGOLEM, VILLAGE_DEFENSE -> golem;
             case BREEDING -> breed;
+            case POTION_EFFECT -> effectSpawn;
             case NATURAL, JOCKEY, PATROL, RAID, REINFORCEMENTS, VILLAGE_INVASION, NETHER_PORTAL, TRAP ->
                     event.getEntity() instanceof AbstractVillager ? villager : event.getEntity() instanceof Enemy ? monster : animal;
             default -> -1;
@@ -88,7 +99,9 @@ final class SpawningModule implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     void onChangeBlock(EntityChangeBlockEvent event) {
         Entity entity = event.getEntity();
-        int flag = flag(entity);
+        int flag = entity instanceof CopperGolem && Tag.COPPER_GOLEM_STATUES.isTagged(event.getTo()) ? statue
+                : event.getTo() == Material.COBWEB && entity instanceof LivingEntity living
+                && (living.isDead() || living.hasPotionEffect(PotionEffectType.WEAVING)) ? weaving : flag(entity);
         if (flag >= 0 && !(event instanceof EntityBreakDoorEvent) && guard.deniesEnvironment(event.getBlock(), flag)) {
             event.setCancelled(true);
         }

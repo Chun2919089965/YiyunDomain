@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -77,7 +78,36 @@ public final class Sessions implements Listener {
 
     public boolean isBypassing(UUID player) {
         PlayerSession session = sessions.get(player);
-        return session != null && session.bypass();
+        if (session == null || !session.bypass.enabled()) { return false; }
+        Player online = Bukkit.getPlayer(player);
+        if (online == null) { return false; }
+        if (Bukkit.isOwnedByCurrentRegion(online)) { verifyBypass(online, session); }
+        return session.bypass();
+    }
+
+    public boolean toggleBypass(Player player, String source) {
+        PlayerSession session = of(player);
+        boolean authorized = player.hasPermission(Permissions.ADMIN_BYPASS);
+        session.bypass.set(!session.bypass.enabled(), authorized, System.nanoTime());
+        auditBypass(session, authorized ? source : "bypass.revoked");
+        platform.flight().refresh(session.player());
+        return session.bypass();
+    }
+
+    private void verifyBypass(Player player, PlayerSession session) {
+        if (!session.bypass.enabled()) { return; }
+        boolean authorized = player.hasPermission(Permissions.ADMIN_BYPASS);
+        session.bypass.set(true, authorized, System.nanoTime());
+        if (!authorized) {
+            auditBypass(session, "bypass.revoked");
+            platform.flight().refresh(session.player());
+            platform.messages().send(player, "bypass.disabled");
+        }
+    }
+
+    private void auditBypass(PlayerSession session, String source) {
+        platform.journal().record(session.player().toString(), source, Boolean.toString(session.bypass.enabled()));
+        platform.plugin().getSLF4JLogger().info("audit actor={} action={} enabled={}", session.player(), source, session.bypass.enabled());
     }
 
     /// 玩家最近一次在线的时刻；从来没有见过时为 `null`。
@@ -208,6 +238,7 @@ public final class Sessions implements Listener {
             fallback.bind(session.borders(), () -> platform.settings().borders().fallback().particles());
         }
         sessions.put(id, session);
+        if (bypass) { auditBypass(session, "bypass.login"); }
         boolean renamed = !name.equals(platform.names().name(id));
         platform.names().seen(id, name);
         if (renamed) { platform.maps().ownerChanged(id); }
@@ -225,6 +256,7 @@ public final class Sessions implements Listener {
         });
         platform.schedulers().repeat(player, EDITOR_TICKS, () -> {
             if (sessions.get(id) == session) {
+                verifyBypass(player, session);
                 platform.flight().tick(player, session, EDITOR_TICKS);
                 platform.editor().tick(player, session);
             }

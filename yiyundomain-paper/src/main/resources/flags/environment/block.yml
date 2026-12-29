@@ -64,3 +64,19 @@ flags:
     admin-only: false
     force: none
     material: SNOWBALL
+
+  # 铜傀儡氧化成雕像
+  block.copper_statue:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: COPPER_BLOCK
+
+  # 铁砧使用损耗
+  block.anvil_damage:
+    enabled: true
+    default: allow
+    admin-only: false
+    force: none
+    material: CHIPPED_ANVIL
