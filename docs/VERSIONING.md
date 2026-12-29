@@ -2,7 +2,7 @@
 
 [文档中心](README.md) · [更新记录](../CHANGELOG.md) · [备份与迁移](STORAGE.md#启用与备份) · [附属接入](API.md#开发库变更)
 
-当前源码为 **`1.0.0-beta.5` 测试版**，以 [gradle.properties](../gradle.properties) 的 `version` 为准。构建版本不代表已发布下载，Beta 不等于稳定版。后续编号仅为示例，不代表承诺的发布日期。
+当前源码为 **`1.0.0-beta.6` 测试版**，以 [gradle.properties](../gradle.properties) 的 `version` 为准。构建版本不代表已发布下载，Beta 不等于稳定版。后续编号仅为示例，不代表承诺的发布日期。
 
 ## 服主升级前看什么
 

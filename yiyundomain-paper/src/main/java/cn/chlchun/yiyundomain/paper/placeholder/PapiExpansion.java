@@ -18,14 +18,16 @@ final class PapiExpansion extends PlaceholderExpansion {
 
     private final Placeholders values;
     private final String version;
+    private final List<String> placeholders;
 
-    private PapiExpansion(Placeholders values, String version) {
+    private PapiExpansion(Placeholders values, YiyunDomainPlatform platform) {
         this.values = values;
-        this.version = version;
+        this.version = platform.plugin().getPluginMeta().getVersion();
+        this.placeholders = Placeholders.papiKeys(platform.snapshot().flags());
     }
 
     static Runnable install(Placeholders values, YiyunDomainPlatform platform) {
-        PapiExpansion expansion = new PapiExpansion(values, platform.plugin().getPluginMeta().getVersion());
+        PapiExpansion expansion = new PapiExpansion(values, platform);
         if (!expansion.register()) { throw new IllegalStateException("PlaceholderAPI 未接受 yiyundomain 扩展"); }
         return expansion::unregister;
     }
@@ -53,14 +55,11 @@ final class PapiExpansion extends PlaceholderExpansion {
 
     @Override
     public List<String> getPlaceholders() {
-        return Placeholders.keys().stream().map(key -> "%yiyundomain_" + key + "%").toList();
+        return placeholders;
     }
 
     @Override
     public @Nullable String onPlaceholderRequest(@Nullable Player player, String key) {
-        if (player == null) {
-            return "";
-        }
         Component value = values.value(player, key);
         return value == null ? null : LegacyComponentSerializer.legacySection().serialize(values.render(player, value));
     }

@@ -48,6 +48,10 @@ public final class ConfigUpgrade {
             }
         }
         if (name.equals(ConfigFiles.MAIN)) {
+            var placeholders = node.node("placeholders");
+            if (!placeholders.virtual() && !placeholders.isMap()) {
+                throw new ConfigException(name, "placeholders", "占位符设置应为配置节");
+            }
             var bstats = node.node("bstats");
             if (!bstats.virtual() && !bstats.isMap()) {
                 throw new ConfigException(name, "bstats", "bStats 设置应为配置节");

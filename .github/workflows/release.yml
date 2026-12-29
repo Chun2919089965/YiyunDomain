@@ -64,7 +64,7 @@ jobs:
             printf '将通用 JAR 放入 `plugins/`。群组服的代理和所有后端使用同一份文件。\n\n'
             printf '**SHA-256** · [查看构建记录](%s/actions/runs/%s)\n\n```text\n%s\n```\n\n' "$repo" "$GITHUB_RUN_ID" "$digest"
             printf '%s\n\n' '---'
-            printf '[快速开始](%s/docs/GETTING-STARTED.md) · [升级与恢复](%s/docs/UPGRADE.md) · [完整日志](%s/CHANGELOG.md) · [开发者 API](%s/docs/api/getting-started.md)\n' "$docs" "$docs" "$docs" "$docs"
+            printf '[快速开始](%s/docs/GETTING-STARTED.md) · [占位符对照表](%s/docs/PLACEHOLDERS.md) · [升级与恢复](%s/docs/UPGRADE.md) · [完整日志](%s/CHANGELOG.md) · [开发者 API](%s/docs/api/getting-started.md)\n' "$docs" "$docs" "$docs" "$docs" "$docs"
           } > release-notes.md
       - uses: actions/upload-artifact@v4
         with:

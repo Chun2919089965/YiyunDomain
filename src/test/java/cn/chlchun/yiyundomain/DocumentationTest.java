@@ -47,7 +47,7 @@ final class DocumentationTest {
     void publicPackageContainsOnlyPublishableDocumentation() {
         assertTrue(pages.keySet().containsAll(List.of("README.md", "README.en.md", "CONTRIBUTING.md", "SECURITY.md",
                 "CHANGELOG.md", "docs/README.md", "docs/FEATURES.md", "docs/API.md", "docs/api/getting-started.md",
-                "docs/api/integration.md", "docs/api/addons.md", "docs/VERSIONING.md", "docs/UPGRADE.md", "docs/UI.md")));
+                "docs/api/integration.md", "docs/api/addons.md", "docs/VERSIONING.md", "docs/UPGRADE.md", "docs/UI.md", "docs/PLACEHOLDERS.md")));
         var internal = Pattern.compile("(?i)docs[/\\\\]design\\.md|设计文档|yiyundomain-map-web|docs/performance/|[a-z]:\\\\\\S+|/Users/[^/]+/");
         pages.forEach((name, text) -> assertFalse(internal.matcher(text).find(), name));
     }

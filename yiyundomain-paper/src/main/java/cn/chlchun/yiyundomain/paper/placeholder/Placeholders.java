@@ -5,29 +5,23 @@
  */
 package cn.chlchun.yiyundomain.paper.placeholder;
 
-import static cn.chlchun.yiyundomain.paper.text.Messages.text;
-
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.FlagKind;
-import cn.chlchun.yiyundomain.core.model.Domain;
-import cn.chlchun.yiyundomain.core.permission.Role;
-import cn.chlchun.yiyundomain.core.rules.DomainRules;
-import cn.chlchun.yiyundomain.core.rules.LimitProfile;
-import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
-import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
+import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
-import cn.chlchun.yiyundomain.paper.config.Settings;
-import cn.chlchun.yiyundomain.paper.text.Texts;
+import java.util.ArrayList;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Location;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.translation.GlobalTranslator;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -36,26 +30,20 @@ import org.jspecify.annotations.Nullable;
 /// 全部来自快照和内存，任何线程上都可以调用，也适合每秒刷新的计分板。
 public final class Placeholders {
 
-    /// 玩家所在位置的领地；不在领地里时为空文本。
-    private static final Map<String, BiFunction<Placeholders, Domain, Component>> HERE = Map.of(
-            "domain", (_, domain) -> Texts.domain(domain),
-            "owner", (self, domain) -> Component.text(self.platform.names().name(domain.owner())),
-            "size", (_, domain) -> Texts.size(domain.shape()),
-            "state", (_, domain) -> text("state." + domain.state().name().toLowerCase(Locale.ROOT)),
-            "members", (self, domain) -> {
-                DomainRecord record = self.platform.snapshot().record(domain.id());
-                return Component.text(record == null ? 0 : record.residents().size());
-            });
-
-    /// 玩家自己的数据。
-    private static final List<String> OWN = List.of("role", "owned", "owned_limit", "area", "area_limit", "inbox", "server");
-    /// `can_<flag>`：玩家在所在位置能不能做这件事。
-    static final String CAN = "can_";
+    static final Set<String> GLOBAL = Set.of("server", "server_id", "version", "server_domains", "network_domains",
+            "server_for_sale", "server_for_rent");
+    static final List<String> RULES = List.of("can_raw", "env_raw", "can", "env");
+    private static final Set<String> OWN = Set.of("inbox", "profile", "has_domain", "joined", "rented");
+    private static final List<String> KEYS = Stream.of(GLOBAL, OWN, DomainValues.KEYS, TradeValues.KEYS, QuotaValues.KEYS)
+            .flatMap(Set::stream).sorted().toList();
 
     private final YiyunDomainPlatform platform;
+    private final TradeValues trades = new TradeValues();
+    private final String version;
 
     public Placeholders(YiyunDomainPlatform platform) {
         this.platform = platform;
+        version = platform.plugin().getPluginMeta().getVersion();
     }
 
     /// 向已经安装的占位符插件注册。
@@ -79,55 +67,89 @@ public final class Placeholders {
     }
 
     static List<String> keys() {
-        return Stream.concat(HERE.keySet().stream(), OWN.stream()).sorted().toList();
+        return KEYS;
+    }
+
+    static List<String> papiKeys(FlagTable flags) {
+        List<String> result = new ArrayList<>(KEYS);
+        for (int index = 0; index < flags.size(); index++) {
+            if (flags.isCategory(index)) { continue; }
+            FlagKey flag = flags.key(index);
+            String prefix = flags.kind(index) == FlagKind.PRIVILEGE ? "can_" : "env_";
+            String name = flag.namespace().equals(FlagKey.BUILTIN_NAMESPACE) ? flag.path() : flag.asString();
+            result.add(prefix + name);
+            result.add(prefix + "raw_" + name);
+        }
+        return result.stream().map(key -> "%yiyundomain_" + key + "%").toList();
     }
 
     /// @return 没有这个占位符时为空
-    @Nullable Component value(Player player, String key) {
-        if (key.startsWith("addon_")) {
-            return platform.extensions().placeholder(player.getUniqueId(), key.substring(6));
-        }
-        Location at = player.getLocation();
-        DomainSnapshot snapshot = platform.snapshot();
+    @Nullable Component value(@Nullable Player player, String key) {
+        if (GLOBAL.contains(key)) { return global(key); }
+        if (player == null) { return Component.empty(); }
         UUID id = player.getUniqueId();
-        UUID world = player.getWorld().getUID();
-        Domain here = snapshot.at(world, at.getBlockX(), at.getBlockY(), at.getBlockZ());
-        BiFunction<Placeholders, Domain, Component> field = HERE.get(key);
-        if (field != null) {
-            return here == null ? Component.empty() : field.apply(this, here);
+        if (key.startsWith("addon_")) { return platform.extensions().placeholder(id, key.substring(6)); }
+        if (OWN.contains(key)) {
+            return switch (key) {
+                case "inbox" -> Component.text(platform.writer().mailbox().attention(id).size());
+                case "profile" -> Component.text(platform.tier(id).name());
+                case "joined" -> Component.text(platform.snapshot().joinedCount(id));
+                case "rented" -> Component.text(platform.snapshot().rentedBy(id).stream().filter(record -> record.domain().state().isInWorld()).count());
+                case "has_domain" -> {
+                    var snapshot = platform.snapshot();
+                    yield Component.text(snapshot.ownedIds(id).stream().anyMatch(owned -> snapshot.domain(owned).state().isInWorld()));
+                }
+                default -> throw new IllegalArgumentException(key);
+            };
         }
-        if (key.startsWith(CAN)) {
-            return can(snapshot, id, at, key.substring(CAN.length()));
+        String prefix = rulePrefix(key);
+        boolean quota = QuotaValues.KEYS.contains(key);
+        if (!quota && prefix == null && !DomainValues.KEYS.contains(key) && !TradeValues.KEYS.contains(key)) { return null; }
+        var session = platform.sessions().find(id);
+        var view = session == null ? new PlaceholderView() : session.placeholders();
+        boolean local = Bukkit.isOwnedByCurrentRegion(player);
+        var snapshot = platform.snapshot();
+        var settings = platform.settings();
+        var format = settings.main().placeholders();
+        if (quota) {
+            var cached = view.position();
+            if (!local && cached == null) { return Component.empty(); }
+            UUID world = local ? player.getWorld().getUID() : cached.world();
+            var limits = local ? platform.limits(player) : platform.limits(id, world, settings.tier(platform.sessions().tier(id)));
+            return QuotaValues.value(key, limits, () -> view.usage(snapshot, id, world, limits), format.unlimited());
         }
-        LimitProfile limits = platform.limits(player);
+        var at = local ? PlaceholderView.Position.of(player.getLocation(), player.locale()) : view.position();
+        if (at == null) { return Component.empty(); }
+        var values = new DomainValues(snapshot, id, at, format, settings.placeholderDate(), platform.names()::name);
+        return prefix == null ? values.value(key) : values.rule(prefix, key.substring(prefix.length() + 1));
+    }
+
+    private Component global(String key) {
         return switch (key) {
-            case "role" -> here == null ? Component.empty()
-                    : text("role." + Role.of(snapshot, here, id).name().toLowerCase(Locale.ROOT));
-            case "owned" -> Component.text(DomainRules.countDomains(snapshot, id, world, limits));
-            case "owned_limit" -> limit(limits.maxDomains(), Integer.MAX_VALUE);
-            case "area" -> Component.text(DomainRules.usedArea(snapshot, id, limits));
-            case "area_limit" -> limit(limits.areaBudget(), Long.MAX_VALUE);
-            case "inbox" -> Component.text(platform.writer().mailbox().attention(id).size());
             case "server" -> Component.text(platform.network().displayName(platform.settings().server()));
-            default -> null;
+            case "server_id" -> Component.text(platform.settings().server().value());
+            case "version" -> Component.text(version);
+            case "server_domains" -> Component.text(platform.snapshot().localInWorldCount());
+            case "network_domains" -> Component.text(platform.snapshot().networkInWorldCount());
+            case "server_for_sale" -> Component.text(trades.market(platform.snapshot(), Instant.now()).sales());
+            case "server_for_rent" -> Component.text(trades.market(platform.snapshot(), Instant.now()).rentals());
+            default -> throw new IllegalArgumentException(key);
         };
     }
 
-    private static Component limit(long value, long unlimited) {
-        return Component.text(value == unlimited ? "∞" : String.valueOf(value));
+    static @Nullable String rulePrefix(String key) {
+        if (key.startsWith("can_raw_")) { return "can_raw"; }
+        if (key.startsWith("env_raw_")) { return "env_raw"; }
+        if (key.startsWith("can_")) { return "can"; }
+        if (key.startsWith("env_")) { return "env"; }
+        return null;
     }
 
-    private static @Nullable Component can(DomainSnapshot snapshot, UUID player, Location at, String flag) {
-        FlagKey key = Settings.parseFlag(flag);
-        if (key == null || !snapshot.flags().keys().contains(key) || snapshot.flags().kind(snapshot.flags().requireId(key)) != FlagKind.PRIVILEGE) {
-            return null;
-        }
-        boolean allowed = snapshot.checkPrivilege(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), player,
-                snapshot.flags().requireId(key));
-        return text(allowed ? "value.allow" : "value.deny");
-    }
-
-    Component render(Player player, Component value) {
-        return platform.messages().render(player, value);
+    Component render(@Nullable Player player, Component value) {
+        if (player == null || value instanceof TextComponent && value.children().isEmpty()) { return value; }
+        if (Bukkit.isOwnedByCurrentRegion(player)) { return platform.messages().render(player, value); }
+        var session = platform.sessions().find(player.getUniqueId());
+        var at = session == null ? null : session.placeholders().position();
+        return at == null ? Component.empty() : GlobalTranslator.render(value, platform.messages().locale(player.getUniqueId(), at.locale()));
     }
 }

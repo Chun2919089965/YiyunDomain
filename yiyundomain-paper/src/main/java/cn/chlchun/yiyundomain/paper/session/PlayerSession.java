@@ -15,6 +15,7 @@ import cn.chlchun.yiyundomain.nms.Overlay;
 import cn.chlchun.yiyundomain.paper.editor.EditorState;
 import cn.chlchun.yiyundomain.paper.border.BorderCues;
 import cn.chlchun.yiyundomain.paper.presence.Signs;
+import cn.chlchun.yiyundomain.paper.placeholder.PlaceholderView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,9 @@ public final class PlayerSession {
     private final BorderCues borders = new BorderCues();
     private final DomainSnapshot.Cursor cursor = new DomainSnapshot.Cursor();
     private final FlightSession flight = new FlightSession();
+    private final PlaceholderView placeholders = new PlaceholderView();
+
+    public PlaceholderView placeholders() { return placeholders; }
 
     public FlightSession flight() { return flight; }
 

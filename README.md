@@ -61,7 +61,7 @@
 | [Velocity 4.x](docs/NETWORK.md) | 代理与后端使用同一份 JAR，后端共享 MySQL、MariaDB 或 PostgreSQL。 |
 | [Vault / VaultUnlocked](docs/TRADING.md) | 对接经济服务。群组服启用收费时，各服需共享余额。 |
 | [CraftEngine](docs/CONFIGURATION.md#craftengine-与界面素材) | 自定义圈地工具、家具交互和菜单素材。默认界面无需资源包。 |
-| [PlaceholderAPI / MiniPlaceholders](docs/CONFIGURATION.md#领地占位符) | 在计分板或其他插件的界面中展示领地信息。 |
+| [PlaceholderAPI / MiniPlaceholders](docs/PLACEHOLDERS.md) | 57 个固定变量与 5 类动态变量，展示领地层级、剩余额度、交易和全服统计，也可做菜单条件判断。 |
 | [bStats](docs/CONFIGURATION.md#bstats-使用统计) | 后端基础使用统计，默认开启。将 `config.yml` 中的 `bstats.enabled` 设为 `false` 后重载即可关闭。 |
 
 [安装与验证](docs/GETTING-STARTED.md) · [命令与权限](docs/COMMANDS.md) · [配置指南](docs/CONFIGURATION.md) · [常见问题](docs/FAQ.md) · [性能与调优](docs/PERFORMANCE.md)
@@ -80,7 +80,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.5.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.6.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

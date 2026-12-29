@@ -36,6 +36,7 @@
 - **Property market.** Sell claims or rent out independent subclaims. Offer a private lease, set a renewal budget, and track deposits and refunds.
 - **Web maps.** BlueMap can render claims at their actual heights. squaremap, Dynmap and Pl3xMap show the footprint, including holes. These adapters ship with the plugin and respect map privacy settings.
 - **Server networks.** Search and teleport across servers, share claim quotas and reconcile changes after a disconnect. Preview and import claims from Dominion or Residence with local permission defaults, and undo unchanged batches.
+- **[PlaceholderAPI and MiniPlaceholders](docs/PLACEHOLDERS.md).** Use 57 fixed placeholders and five parameterized families for scoreboards, menu conditions, claim hierarchy, quotas, listings and server totals.
 
 [Illustrated overview (中文)](docs/FEATURES.md) · [Configuration (中文)](docs/CONFIGURATION.md) · [Command reference (中文)](docs/COMMANDS.md)
 
@@ -51,7 +52,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.5.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.6.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

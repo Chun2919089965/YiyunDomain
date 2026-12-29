@@ -98,6 +98,11 @@ public record DomainRecord(
         return lease == null ? members.values() : lease.occupants(domain.id());
     }
 
+    public int residentCount() {
+        Lease lease = rental == null ? null : rental.lease();
+        return lease == null ? members.size() : lease.guests().size() + 1;
+    }
+
     /// 见 [#residents]。
     public @Nullable Member resident(UUID player) {
         Lease lease = rental == null ? null : rental.lease();

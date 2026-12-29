@@ -23,9 +23,14 @@ final class MiniExpansion {
                 .version(platform.plugin().getPluginMeta().getVersion());
         for (String key : Placeholders.keys()) {
             builder.audiencePlaceholder(Player.class, key, (player, _, _) -> tag(values, player, key));
+            if (Placeholders.GLOBAL.contains(key)) {
+                builder.globalPlaceholder(key, (_, _) -> tag(values, null, key));
+            }
         }
-        builder.audiencePlaceholder(Player.class, "can", (player, arguments, _) ->
-                tag(values, player, Placeholders.CAN + arguments.popOr("需要写明权限，例如 <yiyundomain_can:build.break>").value()));
+        for (String prefix : Placeholders.RULES) {
+            builder.audiencePlaceholder(Player.class, prefix, (player, arguments, _) ->
+                    tag(values, player, prefix + "_" + arguments.popOr("需要填写规则名称").value()));
+        }
         builder.audiencePlaceholder(Player.class, "addon", (player, arguments, _) ->
                 tag(values, player, "addon_" + arguments.popOr("需要填写附属占位符名").value()));
         Expansion expansion = builder.build();
@@ -33,7 +38,7 @@ final class MiniExpansion {
         return expansion::unregister;
     }
 
-    private static @Nullable Tag tag(Placeholders values, Player player, String key) {
+    private static @Nullable Tag tag(Placeholders values, @Nullable Player player, String key) {
         Component value = values.value(player, key);
         return value == null ? null : Tag.selfClosingInserting(values.render(player, value));
     }

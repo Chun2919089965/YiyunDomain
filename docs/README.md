@@ -17,7 +17,7 @@
 
 - **部署**：[单服安装](GETTING-STARTED.md) · [群组服](NETWORK.md) · [升级前检查](VERSIONING.md#服主升级前看什么) · [备份与回退](STORAGE.md#启用与备份) · [Dominion / Residence 导入](STORAGE.md#从-dominion-或-residence-导入)
 - **规则**：[命令与权限](COMMANDS.md) · [世界、限额与价格](CONFIGURATION.md) · [区域安全上限](REGIONS.md#限制与计费) · [租约和资金](TRADING.md#资金和产权)
-- **展示**：[界面与语言定制](UI.md) · [CraftEngine 素材](CONFIGURATION.md#craftengine-与界面素材) · [领地占位符](CONFIGURATION.md#领地占位符) · [地形描边](BORDERS.md#地形描边) · [网页地图](MAPS.md)
+- **展示**：[界面与语言定制](UI.md) · [CraftEngine 素材](CONFIGURATION.md#craftengine-与界面素材) · [占位符完整对照表](PLACEHOLDERS.md) · [地形描边](BORDERS.md#地形描边) · [网页地图](MAPS.md)
 - **诊断**：[运行状态](STORAGE.md#跨服与运维) · [性能与调优](PERFORMANCE.md) · [常见问题](FAQ.md)
 
 ## 我是插件开发者

@@ -264,7 +264,7 @@ wilderness:
 
 ## 领地占位符
 
-安装 PlaceholderAPI 或 MiniPlaceholders 后重启服务器，确认日志中出现对应的注册提示。按计分板、菜单等接收插件支持的格式选用一列。以下示例都以查看界面的玩家为准。
+在后端安装 PlaceholderAPI 或 MiniPlaceholders 后重启服务器，检查标准启动面板的「接入」一行。完整变量、返回类型、显示设置与测试命令见[占位符对照表](PLACEHOLDERS.md)。以下示例都以查看界面的玩家为准。
 
 | 显示内容 | PlaceholderAPI | MiniPlaceholders |
 | --- | --- | --- |
@@ -274,4 +274,4 @@ wilderness:
 | 当前位置是否允许破坏方块 | `%yiyundomain_can_build.break%` | `<yiyundomain_can:build.break>` |
 | 已拥有的领地数 / 上限 | `%yiyundomain_owned% / %yiyundomain_owned_limit%` | `<yiyundomain_owned> / <yiyundomain_owned_limit>` |
 
-在荒野中，所在领地、领主和身份显示为空。权限示例中的 `build.break` 可换成其他已启用的[玩家行为规则](../yiyundomain-paper/src/main/resources/flags/privilege)，不能换成环境规则。自定义占位符见[扩展接口](api/integration.md)。
+荒野里原有领地字段仍为空。要显示「荒野」请用 `domain_or_wilderness`。玩家行为用 `can_`，环境规则用 `env_`；条件判断分别用 `can_raw_` 和 `env_raw_`。在 `config.yml` 的 `placeholders` 下调整提示和日期格式后，可执行 `/yd admin reload`。

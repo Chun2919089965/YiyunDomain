@@ -103,6 +103,26 @@ class ConfigFilesTest {
     }
 
     @Test
+    void placeholderDefaultsUpgradeWithoutReplacingCustomOutput() throws Exception {
+        write("config.yml", "schema-version: 1\nplaceholders:\n  wilderness: Wild\n  allowed: 'YES'\n");
+        files().addNewOptions();
+        var values = main(files()).placeholders();
+        assertEquals("Wild", values.wilderness());
+        assertEquals("YES", values.allowed());
+        assertEquals("", values.denied());
+        assertEquals("∞", values.unlimited());
+        assertEquals("yyyy-MM-dd HH:mm", values.dateFormat());
+        assertTrue(text("config.yml").contains("date-format:"));
+        values.formatter();
+        write("config.yml", "placeholders:\n  date-format: 'invalid #'\n");
+        assertEquals("placeholders.date-format", assertThrows(ConfigException.class, () -> main(files()).placeholders().formatter()).path());
+        write("config.yml", "placeholders: false\n");
+        assertThrows(ConfigException.class, () -> main(files()));
+        write("config.yml", "placeholders:\n  none: a\n  none: b\n");
+        assertThrows(ConfigException.class, () -> main(files()));
+    }
+
+    @Test
     void bstatsDefaultsOnAndPreservesExplicitOptOutAcrossUpgrades() throws Exception {
         assertTrue(main(files()).bstats().enabled());
         write("config.yml", "schema-version: 1\nupdates:\n  enabled: false # keep\n");

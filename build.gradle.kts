@@ -119,7 +119,7 @@ val publicSources = tasks.register<Zip>("publicSources") {
         include("yiyundomain-storage/src/main/resources/db/migration/*/V*__*.sql")
         include("docs/API.md", "docs/MAPS.md", "docs/REGIONS.md", "docs/STORAGE.md", "docs/TRADING.md", "docs/VERSIONING.md")
         include("docs/README.md", "docs/FEATURES.md", "docs/GETTING-STARTED.md", "docs/COMMANDS.md", "docs/CONFIGURATION.md", "docs/UI.md")
-        include("docs/BORDERS.md", "docs/NETWORK.md", "docs/FAQ.md", "docs/PERFORMANCE.md", "docs/UPGRADE.md")
+        include("docs/BORDERS.md", "docs/NETWORK.md", "docs/FAQ.md", "docs/PERFORMANCE.md", "docs/UPGRADE.md", "docs/PLACEHOLDERS.md")
         include("docs/api/addons.md", "docs/api/editing.md", "docs/api/events.md", "docs/api/extensions.md", "docs/api/getting-started.md")
         include("docs/api/integration.md", "docs/api/maps.md", "docs/api/queries.md", "docs/api/trading.md")
         include("docs/examples/*.java", "docs/examples/transfer.example.properties")

@@ -170,7 +170,11 @@ public final class Messages {
     }
 
     public Locale locale(Player player) {
-        return active.languages().getOrDefault(preference.apply(player.getUniqueId()), player.locale());
+        return locale(player.getUniqueId(), player.locale());
+    }
+
+    public Locale locale(java.util.UUID player, Locale client) {
+        return active.languages().getOrDefault(preference.apply(player), client);
     }
 
     public synchronized void unload() {

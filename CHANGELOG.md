@@ -2,6 +2,41 @@
 
 [项目首页](README.md) · [版本号与发布规划](docs/VERSIONING.md) · [升级与备份](docs/STORAGE.md#启用与备份) · [开发者 API](docs/API.md)
 
+## 1.0.0-beta.6
+
+计分板可以显示完整领地路径、剩余额度和可见报价。PlaceholderAPI 与 MiniPlaceholders 现支持 57 个固定变量和 5 类动态变量。
+
+运行环境：Java 25 · Paper / Folia 26.1.2+ · 可选 Velocity 4.x
+
+从 Beta 2～5 升级：停服备份，替换代理和全部后端的通用 JAR 并重启，无需迁移数据库。手动配置过大小写不同的同名档案时，请先合并。
+
+### 🧭 计分板与菜单
+
+| 想展示什么 | PlaceholderAPI 示例 | 示例结果 |
+| --- | --- | --- |
+| 玩家所在的位置 | `%yiyundomain_domain_or_wilderness%` | 花店 / 荒野 |
+| 从主城到店铺的完整路径 | `%yiyundomain_domain_path%` | 主城 / 商业街 / 花店 |
+| 当前档案还可圈几块地 | `%yiyundomain_owned_remaining%` | `7` |
+| 玩家能否破坏方块 | `%yiyundomain_can_raw_build.break%` | `true` |
+| 本服公开出售数量 | `%yiyundomain_server_for_sale%` | `12` |
+
+- **两种写法，同一结果**：例如 MiniPlaceholders 使用 `<yiyundomain_domain_path>` 和 `<yiyundomain_can_raw:build.break>`。安装所需的占位符插件即可，无需另装扩展。
+- **按查看者显示**：定向报价仅指定玩家可见，租期和到期时间仅产权人与承租人可见。菜单条件可用布尔值、纯数字和不随语言变化的身份标识。
+- **全局展示**：7 个变量不需要在线玩家，可用于主城全息显示。统计复用内存快照，解析时不查询数据库。
+
+### 🛠️ 服主设置
+
+原有 `domain` 在荒野仍返回空文本。要显示荒野名称，请使用 `domain_or_wilderness`。后端 `config.yml` 的 `placeholders` 可调整荒野名称、无父级提示、无限标记、允许与拒绝文本及日期格式。执行 `/yd admin reload` 即可生效。
+
+### 🔧 从上个公开测试版升级
+
+- 修复连续重载后出现翻译键、Velocity 查询新领地时世界名为 `?` 或按世界搜索遗漏的问题。
+- `/yd admin limits create VIP` 现可直接使用大写档案名，统一保存为 `vip`。启动面板集中展示保护状态，自动检查更新默认开启，已有关闭设置保留。
+
+### 兼容与回退
+
+数据库 V1、配置 V1、跨服协议 1、领地 JSON 格式 1 和 API 级别 1 不变。详见[占位符对照表](docs/PLACEHOLDERS.md)和[升级窗口](docs/UPGRADE.md#升级窗口)。回退时停服，恢复同一时间点的程序、配置和数据。
+
 ## 1.0.0-beta.5
 
 新版启动面板集中显示领地保护状态。后端默认检查更新，已有的关闭设置保持不变。

@@ -8,6 +8,11 @@ package cn.chlchun.yiyundomain.paper.config;
 import cn.chlchun.yiyundomain.core.model.ClaimMode;
 import cn.chlchun.yiyundomain.core.model.Preferences;
 import cn.chlchun.yiyundomain.core.model.RoleId;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
@@ -18,6 +23,7 @@ public record MainConfig(
         ClaimSection claim,
         UiSection ui,
         GreetingsSection greetings,
+        PlaceholderSection placeholders,
         MembersSection members,
         InactiveSection inactive,
         AdminSection admin,
@@ -35,6 +41,20 @@ public record MainConfig(
 
     @ConfigSerializable
     public record GreetingsSection(GreetingStyle style, boolean wilderness) {
+    }
+
+    @ConfigSerializable
+    public record PlaceholderSection(String wilderness, String none, String unlimited, String allowed, String denied, String dateFormat) {
+        public DateTimeFormatter formatter() throws ConfigException {
+            try {
+                if (dateFormat.isBlank() || dateFormat.length() > 100) { throw new IllegalArgumentException(); }
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormat, Locale.ROOT).withZone(ZoneId.systemDefault());
+                formatter.format(Instant.EPOCH);
+                return formatter;
+            } catch (IllegalArgumentException | DateTimeException invalid) {
+                throw new ConfigException(ConfigFiles.MAIN, "placeholders.date-format", "请填写有效的日期格式，例如 yyyy-MM-dd HH:mm");
+            }
+        }
     }
 
     public enum GreetingStyle {

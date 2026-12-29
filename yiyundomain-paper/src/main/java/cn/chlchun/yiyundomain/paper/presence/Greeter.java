@@ -42,6 +42,7 @@ public final class Greeter {
     }
 
     public void arrived(Player player, PlayerSession session, Location to, @Nullable Domain found) {
+        session.placeholders().update(to, player.locale());
         boolean walked = session.borders().walked(to);
         DomainId domain = found == null ? null : found.id();
         DomainId left = session.currentDomain();

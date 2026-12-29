@@ -87,7 +87,11 @@ public final class DomainSnapshot implements DomainGraph {
     private final @Nullable Entry[] slots;
     private final int slotCount;
     private final int localCount;
+    private final Population population;
     private final int[] freeSlots;
+
+    private record Population(int local, int network, CowMap<UUID, Integer> joined) {
+    }
 
     /// 快照中的一项。`slot` 为 -1 表示不在空间索引中（已归档，或者属于其他服务器）；只有在索引中的项有 `access`。
     record Entry(DomainRecord record, int slot, List<DomainId> children, @Nullable CompiledAccess access) {
@@ -117,7 +121,8 @@ public final class DomainSnapshot implements DomainGraph {
                            CowMap<DomainId, Entry> entries, CowMap<String, DomainId> names,
                            CowMap<UUID, List<DomainId>> owned, CowMap<UUID, List<DomainId>> tenancies, CowMap<UUID, RoleBook> roles,
                            @Nullable Entry[] slots, int slotCount,
-                           int[] freeSlots, List<MemberRole> stockRoles, int localCount, CowMap<DomainId, DomainRecord> listings) {
+                           int[] freeSlots, List<MemberRole> stockRoles, int localCount, CowMap<DomainId, DomainRecord> listings,
+                           Population population) {
         this.version = version;
         this.server = server;
         this.flags = flags;
@@ -133,6 +138,7 @@ public final class DomainSnapshot implements DomainGraph {
         this.roles = roles;
         this.stockRoles = stockRoles;
         this.localCount = localCount;
+        this.population = population;
         this.listings = listings;
         this.slots = slots;
         this.slotCount = slotCount;
@@ -152,7 +158,8 @@ public final class DomainSnapshot implements DomainGraph {
     public static DomainSnapshot empty(FlagTable flags, WorldRules defaultWorldRules, @Nullable ServerId server) {
         long[] wilderness = new AccessCompiler(flags).wilderness(defaultWorldRules);
         return new DomainSnapshot(0, server, flags, defaultWorldRules, wilderness, Map.of(), Map.of(), CowMap.empty(),
-                CowMap.empty(), CowMap.empty(), CowMap.empty(), CowMap.empty(), new Entry[16], 0, new int[0], stock(flags), 0, CowMap.empty());
+                CowMap.empty(), CowMap.empty(), CowMap.empty(), CowMap.empty(), new Entry[16], 0, new int[0], stock(flags), 0, CowMap.empty(),
+                new Population(0, 0, CowMap.empty()));
     }
 
     private static List<MemberRole> stock(FlagTable flags) {
@@ -242,7 +249,8 @@ public final class DomainSnapshot implements DomainGraph {
         }
         DomainSnapshot view = empty(flags, defaultWorldRules, other).apply(contents());
         return new DomainSnapshot(version, other, view.flags, defaultWorldRules, defaultWilderness, Map.of(), view.worlds,
-                view.entries, view.names, view.owned, view.tenancies, view.roles, view.slots, view.slotCount, view.freeSlots, stockRoles, view.localCount, listings);
+                view.entries, view.names, view.owned, view.tenancies, view.roles, view.slots, view.slotCount, view.freeSlots, stockRoles, view.localCount,
+                listings, view.population);
     }
 
     // ———————————————————————— 查询 ————————————————————————
@@ -263,6 +271,18 @@ public final class DomainSnapshot implements DomainGraph {
     /// 领地总数（包括归档的）。
     public int size() {
         return entries.size();
+    }
+
+    public int localInWorldCount() {
+        return population.local();
+    }
+
+    public int networkInWorldCount() {
+        return population.network();
+    }
+
+    public int joinedCount(UUID player) {
+        return Objects.requireNonNullElse(population.joined().get(player), 0);
     }
 
     public Optional<Domain> find(DomainId id) {
@@ -744,7 +764,7 @@ public final class DomainSnapshot implements DomainGraph {
         }
         long[] wilderness = new AccessCompiler(flags).wilderness(defaultWorldRules);
         DomainSnapshot base = new DomainSnapshot(version, server, flags, defaultWorldRules, wilderness, Map.copyOf(worldRules),
-                worlds, entries, names, owned, tenancies, roles, slots, slotCount, freeSlots, stock(flags), localCount, listings);
+                worlds, entries, names, owned, tenancies, roles, slots, slotCount, freeSlots, stock(flags), localCount, listings, population);
         return new Mutation(base).apply(ChangeSet.builder().build(), true);
     }
 
@@ -766,6 +786,9 @@ public final class DomainSnapshot implements DomainGraph {
         private final Map<UUID, List<IndexChange>> indexChanges = new HashMap<>();
         private final Map<UUID, Integer> offerChanges = new HashMap<>();
         private int localCount;
+        private int localInWorld;
+        private int networkInWorld;
+        private final CowMap.Editor<UUID, Integer> joined;
         private @Nullable Entry[] slots;
         private int slotCount;
         private final ArrayDeque<Integer> free = new ArrayDeque<>();
@@ -782,6 +805,9 @@ public final class DomainSnapshot implements DomainGraph {
             this.slots = base.slots.clone();
             this.slotCount = base.slotCount;
             this.localCount = base.localCount;
+            this.localInWorld = base.population.local();
+            this.networkInWorld = base.population.network();
+            this.joined = base.population.joined().edit();
             for (int slot : base.freeSlots) {
                 free.push(slot);
             }
@@ -943,10 +969,21 @@ public final class DomainSnapshot implements DomainGraph {
             int[] freeSlots = free.isEmpty() && base.freeSlots.length == 0 ? base.freeSlots : free.stream().mapToInt(Integer::intValue).toArray();
             return new DomainSnapshot(base.version + 1, base.server, base.flags, base.defaultWorldRules, base.defaultWilderness,
                     worldRules, worlds, entries.build(), names.build(), owned.build(), tenancies.build(), roles.build(), slots, slotCount, freeSlots,
-                    base.stockRoles, localCount, listings.build());
+                    base.stockRoles, localCount, listings.build(), new Population(localInWorld, networkInWorld, joined.build()));
         }
 
         private void count(DomainRecord record, int delta) {
+            if (record.domain().state().isInWorld()) {
+                networkInWorld += delta;
+                if (base.isLocal(record.domain())) { localInWorld += delta; }
+                var lease = record.rental() == null ? null : record.rental().lease();
+                if (lease == null) {
+                    record.members().keySet().forEach(player -> countJoined(player, delta));
+                } else {
+                    countJoined(lease.tenant(), delta);
+                    lease.guests().forEach(player -> countJoined(player, delta));
+                }
+            }
             if (record.rental() != null && record.isLeased()) {
                 UUID tenant = Objects.requireNonNull(record.rental().tenant());
                 List<DomainId> old = tenancies.get(tenant);
@@ -967,6 +1004,11 @@ public final class DomainSnapshot implements DomainGraph {
                     offerChanges.merge(record.domain().world(), delta, Integer::sum);
                 }
             }
+        }
+
+        private void countJoined(UUID player, int delta) {
+            int count = Objects.requireNonNullElse(joined.get(player), 0) + delta;
+            if (count == 0) { joined.remove(player); } else { joined.put(player, count); }
         }
 
         private void indexOwner(UUID owner, DomainId id) {

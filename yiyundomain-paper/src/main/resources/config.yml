@@ -43,6 +43,14 @@ greetings:
   # 走出领地、回到荒野时也提示：true 提示 / false 不提示
   wilderness: true
 
+placeholders:
+  wilderness: ""
+  none: ""
+  unlimited: "∞"
+  allowed: ""
+  denied: ""
+  date-format: "yyyy-MM-dd HH:mm"
+
 # 成员
 members:
   # 新加入的成员是什么身份：visitor 和访客一样 / neighbor 邻居 / friend 朋友 / builder 建造者

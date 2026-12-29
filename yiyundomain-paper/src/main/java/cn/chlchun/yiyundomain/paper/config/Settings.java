@@ -15,6 +15,7 @@ import cn.chlchun.yiyundomain.core.permission.Presets;
 import cn.chlchun.yiyundomain.core.permission.WorldRules;
 import cn.chlchun.yiyundomain.core.rules.NamePolicy;
 import cn.chlchun.yiyundomain.paper.ui.FlagMenus;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +35,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 /// @param worlds     `worlds/` 里各个世界的设置，键是世界名
 public record Settings(
         MainConfig main,
+        DateTimeFormatter placeholderDate,
         AdvancedConfig advanced,
         BackupPolicy backup,
         BorderConfig borders,
@@ -121,6 +123,7 @@ public record Settings(
     private static Settings read(ConfigFiles files, Function<Map<FlagKey, FlagOverride>, FlagTable> flagTable) throws ConfigException {
         MainConfig main = ConfigFiles.map(ConfigFiles.MAIN, files.load(ConfigFiles.MAIN), MainConfig.class);
         validate(main);
+        DateTimeFormatter placeholderDate = main.placeholders().formatter();
         AdvancedConfig advanced = ConfigFiles.map(ConfigFiles.ADVANCED, files.load(ConfigFiles.ADVANCED), AdvancedConfig.class);
         validate(advanced);
         BorderConfig borders = BorderConfig.load(files);
@@ -148,7 +151,7 @@ public record Settings(
         for (var section : sections.entrySet()) {
             worlds.put(section.getKey(), section.getValue().load(files, flags, standard));
         }
-        return new Settings(main, advanced, BackupPolicy.load(files), borders, maps, storage, names, new TierIndex(tiers), economy, flags, menus, standard, worlds,
+        return new Settings(main, placeholderDate, advanced, BackupPolicy.load(files), borders, maps, storage, names, new TierIndex(tiers), economy, flags, menus, standard, worlds,
                 Interactions.load(ConfigFiles.INTERACTIONS, interactions, flags));
     }
 

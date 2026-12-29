@@ -268,6 +268,7 @@ public final class ConfigFiles {
         for (String duplicate : lines.duplicates()) {
             if (name.equals(STORAGE) || name.equals(ECONOMY) || name.startsWith("flags/") || isPresentation(name)
                     || name.equals(MAIN) && (duplicate.equals("updates") || duplicate.startsWith("updates.")
+                    || duplicate.equals("placeholders") || duplicate.startsWith("placeholders.")
                     || duplicate.equals("bstats") || duplicate.startsWith("bstats."))) {
                 throw new ConfigException(name, duplicate, "重复的权限或配置项").at(lines);
             }

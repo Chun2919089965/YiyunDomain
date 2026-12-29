@@ -259,6 +259,7 @@ public final class Sessions implements Listener {
             }
         });
         var joined = player.getLocation();
+        session.placeholders().update(joined, player.locale());
         Domain here = session.cursor().at(platform.snapshot(), joined.getWorld().getUID(), joined.getBlockX(), joined.getBlockY(), joined.getBlockZ());
         session.currentDomain(here == null ? null : here.id());
         platform.flight().refresh(id);

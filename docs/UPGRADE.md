@@ -2,9 +2,11 @@
 
 当前版本使用数据库 V1、后端和代理配置 V1、跨服协议 1、领地 JSON 格式 1。首次安装按[快速开始](GETTING-STARTED.md)操作，无需升级参数。升级前保留原 JAR，在隔离环境验证保护、经济、地图与跨服。
 
-从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.5.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.5.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
+从[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)下载通用 JAR，核对同一版本正文中的 SHA-256。Windows 可用 `Get-FileHash .\YiyunDomain-1.0.0-beta.6.jar -Algorithm SHA256`，Linux 可用 `sha256sum YiyunDomain-1.0.0-beta.6.jar`，请替换为实际文件名。摘要不一致时不要安装。自行编译的 JAR 带有不同的构建信息，不能使用官方发行包的摘要校验。
 
 ## 升级窗口
+
+**`1.0.0-beta.5` → `1.0.0-beta.6`**：停服备份，替换代理和所有后端的通用 JAR 并重启。无需迁移数据库或重建配置。后端 `config.yml` 新增 `placeholders`，缺项使用默认值。只需安装计分板或菜单所用的占位符插件，无需单独下载领地扩展。按[占位符对照表](PLACEHOLDERS.md)核对旧变量、荒野和菜单条件。
 
 **`1.0.0-beta.4` → `1.0.0-beta.5`**：停服备份，替换代理和全部后端的通用 JAR 并完整重启。无需迁移数据库或重新生成配置。
 
