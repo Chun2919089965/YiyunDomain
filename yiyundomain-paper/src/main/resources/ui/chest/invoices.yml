@@ -1,26 +1,87 @@
-schema-version: 1
-frame: trade
-layout:
-  - "+###i###+"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "+bn<#>o#+"
-symbols:
-  "n": newer
-  "o": older
-
 # /yd ui preview invoices chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "合约账单"
+frame: trade
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  newer:
+    type: BUTTON
+    slot: 47
+    material: "BONE_MEAL"
+    name: "前 100 笔"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  older:
+    type: BUTTON
+    slot: 51
+    material: "RECOVERY_COMPASS"
+    name: "后 100 笔"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["10-16", "19-25", "28-34", "37-43"]
+    source: invoices
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "上一页"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "下一页"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 49, 52]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.invoices.title: "合约账单"
+  # 页面状态与提示
   ui.invoices.empty: "没有租约账单"
   ui.invoices.help: "以下为应收应付账单，金额不代表已到账。时间为 UTC"
-  ui.invoices.newer: "前 100 笔"
-  ui.invoices.older: "后 100 笔"
   ui.invoices.first: "已经是最新一批"
   ui.invoices.last: "没有更早的账单"
   ui.invoices.paid: "<name> #<number> 应付 <amount>"
@@ -32,3 +93,121 @@ texts:
   ui.invoices.free: "免费借用"
   ui.invoices.unknown: "流水不可用"
   ui.invoices.end: "结束原因"
+  # 详情与操作反馈
+  action.appearance: "修改外观"
+  action.archive: "归档"
+  action.attachment: "修改附加数据"
+  action.create: "创建"
+  action.create.floors: "批量创建楼层子领地"
+  action.delete: "删除"
+  action.delivery.hold: "锁定租赁交付"
+  action.delivery.release: "解除交付锁定"
+  action.flag-clean: "清理失效附属权限"
+  action.freeze: "冻结"
+  action.import: "导入"
+  action.inactive.archive: "因不活跃归档"
+  action.inactive.exempt: "调整不活跃豁免"
+  action.inactive.freeze: "因不活跃冻结"
+  action.inactive.thaw: "主人回归，解冻"
+  action.member.add: "添加成员"
+  action.member.expire: "成员到期"
+  action.member.manager: "调整领地管理员"
+  action.member.remove: "移出成员"
+  action.member.role: "更换成员的角色"
+  action.merge: "合并领地"
+  action.preset: "套用模板"
+  action.purge: "永久清除"
+  action.quota: "调整额度"
+  action.relocate: "迁移到其他服务器"
+  action.remind: "发送催缴提醒"
+  action.rename: "改名"
+  action.rent: "出租"
+  action.rent.auto_renew: "调整自动续租"
+  action.rent.decline: "拒绝租赁邀请"
+  action.rent.delist: "出租挂牌过期"
+  action.rent.expire: "租约到期"
+  action.rent.grace: "租约进入宽限期"
+  action.rent.list: "挂牌出租"
+  action.rent.member.add: "租客添加朋友"
+  action.rent.member.remove: "租客移除朋友"
+  action.rent.move_out: "进入搬离期"
+  action.rent.quit: "退租"
+  action.rent.reclaim: "收回"
+  action.rent.renew: "续租"
+  action.rent.withdraw: "停止出租"
+  action.request.approved: "同意申请"
+  action.request.denied: "拒绝申请"
+  action.request.expired: "申请过期"
+  action.request.invite: "邀请成员"
+  action.request.join: "申请加入"
+  action.request.permission: "申请权限"
+  action.request.withdrawn: "撤回申请"
+  action.resize: "调整范围"
+  action.restore: "恢复"
+  action.rewind: "退回到以前的内容"
+  action.rule: "修改权限"
+  action.sale: "出售"
+  action.sale.decline: "拒绝转让"
+  action.sale.expire: "挂牌到期"
+  action.sale.list: "挂牌出售"
+  action.sale.reprice: "调整挂牌售价"
+  action.sale.withdraw: "撤下挂牌"
+  action.separate: "分离领地"
+  action.settings: "修改跟随父领地的设置"
+  action.teleport: "修改传送点"
+  action.transfer: "过户"
+  action.unfreeze: "解冻"
+  action.upkeep: "扣除维护费"
+  action.upkeep.archive: "因欠费归档"
+  action.upkeep.disabled: "停用维护费"
+  action.upkeep.exempt: "调整维护费豁免"
+  action.upkeep.pay: "补缴维护费"
+  action.upkeep.schedule: "安排维护费"
+  action.upkeep.unpaid: "欠维护费"
+  refund.done: "，退还 <green><money></green>"
+  ui.free: "免费"
+  ui.lease.contract: "合约编号"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  # 交互提示与数值格式
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.run: "点击执行"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.auto_renew_not_allowed: "出租人没有开放自动续租"
+  failure.delivery_pending: "租赁交付尚未完成，不能重新挂牌或调整区域"
+  failure.economy: "服务器没有可用的经济插件，请告诉管理员"
+  failure.funds: "钱不够：需要 <required>，你有 <balance>"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.no_arrears: "没有欠费"
+  failure.not_for_you: "这是给另一名玩家的"
+  failure.not_leased: "这块领地现在没有租客"
+  failure.not_listed: "这块领地没有在出售或出租"
+  failure.not_tenant: "你不是这块领地的租客"
+  failure.offer_changed: "价格或条件刚刚变了，请重新确认"
+  failure.offer_expired: "交易期限已过，请刷新市场"
+  failure.own_domain: "这是你自己的领地，不能买也不能租"
+  failure.price_changed: "价格已变动，请重新确认"
+  failure.price_range: "价格超出了服务器允许的范围"
+  failure.reclaim_locked: "合约不允许出租人提前收回"
+  failure.rental_max_periods: "超过了最长租期，选短一点"
+  failure.rental_needs_independent: "出租的子领地必须单独设置权限"
+  failure.resale_cooldown: "刚买下的领地要过一段时间才能再次出售"
+  failure.tenant_leaves: "你是这里的租客，要离开请在租约页退租"
+  failure.tenant_member_cap: "可邀请的朋友已满，先移出不需要的人"
+  failure.trade_conflict: "请先撤销另一种挂牌，不能同时出售和出租"
+  failure.trade_disabled: "服务器没有开放这项交易"
+  failure.trade_duration: "请检查租期、最低起租、合约上限及截止时间。时长示例：30m、6h、7d、2w"

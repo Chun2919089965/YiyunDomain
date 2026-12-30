@@ -1,12 +1,86 @@
+# /yd ui preview invoices chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "Contract invoices"
+frame: trade
 
-# English page text.
+items:
+  newer:
+    type: BUTTON
+    slot: 47
+    material: "BONE_MEAL"
+    name: "100 newer"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  older:
+    type: BUTTON
+    slot: 51
+    material: "RECOVERY_COMPASS"
+    name: "100 older"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["10-16", "19-25", "28-34", "37-43"]
+    source: invoices
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous page"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next page"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 49, 52]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.invoices.title: "Contract invoices"
+  # Page states and messages
   ui.invoices.empty: "No rental invoices"
   ui.invoices.help: "Billed amounts, not proof of settlement. Times are UTC"
-  ui.invoices.newer: "100 newer"
-  ui.invoices.older: "100 older"
   ui.invoices.first: "Already at the newest batch"
   ui.invoices.last: "No older invoices"
   ui.invoices.paid: "<name> #<number> Due: <amount>"
@@ -18,3 +92,121 @@ texts:
   ui.invoices.free: "Free lease"
   ui.invoices.unknown: "Unavailable"
   ui.invoices.end: "Closed by"
+  # Details and action results
+  action.appearance: "changed the appearance"
+  action.archive: "archived"
+  action.attachment: "changed attached data"
+  action.create: "created"
+  action.create.floors: "created floor subdomains"
+  action.delete: "deleted"
+  action.delivery.hold: "Hold delivery"
+  action.delivery.release: "Release delivery"
+  action.flag-clean: "cleaned unused addon flags"
+  action.freeze: "frozen"
+  action.import: "imported"
+  action.inactive.archive: "archived for inactivity"
+  action.inactive.exempt: "changed inactivity exemption"
+  action.inactive.freeze: "frozen for inactivity"
+  action.inactive.thaw: "unfrozen, the owner is back"
+  action.member.add: "added a member"
+  action.member.expire: "membership expired"
+  action.member.manager: "changed a manager"
+  action.member.remove: "removed a member"
+  action.member.role: "changed a member's role"
+  action.merge: "Merge domains"
+  action.preset: "applied a preset"
+  action.purge: "purged"
+  action.quota: "changed the quota"
+  action.relocate: "moved to another server"
+  action.remind: "sent a payment reminder"
+  action.rename: "renamed"
+  action.rent: "rented out"
+  action.rent.auto_renew: "changed automatic renewal"
+  action.rent.decline: "Rental invitation declined"
+  action.rent.delist: "Rental listing expired"
+  action.rent.expire: "lease expired"
+  action.rent.grace: "lease entered its grace period"
+  action.rent.list: "listed for rent"
+  action.rent.member.add: "tenant added a guest"
+  action.rent.member.remove: "tenant removed a guest"
+  action.rent.move_out: "Started move-out"
+  action.rent.quit: "tenant moved out"
+  action.rent.reclaim: "taken back"
+  action.rent.renew: "lease renewed"
+  action.rent.withdraw: "taken off the rental market"
+  action.request.approved: "approved a request"
+  action.request.denied: "denied a request"
+  action.request.expired: "request expired"
+  action.request.invite: "invited a member"
+  action.request.join: "asked to join"
+  action.request.permission: "asked for a permission"
+  action.request.withdrawn: "withdrew a request"
+  action.resize: "resized"
+  action.restore: "restored"
+  action.rewind: "Rewind"
+  action.rule: "changed a permission"
+  action.sale: "sold"
+  action.sale.decline: "offer declined"
+  action.sale.expire: "listing expired"
+  action.sale.list: "listed for sale"
+  action.sale.reprice: "sale price changed"
+  action.sale.withdraw: "listing withdrawn"
+  action.separate: "Separate domain"
+  action.settings: "changed what it follows from its parent"
+  action.teleport: "changed the teleport point"
+  action.transfer: "transferred"
+  action.unfreeze: "unfrozen"
+  action.upkeep: "upkeep charged"
+  action.upkeep.archive: "archived for unpaid upkeep"
+  action.upkeep.disabled: "upkeep disabled"
+  action.upkeep.exempt: "changed upkeep exemption"
+  action.upkeep.pay: "upkeep paid"
+  action.upkeep.schedule: "upkeep scheduled"
+  action.upkeep.unpaid: "upkeep unpaid"
+  refund.done: ", <green><money></green> refunded"
+  ui.free: "Free"
+  ui.lease.contract: "Contract ID"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  # Interaction and formatting
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Click to do this"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.no_arrears: "Nothing is owed"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

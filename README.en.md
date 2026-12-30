@@ -4,13 +4,19 @@
 
 <h1 align="center">YiyunDomain · 逸云领地</h1>
 
+> **Breaking change: 1.0.0-beta.9 starts a new V1 baseline.** Earlier beta.9 previews, Beta.8 and earlier installations, databases, menus, network messages and exports are incompatible. There is no migration from those builds. Stop every node, back up everything and start with a fresh plugin directory and empty database. Do not overwrite the originals or mix versions.
+>
+> Breaking changes may be frequent during testing. Thank you for your patience and feedback. After the first stable release we will maintain a supported, lossless upgrade path with data and configuration migrations and compatibility transitions. Upgrades will not require a database reset or reclaiming land.
+
+Management permissions are independent of gameplay. Use `/yd access` to grant access, inspect decisions or preview revocation. Teams organize players, groups organize domains and roles describe actions. Group grants track both rosters; batch edits run once. Each chest page owns its slots, names and lore. Each native dialog owns its body, form, button order, tooltips, list and step variants. Both menus share visibility conditions, safe actions and server-side validation.
+
 <p align="center">
   <strong>Open-source land protection for Minecraft on Paper and Folia, with Velocity network support.</strong><br>
   Fit claims to buildings, rent out individual floors and publish available properties on a web map.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.8/YiyunDomain-1.0.0-beta.8.jar"><img src="https://img.shields.io/badge/Download_Beta-1.0.0--beta.8-126b74?style=for-the-badge&amp;logo=github" alt="Download 1.0.0-beta.8 universal JAR"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.9/YiyunDomain-1.0.0-beta.9.jar"><img src="https://img.shields.io/badge/Download_Beta-1.0.0--beta.9-126b74?style=for-the-badge&amp;logo=github" alt="Download 1.0.0-beta.9 universal JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 
@@ -24,6 +30,8 @@
   <a href="README.md">简体中文</a> · English · <a href="#contributors">Contributors</a> · <a href="CHANGELOG.md">Changelog (中文)</a> · <a href="docs/VERSIONING.md">Versioning (中文)</a><br>
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#developer-api">Developer API</a> · <a href="docs/README.md">Guides (中文)</a>
 </p>
+
+Server configuration: `roles.yml` defines default roles and presets, `access.yml` controls grants and bypass, and `advanced/` separates system, protection, add-on and interaction settings. Use `/yd admin config check` and `/yd admin reload preview` before `/yd admin reload`.
 
 ## Features
 
@@ -52,7 +60,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.8.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.9.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

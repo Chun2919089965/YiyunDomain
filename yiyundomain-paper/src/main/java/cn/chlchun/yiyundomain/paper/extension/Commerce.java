@@ -71,14 +71,15 @@ record Commerce(YiyunDomainPlatform platform) implements Pricing, Market, Rental
         var policies = platform.service().policies();
         var claim = policies.price();
         var upkeep = policies.upkeep();
-        var promotion = policies.promotion();
         Instant now = platform.writer().now();
+        var promotion = platform.service().promotion(platform.snapshot(), owner, world, now);
+        boolean flat = claim.modes().of(world) == cn.chlchun.yiyundomain.core.model.ClaimMode.FLAT;
         var sources = new HashMap<>(profile.sources());
         String prefix = "worlds." + platform.network().worldName(world) + ".";
-        sources.put("claim-price-per-block", claim.worldPrices().containsKey(world) ? prefix + "claim-price-per-block" : "claim.price-per-block");
-        sources.put("upkeep-price-per-block", upkeep.worldPrices().containsKey(world) ? prefix + "upkeep-price-per-block" : "upkeep.price-per-block");
-        return new Rates(tier.name(), platform.economyAvailable(), claim.worldPrices().getOrDefault(world, claim.unitPrice()),
-                profile.claimMultiplier(), upkeep.enabled(), upkeep.worldPrices().getOrDefault(world, upkeep.unitPrice()),
+        sources.put("claim-price-per-block", claim.worldPrices().containsKey(world) ? prefix + "claim-price-per-block" : flat && !claim.flatPrice().equals(claim.unitPrice()) ? "claim.flat-price-per-block" : "claim.price-per-block");
+        sources.put("upkeep-price-per-block", upkeep.worldPrices().containsKey(world) ? prefix + "upkeep-price-per-block" : flat && !upkeep.flatPrice().equals(upkeep.unitPrice()) ? "upkeep.flat-price-per-block" : "upkeep.price-per-block");
+        return new Rates(tier.name(), platform.economyAvailable(), claim.unit(world, flat),
+                profile.claimMultiplier(), upkeep.enabled(), upkeep.unit(world, flat),
                 profile.upkeepMultiplier(), profile.tradeFeeMultiplier(), policies.feeRate(owner),
                 profile.teleportCost().amount(), promotion.active(now), promotion.rate(), promotion.stack(),
                 promotion.apply(profile.claimMultiplier(), now), sources);

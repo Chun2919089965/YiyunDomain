@@ -1,13 +1,101 @@
+# /yd ui preview draft_exit chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "Unsaved changes"
+frame: default
 
-# English page text.
+items:
+  save:
+    type: BUTTON
+    slot: 29
+    material: "WRITABLE_BOOK"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  keep:
+    type: BUTTON
+    slot: 31
+    material: "OAK_DOOR"
+    name: "Keep draft and close"
+    lore: ["No charge. Sneak + right-click with the tool to resume. Logout clears temporary region picks, forms and history", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  continue:
+    type: BUTTON
+    slot: 33
+    material: "FEATHER"
+    name: "Continue editing"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  discard:
+    type: BUTTON
+    slot: 40
+    material: "LAVA_BUCKET"
+    name: "Discard draft changes"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 13
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.draft_exit.title: "Unsaved changes"
+  # Page states and messages
   ui.draft_exit.save: "Save and exit"
-  ui.draft_exit.keep: "Keep draft and close"
-  ui.draft_exit.keep.desc: "No charge. Sneak + right-click with the tool to resume. Logout clears temporary region picks, forms and history"
-  ui.draft_exit.discard: "Discard draft changes"
-  ui.draft_exit.continue: "Continue editing"
   ui.draft_exit.all: "Discard the entire draft? All unsaved regions and selections will be lost. This cannot be undone"
   ui.draft_exit.create: "No domain has been created. Review the name, purpose and price on the creation page before confirming"
   ui.draft_exit.unavailable: "Return to the editor and check the draft before saving"
+  # Details and action results
+  ui.card.size_area: "<size>, area <count>, unlimited height"
+  ui.card.size_volume: "<size>, volume <count>"
+  ui.edit.cancel.desc: "Cancel this adjustment without losing previously applied regions"
+  ui.edit.confirm: "Confirm"
+  ui.edit.next: "Return to creation with this selection, without creating or charging yet"
+  ui.edit.requested: "Return the selection to the requesting add-on without creating a domain"
+  ui.edit.staged: "Changes stay in the region draft until you create the domain"
+  ui.regions.cost: "Charge (negative means refund): <price>"
+  ui.regions.done: "Return to creation"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.staged: "Changes stay in the region draft until you create the domain"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  # Interaction and formatting
+  format.size: "<length> × <height> × <width>"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Click to do this"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

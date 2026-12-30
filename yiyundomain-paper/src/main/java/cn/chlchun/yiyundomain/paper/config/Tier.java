@@ -20,9 +20,11 @@ public record Tier(
         List<String> permissions,
         List<String> ancestry,
         Map<String, String> sources,
+        Map<String, String> sourcePaths,
         int priority,
         LimitProfile base,
         Map<String, LimitProfile> worlds,
+        cn.chlchun.yiyundomain.core.rules.AccessLimits access,
         TeleportRule teleport) {
 
     /// 这里只限制传送行为，费用由 economy.yml 决定。
@@ -33,6 +35,7 @@ public record Tier(
         permissions = List.copyOf(permissions);
         ancestry = List.copyOf(ancestry);
         sources = Map.copyOf(sources);
+        sourcePaths = Map.copyOf(sourcePaths);
         worlds = Map.copyOf(worlds);
     }
 

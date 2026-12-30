@@ -22,6 +22,20 @@ final class BypassStateTest {
     }
 
     @Test
+    void categoryDomainAndWorldAreIndependentBoundaries() {
+        var world = java.util.UUID.randomUUID();
+        var domain = new cn.chlchun.yiyundomain.api.domain.DomainId(java.util.UUID.randomUUID());
+        var grant = new BypassState.Grant(java.util.Set.of("container"), world, domain, Long.MAX_VALUE);
+        assertTrue(grant.covers("container", world, domain));
+        assertFalse(grant.covers("build", world, domain));
+        assertFalse(grant.covers("container", java.util.UUID.randomUUID(), domain));
+        assertFalse(grant.covers("container", world, null));
+        var state = new BypassState();
+        state.enable(new BypassState.Grant(grant.categories(), world, domain, 1), 0);
+        assertFalse(state.valid(1));
+    }
+
+    @Test
     void staleRegionalReadCannotPreserveBypass() {
         var state = new BypassState();
         state.set(true, true, 0);

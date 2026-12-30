@@ -13,15 +13,15 @@ class JsonTransferTest {
     @Test
     void exportedDocumentHasAnExplicitTypeAndVersion() throws IOException {
         var document = JsonParser.parseString(JsonTransfer.newDocument().toString()).getAsJsonObject();
-        assertEquals("yiyundomain:domains", document.get("type").getAsString());
+        assertEquals("yiyundomain:beta9/domains", document.get("type").getAsString());
         assertEquals(1, document.get("format").getAsInt());
         JsonTransfer.validateFormat(document);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"format\":1}", "{\"format\":4}", "{\"type\":\"other\",\"format\":1}",
-            "{\"type\":\"yiyundomain:domains\"}", "{\"type\":\"yiyundomain:domains\",\"format\":2}",
-            "{\"type\":\"yiyundomain:domains\",\"format\":1.5}", "{\"type\":\"yiyundomain:domains\",\"format\":\"1\"}"})
+    @ValueSource(strings = {"{}", "{\"type\":\"yiyundomain:domains\",\"format\":1}", "{\"format\":1}", "{\"format\":4}", "{\"type\":\"other\",\"format\":1}",
+            "{\"type\":\"yiyundomain:beta9/domains\"}", "{\"type\":\"yiyundomain:beta9/domains\",\"format\":2}",
+            "{\"type\":\"yiyundomain:beta9/domains\",\"format\":1.5}", "{\"type\":\"yiyundomain:beta9/domains\",\"format\":\"1\"}"})
     void refusesOtherFormatsBeforeReadingRecords(String json) {
         var document = JsonParser.parseString(json).getAsJsonObject();
         assertThrows(IOException.class, () -> JsonTransfer.validateFormat(document));

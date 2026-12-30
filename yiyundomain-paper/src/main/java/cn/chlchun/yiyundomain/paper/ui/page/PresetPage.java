@@ -60,7 +60,7 @@ final class PresetPage extends DomainPage {
         if (changes.size() > MAX_LINES) {
             screen.info(text("ui.more", arg("count", changes.size() - MAX_LINES)));
         }
-        screen.button("apply", Icons.CONFIRM).desc().primary().blocked(denied(view, record, role, Role.MANAGER))
+        screen.button("apply", Icons.CONFIRM).desc().primary().blocked(new RuleTarget.InDomain(domain, subject).denied(view))
                 .blocked(changes.isEmpty() ? text("ui.preset.same") : null).on((v, _) ->
                         v.run(() -> v.services().domains().applyRules(v.actor(), domain, subject, rules), _ -> {
                             v.back();

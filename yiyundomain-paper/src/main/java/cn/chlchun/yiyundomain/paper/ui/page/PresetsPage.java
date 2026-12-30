@@ -44,11 +44,11 @@ final class PresetsPage extends DomainPage {
         screen.info(text("ui.presets.info"));
         screen.list(text("ui.presets.empty"));
         if (subject instanceof RuleSubject.Guest) {
-            for (Presets.Preset preset : Presets.all()) {
+            for (Presets.Preset preset : view.roleDefaults().presets()) {
                 if (preset.area()) {
-                    screen.entry("preset_" + preset.id(), Icon.of(preset.icon()), text("preset." + preset.id()))
-                            .about(text("preset." + preset.id() + ".desc"))
-                            .opens(() -> new PresetPage(domain, subject, text("preset." + preset.id()), Icon.of(preset.icon()), preset.rules()));
+                    screen.entry("preset_" + preset.id(), Icon.of(preset.icon()), Roles.preset(view, preset))
+                            .about(Roles.original(view, preset.id(), preset.rules()) ? text("preset." + preset.id() + ".desc") : Component.empty())
+                            .opens(() -> new PresetPage(domain, subject, Roles.preset(view, preset), Icon.of(preset.icon()), preset.rules()));
                 }
             }
         }

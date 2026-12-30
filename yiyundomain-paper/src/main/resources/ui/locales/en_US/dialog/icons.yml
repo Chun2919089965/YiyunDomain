@@ -1,9 +1,90 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview icons dialog · Buttons and fields use file order.
+title: "Choose an icon"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  hand:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Use the item in your hand"
+    tooltip: ["Any item works", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  standard:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Default icon"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.icons.title: "Choose an icon"
-  ui.icons.hand: "Use the item in your hand"
-  ui.icons.hand.desc: "Any item works"
+  # Page states and messages
   ui.icons.hand.empty: "Your hand is empty"
-  ui.icons.standard: "Default icon"
+  # Details and action results
+  ui.saved: "Saved"
+  # Interaction and formatting
+  ui.blocked: "<reason>"
+  ui.hint.choose: "Click to choose"
+  ui.hint.click: "Click to open"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.not_found: "This domain no longer exists"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"

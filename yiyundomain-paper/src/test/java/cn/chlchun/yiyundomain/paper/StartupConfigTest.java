@@ -42,9 +42,9 @@ class StartupConfigTest {
         assertEquals(defaults, read());
         write("storage.yml", "database:\n  type: postgresql\n");
         assertEquals(new StartupConfig(Dialect.POSTGRESQL, defaults.repositories()), read());
-        write("advanced/settings.yml", "downloads:\n  repositories: ['https://example.org/']\n");
+        write("advanced/system.yml", "downloads:\n  repositories: ['https://example.org/']\n");
         assertEquals(List.of("https://example.org/"), read().repositories());
-        write("advanced/settings.yml", "downloads: [\n");
+        write("advanced/system.yml", "downloads: [\n");
         assertEquals(defaults.repositories(), read().repositories(), "写坏了不影响启动");
     }
 
@@ -75,7 +75,7 @@ class StartupConfigTest {
         write("config.yml", "database: { type: MARIADB }\n");
         assertTrue(assertThrows(IOException.class, this::read).getMessage().contains("storage.yml"));
         write("config.yml", "language: en_US\n");
-        write("advanced/settings.yml", "database: { pool-size: 10 }\n");
+        write("advanced/system.yml", "database: { pool-size: 10 }\n");
         assertThrows(IOException.class, this::read);
         write("network.yml", "enabled: true\n");
         write("storage.yml", "database: { type: MYSQL }\n");

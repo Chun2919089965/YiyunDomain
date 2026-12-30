@@ -1,0 +1,91 @@
+# 初始角色、租客和区域模板。/yd admin config check 检查，/yd admin reload 应用。
+# 改动只影响尚未保存个人角色册的领主、主动恢复默认、以后套用的模板及新租约。
+# 角色是持续引用；区域模板只复制一次。修改或移除 ID 前请核对已使用它的领地。
+# visitor 表示无身份，不可重新定义。以下三项可删除、改名或新增，最多 64 项。
+schema-version: 1
+default-role: builder
+
+# 每项可写 name、icon、order、extends、permissions。内置 ID 不写 name 使用玩家语言。
+# 新 ID 使用小写英文、数字、下划线、减号，必须写 name；order 越小越靠前。
+# extends 仅限同一节，子项覆盖父项。权限见 flags/privilege/；allow 允许，deny 拒绝。
+# 未写的权限不修改。不能授予管理权、特殊能力或管理员专用项。
+roles:
+  neighbor:
+    icon: OAK_DOOR
+    order: 10
+    permissions:
+      interact: allow
+      redstone: allow
+      vehicle.ride: allow
+      entity.ride: allow
+      entity.trade: allow
+      movement.ender_pearl: allow
+      movement.teleport: allow
+  friend:
+    icon: COOKIE
+    order: 20
+    extends: neighbor
+    permissions:
+      container: allow
+      farming: allow
+      entity: allow
+      vehicle: allow
+      movement: allow
+  builder:
+    icon: BRICKS
+    order: 30
+    extends: friend
+    permissions:
+      build: allow
+
+# 未选自定义模板时，新租客使用以下权限。已经签订的租约不追溯修改。
+tenant:
+  icon: NAME_TAG
+  permissions:
+    build: allow
+    container: allow
+    interact: allow
+    redstone: allow
+    entity: allow
+    farming: allow
+    vehicle: allow
+    item: allow
+    movement: allow
+
+# 创建区域、设置访客权限时可选的模板；不需要时写 area-presets: {}。
+area-presets:
+  farm:
+    icon: WHEAT
+    permissions:
+      farming.harvest: allow
+      farming.plant: allow
+      farming.bonemeal: allow
+      interact.fence_gate: allow
+      interact.door: allow
+      interact.composter: allow
+      movement.teleport: allow
+  shop:
+    icon: EMERALD
+    permissions:
+      entity.trade: allow
+      interact.door: allow
+      interact.fence_gate: allow
+      container.barrel: allow
+      container.shelf: allow
+      movement.teleport: allow
+  public:
+    icon: BELL
+    permissions:
+      interact: allow
+      redstone: allow
+      vehicle.ride: allow
+      entity.ride: allow
+      entity.trade: allow
+      movement: allow
+  storage:
+    icon: BARREL
+    permissions:
+      container: deny
+      interact: deny
+      redstone: deny
+      movement.enter: deny

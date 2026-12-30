@@ -535,8 +535,11 @@ final class AdminCommands {
                         : snapshot.explainPrivilege(world, at.getBlockX(), at.getBlockY(), at.getBlockZ(), target, key);
                 String name = call.platform().settings().flagMenus().names().get(key);
                 Component label = name == null ? Texts.flag(key) : Component.text(name);
+                if (flags.kind(id) != FlagKind.ENVIRONMENT && call.platform().sessions().bypass(target, snapshot, world,
+                        at.getBlockX(), at.getBlockY(), at.getBlockZ(), id, false)) { label = label.append(Component.text(" [BYPASS]")); }
                 call.messages().line(call.sender(), text("admin.check_line", arg("flag", label), arg("key", key.asString()),
                         arg("value", text(decision.allowed() ? "value.allow" : "value.deny")), arg("reason", Texts.reason(snapshot, decision))));
+                decision.sources().forEach(source -> player.sendMessage(Component.text("  " + source)));
             }
         })));
     }
@@ -545,12 +548,14 @@ final class AdminCommands {
         Player player = Bukkit.getPlayerExact(name);
         var session = player == null ? null : call.platform().sessions().find(player.getUniqueId());
         if (session == null) { call.send("admin.border_offline"); return; }
-        var denial = session.lastDenial();
-        if (denial == null) { call.send("admin.inspect_empty"); return; }
-        call.send("admin.inspect", arg("player", name), arg("seconds", Math.max(0, System.currentTimeMillis() - denial.time()) / 1000),
+        var history = session.denials();
+        if (history.isEmpty()) { call.send("admin.inspect_empty"); return; }
+        for (var denial : history) {
+            call.send("admin.inspect", arg("player", name), arg("seconds", Math.max(0, System.currentTimeMillis() - denial.time()) / 1000),
                 arg("world", denial.world()), arg("east", denial.east()), arg("height", denial.height()), arg("south", denial.south()),
                 arg("domain", denial.domain()), arg("key", denial.key()), arg("reason", denial.reason()), arg("observe", denial.observed()),
                 arg("action", denial.action().isEmpty() ? "" : " · " + denial.action()));
+        }
     }
 
     private static void flight(Call call, String name) {

@@ -1,16 +1,76 @@
 schema-version: 1
 
-# /yd ui preview draft_exit dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview draft_exit dialog · 按钮与表单各自按书写顺序排列。
+title: "还有未保存的修改"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  save:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  keep:
+    type: BUTTON
+    icon: "@icon"
+    label: "保留草稿并关闭"
+    tooltip: ["暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  continue:
+    type: BUTTON
+    icon: "@icon"
+    label: "继续编辑"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  discard:
+    type: BUTTON
+    icon: "@icon"
+    label: "放弃变更"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.draft_exit.title: "还有未保存的修改"
+  # 页面状态与提示
   ui.draft_exit.save: "保存并退出"
-  ui.draft_exit.keep: "保留草稿并关闭"
-  ui.draft_exit.keep.desc: "暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史"
-  ui.draft_exit.discard: "放弃变更"
-  ui.draft_exit.continue: "继续编辑"
   ui.draft_exit.all: "确认放弃整份草稿？所有未保存的区域和选区都会丢失，无法撤销"
   ui.draft_exit.create: "尚未创建领地。请返回创建页核对名称、用途和费用，再确认创建"
   ui.draft_exit.unavailable: "当前无法保存，请先返回编辑页检查草稿"
+  # 详情与操作反馈
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.edit.cancel.desc: "放弃本次范围调整，不影响之前已应用的区域"
+  ui.edit.confirm: "确认调整"
+  ui.edit.next: "将选区带回创建页，不会立即创建或扣费"
+  ui.edit.requested: "仅将选区交回请求调整的附属插件，不会创建领地"
+  ui.edit.staged: "调整只写入创建草稿，创建领地时统一结算"
+  ui.regions.cost: "费用差额（负数为退款）：<price>"
+  ui.regions.done: "返回创建确认"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.staged: "调整只写入创建草稿，创建领地时统一结算"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  # 交互提示与数值格式
+  format.size: "<length> × <height> × <width>"
+  ui.blocked: "<reason>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

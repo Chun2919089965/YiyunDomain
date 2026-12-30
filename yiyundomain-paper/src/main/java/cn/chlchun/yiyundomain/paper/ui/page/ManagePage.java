@@ -11,6 +11,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainState;
 import cn.chlchun.yiyundomain.core.mail.DomainRequest;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Rental;
 import cn.chlchun.yiyundomain.core.network.Ticket;
@@ -45,7 +46,7 @@ public final class ManagePage extends DomainPage {
         DomainSnapshot snapshot = view.snapshot();
         info(view, record, screen);
         boolean active = current.state() == DomainState.ACTIVE;
-        boolean manager = role.atLeast(Role.MANAGER);
+        boolean manager = view.manages(current);
         Rental rental = record.rental();
         boolean tenant = rental != null && view.player().equals(rental.tenant());
 
@@ -56,6 +57,11 @@ public final class ManagePage extends DomainPage {
                 });
         // 显示边界和调整范围都要在现场进行：领地在其他服时先传送过去。
         boolean remote = view.isRemote(current);
+        if (current.owner().equals(view.player())) {
+            var groups = snapshot.roles(view.player()).authority().groupsOf(Authority.Plot.of(current));
+            screen.button("groups", Icons.MAP).desc().line(text("ui.domain.group_count", arg("count", groups.size())))
+                    .blocked(uneditable(view, record)).opens(() -> new GroupMembershipPage(domain));
+        }
         if (manager) {
             screen.button("members", Icons.MEMBERS).desc()
                     .line("ui.members.count", Bars.of(record.members().size(), view.limits(current).maxMembersPerDomain()))
@@ -90,9 +96,9 @@ public final class ManagePage extends DomainPage {
                 leave(view, current, screen);
             }
         }
-        if (role.atLeast(Role.OWNER)) {
+        if (role.atLeast(Role.OWNER) || !current.isTopLevel() && view.can(current, cn.chlchun.yiyundomain.api.Management.CHILD_EDIT)) {
             Screen.Builder.Item resize = screen.button("resize", Icons.RESIZE).desc()
-                    .line("ui.card.size", Texts.size(current.shape())).blocked(denied(view, record, role, Role.OWNER));
+                    .line("ui.card.size", Texts.size(current.shape())).blocked(uneditable(view, record));
             if (remote) {
                 resize.line(text("network.travel"));
             }

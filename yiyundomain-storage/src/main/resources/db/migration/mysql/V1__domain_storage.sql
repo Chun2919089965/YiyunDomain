@@ -48,24 +48,6 @@ CREATE TABLE yiyundomain_region (
     FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
-CREATE TABLE yiyundomain_domain_group (
-    id BINARY(16) NOT NULL PRIMARY KEY,
-    owner BINARY(16) NOT NULL,
-    name VARCHAR(64) NOT NULL,
-    version BIGINT NOT NULL CHECK (version > 0),
-    UNIQUE (owner, name)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
-
-CREATE TABLE yiyundomain_group_link (
-    group_id BINARY(16) NOT NULL,
-    domain_id BINARY(16) NOT NULL,
-    PRIMARY KEY (group_id, domain_id),
-    FOREIGN KEY (group_id) REFERENCES yiyundomain_domain_group(id) ON DELETE CASCADE,
-    FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
-
-CREATE INDEX yiyundomain_group_domain ON yiyundomain_group_link (domain_id, group_id);
-
 CREATE TABLE yiyundomain_flag (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     flag_key VARCHAR(96) NOT NULL UNIQUE
@@ -84,7 +66,8 @@ CREATE TABLE yiyundomain_domain_rule (
 CREATE TABLE yiyundomain_role_book (
     owner BINARY(16) NOT NULL PRIMARY KEY,
     version BIGINT NOT NULL CHECK (version > 0),
-    newcomer VARCHAR(64) NULL
+    newcomer VARCHAR(64) NULL,
+    authority_json MEDIUMTEXT NOT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
 CREATE TABLE yiyundomain_role (

@@ -36,6 +36,11 @@ public final class Permissions {
                 .anyMatch(granted -> granted.getValue() && granted.getPermission().startsWith(ADMIN_SERVER));
     }
 
+    public static boolean canBypass(Permissible sender) {
+        return sender.hasPermission(ADMIN_BYPASS) || cn.chlchun.yiyundomain.paper.session.AccessSettings.CATEGORIES.stream()
+                .anyMatch(category -> sender.hasPermission(ADMIN_BYPASS + "." + category));
+    }
+
     /// 可以远程管理哪些服务器。
     public static AdminScope scope(YiyunDomainPlatform platform, Permissible sender) {
         if (!platform.network().isEnabled()) {

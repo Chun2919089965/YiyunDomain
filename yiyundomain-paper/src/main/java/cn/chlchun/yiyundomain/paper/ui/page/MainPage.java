@@ -48,6 +48,9 @@ public final class MainPage extends Page {
         }
         Domain here = snapshot.at(spot.world(), spot.x(), spot.y(), spot.z());
         screen.info("ui.main.now", here == null ? text("ui.main.now.wilderness") : Texts.domain(here));
+        screen.button("domains", Icons.HOME).desc().line("ui.main.count", count).amount(usage.active()).opens(() -> new DomainsPage(DomainsPage.Filter.OWNED));
+        screen.button("create", Icons.CREATE).desc().primary()
+                .blocked(view.has(Permissions.CREATE) ? null : text("ui.need.permission")).opens(CreatePage::new);
         Screen.Builder.Item nearby = screen.button("nearby", Icons.MAP).desc();
         if (here != null) {
             nearby.line(text("ui.main.nearby.inside", arg("domain", Texts.domain(here)))).line(Cards.whose(view, here));
@@ -55,9 +58,8 @@ public final class MainPage extends Page {
             nearby.line(NearbyPage.nearest(view));
         }
         nearby.opens(NearbyPage::new);
-        screen.button("domains", Icons.HOME).desc().line("ui.main.count", count).amount(usage.active()).opens(() -> new DomainsPage(DomainsPage.Filter.OWNED));
-        screen.button("create", Icons.CREATE).desc().primary()
-                .blocked(view.has(Permissions.CREATE) ? null : text("ui.need.permission")).opens(CreatePage::new);
+        RosterSummary.shortcuts(view, screen);
+        screen.button("access", Icons.ROLES).desc().opens(AccessPage::new);
         TradePolicy trade = view.services().domains().policies().trade();
         screen.button("market", Icons.SALE).desc()
                 .blocked(trade.saleEnabled() || trade.rentEnabled() ? null : text("failure.trade_disabled"))
@@ -72,7 +74,6 @@ public final class MainPage extends Page {
                 .argument("has_pending", Component.text(pending > 0));
         screen.button("inbox", Icons.INBOX).line(pending == 0 ? text("ui.main.inbox.empty") : text("ui.main.inbox.pending", arg("count", pending)))
                 .amount(pending).state(pending > 0 ? "unread" : "").opens(InboxPage::new);
-        screen.button("groups", Icons.HOME).desc().on((next, _) -> next.act(GroupsPage::open));
         screen.button("preferences", Icons.PREFERENCES).desc().opens(PreferencesPage::new);
         if (view.isAdmin()) {
             screen.button("admin", Icons.ADMIN).desc().opens(AdminPage::new);

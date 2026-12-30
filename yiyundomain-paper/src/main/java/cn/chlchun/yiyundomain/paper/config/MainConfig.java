@@ -7,7 +7,6 @@ package cn.chlchun.yiyundomain.paper.config;
 
 import cn.chlchun.yiyundomain.core.model.ClaimMode;
 import cn.chlchun.yiyundomain.core.model.Preferences;
-import cn.chlchun.yiyundomain.core.model.RoleId;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -24,7 +23,7 @@ public record MainConfig(
         UiSection ui,
         GreetingsSection greetings,
         PlaceholderSection placeholders,
-        MembersSection members,
+        AdvancedConfig.MailSection mail,
         InactiveSection inactive,
         AdminSection admin,
         BStatsSection bstats,
@@ -32,15 +31,19 @@ public record MainConfig(
 
     /// @param tool 圈地用的物品，写法见 [ItemSource]
     @ConfigSerializable
-    public record ClaimSection(ClaimMode mode, String tool) {
+    public record ClaimSection(ClaimMode mode, Tool tool, Around around, AdvancedConfig.NamesSection names) {
+    }
+
+    @ConfigSerializable public record Tool(String material, int range) { }
+    @ConfigSerializable public record Around(int below, int above) { }
+
+    @ConfigSerializable
+    public record UiSection(@Setting("default") Preferences.Ui standard, boolean allowPlayerSwitch, AdvancedConfig.TextInput textInput) {
     }
 
     @ConfigSerializable
-    public record UiSection(@Setting("default") Preferences.Ui standard) {
-    }
-
-    @ConfigSerializable
-    public record GreetingsSection(GreetingStyle style, boolean wilderness) {
+    public record GreetingsSection(GreetingStyle style, boolean wilderness, int cooldown, int fadeIn, int stay, int fadeOut,
+                                   GreetingStyle own, GreetingStyle member, GreetingStyle visitor, GreetingStyle leave, boolean subdomains) {
     }
 
     @ConfigSerializable
@@ -58,18 +61,10 @@ public record MainConfig(
     }
 
     public enum GreetingStyle {
+        DEFAULT,
         TITLE,
         ACTION_BAR,
         NONE
-    }
-
-    @ConfigSerializable
-    public record MembersSection(String defaultRole) {
-
-        /// 主人没有另外选择时，新成员的身份。
-        public RoleId newcomer() {
-            return new RoleId(defaultRole);
-        }
     }
 
     /// 主人很久没上线的领地。
@@ -83,7 +78,6 @@ public record MainConfig(
 
     /// @param notifyOwner 管理员修改领地后是否通知主人
     @ConfigSerializable
-    public record AdminSection(boolean bypassByDefault, boolean notifyOwner, boolean logDenials, boolean blockReadOnlyLogin,
-                               int queueWarning, int slowCommitMillis) {
+    public record AdminSection(boolean notifyOwner, boolean logDenials) {
     }
 }

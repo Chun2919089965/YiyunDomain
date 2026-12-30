@@ -48,7 +48,7 @@ class BorderCuesTest {
 
     @Test
     void sleepWakesForSettingsPreferencesAndManualRequestsWithPeriodicCorrection() {
-        BorderConfig config = new BorderConfig(BorderConfig.Profile.BALANCED, null, null, null, null, null, null, 0, null, null);
+        BorderConfig config = new BorderConfig(BorderConfig.Profile.BALANCED, null, null, null, null, null, null, 0, null, null, null, java.util.Map.of());
         cues.sync(new UUID(0, 1), config);
         cues.automatic(true);
         for (int frame = 1; frame < 10; frame++) {
@@ -57,7 +57,7 @@ class BorderCuesTest {
         assertFalse(cues.idle(config, true));
         cues.sync(new UUID(0, 1), config);
         assertFalse(cues.idle(config, false));
-        assertFalse(cues.idle(new BorderConfig(BorderConfig.Profile.LOW, null, null, null, null, null, null, 0, null, null), true));
+        assertFalse(cues.idle(new BorderConfig(BorderConfig.Profile.LOW, null, null, null, null, null, null, 0, null, null, null, java.util.Map.of()), true));
         cues.show(List.of(TOWN), 8);
         assertFalse(cues.idle(config, true));
         cues.sync(new UUID(0, 2), config);

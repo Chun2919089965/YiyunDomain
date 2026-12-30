@@ -1,19 +1,80 @@
 schema-version: 1
 
-# /yd ui preview admin dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview admin dialog · 按钮与表单各自按书写顺序排列。
+title: "管理员"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  all:
+    type: BUTTON
+    icon: "@icon"
+    label: "所有领地"
+    tooltip: ["按名称或主人搜索", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  frozen:
+    type: BUTTON
+    icon: "@icon"
+    label: "冻结的领地"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  archived:
+    type: BUTTON
+    icon: "@icon"
+    label: "归档的领地"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  servers:
+    type: BUTTON
+    icon: "@icon"
+    label: "服务器"
+    tooltip: ["查看群组里各台服务器的状态", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  bypass:
+    type: BUTTON
+    icon: "@icon"
+    label: "绕过模式"
+    tooltip: ["设置分类、范围和有效时间", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  reload:
+    type: BUTTON
+    icon: "@icon"
+    label: "重新加载配置"
+    tooltip: ["有错误时继续使用旧配置", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.admin.title: "管理员"
+  # 页面状态与提示
   ui.admin.total: "全服领地"
-  ui.admin.all: "所有领地"
-  ui.admin.all.desc: "按名称或主人搜索"
-  ui.admin.frozen: "冻结的领地"
-  ui.admin.archived: "归档的领地"
-  ui.admin.bypass: "绕过模式"
-  ui.admin.bypass.desc: "保护和限额对你无效"
-  ui.admin.reload: "重新加载配置"
-  ui.admin.reload.desc: "有错误时继续使用旧配置"
-  ui.admin.servers: "服务器"
-  ui.admin.servers.desc: "查看群组里各台服务器的状态"
+  # 详情与操作反馈
+  ui.domains.found: "数量"
+  ui.need.permission: "服务器没有开放给你"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

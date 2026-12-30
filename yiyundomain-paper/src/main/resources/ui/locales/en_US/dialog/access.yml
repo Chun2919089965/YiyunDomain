@@ -1,0 +1,128 @@
+schema-version: 1
+
+# /yd ui preview access dialog · Buttons and fields use file order.
+title: "Members & access"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  grant:
+    type: BUTTON
+    icon: "@icon"
+    label: "Quick grant"
+    tooltip: ["Gameplay only. Add a direct member to delegate management", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  grants:
+    type: BUTTON
+    icon: "@icon"
+    label: "Review grants"
+    tooltip: ["Review expiry, preview the remaining access or revoke a grant", "<hints>"]
+    actions: { click: "action:self" }
+  inspect:
+    type: BUTTON
+    icon: "@icon"
+    label: "Check access"
+    tooltip: ["See what allowed or denied a player’s action, layer by layer", "<hints>"]
+    actions: { click: "action:self" }
+  members:
+    type: BUTTON
+    icon: "@icon"
+    label: "Direct members"
+    tooltip: ["Add members to a domain and set exceptions or management rights", "<hints>"]
+    actions: { click: "action:self" }
+  teams:
+    type: BUTTON
+    icon: "@icon"
+    label: "Player teams"
+    tooltip: ["Group players. Joining or leaving updates team grants", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    icon: "@icon"
+    label: "Domain groups"
+    tooltip: ["Group your land. Batch edits run once; ongoing grants follow changes", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  roles:
+    type: BUTTON
+    icon: "@icon"
+    label: "Permission roles"
+    tooltip: ["Role changes immediately affect all domains using the role", "<hints>"]
+    actions: { click: "action:self" }
+  templates:
+    type: BUTTON
+    icon: "@icon"
+    label: "Permission templates"
+    tooltip: ["Rules are copied once. Later template edits do not affect domains", "<hints>"]
+    actions: { click: "action:self" }
+  auto:
+    type: BUTTON
+    icon: "@icon"
+    label: "Automatic grants"
+    tooltip: ["Use server-approved conditions instead of maintaining a roster", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+variants:
+  domain:
+    title: "<title>"
+    layout: { columns: 3, button-width: 112 }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.access.hint: "Choose who, where and what they can do"
+  # Details and action results
+  ui.grant.no_auto: "No conditions have been enabled by the server"
+  ui.groups.ungrouped: "Ungrouped domains: <count>"
+  ui.groups.usage: "Groups <aqua><used>/<max></aqua> · <remaining> available"
+  ui.need.owner: "Only the owner can do this"
+  ui.simulation.player: "Choose a player"
+  ui.teams.grants: "<count> active grants"
+  ui.teams.usage: "Teams <aqua><used>/<max></aqua> · <remaining> available"
+  # Interaction and formatting
+  ui.blocked: "<reason>"
+  ui.hint.click: "Click to open"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

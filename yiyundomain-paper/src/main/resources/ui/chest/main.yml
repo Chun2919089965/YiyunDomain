@@ -1,50 +1,190 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview main chest
-schema-version: 1
-
-layout:
-  - "+###i###+"
-  - "#.......#"
-  - "#.m.d.c.#"
-  - "#.s.g.n.#"
-  - "#aaaaaaa#"
-  - "+b##p##A+"
-
-symbols:
-  "m": nearby
-  "d": domains
-  "c": create
-  "g": groups
-  "s": market
-  "n": inbox
-  "p": preferences
-  "A": admin
-
 # /yd ui preview main chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "领地菜单"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  domains:
+    type: BUTTON
+    slot: 11
+    material: "GRASS_BLOCK"
+    name: "我的领地"
+    lore: ["你拥有、管理、加入和租用的领地", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  create:
+    type: BUTTON
+    slot: 13
+    material: "GOLDEN_SHOVEL"
+    name: "创建领地"
+    lore: ["以自己为中心快速圈地，或自己点两个角", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  nearby:
+    type: BUTTON
+    slot: 15
+    material: "FILLED_MAP"
+    name: "这里和附近"
+    lore: ["脚下和周围都是谁的地", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  groups:
+    type: BUTTON
+    slot: 20
+    material: "CHEST"
+    name: "领地分组"
+    lore: ["把多块领地放在一起，批量修改或持续授权", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  access:
+    type: BUTTON
+    slot: 22
+    material: "NAME_TAG"
+    name: "成员与授权"
+    lore: ["管理直接成员、授予权限或查询权限来源", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  teams:
+    type: BUTTON
+    slot: 24
+    material: "TOTEM_OF_UNDYING"
+    name: "玩家团队"
+    lore: ["维护一份玩家名单，团队授权随成员进出自动更新", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  market:
+    type: BUTTON
+    slot: 29
+    material: "GOLD_INGOT"
+    name: "领地市场"
+    lore: ["购买或租用别人的领地", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  inbox:
+    type: BUTTON
+    slot: 31
+    material: "WRITABLE_BOOK"
+    name: "消息中心"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  preferences:
+    type: BUTTON
+    slot: 33
+    material: "COMPARATOR"
+    name: "个人设置"
+    lore: ["界面样式、边界显示、进出提示", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  admin:
+    type: BUTTON
+    slot: 51
+    material: "COMMAND_BLOCK"
+    name: "管理面板"
+    lore: ["全服领地、绕过模式、重新加载", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 49
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "46-48", 50, 52]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  extensions:
+    type: AUTO
+    slots: [37, 38, 39, 41, 42, 43]
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.main.groups: "领地组合"
-  ui.main.groups.desc: "跨服整理领地，批量管理成员和规则"
-  ui.main.title: "领地菜单"
+  # 页面状态与提示
   ui.main.count: "领地"
   ui.main.area: "总面积"
   ui.main.balance: "余额"
-  ui.main.domains: "我的领地"
-  ui.main.domains.desc: "你拥有、管理、加入和租用的领地"
-  ui.main.create: "创建领地"
-  ui.main.create.desc: "以自己为中心快速圈地，或自己点两个角"
-  ui.main.inbox: "收件箱"
   ui.main.inbox.empty: "没有要处理的事"
   ui.main.inbox.pending: "<yellow><count> 件事等你处理</yellow>"
-  ui.main.preferences: "个人设置"
-  ui.main.preferences.desc: "界面样式、边界显示、进出提示"
-  ui.main.admin: "管理员"
-  ui.main.admin.desc: "全服领地、绕过模式、重新加载"
-  ui.main.market: "领地市场"
-  ui.main.market.desc: "购买或租用别人的领地"
-  ui.main.nearby: "这里和附近"
-  ui.main.nearby.desc: "脚下和周围都是谁的地"
   ui.main.nearby.inside: "<yellow>你在 <domain></yellow>"
   ui.main.now: "现在在"
   ui.main.now.wilderness: "荒野"
+  # 详情与操作反馈
+  direction.east: "东"
+  direction.north: "北"
+  direction.northeast: "东北"
+  direction.northwest: "西北"
+  direction.south: "南"
+  direction.southeast: "东南"
+  direction.southwest: "西南"
+  direction.west: "西"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / 无上限"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.owner: "主人"
+  ui.groups.ungrouped: "未分组领地：<count> 块"
+  ui.groups.usage: "分组 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  ui.nearby.nearest: "最近的领地：<domain>，<where>"
+  ui.nearby.none: "周围 <range> 格内没有领地"
+  ui.need.permission: "服务器没有开放给你"
+  ui.teams.grants: "关联 <count> 条有效授权"
+  ui.teams.usage: "团队 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  # 交互提示与数值格式
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.trade_disabled: "服务器没有开放这项交易"

@@ -1,0 +1,153 @@
+schema-version: 1
+size: 54
+title: "成员与授权"
+frame: default
+
+items:
+  grant:
+    type: BUTTON
+    slot: 11
+    material: "LIME_DYE"
+    name: "快速授权"
+    lore: ["只授予游戏行为权限。委派管理请先添加直接成员", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  grants:
+    type: BUTTON
+    slot: 13
+    material: "WRITABLE_BOOK"
+    name: "查看已有授权"
+    lore: ["查看时限、预览撤销后的权限、解除授权", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  inspect:
+    type: BUTTON
+    slot: 15
+    material: "SPYGLASS"
+    name: "权限查询"
+    lore: ["逐层查看某位玩家最终为何允许或拒绝", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  members:
+    type: BUTTON
+    slot: 20
+    material: "PLAYER_HEAD"
+    name: "直接成员"
+    lore: ["按领地添加成员，设置个人例外和管理权限", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  teams:
+    type: BUTTON
+    slot: 22
+    material: "TOTEM_OF_UNDYING"
+    name: "玩家团队"
+    lore: ["整理一批玩家。入队和离队会自动更新团队授权", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  groups:
+    type: BUTTON
+    slot: 24
+    material: "CHEST"
+    name: "领地分组"
+    lore: ["整理自己的领地。批量修改只执行一次，持续授权会跟随分组变化", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  roles:
+    type: BUTTON
+    slot: 29
+    material: "NAME_TAG"
+    name: "权限角色"
+    lore: ["修改角色后，所有使用该角色的领地都会同步更新", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  templates:
+    type: BUTTON
+    slot: 31
+    material: "BOOKSHELF"
+    name: "权限模板"
+    lore: ["只复制一次，修改模板不会改变已应用的领地", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  auto:
+    type: BUTTON
+    slot: 33
+    material: "OBSERVER"
+    name: "自动授权"
+    lore: ["按服主开放的条件自动判定，不用维护名单", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 49
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "46-48", "50-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
+texts:
+  # 页面状态与提示
+  ui.access.hint: "选玩家或团队，再选领地或分组，最后决定能做什么"
+  # 详情与操作反馈
+  ui.grant.no_auto: "服主尚未开放自动授权条件"
+  ui.groups.ungrouped: "未分组领地：<count> 块"
+  ui.groups.usage: "分组 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  ui.need.owner: "只有主人可以操作"
+  ui.simulation.player: "选择实际玩家"
+  ui.teams.grants: "关联 <count> 条有效授权"
+  ui.teams.usage: "团队 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  # 交互提示与数值格式
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.access_limit: "已超过团队、分组或授权额度，或此档案不允许该授权方式或期限"
+  failure.already_member: "这个人已经是成员了"
+  failure.flag_locked: "服务器已锁定这项权限"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.invalid_authority: "团队、角色或授权无效，请刷新后重试"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_role: "没有这个角色，可能已经删除"
+  failure.not_member: "这个人还不是成员，先添加成员"
+  failure.owner_as_member: "主人本来就有全部权限，不用添加"
+  failure.role_exists: "已经有同名的角色，换个名称"
+  failure.roles_changed: "你的角色刚刚在别的服务器上改过，请再试一次"
+  failure.unknown_flag: "没有这项权限，输入时按 Tab 可以选择"
+  failure.wrong_flag_kind: "这项权限不能用在这里：爆炸、火焰等属于环境，其他的才能给人设置"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

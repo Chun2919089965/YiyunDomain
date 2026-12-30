@@ -52,10 +52,14 @@ final class MembersPage extends DomainPage {
             describe(view, record, member, item);
             item.opens(() -> new MemberPage(domain, member.player()));
         });
-        Component denied = denied(view, record, role, Role.MANAGER);
+        Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ADD);
+        if (denied != null) { denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.INVITE); }
         screen.button("add", Icons.ADD).desc().primary().blocked(denied).on((v, _) ->
                 v.open(new PlayerPicker(text("ui.members.add"), player -> !player.equals(record.domain().owner())
                         && !record.members().containsKey(player), (next, player) -> next.replace(new AddMemberPage(domain, player)))));
+        if (record.domain().owner().equals(view.player())) {
+            screen.button("access", Icons.RULES).desc().opens(() -> new AccessPage(domain));
+        }
         screen.button("roles", Icons.ROLES).desc().blocked(record.domain().owner().equals(view.player()) ? null : text("ui.members.roles.owner"))
                 .opens(RolesPage::new);
     }
@@ -73,8 +77,6 @@ final class MembersPage extends DomainPage {
         if (member.expiresAt() != null) {
             item.argument("remaining", Texts.relative(member.expiresAt(), view.now())).line("ui.members.expires", Texts.relative(member.expiresAt(), view.now()));
         }
-        if (!member.manager()) {
-            Cards.summary(view, record.domain(), member.player(), item);
-        }
+        Cards.summary(view, record.domain(), member.player(), item);
     }
 }

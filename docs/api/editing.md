@@ -76,6 +76,7 @@ if (preview.allowed()) {
 - `api.structure().mergeDomains(actor, target, source)` 和 `separateDomain(actor, base, regionId, name)` 分别返回保留的目标和新领地。一次提交修改所有相关记录。语义与限制见[操作指南](../REGIONS.md)。
 - `scope.shapeConstraint` 接收修改前视图（创建时为 `null`）和完整拟议形状，返回 `Optional<String>`；旧 `constraint` 按每个长方体调用。校验“核心方块仍在领地内”时应使用完整形状。不要阻塞或查询世界。
 - `scope.onShapeChange` 按成功提交中的领地通知新增、移除、调整及改名的区域。通过 `revision().domainId()`、`regions()` 和 `context().operationId()` 关联；新建和删除也会通知。Bukkit 事件用 `proposedShape()`、`previousShape()` 取完整形状。只订阅执行节点，不重放。
-- `api.groups()` 异步提供 `ownedBy/create/update/delete/apply`。创建和更新传入完整的领地 ID 集合；更新、删除传原组合快照。写入要求普通玩家身份与实际归属。组合版本冲突、越权或数据库错误可能导致阶段异常，删除未命中返回 `false`。批量 `apply(actor, group, Map<DomainId, DomainEdit.Patch>)` 需要已保存的组合，返回逐地结果，**不提供跨领地回滚**。每份补丁必须带正版本号，增加与移除成员互斥。
+- 持续授权使用 `api.teams().bindGroup`，详见[权限与授权](../API.md)，不会写入直接成员表。
+- `api.groups()` 异步提供 `ownedBy/create/update/delete/apply`。创建和更新传入完整的领地 ID 集合；更新、删除传原分组快照。写入要求普通玩家身份与实际归属。分组版本冲突、越权或数据库错误可能导致阶段异常，删除未命中返回 `false`。批量 `apply(actor, group, Map<DomainId, DomainEdit.Patch>)` 需要已保存的分组，返回逐地结果，**不提供跨领地回滚**。每份补丁必须带正版本号，增加与移除成员互斥。
 
 观察最终结果请用[提交事件与历史](events.md)，不要把预检或确认按钮当作成功。

@@ -1,0 +1,147 @@
+# /yd ui preview bypass chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
+schema-version: 1
+size: 54
+title: "Temporary bypass"
+frame: default
+
+items:
+  scope:
+    type: BUTTON
+    slot: 11
+    material: "FILLED_MAP"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  minutes:
+    type: BUTTON
+    slot: 13
+    material: "RECOVERY_COMPASS"
+    name: "Minutes (0 = preset)"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  disable:
+    type: BUTTON
+    slot: 15
+    material: "RED_DYE"
+    name: "Disable all bypasses"
+    lore: ["<about>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["19-25", "28-34", "37-43"]
+    source: bypass
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous page"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next page"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.bypass.hint: "Choose scope and duration, then a category or preset. Billing, quota and protected areas require server scope"
+  ui.bypass.default: "Use preset"
+  ui.bypass.category.build: "build"
+  ui.bypass.category.interact: "interact"
+  ui.bypass.category.entity: "entity"
+  ui.bypass.category.movement: "movement"
+  ui.bypass.category.container: "container"
+  ui.bypass.category.combat: "combat"
+  ui.bypass.category.vehicle: "vehicle"
+  ui.bypass.category.farming: "farming"
+  ui.bypass.category.item: "item"
+  ui.bypass.category.projectile: "projectile"
+  ui.bypass.category.redstone: "redstone"
+  ui.bypass.category.management: "management"
+  ui.bypass.category.limit: "limit"
+  ui.bypass.category.economy: "economy"
+  ui.bypass.category.protected-area: "protected area"
+  ui.bypass.scope: "Scope"
+  ui.bypass.domain: "Current domain"
+  ui.bypass.world: "Current world"
+  ui.bypass.server: "Current server"
+  # Details and action results
+  access.help.bypass: "Cannot enable bypass. Check the scope, duration and your permissions"
+  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
+  ui.need.permission: "You don't have access to this"
+  ui.no_choice: "-"
+  # Interaction and formatting
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ <count> more above"
+  ui.choice.below: "↓ <count> more below"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
+  ui.hint.cycle: "Left <gray>Next</gray>  Right <gray>Previous</gray>"
+  ui.hint.options: "Shift+Left-click <gray>Show all</gray>"
+  ui.hint.run: "Click to do this"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

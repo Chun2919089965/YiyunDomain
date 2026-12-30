@@ -1,24 +1,52 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview upkeep chest
+# /yd ui preview upkeep chest  ·  /yd ui reload
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
 schema-version: 1
-
+size: 54
+title: "<title>"
 frame: trade
 
-layout:
-  - "+###i###+"
-  - "#.......#"
-  - "#...p...#"
-  - "#.......#"
-  - "#.......#"
-  - "+b######+"
+items:
+  pay:
+    type: BUTTON
+    slot: 22
+    material: "@icon"
+    name: "补缴欠费"
+    lore: ["付清后立即解冻", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
 
-symbols:
-  "p": pay
-
-# /yd ui preview upkeep chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
-
-# 页面文本。变量按条目提供，支持 MiniMessage。
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 页面状态与提示
   ui.upkeep.exempt: "这块领地不收维护费"
   ui.upkeep.cost: "维护费"
   ui.upkeep.daily: "<price> / 天"
@@ -28,7 +56,87 @@ texts:
   ui.upkeep.arrears: "<red>欠费</red>"
   ui.upkeep.arrears_line: "<red>欠费：<price>"
   ui.upkeep.deadline: "<red><time>会被归档</red>"
-  ui.upkeep.pay: "补缴欠费"
-  ui.upkeep.pay.desc: "付清后立即解冻"
   ui.upkeep.paid: "已付清"
   ui.upkeep.title: "维护费：<domain>"
+  # 详情与操作反馈
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  refund.done: "，退还 <green><money></green>"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.free: "免费"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.main.balance: "余额"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.saved: "已保存"
+  # 交互提示与数值格式
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.auto_renew_not_allowed: "出租人没有开放自动续租"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.delivery_pending: "租赁交付尚未完成，不能重新挂牌或调整区域"
+  failure.economy: "服务器没有可用的经济插件，请告诉管理员"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.funds: "钱不够：需要 <required>，你有 <balance>"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.no_arrears: "没有欠费"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.not_for_you: "这是给另一名玩家的"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_leased: "这块领地现在没有租客"
+  failure.not_listed: "这块领地没有在出售或出租"
+  failure.not_tenant: "你不是这块领地的租客"
+  failure.offer_changed: "价格或条件刚刚变了，请重新确认"
+  failure.offer_expired: "交易期限已过，请刷新市场"
+  failure.own_domain: "这是你自己的领地，不能买也不能租"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.price_changed: "价格已变动，请重新确认"
+  failure.price_range: "价格超出了服务器允许的范围"
+  failure.reclaim_locked: "合约不允许出租人提前收回"
+  failure.rental_max_periods: "超过了最长租期，选短一点"
+  failure.rental_needs_independent: "出租的子领地必须单独设置权限"
+  failure.resale_cooldown: "刚买下的领地要过一段时间才能再次出售"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.tenant_leaves: "你是这里的租客，要离开请在租约页退租"
+  failure.tenant_member_cap: "可邀请的朋友已满，先移出不需要的人"
+  failure.trade_conflict: "请先撤销另一种挂牌，不能同时出售和出租"
+  failure.trade_disabled: "服务器没有开放这项交易"
+  failure.trade_duration: "请检查租期、最低起租、合约上限及截止时间。时长示例：30m、6h、7d、2w"

@@ -43,7 +43,7 @@ boolean second = batch.check(11, 64, 10);
 
 `api.flight().decision(playerId, worldId, east, height, south)` 在同一份快照内给出 `domain()`、`permission()`、`grant()` 与 `policy()`。策略为 `DENY`、`PASS_THROUGH`、`GRANT`，不包含在线旁路、游戏模式和附属来源。两个规则的解释分别对应 `Flags.FLY` 和 `Flags.GRANT_FLIGHT`。`YiyunDomain.paper().flight().state(player)` 在玩家实体线程读取上次生效的策略、来源集合、是否由本插件管理、当前能力、飞行状态与下落保护。
 
-服主先把附属插件名称加入 `advanced/settings.yml` 的 `addons.policy-providers`。在 `onEnable()` 绑定作用域，按玩家是否有有效能力返回布尔值，不要在回调中再写飞行状态或阻塞等待：
+服主先在 `advanced/addons.yml` 的 `plugins.<插件名>.abilities` 中授予 `POLICY`。在 `onEnable()` 绑定作用域，按玩家是否有有效能力返回布尔值，不要在回调中再写飞行状态或阻塞等待：
 
 ```java
 var paper = YiyunDomain.paper();

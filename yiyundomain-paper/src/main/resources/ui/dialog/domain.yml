@@ -1,46 +1,268 @@
-# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview domain dialog
 schema-version: 1
 
-columns: 3
-button-width: 112
-body-width: 340
+# /yd ui preview domain dialog · 按钮与表单各自按书写顺序排列。
+title: "<title>"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
 
-# /yd ui preview domain dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+buttons:
+  teleport:
+    type: BUTTON
+    icon: "@icon"
+    label: "传送过去"
+    tooltip: ["传送到领地的传送点", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  members:
+    type: BUTTON
+    icon: "@icon"
+    label: "成员"
+    tooltip: ["添加朋友，调整每个人能做什么", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  permissions:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["管理访客行为与领地环境保护", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  resize:
+    type: BUTTON
+    icon: "@icon"
+    label: "调整范围"
+    tooltip: ["推拉六个面，确认之前不会生效", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    icon: "@icon"
+    label: "所属分组"
+    tooltip: ["选择这块领地所属的分组，保存前可核对授权变化", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  more:
+    type: BUTTON
+    icon: "@icon"
+    label: "更多"
+    tooltip: ["名称和外观、传送点、子领地、买卖出租、删除", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  border:
+    type: BUTTON
+    icon: "@icon"
+    label: "显示边界"
+    tooltip: ["关闭菜单，在世界里显示边界和名字", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  ask:
+    type: BUTTON
+    icon: "@icon"
+    label: "申请权限"
+    tooltip: ["只申请需要的某一项", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  lease:
+    type: BUTTON
+    icon: "@icon"
+    label: "租约"
+    tooltip: ["到期时间、续租、收回", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  join:
+    type: BUTTON
+    icon: "@icon"
+    label: "申请加入"
+    tooltip: ["请主人把你加为成员", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  offer:
+    type: BUTTON
+    icon: "@icon"
+    label: "查看报价"
+    tooltip: ["查看价格和条件", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  admin:
+    type: BUTTON
+    icon: "@icon"
+    label: "管理员操作"
+    tooltip: ["冻结、归档、过户、豁免", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  upkeep:
+    type: BUTTON
+    icon: "@icon"
+    label: "维护费"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  environment:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  leave:
+    type: BUTTON
+    icon: "@icon"
+    label: "退出领地"
+    tooltip: ["不再是这里的成员", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 页面状态与提示
   ui.domain.guest_count: "访客权限 <gray>·</gray> 已自定义 <white><count></white> 项"
   ui.domain.environment_count: "环境权限 <gray>·</gray> 已自定义 <white><count></white> 项"
-  ui.domain.teleport: "传送过去"
-  ui.domain.teleport.desc: "传送到领地的传送点"
-  ui.domain.border: "显示边界"
-  ui.domain.border.desc: "关闭菜单，在世界里显示边界和名字"
   ui.domain.border.shown: "正在显示 <domain> 的边界"
   ui.domain.border.far: "<gold><domain></gold> 离你太远，走到 <range> 格以内再看"
-  ui.domain.members: "成员"
-  ui.domain.members.desc: "添加朋友，调整每个人能做什么"
   ui.domain.permissions: "权限管理"
-  ui.domain.permissions.desc: "管理访客行为与领地环境保护"
-  ui.domain.more: "更多"
-  ui.domain.more.desc: "名称和外观、传送点、子领地、买卖出租、删除"
-  ui.domain.resize: "调整范围"
-  ui.domain.resize.desc: "推拉六个面，确认之前不会生效"
-  ui.domain.join: "申请加入"
-  ui.domain.join.desc: "请主人把你加为成员"
   ui.domain.join.pending: "申请已发出，等待处理"
-  ui.domain.ask: "申请权限"
-  ui.domain.ask.desc: "只申请需要的某一项"
-  ui.domain.lease: "租约"
-  ui.domain.lease.desc: "到期时间、续租、收回"
-  ui.domain.offer: "查看报价"
-  ui.domain.offer.desc: "查看价格和条件"
-  ui.domain.upkeep: "维护费"
   ui.domain.upkeep.desc: "<red>已经欠费，点击补缴</red>"
-  ui.domain.leave: "退出领地"
-  ui.domain.leave.desc: "不再是这里的成员"
   ui.domain.leave.confirm: "退出 <domain>？以后要主人重新添加你"
-  ui.domain.admin: "管理员操作"
-  ui.domain.admin.desc: "冻结、归档、过户、豁免"
   ui.domain.title: "<domain>"
   ui.domain.teleport_set: "<domain> 的传送点设在这里了"
+  ui.domain.group_count: "已加入 <count> 个分组"
+  # 详情与操作反馈
+  freeze.admin: "管理员冻结"
+  freeze.inactive: "主人长期不上线"
+  freeze.upkeep: "欠维护费"
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  preset.builder: "建筑工"
+  preset.builder.desc: "朋友能做的都可以，还可以建造"
+  preset.farm: "公共农场"
+  preset.farm.desc: "所有人都能收获、种植、施肥，不能破坏建筑"
+  preset.friend: "朋友"
+  preset.friend.desc: "除了破坏和放置方块，都可以"
+  preset.neighbor: "邻居"
+  preset.neighbor.desc: "开门、用机关、骑乘、交易，不能拿东西"
+  preset.public: "公共区域"
+  preset.public.desc: "所有人都能使用设施，不能建造和拿东西"
+  preset.shop: "商店"
+  preset.shop.desc: "所有人都能进门、和村民交易、打开木桶"
+  preset.storage: "私人仓库"
+  preset.storage.desc: "外人不能进入，也不能使用任何东西"
+  preset.tenant: "租客"
+  preset.tenant.desc: "像住在自己家一样使用整个单位"
+  preset.visitor: "访客"
+  preset.visitor.desc: "没有额外权限，和没加入的人一样"
+  refund.done: "，退还 <green><money></green>"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  state.active: "正常"
+  state.archived: "已归档"
+  state.frozen: "冻结"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / 无上限"
+  ui.card.can: "<green>可以：</green><white><flags></white>"
+  ui.card.cannot: "<red>不可以：</red><white><flags></white>"
+  ui.card.for_rent: "<aqua>正在招租：<price> / <period>"
+  ui.card.for_sale: "<gold>正在出售：<price>"
+  ui.card.from_to: "<from> ～ <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "高度"
+  ui.card.leased: "<aqua>租给了 <player>，<time>到期"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.offered: "<gold>等待 <player> 接受转让：<price>"
+  ui.card.owner: "主人"
+  ui.card.parent: "父领地"
+  ui.card.partly: "<yellow>部分可以：</yellow><white><flags></white>"
+  ui.card.place: "位置"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "大小"
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.card.state: "状态"
+  ui.card.unknown_world: "?"
+  ui.free: "免费"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.members.count: "成员"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.role.empty: "没有设置任何权限，和访客一样"
+  ui.roles.newcomer: "新成员的角色"
+  ui.rules.environment: "爆炸、火焰、生物等在这里能不能起作用"
+  ui.rules.guest: "没有加入领地的人能做什么"
+  ui.rules.to_environment: "环境权限"
+  ui.rules.to_guest: "访客权限"
+  ui.saved: "已保存"
+  ui.separator: "、"
+  # 交互提示与数值格式
+  format.flat: "<length> × <width>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.role: "<role><number>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.hint.click: "点击打开"
+  ui.hint.environment: "右键 <gray>管理环境权限</gray>"
+  ui.hint.guest: "左键 <gray>管理访客权限</gray>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.not_found: "这块领地已经不存在了"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"

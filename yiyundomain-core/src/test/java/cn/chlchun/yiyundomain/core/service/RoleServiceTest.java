@@ -8,7 +8,10 @@ package cn.chlchun.yiyundomain.core.service;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import cn.chlchun.yiyundomain.api.Management;
 import cn.chlchun.yiyundomain.api.flag.TriState;
+import cn.chlchun.yiyundomain.core.model.Authority;
+import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.api.result.Failure.LimitExceeded.Limit;
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
@@ -123,6 +126,144 @@ class RoleServiceTest {
 
     private void add(Domain domain, UUID owner, UUID player, @Nullable RoleId role) {
         ok(service.addMember(actor(owner), domain.id(), player, null, role, LimitProfile.UNLIMITED));
+    }
+
+    @Test
+    void delegatedConstructionDoesNotConveyOwnershipOrGuestRuleEditing() {
+        Domain town = create(ALICE, "town", 0);
+        add(town, ALICE, CAROL, BUILDER);
+        ok(roles.authority(actor(ALICE), 0, current -> current.power(BUILDER.value(), Management.CHILD_CREATE, TriState.ALLOW)));
+        var shape = column(1, 1, 4, 4);
+        assertFalse(service.create(actor(CAROL), "self", CAROL, WORLD, shape, LimitProfile.UNLIMITED, WorldBounds.OVERWORLD).join().isOk());
+        assertFalse(service.create(actor(CAROL), "open", ALICE, WORLD, shape, BUILD, LimitProfile.UNLIMITED, WorldBounds.OVERWORLD).join().isOk());
+        Domain child = ok(service.create(actor(CAROL), "child", ALICE, WORLD, shape, LimitProfile.UNLIMITED, WorldBounds.OVERWORLD));
+        assertEquals(town.id(), child.parentId());
+        assertEquals(ALICE, child.owner());
+    }
+
+    @Test
+    void personalAuthorityCannotOutliveMembershipOrBeReplayed() {
+        Domain town = create(ALICE, "town", 0);
+        add(town, ALICE, CAROL, BUILDER);
+        String key = Authority.personal(town, writer.snapshot().member(town.id(), CAROL));
+        var granted = ok(roles.authority(actor(ALICE), 0, current -> current.power(key, Management.INVITE, TriState.ALLOW)));
+        assertTrue(ManagementAccess.allows(writer.snapshot(), town, CAROL, Management.INVITE));
+        fails("invalid_authority", roles.authority(actor(ALICE), 0, current -> current));
+        ok(service.removeMember(actor(ALICE), town.id(), CAROL));
+        var retired = writer.snapshot().roles(ALICE);
+        assertTrue(retired.version() > granted.version());
+        assertFalse(retired.authority().powers().containsKey(key));
+        fails("invalid_authority", roles.authority(actor(ALICE), retired.version(), current -> granted.authority()));
+        add(town, ALICE, CAROL, BUILDER);
+        assertFalse(ManagementAccess.allows(writer.snapshot(), town, CAROL, Management.INVITE));
+    }
+
+    @Test
+    void newOwnerCanCreateAnEmptyTeamWithoutLandButCannotExceedTheirProfile() {
+        var team = new Authority.Team(UUID.randomUUID(), "建筑队_1", Map.of());
+        var saved = ok(roles.authority(actor(ALICE), 0, current -> current.update(team, false)));
+        assertEquals(team, writer.snapshot().roles(ALICE).authority().team(team.key()));
+        assertTrue(saved.authority().teamNameTaken("建筑队_1", null));
+        assertFalse(saved.authority().teamNameTaken("建筑队_1", team.id()));
+        assertFalse(Authority.Team.validName("team one"));
+        roles.quotas(_ -> new cn.chlchun.yiyundomain.core.rules.AccessLimits(0, 256, 64, 256, 1024, 27, true, true, true, 43200));
+        fails("access_limit", roles.authority(actor(ALICE), saved.version(), current -> current.update(
+                new Authority.Team(UUID.randomUUID(), "另一队", Map.of()), false)));
+        assertEquals(saved, writer.snapshot().roles(ALICE));
+        ok(roles.authority(actor(ALICE), saved.version(), current -> current.update(team, true)));
+    }
+
+    @Test
+    void movingOneDomainBetweenGroupsUpdatesGrantsAtomicallyAndRejectsStaleChanges() {
+        var town = create(ALICE, "town", 0);
+        var farm = create(ALICE, "farm", 40);
+        var plot = Authority.Plot.of(town);
+        var first = new Authority.Estate(UUID.randomUUID(), "Town", 1, Set.of(plot, Authority.Plot.of(farm)));
+        var second = new Authority.Estate(UUID.randomUUID(), "Park", 1, Set.of());
+        var grant = new Authority.Binding(null, 0, first.id(), "player:" + BOB, BUILDER, null, Long.MAX_VALUE);
+        var saved = ok(roles.authority(actor(ALICE), 0, current -> current.update(first, false).update(second, false).grant(List.of(grant))));
+        assertTrue(builds(BOB, 2));
+        assertTrue(saved.authority().groupNameTaken("TOWN", null));
+        var moved = ok(roles.authority(actor(ALICE), saved.version(), current -> current.withGroups(plot, Set.of(second.id()))));
+        assertEquals(Set.of(second.id()), moved.authority().groupsOf(plot));
+        assertEquals(2, moved.authority().group(first.id()).version());
+        assertEquals(2, moved.authority().group(second.id()).version());
+        assertFalse(builds(BOB, 2));
+        assertTrue(builds(BOB, 42));
+        fails("invalid_authority", roles.authority(actor(ALICE), saved.version(), current -> current.withGroups(plot, Set.of())));
+        fails("invalid_authority", roles.authority(actor(ALICE), moved.version(), current -> current.withGroups(plot, Set.of(UUID.randomUUID()))));
+        fails("invalid_authority", roles.authority(actor(ALICE), moved.version(), current -> current.withGroups(
+                new Authority.Plot(town.id(), plot.since() + 1), Set.of(first.id()))));
+        assertEquals(moved, writer.snapshot().roles(ALICE));
+    }
+
+    @Test
+    void transferRetainsGameRulesButNotManagementOrTeams() {
+        Domain town = create(ALICE, "town", 0);
+        add(town, ALICE, CAROL, BUILDER);
+        ok(service.setMemberManager(actor(ALICE), town.id(), CAROL, true));
+        var team = new Authority.Team(UUID.randomUUID(), "staff", Map.of(EVE, Long.MAX_VALUE));
+        ok(roles.authority(actor(ALICE), 0, current -> current.update(team, false).bind(town, team.key(), BUILDER)));
+        ok(roles.authority(actor(BOB), 0, current -> current.power(BUILDER.value(), Management.INVITE, TriState.ALLOW)));
+        ok(sales.assign(Actor.console("test"), town.id(), BOB, true));
+        var snapshot = writer.snapshot();
+        assertTrue(snapshot.roles(ALICE).authority().bindings().isEmpty());
+        assertFalse(snapshot.member(town.id(), CAROL).manager());
+        assertFalse(ManagementAccess.allows(snapshot, snapshot.domain(town.id()), CAROL, Management.INVITE));
+        assertTrue(builds(CAROL, 2));
+    }
+
+    @Test
+    void groupsFollowBothRostersAndRetireOnTransferWithoutRevokingIndependentGrants() {
+        Domain town = create(ALICE, "town", 0);
+        Domain farm = create(ALICE, "farm", 40);
+        var team = new Authority.Team(UUID.randomUUID(), "crew", Map.of(BOB, Long.MAX_VALUE));
+        var group = new Authority.Estate(UUID.randomUUID(), "district", 1, Set.of(Authority.Plot.of(town)));
+        var grant = new Authority.Binding(null, 0, group.id(), team.key(), BUILDER, null, Long.MAX_VALUE);
+        fails("invalid_authority", roles.authority(actor(BOB), 0, current -> current.update(group, false)));
+        var first = ok(roles.authority(actor(ALICE), 0, current -> current.update(team, false).update(group, false).grant(List.of(grant))));
+        assertTrue(builds(BOB, 2));
+        assertFalse(builds(BOB, 42));
+        var changed = new Authority.Estate(group.id(), "north", 2, Set.of(Authority.Plot.of(farm)));
+        var second = ok(roles.authority(actor(ALICE), first.version(), current -> current.update(changed, false)
+                .update(team.member(CAROL, Long.MAX_VALUE), false).bind(farm, team.key(), BUILDER)));
+        assertFalse(builds(BOB, 2));
+        assertTrue(builds(CAROL, 42));
+        var partial = second.authority().restrictedTo(Set.of(Authority.Plot.of(town)));
+        assertTrue(partial.groups().isEmpty());
+        assertTrue(partial.bindings().isEmpty());
+        assertTrue(partial.teams().isEmpty());
+        assertEquals(second.authority(), second.authority().restrictedTo(Set.of(Authority.Plot.of(farm))));
+        fails("invalid_authority", roles.authority(actor(ALICE), second.version(), current -> current.update(group, true)));
+        var third = ok(roles.authority(actor(ALICE), second.version(), current -> current.revoke(grant)));
+        assertTrue(builds(BOB, 42));
+        ok(roles.authority(actor(ALICE), third.version(), current -> current.grant(List.of(grant)).update(team.member(BOB, 0), false)));
+        assertFalse(builds(BOB, 42));
+        ok(sales.assign(Actor.console("test"), farm.id(), EVE, true));
+        var retired = writer.snapshot().roles(ALICE).authority();
+        assertTrue(retired.group(group.id()).plots().isEmpty());
+        assertEquals(List.of(grant), retired.bindings());
+        assertTrue(retired.update(retired.group(group.id()), true).bindings().isEmpty());
+        assertFalse(builds(BOB, 42));
+    }
+
+    @Test
+    void quickGrantRejectsForeignDomainsSpecialFlagsExpiredAndUnknownConditions() {
+        Domain town = create(ALICE, "town", 0);
+        Domain foreign = create(BOB, "farm", 40);
+        String player = "player:" + CAROL;
+        var valid = Authority.Binding.at(town, player, null, BuiltinFlags.BUILD_BREAK, Long.MAX_VALUE);
+        for (var invalid : List.of(Authority.Binding.at(town, player, null, BuiltinFlags.GRANT_FLIGHT, Long.MAX_VALUE),
+                Authority.Binding.at(foreign, player, BUILDER, null, Long.MAX_VALUE),
+                Authority.Binding.at(town, player, BUILDER, null, 1),
+                Authority.Binding.at(town, "permission:unlisted", BUILDER, null, Long.MAX_VALUE))) {
+            assertFalse(roles.authority(actor(ALICE), 0, current -> current.grant(List.of(valid, invalid))).join().isOk());
+            assertFalse(builds(CAROL, 2));
+        }
+        ok(roles.authority(actor(ALICE), 0, current -> current.grant(List.of(valid))));
+        assertTrue(builds(CAROL, 2));
+        assertNull(writer.snapshot().member(town.id(), CAROL));
+        assertFalse(ManagementAccess.allows(writer.snapshot(), town, CAROL, Management.INVITE));
     }
 
     private boolean builds(UUID player, int x) {

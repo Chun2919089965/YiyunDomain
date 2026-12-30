@@ -59,8 +59,23 @@ subdomains:
 members:
   # 每块领地的成员上限，-1 不限，0 不可新增。
   max-members: 50
-  # 每人可有多少种成员身份（含内置身份），-1 不限，0 不可新增。
+  # 每人可有多少种权限角色（含内置角色），-1 不限，0 不可新增。
   max-roles: 10
+
+# 只限制新增，不会因降额删除现有数据。0 表示禁止新增。可在会员档案中逐项覆盖。
+teams:
+  max: 64             # 每位领主的玩家团队数，0～64
+  max-members: 256    # 每队人数，0～256
+domain-groups:
+  max: 64             # 每位领主的领地分组数，0～64
+  max-domains: 256    # 每组领地数，0～256
+grants:
+  max: 1024           # 持续授权总数，0～1024；按分组授权只占 1 条
+  allow-teams: true
+  allow-identities: true
+  allow-permanent: true  # 永久授权、永久团队成员还必须满足 access.yml 的限制
+templates:
+  max: 27             # 每位领主的个人模板数，0～27
 
 teleport:
   # 是否允许使用领地传送（仍须拥有传送权限）。

@@ -28,7 +28,7 @@ import org.yaml.snakeyaml.error.YAMLException;
 /// @param repositories 从哪些地址下载
 record StartupConfig(Dialect dialect, List<String> repositories) {
 
-    private static final String ADVANCED = "advanced/settings.yml";
+    private static final String ADVANCED = "advanced/system.yml";
 
     /// 服主没有写的项使用 jar 内的默认值。
     static StartupConfig read(Path directory, ClassLoader resources) throws IOException {

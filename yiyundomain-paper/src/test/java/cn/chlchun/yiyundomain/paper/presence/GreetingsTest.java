@@ -148,7 +148,7 @@ class GreetingsTest {
         join(garden, CAROL, true);
         assertEquals("◆ 花园 · 欢迎回来", line(ALICE, null, garden));
         assertEquals("◆ 花园 · Alice 的领地", line(BOB, null, garden));
-        assertEquals("◆ 花园 · Alice 的领地，你是管理者", line(CAROL, null, garden));
+        assertEquals("◆ 花园 · Alice 的领地，你是领地管理员", line(CAROL, null, garden));
         assertEquals("◇ 荒野 · 离开了 花园", line(ALICE, garden, null));
     }
 

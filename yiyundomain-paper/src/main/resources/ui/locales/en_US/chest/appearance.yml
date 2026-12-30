@@ -1,19 +1,211 @@
+# /yd ui preview appearance chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: default
 
-# English page text.
+items:
+  name:
+    type: BUTTON
+    slot: 11
+    material: "GRASS_BLOCK"
+    name: "Name"
+    lore: ["Used in commands, must be unique", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  display_name:
+    type: BUTTON
+    slot: 13
+    material: "FEATHER"
+    name: "Display name"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  description:
+    type: BUTTON
+    slot: 15
+    material: "KNOWLEDGE_BOOK"
+    name: "Description"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  enter_message:
+    type: BUTTON
+    slot: 30
+    material: "BELL"
+    name: "Message on entering"
+    lore: ["You can use {player} {owner} {domain}", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  leave_message:
+    type: BUTTON
+    slot: 32
+    material: "OAK_DOOR"
+    name: "Message on leaving"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  icon:
+    type: BUTTON
+    slot: 39
+    material: "@icon"
+    name: "Icon"
+    lore: ["Shown in domain lists", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  webmap:
+    type: BUTTON
+    slot: 41
+    material: "FILLED_MAP"
+    name: "Web map"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  save:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "Save"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.appearance.name: "Name"
-  ui.appearance.name.desc: "Used in commands, must be unique"
-  ui.appearance.display_name: "Display name"
+  # Page states and messages
   ui.appearance.display_name.desc: "May have colors, for example \\<gold>My Domain"
-  ui.appearance.description: "Description"
-  ui.appearance.enter_message: "Message on entering"
-  ui.appearance.enter_message.desc: "You can use {player} {owner} {domain}"
-  ui.appearance.leave_message: "Message on leaving"
-  ui.appearance.icon: "Icon"
-  ui.appearance.icon.desc: "Shown in domain lists"
   ui.appearance.preview: "Preview"
   ui.appearance.info: "Leave a field empty to use the default"
-  ui.appearance.save: "Save"
-  ui.appearance.webmap: "Web map"
   ui.appearance.title: "Appearance: <domain>"
+  # Details and action results
+  axis.x: "east–west"
+  axis.y: "vertically"
+  axis.z: "north–south"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.cancel: "Cancel"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "Confirm"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.limit.unlimited: "Unlimited"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.hint.run: "Click to do this"
+  ui.hint.type: "Click to type"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.appearance_too_long: "The text is too long, please shorten it"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.claim_dimension: "Incompatible dimensions. Flat claims cannot be resized or split vertically"
+  failure.claim_disabled: "Claiming or expanding is disabled in this world"
+  failure.depth: "Subdomains can only go <max> levels deep"
+  failure.disconnected: "The new regions do not meet the connectivity policy"
+  failure.flat_parent: "Select a 3D child inside a flat parent"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.height: "The height must be between <min> and <max>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.area_budget: "Your total area would be too large (<current>/<max>), make it smaller"
+  failure.limit.domain_count: "You have reached your domain limit (<current>/<max>), delete one you don't need"
+  failure.limit.domains_in_world: "You have no domain slots left in this world (<current>/<max>). Claim in another world, or delete one you no longer use here"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.limit.subdomains_per_domain: "This domain can't have more subdomains (<current>/<max>)"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_revision: "Not possible: no such record, or the owner or world changed since"
+  failure.not_found: "This domain no longer exists"
+  failure.not_subdomain: "Only subdomains have this setting"
+  failure.orphans: "This would cut off the subdomains <domains>, adjust them first"
+  failure.outside_parent: "A subdomain must be completely inside <domain>"
+  failure.overlap: "This overlaps <domains>, make it smaller or move it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.protected_area: "This is a protected area (<source>), please choose another place"
+  failure.recycle: "Only healthy top-level claims in this world without children, trades or debt qualify. Limit: 10. Staff archives cannot be self-restored"
+  failure.region_limit: "Region limit exceeded"
+  failure.region_listed: "Withdraw the listing before editing regions"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
+  failure.teleport_outside: "The teleport point must be inside the domain, step inside first"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.too_close: "Too close to <domains>, leave at least <distance> blocks"
+  failure.unsafe_selection: "Selection exceeds the server safety limit"
+  failure.world_missing: "Its world is not loaded right now"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

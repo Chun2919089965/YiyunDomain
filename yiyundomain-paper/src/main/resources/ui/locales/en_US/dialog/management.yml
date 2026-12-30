@@ -1,0 +1,153 @@
+schema-version: 1
+
+# /yd ui preview management dialog · Buttons and fields use file order.
+title: "Management · separate from gameplay"
+layout:
+  columns: 1
+  button-width: 285
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  delegate:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Delegable role"
+    tooltip: ["Only roles with no management powers can be delegated", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 8
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      allow: { label: "<green><label>" }
+      deny: { label: "<red><label>" }
+      inherit: { label: "<gray><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.management.impact: "This setting affects <count> direct membership records"
+  ui.management.change: "<from> → <to>"
+  ui.management.allow: "Allow"
+  ui.management.deny: "Deny"
+  ui.management.inherit: "Inherit"
+  ui.management.member.add: "member add"
+  ui.management.member.remove: "member remove"
+  ui.management.member.role: "member role"
+  ui.management.member.temporary: "member temporary"
+  ui.management.invite: "invite"
+  ui.management.request: "request"
+  ui.management.rule.guest: "rule guest"
+  ui.management.rule.environment: "rule environment"
+  ui.management.rule.member: "rule member"
+  ui.management.teleport: "teleport"
+  ui.management.appearance: "appearance"
+  ui.management.settings: "settings"
+  ui.management.history: "history"
+  ui.management.child.create: "child create"
+  ui.management.child.edit: "child edit"
+  # Details and action results
+  preset.builder: "Builder"
+  preset.builder.desc: "Everything a friend can do, plus building"
+  preset.farm: "Public farm"
+  preset.farm.desc: "Anyone can harvest, plant and fertilize, but not build"
+  preset.friend: "Friend"
+  preset.friend.desc: "Everything except placing and breaking blocks"
+  preset.neighbor: "Neighbor"
+  preset.neighbor.desc: "Doors, redstone, riding and trading, but no containers"
+  preset.public: "Public area"
+  preset.public.desc: "Anyone can use the facilities, but not build or open containers"
+  preset.shop: "Shop"
+  preset.shop.desc: "Anyone can enter, trade with villagers and open barrels"
+  preset.storage: "Private storage"
+  preset.storage.desc: "Outsiders cannot enter or use anything"
+  preset.tenant: "Tenant"
+  preset.tenant.desc: "Can use the whole unit like their own home"
+  preset.visitor: "Visitor"
+  preset.visitor.desc: "No extra permissions, same as people who have not joined"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.gone.text: "This domain has been deleted"
+  ui.grants.auto: "Automatic · <name> (variable audience)"
+  ui.grants.expired: "Expired · inactive"
+  ui.grants.player: "Player · <name> (1 player)"
+  ui.grants.role: "Role · <role>"
+  ui.grants.team: "Team · <name> (<count> players)"
+  ui.grants.until: "Expires: <time>"
+  ui.role.empty: "Nothing is set, same as visitors"
+  ui.saved: "Saved"
+  ui.simulation.player: "Choose a player"
+  ui.teams.permanent: "Permanent"
+  # Interaction and formatting
+  format.role: "<role><number>"
+  ui.blocked: "<reason>"
+  ui.hint.click: "Click to open"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_found: "This domain no longer exists"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

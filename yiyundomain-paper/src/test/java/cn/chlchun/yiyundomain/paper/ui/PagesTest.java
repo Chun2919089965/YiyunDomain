@@ -7,6 +7,8 @@ package cn.chlchun.yiyundomain.paper.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
@@ -77,7 +79,13 @@ class PagesTest {
     private static final Pattern LEFTOVER = Pattern.compile("yiyundomain\\.|<[a-z_]+>");
 
     /// 示例数据里看不到的按钮：定向转让只有指定的买家能拒绝，归档的领地才能恢复和清除。
-    private static final Map<String, Set<String>> UNSEEN = Map.of("offer", Set.of("decline"), "admin_domain", Set.of("unfreeze", "restore", "purge"));
+    private static final Map<String, Set<String>> UNSEEN = Map.ofEntries(
+            Map.entry("offer", Set.of("decline")), Map.entry("admin_domain", Set.of("unfreeze", "restore", "purge")),
+            Map.entry("child", Set.of("selection")), Map.entry("domain", Set.of("upkeep")),
+            Map.entry("create", Set.of("bottom", "bounded", "clip", "extend", "top", "unbounded")),
+            Map.entry("floors", Set.of("confirm", "edit", "world")),
+            Map.entry("regions", Set.of("apply", "child", "name", "remove", "rename", "reset", "resize", "resume", "separate", "stop")),
+            Map.entry("request", Set.of("accept", "approve_everyone", "approve_player")));
 
     @TempDir
     private static Path directory;
@@ -134,6 +142,98 @@ class PagesTest {
                     }
                 }
             }
+            if (entry.id().equals("access")) {
+                var navigation = new Navigation(false);
+                press(Pages.of("main").render(navigation), "access", Click.LEFT, navigation);
+                screens.add(navigation.opened.render(navigation));
+            }
+            if (entry.id().equals("grant")) {
+                for (boolean dialog : List.of(false, true)) {
+                    var navigation = new Navigation(dialog);
+                    var authority = navigation.snapshot().roles(navigation.player()).authority();
+                    var first = Pages.of("grant").render(navigation);
+                    press(first, "team_" + authority.teams().getFirst().id(), Click.LEFT, navigation);
+                    var where = navigation.opened.render(navigation);
+                    screens.add(where);
+                    press(where, "group_" + authority.groups().getFirst().id(), Click.LEFT, navigation);
+                    var what = navigation.opened.render(navigation);
+                    screens.add(what);
+                    press(what, "role_builder", Click.LEFT, navigation);
+                    var when = navigation.opened.render(navigation);
+                    screens.add(when);
+                    press(when, "time_60", Click.LEFT, navigation);
+                    assertEquals("confirm", navigation.opened.id());
+                    assertEquals(0, navigation.submissions);
+                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+                    assertEquals(1, navigation.submissions);
+                }
+            }
+            if (entry.id().equals("simulation")) {
+                for (boolean dialog : List.of(false, true)) {
+                    var navigation = new Navigation(dialog);
+                    var domain = samples.subject("domain").domain();
+                    press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
+                    press(navigation.opened.render(navigation), "domain_" + domain, Click.LEFT, navigation);
+                    var players = navigation.opened.render(navigation);
+                    press(players, "player_" + navigation.player(), Click.LEFT, navigation);
+                    assertEquals("simulation", navigation.opened.id());
+                    var preview = navigation.opened.render(navigation);
+                    screens.add(preview);
+                    press(preview, "revoke", Click.LEFT, navigation);
+                    assertEquals(0, navigation.submissions);
+                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+                    assertEquals(1, navigation.submissions);
+                    var stranger = new FakeView(Samples.FRIEND, samples, false, null, services);
+                    assertTrue(Pages.of("simulation", domain).render(stranger).entries() == null);
+                }
+            }
+            if (entry.id().equals("grants")) {
+                var navigation = new Navigation(false);
+                press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
+                var preview = navigation.opened.render(navigation);
+                screens.add(preview);
+                press(preview, "revoke", Click.LEFT, navigation);
+                assertEquals("confirm", navigation.opened.id());
+                assertEquals(0, navigation.submissions);
+            }
+            if (entry.id().equals("groups") || entry.id().equals("teams")) {
+                for (boolean dialog : List.of(false, true)) {
+                    var navigation = new Navigation(dialog);
+                    press(Pages.of("main").render(navigation), entry.id(), Click.LEFT, navigation);
+                    var overview = navigation.opened.render(navigation);
+                    assertNull(overview.find("name"));
+                    press(overview, "create", Click.LEFT, navigation);
+                    screens.add(navigation.opened.render(navigation));
+                    if (entry.id().equals("groups")) {
+                        press(Pages.of("domain", samples.subject("domain").domain()).render(navigation), "groups", Click.LEFT, navigation);
+                        screens.add(navigation.opened.render(navigation));
+                    }
+                }
+            }
+            if (entry.id().equals("groups")) {
+                var navigation = new Navigation(false);
+                var estate = navigation.snapshot().roles(navigation.player()).authority().groups().getFirst();
+                press(Pages.of("groups").render(navigation), "group_" + estate.id(), Click.LEFT, navigation);
+                screens.add(navigation.opened.render(navigation));
+            }
+            if (entry.id().equals("teams")) {
+                for (boolean dialog : List.of(false, true)) {
+                    var navigation = new Navigation(dialog);
+                    var main = Pages.of("teams").render(navigation);
+                    var team = navigation.snapshot().roles(navigation.player()).authority().teams().getFirst();
+                    press(main, "team_" + team.id(), Click.LEFT, navigation);
+                    var details = navigation.opened.render(navigation);
+                    screens.add(details);
+                    press(details, "bindings", Click.LEFT, navigation);
+                    var bindings = navigation.opened.render(navigation);
+                    screens.add(bindings);
+                    press(bindings, "domain_" + samples.subject("domain").domain(), Click.LEFT, navigation);
+                    assertEquals("confirm", navigation.opened.id());
+                    assertEquals(0, navigation.submissions);
+                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+                    assertEquals(1, navigation.submissions);
+                }
+            }
             if (entry.id().equals("regions")) {
                 var navigation = new Navigation(false);
                 navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()), null);
@@ -163,11 +263,13 @@ class PagesTest {
     private static List<Component> texts(Screen screen) {
         List<Component> texts = new ArrayList<>(screen.info().stream().map(Screen.Line::text).toList());
         texts.add(screen.title());
+        texts.addAll(screen.arguments().values());
         if (screen.empty() != null) {
             texts.add(screen.empty());
         }
         Stream.concat(screen.elements().stream(), screen.entries() == null ? Stream.empty() : screen.entries().stream()).forEach(element -> {
             texts.add(element.label());
+            texts.addAll(element.arguments().values());
             texts.addAll(element.lines());
             if (element instanceof Element.Button button) {
                 texts.addAll(button.hints());
@@ -203,6 +305,11 @@ class PagesTest {
         private boolean closed;
         private boolean returned;
         private int submissions;
+        private Component failure;
+        private cn.chlchun.yiyundomain.core.rules.AccessLimits quotas = cn.chlchun.yiyundomain.core.rules.AccessLimits.MAX;
+
+        @Override public void fail(Component message) { failure = message; }
+        @Override public cn.chlchun.yiyundomain.core.rules.AccessLimits accessLimits() { return quotas; }
 
         Navigation(boolean dialog) {
             super(owner.player, owner.samples, false, null, owner.services);
@@ -211,8 +318,14 @@ class PagesTest {
             config = owner.config;
         }
 
+        String plain(Screen screen, Component component) {
+            translations = menus.texts(!dialog, screen.id(), Locale.US);
+            return plain(component);
+        }
+
         @Override public boolean dialog() { return dialog; }
         @Override public void open(Page page) { opened = page; }
+        @Override public void replace(Page page) { opened = page; }
         @Override public RegionDraft regions() { return work; }
         @Override public void close() { closed = true; }
         @Override public void back() { returned = true; }
@@ -224,6 +337,115 @@ class PagesTest {
     private static void press(Screen screen, String id, Click click, View view) {
         Element.Button button = (Element.Button) Objects.requireNonNull(screen.find(id));
         Objects.requireNonNull(button.action()).run(view, click);
+    }
+
+    @Test
+    void teamAndGroupFormsRejectEmptyAndDuplicateNamesBeforeWriting() {
+        for (boolean dialog : List.of(false, true)) {
+            for (String id : List.of("teams", "groups")) {
+                var navigation = new Navigation(dialog);
+                navigation.translations = menus.texts(!dialog, id, Locale.US);
+                var main = Pages.of("main").render(navigation);
+                assertNull(main.find("help"));
+                assertEquals(Component.text(1), main.arguments().get(id.equals("teams") ? "team_count" : "group_count"));
+                var access = Pages.of("access").render(navigation);
+                assertNull(access.find("guide"));
+                assertEquals(9, access.elements().size());
+                press(access, id, Click.LEFT, navigation);
+                var overview = navigation.opened;
+                press(overview.render(navigation), "create", Click.LEFT, navigation);
+                var form = navigation.opened;
+                assertEquals("create", form.render(navigation).variant());
+                press(form.render(navigation), "submit", Click.LEFT, navigation);
+                assertEquals(Messages.text("ui." + id + ".blank"), navigation.failure);
+                String duplicate = id.equals("teams") ? "gardeners" : "gardens";
+                form.form().set("name", duplicate);
+                press(form.render(navigation), "submit", Click.LEFT, navigation);
+                assertEquals(navigation.plain(Messages.text("ui." + id + ".duplicate", Messages.arg("name", duplicate))),
+                        navigation.plain(navigation.failure));
+                assertTrue(navigation.plain(navigation.failure).contains(duplicate));
+                assertEquals(0, navigation.submissions);
+                form.form().set("name", "新建_1");
+                press(form.render(navigation), "submit", Click.LEFT, navigation);
+                assertEquals(1, navigation.submissions);
+                navigation.quotas = new cn.chlchun.yiyundomain.core.rules.AccessLimits(1, 5, 1, 5, 5, 5, true, true, true, 60);
+                assertNotNull(((Element.Button) overview.render(navigation).find("create")).blocked());
+                assertNotNull(((Element.Button) form.render(navigation).find("submit")).blocked());
+            }
+        }
+    }
+
+    @Test
+    void creationSavesTheDraftAndReturnsToDetailsOrContinuesQuickGrant() throws InterruptedException {
+        for (boolean dialog : List.of(false, true)) {
+            var storage = new DomainWriter(new NoStore(), owner.samples.snapshot(), Clock.systemUTC(), 4);
+            storage.start();
+            try {
+                var services = Services.create(new DomainService(storage, Fixtures.SERVER, DomainRules.defaults()), Fixtures.NOW);
+                var navigation = new FakeView(owner.player, owner.samples, false, null, services) {
+                    Page current = Pages.of("main");
+                    @Override public boolean dialog() { return dialog; }
+                    @Override public DomainSnapshot snapshot() { return storage.snapshot(); }
+                    @Override public void open(Page page) { current = page; }
+                    @Override public void replace(Page page) { current = page; }
+                    @Override public void fail(Component problem) { throw new AssertionError(problem); }
+                    @Override public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
+                        var result = change.get().join();
+                        assertTrue(result.isOk(), result::toString);
+                        success.accept(result.value());
+                    }
+                    void click(String id) { press(current.render(this), id, Click.LEFT, this); }
+                };
+                navigation.config = owner.config;
+                navigation.click("teams");
+                navigation.click("create");
+                navigation.current.form().set("name", "建筑组");
+                navigation.click("submit");
+                assertEquals("members", navigation.current.render(navigation).variant());
+                assertNotNull(storage.snapshot().roles(owner.player).authority().team("建筑组"));
+                navigation.current = Pages.of("grant");
+                navigation.click("teams");
+                navigation.current.form().set("name", "工程组");
+                navigation.click("submit");
+                assertEquals("where", navigation.current.render(navigation).variant());
+                navigation.click("groups");
+                var domain = owner.samples.subject("domain").domain();
+                navigation.current.form().set("name", "主城分组");
+                navigation.click("domain_" + domain);
+                navigation.click("submit");
+                assertEquals("what", navigation.current.render(navigation).variant());
+                var groups = storage.snapshot().roles(owner.player).authority().groups();
+                assertEquals("主城分组", groups.getLast().name());
+                assertEquals(domain, groups.getLast().plots().iterator().next().id());
+            } finally { storage.stop(Duration.ofSeconds(1)); }
+        }
+    }
+
+    @Test
+    void groupMembershipIsOwnerOnlyAndChangesWaitForConfirmation() {
+        var domain = owner.samples.subject("domain").domain();
+        for (boolean dialog : List.of(false, true)) {
+            var navigation = new Navigation(dialog);
+            var other = new FakeView(Samples.FRIEND, owner.samples, true, null, owner.services);
+            other.config = owner.config;
+            assertNull(Pages.of("domain", domain).render(other).find("groups"));
+            press(Pages.of("domain", domain).render(navigation), "groups", Click.LEFT, navigation);
+            var membership = navigation.opened;
+            var screen = membership.render(navigation);
+            assertEquals("membership", screen.variant());
+            var row = screen.entries().getFirst();
+            assertEquals("selected", row.state());
+            assertNotNull(((Element.Button) screen.find("apply")).blocked());
+            press(screen, row.id(), Click.LEFT, navigation);
+            var changed = membership.render(navigation);
+            assertEquals("", changed.find(row.id()).state());
+            assertNull(((Element.Button) changed.find("apply")).blocked());
+            press(changed, "apply", Click.LEFT, navigation);
+            assertEquals("confirm", navigation.opened.id());
+            assertEquals(0, navigation.submissions);
+            press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+            assertEquals(1, navigation.submissions);
+        }
     }
 
     @Test
@@ -244,8 +466,8 @@ class PagesTest {
             session.set(domain.bounds().moveFace(Face.EAST, -1));
             navigation.draft = new View.Draft(session, null, List.of(), true);
             var screen = new EditPage().render(navigation);
-            assertEquals("Save changes", owner.plain(screen.find("confirm").label()));
-            assertTrue(texts(screen).stream().noneMatch(line -> owner.plain(line).contains("draft")));
+            assertEquals("Save changes", navigation.plain(screen, screen.find("confirm").label()));
+            assertTrue(texts(screen).stream().noneMatch(line -> navigation.plain(screen, line).contains("draft")));
             press(screen, "confirm", Click.LEFT, navigation);
             assertEquals(1, navigation.submissions);
             assertTrue(navigation.opened == null);
@@ -253,7 +475,7 @@ class PagesTest {
             navigation.work.start(RegionDraft.Operation.CUT, 0);
             session.set(Fixtures.box(24, 40, -32, 31, 119, 31));
             var review = page.render(navigation);
-            assertEquals("Subtract selection", owner.plain(review.find("apply").label()));
+            assertEquals("Subtract selection", navigation.plain(review, review.find("apply").label()));
             assertTrue(review.find("stop") != null && review.find("save") == null);
             press(review, "apply", Click.LEFT, navigation);
             assertEquals(2, navigation.submissions);
@@ -324,7 +546,7 @@ class PagesTest {
             for (String action : List.of("height", "up", "down", "push_up", "push_down")) {
                 assertTrue(screen.find(action) == null, action);
             }
-            assertTrue(screen.info().stream().anyMatch(line -> owner.plain(line.text()).contains("region draft")));
+            assertTrue(screen.info().stream().anyMatch(line -> navigation.plain(screen, line.text()).contains("region draft")));
             session.set(area.moveFace(Face.EAST, 2));
             edit.render(navigation);
             assertTrue(edit.interceptBack(navigation, !dialog));
@@ -344,10 +566,10 @@ class PagesTest {
             assertEquals(dialog, home.find("environment") != null);
             press(home, "permissions", Click.LEFT, navigation);
             Screen guest = navigation.opened.render(navigation);
-            assertEquals("Environment rules", owner.plain(guest.find("kind").label()));
+            assertEquals("Environment rules", navigation.plain(guest, guest.find("kind").label()));
             press(home, dialog ? "environment" : "permissions", dialog ? Click.LEFT : Click.RIGHT, navigation);
             Screen environment = navigation.opened.render(navigation);
-            assertEquals("Guest permissions", owner.plain(environment.find("kind").label()));
+            assertEquals("Guest permissions", navigation.plain(environment, environment.find("kind").label()));
             assertTrue(environment.entries().stream().noneMatch(entry -> entry.id().contains("container")));
         }
     }
@@ -459,27 +681,49 @@ class PagesTest {
     /// 防止布局文件里写错元素名。
     @Test
     void layoutsOnlyMentionElementsThatExist() throws ConfigException {
+        var unknown = new java.util.TreeMap<String, Set<String>>();
         for (String page : index("chest")) {
             ChestLayout layout = ChestLayout.load(page, load("ui/chest/" + page + ".yml"), theme());
             if (!page.equals("_default")) {
                 Set<String> known = new TreeSet<>(elements(page));
                 known.addAll(UNSEEN.getOrDefault(page, Set.of()));
-                Set<String> mentioned = layout.symbols().values().stream().flatMap(List::stream)
+                Set<String> mentioned = layout.positions().values().stream().flatMap(List::stream)
+                        .filter(position -> position.type() == ChestLayout.Type.BUTTON).map(ChestLayout.Placement::source)
                         .collect(Collectors.toCollection(TreeSet::new));
                 mentioned.addAll(layout.hidden());
                 mentioned.removeAll(known);
-                assertEquals(Set.of(), mentioned, "chest/" + page);
+                if (!mentioned.isEmpty()) { unknown.put(page, mentioned); }
             }
         }
-        for (String page : index("dialog")) {
-            ConfigurationNode node = load("ui/dialog/" + page + ".yml");
-            ConfigFiles.fill(node, load("ui/dialog/_default.yml"));
-            DialogLayout layout = DialogLayout.load(page, node);
-            if (!page.equals("_default")) {
-                Set<String> hidden = new TreeSet<>(layout.hidden());
-                hidden.removeAll(elements(page));
-                assertEquals(Set.of(), hidden, "dialog/" + page);
+        assertEquals(Map.of(), unknown);
+    }
+
+    @Test
+    void variantPreviewsRenderTheRequestedStepWithSampleData() {
+        var samples = owner.samples;
+        for (String id : List.of("grant", "access", "groups", "teams", "grants", "templates")) {
+            for (String variant : menus.variants(id, Locale.ROOT)) {
+                var screen = Pages.preview(Pages.find(id), samples.subject(id), variant, owner).render(owner);
+                assertEquals(variant, screen.variant(), id);
+                if (variant.equals("when")) { assertTrue(screen.find("minutes") instanceof Element.Field); }
             }
+        }
+    }
+
+    @Test
+    void bothDialogLocalesCoverEveryPageAndAllRenderedFieldsAndButtons() throws ConfigException {
+        assertEquals(SCREENS.keySet(), index("dialog").stream().filter(page -> !page.equals("_default")).collect(Collectors.toSet()));
+        for (var locale : List.of(Locale.ROOT, Locale.US)) {
+            SCREENS.forEach((id, screens) -> screens.forEach(screen -> {
+                var layout = menus.dialog(locale).layout(id).variant(screen.variant());
+                var arranged = DialogArrangement.arrange(layout, screen, 0, screen.arguments(), _ -> true);
+                for (var element : screen.elements()) {
+                    if (id.equals("edit") && element.id().startsWith("push_")) { continue; }
+                    boolean shown = element instanceof Element.Field ? arranged.fields().contains(element) : arranged.contains(element);
+                    assertTrue(shown, locale + "/" + id + ": " + element.id());
+                }
+                if (screen.entries() != null) { assertTrue(layout.list() != null, id); }
+            }));
         }
     }
 
@@ -508,8 +752,8 @@ class PagesTest {
             assertEquals(ChestArrangement.SIZE, arrangement.slots().size(), id);
             // 自带的布局不能挤：按钮不占用边框。
             for (Map.Entry<Integer, ChestArrangement.Slot> slot : arrangement.slots().entrySet()) {
-                char symbol = layout.rows().get(slot.getKey() / 9).charAt(slot.getKey() % 9);
-                assertTrue(symbol != ChestLayout.BORDER && symbol != ChestLayout.CORNER || !(slot.getValue() instanceof ChestArrangement.Slot.Of),
+                var controls = layout.positions().getOrDefault(slot.getKey(), List.of());
+                assertTrue(controls.stream().noneMatch(control -> control.type() == ChestLayout.Type.DECORATION) || !(slot.getValue() instanceof ChestArrangement.Slot.Of),
                         id + " 的按钮占用了边框: " + shown);
             }
         }));

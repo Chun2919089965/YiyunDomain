@@ -1,7 +1,160 @@
+# /yd ui preview edit chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: default
+hidden: [north, south, west, east, up, down]
 
-# English page text.
+items:
+  push_north:
+    type: BUTTON
+    slot: 11
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  push_up:
+    type: BUTTON
+    slot: 15
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  push_west:
+    type: BUTTON
+    slot: 19
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  push_east:
+    type: BUTTON
+    slot: 21
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  world:
+    type: BUTTON
+    slot: 23
+    material: "BLAZE_ROD"
+    name: "Continue in the world"
+    lore: ["Sneak + scroll to adjust, sneak + right-click to return here. Sneak + Q undoes a step or returns to the menu when there are no steps left", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  push_south:
+    type: BUTTON
+    slot: 29
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  push_down:
+    type: BUTTON
+    slot: 33
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  max:
+    type: BUTTON
+    slot: 39
+    material: "SLIME_BALL"
+    name: "Expand to maximum"
+    lore: ["Expand evenly until something is in the way", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  height:
+    type: BUTTON
+    slot: 41
+    material: "LADDER"
+    name: "Full height"
+    lore: ["From the lowest to the highest allowed level", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  undo:
+    type: BUTTON
+    slot: 47
+    material: "BONE_MEAL"
+    name: "Undo"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  redo:
+    type: BUTTON
+    slot: 48
+    material: "SUGAR"
+    name: "Redo"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  confirm:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "<label>"
+    lore: ["Apply the coordinates and save the new area", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  cancel:
+    type: BUTTON
+    slot: 51
+    material: "LAVA_BUCKET"
+    name: "Discard changes"
+    lore: ["Cancel this adjustment without losing previously applied regions", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 50, 52]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.edit.title: "Resize"
   ui.edit.title_of: "Resize: <domain>"
   ui.edit.selection: "Adjust the selection"
@@ -17,21 +170,186 @@ texts:
   ui.edit.room: "<count> more blocks: <reason>"
   ui.edit.room_plenty: "Plenty of room outside"
   ui.edit.push_hint: "Left-click to expand, right-click to shrink, hold Shift for 10 blocks"
-  ui.edit.max: "Expand to maximum"
-  ui.edit.max.desc: "Expand evenly until something is in the way"
-  ui.edit.height: "Full height"
-  ui.edit.height.desc: "From the lowest to the highest allowed level"
-  ui.edit.undo: "Undo"
-  ui.edit.redo: "Redo"
-  ui.edit.world: "Continue in the world"
-  ui.edit.world.desc: "Sneak + scroll to adjust, sneak + right-click to return here. Sneak + Q undoes a step or returns to the menu when there are no steps left"
-  ui.edit.cancel: "Discard changes"
-  ui.edit.cancel.desc: "Cancel this adjustment without losing previously applied regions"
   ui.edit.confirm: "Confirm"
   ui.edit.save: "Save changes"
   ui.edit.staged: "Changes stay in the region draft until you create the domain"
-  ui.edit.confirm.desc: "Apply the coordinates and save the new area"
   ui.edit.next: "Return to creation with this selection, without creating or charging yet"
   ui.edit.requested: "Return the selection to the requesting add-on without creating a domain"
   ui.edit.updated: "Area or price changed. Review the new details before saving"
   ui.edit.done: "<domain> has been resized: <size>"
+  # Details and action results
+  axis.x: "east–west"
+  axis.y: "vertically"
+  axis.z: "north–south"
+  edit.cancelled: "Cancelled, the domain was not changed"
+  edit.committed: "<green>✔</green> <gold><domain></gold> has been resized: <size>"
+  edit.no_face: "<red>✘</red> Aim at one face of the area and try again"
+  edit.none: "Nothing is selected or being adjusted. Hold a <wand>, left-click and right-click two corners to start"
+  edit.rebased: "<green>✔</green> Updated to the latest border, you can continue"
+  edit.redo_empty: "Nothing to redo"
+  edit.resumed: "Continuing your unfinished adjustment: <gold><domain>"
+  edit.stale: "<yellow>⚠</yellow> <gold><domain></gold> was just changed: it is now <current>, you adjusted it to <draft>"
+  edit.started: "Adjusting <gold><domain></gold>, nothing changes until you confirm"
+  edit.unchanged: "The area has not changed"
+  edit.undo: "Undone"
+  edit.undo_back: "Undone. Press <aqua>sneak + Q</aqua> again to return to the menu"
+  edit.undo_empty: "Nothing to undo"
+  face.down: "bottom"
+  face.east: "east"
+  face.north: "north"
+  face.south: "south"
+  face.up: "top"
+  face.west: "west"
+  network.on_site: "Can only be set on the server this domain is on"
+  refund.done: ", <green><money></green> refunded"
+  stop.area: "You have used all of your area (<max>)"
+  stop.balance: "Not enough money: this would cost <price>, you have <balance>"
+  stop.child: "The subdomain <domain> is in the way"
+  stop.height: "This is the height limit (<y>)"
+  stop.max_size: "At most <max> blocks <axis>"
+  stop.min_size: "At least <min> blocks <axis>"
+  stop.neighbor: "This is the border of <domain>"
+  stop.neighbor_distance: "Keep <distance> blocks away from <domain>"
+  stop.parent: "This is the border of the parent <domain>"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / Unlimited"
+  ui.card.size_area: "<size>, area <count>, unlimited height"
+  ui.card.size_volume: "<size>, volume <count>"
+  ui.create.add: "Add another region"
+  ui.create.adjust: "Adjust the area"
+  ui.create.adjust.desc: "Push and pull the faces, or enter coordinates"
+  ui.create.around: "Claim here"
+  ui.create.around.desc: "Extend above and below your feet. Adjust the bounds and confirm the price and name in the next step"
+  ui.create.around.flat: "Claim the horizontal area at every height. Confirm the price and name in the next step"
+  ui.create.bottom: "3D child minimum Y (inclusive)"
+  ui.create.bounded: "Use these heights for a 3D child"
+  ui.create.clip: "Trim outside the parent (undoable)"
+  ui.create.create: "Create"
+  ui.create.create.desc: "Create it with the name and purpose above"
+  ui.create.cuboid: "3D mode · up to <limit> regions"
+  ui.create.cut: "Cut out an area"
+  ui.create.discard: "Start over"
+  ui.create.discard.desc: "Discard the entire creation draft after confirmation"
+  ui.create.done: "Created! You can now add members or set permissions"
+  ui.create.extend: "Extend <domain> instead"
+  ui.create.flat: "Flat mode · unlimited height · up to <limit> regions"
+  ui.create.name: "Name"
+  ui.create.name.desc: "You can change it later"
+  ui.create.price: "Price"
+  ui.create.problem: "<red>Not possible yet: <reason></red>"
+  ui.create.radius: "Radius"
+  ui.create.radius.desc: "Blocks in each direction from where you stand"
+  ui.create.regions: "Manage draft regions"
+  ui.create.start: "Choose a size and claim the land around you"
+  ui.create.subtract: "Cut out of <domain> instead"
+  ui.create.title: "Create a domain"
+  ui.create.top: "3D child maximum Y (inclusive)"
+  ui.create.unbounded: "Switch to a flat child (unlimited height)"
+  ui.create.use: "Purpose"
+  ui.create.use.desc: "Decides what guests can do at first"
+  ui.create.use.none: "Private (guests cannot use anything)"
+  ui.create.wand: "Pick with a <wand>"
+  ui.create.wand.desc: "Left-click one corner, right-click the other, sneak + right-click to confirm"
+  ui.draft_exit.all: "Discard the entire draft? All unsaved regions and selections will be lost. This cannot be undone"
+  ui.draft_exit.discard: "Discard draft changes"
+  ui.draft_exit.save: "Save and exit"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.limit.unlimited: "Unlimited"
+  ui.main.balance: "Balance"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.change: "<label>: <summary>"
+  ui.regions.cost: "Charge (negative means refund): <price>"
+  ui.regions.done: "Return to creation"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.invalid: "Regions cannot overlap, be empty or split at this position"
+  ui.regions.selection: "Select two corners in this domain's world first"
+  ui.regions.staged: "Changes stay in the region draft until you create the domain"
+  ui.regions.stale: "Domain changed. Reload before editing"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  format.area: "<value> m²"
+  format.decrease: "-<value>"
+  format.flat: "<length> × <width>"
+  format.increase: "+<value>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.promotion: "<name> · <rate>"
+  format.ratio: "<value> / <max>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
+  ui.hint.run: "Click to do this"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.appearance_too_long: "The text is too long, please shorten it"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.claim_dimension: "Incompatible dimensions. Flat claims cannot be resized or split vertically"
+  failure.claim_disabled: "Claiming or expanding is disabled in this world"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.depth: "Subdomains can only go <max> levels deep"
+  failure.disconnected: "The new regions do not meet the connectivity policy"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.flat_parent: "Select a 3D child inside a flat parent"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.height: "The height must be between <min> and <max>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.area_budget: "Your total area would be too large (<current>/<max>), make it smaller"
+  failure.limit.domain_count: "You have reached your domain limit (<current>/<max>), delete one you don't need"
+  failure.limit.domains_in_world: "You have no domain slots left in this world (<current>/<max>). Claim in another world, or delete one you no longer use here"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.limit.subdomains_per_domain: "This domain can't have more subdomains (<current>/<max>)"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_revision: "Not possible: no such record, or the owner or world changed since"
+  failure.not_found: "This domain no longer exists"
+  failure.not_subdomain: "Only subdomains have this setting"
+  failure.orphans: "This would cut off the subdomains <domains>, adjust them first"
+  failure.outside_parent: "A subdomain must be completely inside <domain>"
+  failure.overlap: "This overlaps <domains>, make it smaller or move it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.protected_area: "This is a protected area (<source>), please choose another place"
+  failure.recycle: "Only healthy top-level claims in this world without children, trades or debt qualify. Limit: 10. Staff archives cannot be self-restored"
+  failure.region_limit: "Region limit exceeded"
+  failure.region_listed: "Withdraw the listing before editing regions"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
+  failure.teleport_outside: "The teleport point must be inside the domain, step inside first"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.too_close: "Too close to <domains>, leave at least <distance> blocks"
+  failure.unsafe_selection: "Selection exceeds the server safety limit"
+  failure.world_missing: "Its world is not loaded right now"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

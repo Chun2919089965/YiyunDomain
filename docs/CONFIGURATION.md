@@ -8,12 +8,14 @@
 
 | 想做什么 | 改哪个文件 |
 |---|---|
-| 语言、圈地方式和工具、问候、不活跃处理 | `config.yml` |
+| 自动授权条件、显示名和管理员绕过方案 | [access.yml](../yiyundomain-paper/src/main/resources/access.yml) |
+| 新成员默认角色、租客行为、区域预设 | [roles.yml](../yiyundomain-paper/src/main/resources/roles.yml) |
+| 语言、圈地方式和工具、问候、收件箱、不活跃处理 | `config.yml` |
 | 领地名额、尺寸限制、档案优先级 | `limitations/default.yml`，每套额外档案一个 `.yml` |
 | [圈地、退款、买卖、出租、传送费、维护费、世界单价和档案优惠](#经济配置) | [economy.yml](../yiyundomain-paper/src/main/resources/economy.yml) |
 | [SQLite 备份与轮换](UPGRADE.md#sqlite-备份) | `backup.yml` |
 | [bStats 使用统计](#bstats-使用统计) | `config.yml` 的 `bstats.enabled`，默认开启 |
-| [启动日志](#启动日志) | 后端 `advanced/settings.yml`、Velocity `config.yml` 的 `logging` |
+| [启动日志](#启动日志) | 后端 `advanced/system.yml`、Velocity `config.yml` 的 `logging` |
 | [版本检查与管理员提醒](#版本检查) | `config.yml` 末尾的 `updates` |
 | 玩家行为和环境规则，每个分类一个文件 | `flags/privilege/*.yml`、`flags/environment/*.yml` |
 | 附属注册的权限，按命名空间、类型和分类生成 | `flags/addons/<命名空间>/` |
@@ -22,20 +24,27 @@
 | 数据库、连接池、服务器标识和跨服通信（全部需重启） | [storage.yml](../yiyundomain-paper/src/main/resources/storage.yml) |
 | 菜单的颜色、图标、边框 | `ui/chest/theme.yml`、`ui/dialog/theme.yml` |
 | [菜单文字、布局、状态和列表](UI.md) | `ui/chest/<页面>.yml`、`ui/dialog/<页面>.yml`，启动自动生成 |
-| 菜单公共文案、其他地区的界面 | `ui/common.yml`、`ui/locales/<地区>/` |
+| 英文与其他地区的菜单 | `ui/locales/<地区>/chest/<页面>.yml`、`ui/locales/<地区>/dialog/<页面>.yml` |
 | 聊天、命令、通知，及发送位置和声音 | `lang/<地区>/*.yml`、`presentation.yml` |
 | 边界的画质、地形描边、区域分界、显示时长、名字、粒子预算、动画、降级和招牌距离 | `borders.yml` |
 | 网页地图、图层、公开信息、跨服世界映射 | [maps.yml](MAPS.md) |
-| 历史记录、附属插件授权、下载镜像等很少改的 | `advanced/settings.yml` |
+| 拦截模块、传送检查、飞行安全 | `advanced/protection.yml` |
+| 附属插件能力白名单和共享数据库 | `advanced/addons.yml` |
+| 几何安全上限、监控、历史记录、下载镜像 | `advanced/system.yml` |
 | 右键某种方块、生物需要什么权限 | `advanced/interactions.yml` |
 
 ## 重载与恢复
 
-首次启动会自动生成默认配置。可在 `config.yml` 中修改圈地方式 `claim.mode`、默认成员身份 `members.default-role`、进出提示 `greetings.style` 和默认界面 `ui.default`。重载前可用 `/yd admin config check` 校验配置，不影响当前运行的设置。
+首次启动生成默认文件。圈地工具改 `config.yml` 的 `claim.tool.material` 和 `range`，快速选区改 `claim.around`，名称限制改 `claim.names`。`greetings` 可分别设置领主、成员、访客、离开和子领地的提示；`mail` 管理申请和通知保留期限。
+
+1. 先用 `/yd admin config check` 在隔离副本校验。
+2. 用 `/yd admin reload preview` 比较运行中与磁盘配置。重点核对授权、保护、收费及额度变化。菜单和语言按文件列出；凭据不展示。玩家端最多显示 50 行，完整结果请看控制台。
+3. 确认后执行 `/yd admin reload`。存储连接、权限定义或监听模块变化会拒绝整次重载，需重启；启动日志和下载镜像也只在启动时使用。
+4. 用 `/yd admin config explain claim.tool.range` 查运行值及行号，或用 `economy.yml:claim.price-per-block` 指定文件。查询限额时附上玩家和世界，例如 `/yd admin config explain max-domains Steve world_nether`。
 
 `storage.yml` 中的 `database` 设置连接和 `pool-size`，`network` 设置[群组服](NETWORK.md)。单服默认使用 SQLite，无需改动。已有存储配置必须明确写出 `database.type`。连接设置变更会拒绝整次热重载，停服核对后再启动。不要公开此文件或含它的备份。
 
-`config.yml` 的 `admin.block-read-only-login` 控制写入暂停时是否拒绝新登录；`queue-warning`、`slow-commit-millis` 用于写队列和耗时告警，`log-denials` 控制拒绝记录。
+`advanced/system.yml` 的 `monitoring.block-read-only-login` 控制写入暂停时是否拒绝新登录；`queue-warning`、`slow-commit-millis` 用于写队列和耗时告警，`config.yml` 的 `admin.log-denials` 控制拒绝记录。
 
 `/yd language auto` 跟随客户端，也可指定 `zh_CN`、`en_US` 或已加载的社区语言。非界面语言包按模块存放，例如新增 `lang/ja_JP/common.yml`，使用 UTF-8 和与内置模块同名的文件。缺项按内置语言回退。界面单独读取 `ui/`，不在 `lang/` 里找菜单文案。参见[界面与语言定制](UI.md)和[配置升级与恢复](UPGRADE.md#配置升级)。
 
@@ -46,7 +55,7 @@
 
 ## 启动日志
 
-Paper / Folia 在 `advanced/settings.yml` 中设置，Velocity 在代理端的 `config.yml` 中设置。两端独立配置，缺少选项时使用以下默认值。面板只在启动时输出，重载不会重复打印。
+Paper / Folia 在 `advanced/system.yml` 中设置，Velocity 在代理端的 `config.yml` 中设置。两端独立配置，缺少选项时使用以下默认值。面板只在启动时输出，重载不会重复打印。
 
 ```yaml
 logging:
@@ -92,6 +101,42 @@ updates:
 - 没收到提醒时，先执行 `/yd admin update status` 核对当前版本、通道、开关、上次成功时间和忽略列表，再用 `/yd admin update check` 手动检查。失败时显示原因及下次自动重试时间（UTC）。如果关闭了自动检查，则只提示手动重试。
 - `/yd admin update check` 可以在关闭自动检查时手动使用，60 秒内复用最近结果。通知显示前 3 行摘要。`status` 查看实际通道、最近结果、下次检查时间和忽略列表；`changelog` 读取已缓存的更新摘要（最多 8 行），二者不发起网络请求。完整日志和下载请打开发行页面。
 - `ignore` 跳过当前推荐版本，`unignore` 恢复最近忽略的版本。也可用 `/yd admin update unignore 1.0.0-beta.3` 指定版本。修改立即生效并备份、写回本机 `config.yml` 的 `updates.ignore`，不会忽略更高版本。手动编辑示例：`ignore: ["1.0.0-beta.3"]`。若已在磁盘上修改更新设置，请先重载再执行命令。
+
+## 管理权限与自动授权
+
+管理操作由领主、直接成员的个人管理例外、管理标记和角色管理规则决定。领地管理员不会自动获得游戏权限；快速授权（含个人、团队和自动条件）只提供游戏行为规则，不提供管理权或授飞能力。团队按 UUID 绑定，改名保留授权，删除会解除全部绑定。每位领主最多 64 个团队、每队 256 名成员、64 个领地分组、每组 256 块地，合计最多 1024 条绑定。一个分组授权占一条；“全部可编辑领地”只绑定当时的领地，每块占一条。成员离开后个人管理授权随之清除；产权转移即使选择保留成员，也不转移原管理标记、个人管理授权或团队绑定。
+
+`roles.yml` 里的 `roles` 是初始角色，`default-role` 选择新成员默认角色或 `visitor`。`tenant` 用于新租约，`area-presets` 是复制一次的区域模板。可用 `extends` 继承同一节的预设；角色 ID 是持久引用，改显示名不要改 ID。默认角色变更影响未保存个人角色册的领主和主动恢复者，不会覆盖已保存的角色册。恢复前会显示涉及的角色和成员分配数。
+
+`access.yml` 默认不开放外部身份。把 `identities: {}` 替换为：
+
+```yaml
+identities:
+  vip:
+    source: luckperms:vip
+    name: "赞助玩家"
+    icon: GOLD_INGOT
+    order: 10
+  builder:
+    source: permission:server.builder
+    name: "认证建筑师"
+```
+
+最多 128 项。`source` 还可用附属注册的来源，如 `guild:builders`。授权保存来源而非显示名。登录及在线每 20 tick 采样；缓存过期或来源不可用时不据此放行。更换或删除来源前应先解除旧授权。普通领主查询不会显示原始判定轨迹或其他领主的团队明细。
+
+行为判定先处理禁用、强制、产权与租约约束，再依次检查个人例外、直接成员角色、个人授权、玩家团队、自动授权、访客、世界与默认值。同层多个独立来源冲突时拒绝优先。直接角色未指定的规则可以继续向下找。见[管理键与命令](COMMANDS.md#团队与授权)。
+
+`access.yml` 的 `grants.durations` 按菜单顺序写，如 `[1h, 1d, 7d, permanent]`。关闭手填时至少保留一个非永久选项。`limitations/` 可按档案限制 `teams`、`domain-groups`、`grants` 和 `templates`。这些额度填 `0` 禁止新增，不允许 `-1`；降低上限不会删掉已有数据。永久授权同时受全服和档案开关限制。
+
+`bypass.presets` 定义名称、图标、类别、可选范围、默认时间和二次确认。不建议打开 `bypass.default-enabled`：持有完整旁路权限的管理员会在登录时自动开启全服所有类别。
+
+旁路类别：`build`、`container`、`interact`、`entity`、`movement`、`combat`、`vehicle`、`farming`、`item`、`projectile`、`redstone`、`management`、`limit`、`economy`、`protected-area`。时限 1～120 分钟，默认 15 分钟；范围是启用时的领地、世界或本服。费用、额度和外部保护区只接受本服范围。不会绕过几何安全、交易确认和产权限制；移动旁路不授飞。退出清除，在线复查权限。启用、撤权和使用写入审计，行为类使用按玩家与类别每 5 秒合并。
+
+诊断追踪每名管理员同时一项、全服最多 16 项，最长 120 秒，每项每秒最多记录 12 条，保留最近 48 条，连续重复记录合并；结束后最多再读取 60 秒。`inspect` 的最近拒绝仅保留到玩家退出。
+
+## 交互映射
+
+在 `advanced/interactions.yml` 的 `interact-block`、`use-item-on-block`、`interact-entity` 下，既可写 `minecraft:chest: container.chest`，也可将同类条目合并为 `container.furnace: [minecraft:furnace, minecraft:smoker]`。保留的同名单项优先于批量写法；具体对象优先于标签。删除内置条目会恢复默认，显式写 `none` 才取消检查。用 `/yd admin interaction inspect minecraft:chest` 查询命中对象、映射和权限，或传 `container.chest` 反查。此命令不代表某位玩家最终被允许。
 
 ## 权限目录
 
@@ -142,19 +187,19 @@ include: [redstone.button, redstone.lever]
 **行为判定**：倒液体与舀取分别使用 `build.liquid.place`、`build.liquid.collect`。水、岩浆分别检查 `fluid.flow.*` 或跨界 `fluid.flow_in.*`。同主父领地向未出租子领地的操作可视为内部操作；遇到异主或租约边界就检查目标。双箱检查两侧；打开后撤权会阻止点击和拖动，在线复核会关闭容器。
 
 - `projectile.*` 限制发射，不代替命中后的战斗、机关及爆炸检查。珍珠使用 `movement.ender_pearl`。`explosion.*` 控制爆炸来源对方块和非敌对实体的影响，`explosion_damage.*` 进一步按目标限制。玩家单独检查玩家爆炸伤害与战斗规则，不会因默认禁止破坏地形而免伤。
-- `advanced/settings.yml` 的 `protection.pvp-mode` 默认 `MUTUAL`，双方在受击点和可确定的来源点均需有权限；`ATTACKER` 只看攻击者，`ZONE` 看两地访客规则。自伤不走 PvP。`harvest-mature-only` 默认开启。命令和外部插件额外的传送权限检查默认关闭；仅能拦截服务端实际报告的传送。
-- `/yd admin inspect <在线玩家>` 查看本次登录的最近一次拒绝，含仅观察模式下本应拒绝的操作，退出后清除。
+- `advanced/protection.yml` 的 `protection.pvp-mode` 默认 `MUTUAL`，双方在受击点和可确定的来源点均需有权限；`ATTACKER` 只看攻击者，`ZONE` 看两地访客规则。自伤不走 PvP。`harvest-mature-only` 默认开启。命令和外部插件额外的传送权限检查默认关闭；仅能拦截服务端实际报告的传送。
+- `/yd admin inspect <在线玩家>` 查看本次登录的最近 16 次拒绝，含仅观察模式下本应拒绝的操作，退出后清除。
 
 ## 领地飞行
 
 `flags/privilege/movement.yml` 的 `movement.fly` 只管已有飞行能力，默认允许；`movement.grant_flight` 才会赋予双击空格起飞的能力，默认拒绝、仅管理员可设置。它不强制起飞，不控制鞘翅或激流。两项都看玩家的有效规则，禁飞优先。创造和旁观不接管。普通移动分类的批量操作不会改动授飞。
 
-- **只给领主飞行**：保留 `movement.grant_flight` 的 `default: deny`，把 `grant-owner` 改为 `true`。按成员继承链认定主人，不包括管理者和租期内被锁定的出租人。该选项独立于访客规则，仍受全服禁用和强制规则限制。
+- **只给领主飞行**：保留 `movement.grant_flight` 的 `default: deny`，把 `grant-owner` 改为 `true`。按成员继承链认定主人，不包括领地管理员和租期内被锁定的出租人。该选项独立于访客规则，仍受全服禁用和强制规则限制。
 - **给指定领地的所有人飞行**：`/yd admin domain 城镇 rule movement.grant_flight allow guest`。如只给成员小明，把 `guest` 改成 `player:小明`。改为 `inherit` 可恢复继承。将 `admin-only` 改为 `false` 后，领主也能在移动菜单里给人授飞。
-- **只禁止访客飞行**：`/yd admin domain 城镇 rule movement.fly deny guest`。飞行许可沿用普通权限，主人、管理者、个人或身份规则可能放行。要连领主都禁飞，在 `movement.fly` 上用 `force: deny`。管理员主动绕过不产生额外的授飞资格。
+- **只禁止访客飞行**：`/yd admin domain 城镇 rule movement.fly deny guest`。飞行许可沿用普通权限，主人、个人、直接角色、个人授权、团队或自动授权规则可能放行。要连领主都禁飞，在 `movement.fly` 上用 `force: deny`。管理员主动绕过不产生额外的授飞资格。
 - **荒野**：没有配置就不授飞。若确实要在荒野提供飞行，须在对应世界的 `wilderness` 中单独写 `movement.grant_flight: allow`。二维范围不判断 Y，三维楼层按实际上下界切换策略。
 
-`advanced/settings.yml` 中的 `flight.safety.denied`（禁飞）与 `grant-revoked`（临时来源失效）可分别选择：
+`advanced/protection.yml` 中的 `flight.safety.denied`（禁飞）与 `grant-revoked`（临时来源失效）可分别选择：
 
 | 模式 | 行为 |
 |---|---|
@@ -191,7 +236,9 @@ claim:
 | 维护费 | `upkeep.enabled` 默认关闭，`upkeep.price-per-block` 为每格每周期单价，`time`、`time-zone`、`weekday` 控制扣费时点 |
 | 特殊定价 | `worlds` 按实际世界名逐项覆盖单价，`profiles` 按已有档案名设置待遇，`promotion` 设置限时优惠 |
 
-未安装经济服务时圈地和传送免费。新建顶层领地先按世界单价和阶梯算小计，再计算数量加价，应用档案和活动倍率，最后交给获授权的附属调价。阶梯只对该区间内的格数生效，最后一档延续到更大的选区。扩地不加收数量溢价，退款不会再次打折。
+`unavailable.claim` 和 `unavailable.teleport` 默认 `DENY_IF_PAID`：无经济服务时拒绝需要付款的操作，零元操作不受影响。仅在接受临时免单风险时设为 `FREE`。
+
+`claim` 和 `upkeep` 的 `flat-price-per-block` 设为 `-1` 沿用基础单价，指定世界单价优先。`promotions` 可按时间、世界、档案和已有顶层领地数量筛选，与 `promotion` 同时命中时只用实际最优惠的一项。新建顶层领地先按世界单价和阶梯算小计，再计算数量加价，应用档案和活动倍率，最后交给获授权的附属调价。阶梯只对该区间内的格数生效，最后一档延续到更大的选区。扩地不加收数量溢价，退款不会再次打折。
 
 ## 示例：给 VIP 十块地、圈地八折
 
@@ -201,7 +248,7 @@ claim:
 
 例如，`vip+` 默认匹配权限 `yiyundomain.limit.vip+`。如果玩家同时拥有 `vip` 和 `vip+` 权限，请把 `limitations/vip+.yml` 的 `priority` 设得比 `vip` 高，再执行 `/yd admin reload`。
 
-手写的 `Vip.yml` 也按 `vip` 加载，不会自动改名。`extends`、经济 `profiles` 和世界 `groups` 中的档案名同样不分大小写。不要同时保留 `VIP.yml` 和 `vip.yml`，也不要在同一节中重复写 `VIP` 和 `vip`，否则检查会报出冲突位置。世界名称和自定义权限保持原样。
+手写的 `Vip.yml` 也按 `vip` 加载，不会自动改名。`extends`、经济 `profiles` 和世界 `profiles` 中的档案名同样不分大小写。不要同时保留 `VIP.yml` 和 `vip.yml`，也不要在同一节中重复写 `VIP` 和 `vip`，否则检查会报出冲突位置。世界名称和自定义权限保持原样。
 
 ```yaml
 schema-version: 1
@@ -250,20 +297,21 @@ profiles:
 schema-version: 1
 limits:
   max-domains: 2
-groups:
+profiles:
   vip:
     max-domains: 4
 wilderness:
   explosion.tnt: deny
 ```
 
+- 逐项查找本世界的当前档案、父档案、`limits`，再查默认世界的相同顺序，最后查 `limitations/` 继承链。要让所有档案（含 VIP）都不得超过三块，可在世界文件顶层加 `caps: {max-domains: 3}`。本世界和默认世界的硬上限取较严者；还可限制各轴最大长度、子领地深度和数量、每块地的成员数。
 - 活动由 `promotion.enabled` 开启，`promotion.multiplier` 只影响新建和扩地。`start`、`end` 填带时区的时间，含开始、不含结束，留空表示对应端不限制。
 - `flags/` 各分类中 `enabled: false` 是不检查、隐藏该项，并非禁止。默认禁止用 `default: deny`；禁止领主自行放开用 `force: deny`。强制规则包含领主，不改变荒野或数据库中的原设置。图标可用原版材质、物品模型或 CraftEngine 物品。
 - 执行 `/yd admin limits check` 检查，再用 `/yd admin reload` 生效。用 `/yd admin limits 玩家名 world_nether` 核对名额、折扣、传送费用和取值来源。
 
 ## 菜单交互
 
-箱子菜单和原生对话框使用同一套权限判定。用 `/yd ui chest` 或 `/yd ui dialog` 切换。
+箱子菜单和原生对话框使用同一套权限判定。用 `/yd ui chest` 或 `/yd ui dialog` 切换。Dialog 的正文、表单、按钮、列表、导航和不同阶段在同一个页面文件中调整，参见[原生对话框 V1](UI.md#原生对话框-v1)。
 
 | 位置 | 箱子菜单 | 原生对话框 |
 |---|---|---|
@@ -274,7 +322,7 @@ wilderness:
 
 权限的「默认」表示本级不覆盖，实际结果还要看继承和服务器规则。锁定项显示原因，不给出切换提示。自定义数量按本级可见、已启用的具体权限统计，不含继承项。清除关键词会回到首页，保留其他筛选与排序。
 
-在 `ui/chest/theme.yml` 中调整 `lore.max-visible`（默认 8，范围 3～20）、`lore.chosen`、`lore.option`、`lore.hint` 和 `lore.sections`。通用操作提示和选项文案在 `ui/common.yml` 的 `ui.hint.*`、`ui.choice.*`，页面 `texts` 可以覆盖。自定义 Lore 可用 `<lines>` 插入默认说明，也可直接用数据变量重写。用 `/yd ui preview options chest` 预览分页选择页。成员列表可在 `ui/chest/members.yml` 中为 `query` 分配位置。
+在 `ui/chest/theme.yml` 中调整 `lore.max-visible`（默认 8，范围 3～20）、`lore.chosen`、`lore.option`、`lore.hint` 和 `lore.sections`。操作提示和选项文案在对应页面的 `texts` 中，按 `ui.hint.*`、`ui.choice.*` 查找。自定义 Lore 可用 `<lines>` 插入默认说明，也可直接用数据变量重写。用 `/yd ui preview options chest` 预览分页选择页。成员列表可在 `ui/chest/members.yml` 中为 `query` 分配位置。
 
 ## CraftEngine 与界面素材
 
@@ -284,7 +332,7 @@ wilderness:
 
 **界面素材**：默认菜单不依赖资源包。自定义贴图由 CraftEngine 提供。
 
-- 箱子和对话框主题的 `icons` 使用 `craftengine:命名空间:物品`；页面的 `material` 和 `config.yml` 的 `claim.tool` 也接受 CraftEngine 物品。
+- 箱子和对话框主题的 `icons` 使用 `craftengine:命名空间:物品`；页面的 `material` 和 `config.yml` 的 `claim.tool.material` 也接受 CraftEngine 物品。
 - 箱子背景在 `ui/chest/theme.yml` 的 `frames` 中使用 `<image:命名空间:图片>`。
 - 对话框图标只支持平面贴图，需要先由 CraftEngine 生成资源包（`/ce reload all`）。
 

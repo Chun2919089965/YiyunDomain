@@ -8,6 +8,8 @@ package cn.chlchun.yiyundomain.core.service;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.DomainEdit;
+import cn.chlchun.yiyundomain.api.Management;
+import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainState;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
@@ -201,9 +203,9 @@ public final class DomainService {
 
     // ———————————————————————— 价格 ————————————————————————
 
-    /// 目前生效的价格。没有经济插件时一律免费。
+    /// 目前生效的价格。未接入经济时可拒绝原本需要付款的操作。
     public PricePolicy prices() {
-        return writer.treasury().available() ? policies.price() : PricePolicy.FREE;
+        return writer.treasury().available() || policies.denyUnpaid() ? policies.price() : PricePolicy.FREE;
     }
 
     /// 这个世界的圈地方式。
@@ -232,19 +234,31 @@ public final class DomainService {
         }
     }
 
-    private Quote quote(UUID player, UUID world, boolean resize, BigDecimal original, BigDecimal previous) {
+    public Policies.Promotion promotion(DomainSnapshot snapshot, UUID player, UUID world, Instant now) {
+        var current = policies;
+        if (current.campaigns() == null) { return current.promotion(); }
+        int owned = 0;
+        for (DomainId id : snapshot.ownedIds(player)) {
+            Domain domain = Objects.requireNonNull(snapshot.domain(id));
+            if (domain.isTopLevel() && domain.state().isInWorld()) { owned++; }
+        }
+        return current.campaigns().select(player, world, owned, now);
+    }
+
+    private Quote quote(DomainSnapshot snapshot, UUID player, UUID world, boolean resize, BigDecimal original, BigDecimal previous) {
         if (original.signum() <= 0) {
             return new Quote(original, original, "");
         }
         Policies active = policies;
         Instant now = writer.now();
-        BigDecimal rate = active.promotion().apply(active.claims().apply(player), now);
+        var campaign = promotion(snapshot, player, world, now);
+        BigDecimal rate = campaign.apply(active.claims().apply(player), now);
         BigDecimal total = Money.rounded(previous.add(original).multiply(rate)).amount()
                 .subtract(Money.rounded(previous.multiply(rate)).amount());
-        boolean promotion = active.promotion().active(now) && (active.promotion().stack()
-                || active.promotion().rate().compareTo(rate) == 0);
+        boolean promotion = campaign.active(now) && (campaign.stack()
+                || campaign.rate().compareTo(rate) == 0);
         if (modifiers.isEmpty()) {
-            return new Quote(original, total, promotion ? active.promotion().name() : "");
+            return new Quote(original, total, promotion ? campaign.name() : "");
         }
         for (PriceModifier modifier : modifiers) {
             try {
@@ -257,7 +271,7 @@ public final class DomainService {
                 System.getLogger("YiyunDomain").log(System.Logger.Level.ERROR, "价格调整失败，保留原价", failure);
             }
         }
-        return new Quote(original, total, promotion ? active.promotion().name() : "");
+        return new Quote(original, total, promotion ? campaign.name() : "");
     }
 
     public Quote createQuote(DomainSnapshot snapshot, UUID owner, UUID world, Cuboid bounds) {
@@ -297,7 +311,7 @@ public final class DomainService {
                 }
             }
         }
-        return quote(owner, world, false, pricing.create(base, subdomain, owned).amount(), BigDecimal.ZERO);
+        return quote(snapshot, owner, world, false, pricing.create(base, subdomain, owned).amount(), BigDecimal.ZERO);
     }
 
     /// 扩缩的差价：正数要补钱，负数是退款。绕过限制的管理员不收也不退。
@@ -319,7 +333,7 @@ public final class DomainService {
         BigDecimal price = prices().resize(domain.world(), domain.shape(), bounds, !domain.isTopLevel(), spent(snapshot, domain));
         BigDecimal previous = price.signum() <= 0 ? BigDecimal.ZERO
                 : prices().base(domain.world(), domain.shape(), !domain.isTopLevel()).amount();
-        return quote(actor.player(), domain.world(), true, isRefunded(actor, domain) ? price : price.max(BigDecimal.ZERO), previous);
+        return quote(snapshot, actor.player(), domain.world(), true, isRefunded(actor, domain) ? price : price.max(BigDecimal.ZERO), previous);
     }
 
     /// 删除一块领地（连同一起删除的子领地）时主人能拿回多少，已经扣除欠缴的维护费。欠得比退款多时为 0。
@@ -400,7 +414,7 @@ public final class DomainService {
 
     /// 管理员操作和没有玩家的操作不收费。
     private static boolean isCharged(Actor actor) {
-        return actor.player() != null && !actor.bypassChecks();
+        return actor.player() != null && !actor.skips("economy");
     }
 
     // ———————————————————————— 创建、范围、名称 ————————————————————————
@@ -452,6 +466,10 @@ public final class DomainService {
             }
             Domain created = Domain.create(new DomainId(UuidV7.next()), name, owner, server, world, checked.shape(), checked.parent, now);
             if (!guestRules.isEmpty()) {
+                if (checked.parent() != null) {
+                    var denied = authorize(snapshot, actor, checked.parent(), Management.RULE_GUEST);
+                    if (!denied.isEmpty()) { return Result.err(denied); }
+                }
                 created = created.amend(editor -> editor.guestRules(replace(snapshot.flags(), RuleSet.EMPTY, guestRules)));
             }
             Money price = checked.price;
@@ -459,7 +477,7 @@ public final class DomainService {
                 return Result.err(List.of(new Failure.InvalidRequest("yiyundomain.failure.price_changed")));
             }
             return plan(ChangeSet.upsert(DomainRecord.of(created)), actor, created.id(), "create", now)
-                    .map(plan -> actor.bypassChecks() ? plan : plan.guardQuota(owner, limits))
+                    .map(plan -> actor.skips("limit") ? plan : plan.guardQuota(owner, limits))
                     .map(plan -> price.isZero() ? plan
                             : plan.with(List.of(Payment.charge("create", actor.player(), price))));
         });
@@ -499,6 +517,10 @@ public final class DomainService {
         Domain parent = snapshot.domain(id);
         if (parent == null || !snapshot.isLocal(parent) || actor.player() == null) { return Result.err(List.of(new Failure.NotFound(id))); }
         if (parent.version() != input.parent().version()) { return Result.err(List.of(new Failure.Stale(id, input.parent().version(), parent.version()))); }
+        if (!input.settings().equals(DomainSettings.DEFAULT)) {
+            var denied = authorize(snapshot, actor, parent, Management.SETTINGS);
+            if (!denied.isEmpty()) { return Result.err(denied); }
+        }
         var records = new ArrayList<DomainRecord>();
         Money total = Money.ZERO;
         Cuboid bounds = parent.isFlat() ? parent.bounds().withHeight(height.minY(), height.maxY()) : parent.bounds();
@@ -514,9 +536,9 @@ public final class DomainService {
             var invalid = checkParent(snapshot, parent.world(), shape, input.parent());
             if (invalid != null) { return Result.err(List.of(invalid)); }
             String name = input.pattern().replace("{n}", Integer.toString(index + 1));
-            Creation check = assessCreate(snapshot, actor, name, actor.player(), parent.world(), shape, limits, height, true);
+            Creation check = assessCreate(snapshot, actor, name, parent.owner(), parent.world(), shape, limits, height, true);
             if (!check.failures().isEmpty()) { return Result.err(check.failures()); }
-            Domain floor = Domain.create(new DomainId(UuidV7.next()), name, actor.player(), server, parent.world(), shape, parent, now)
+            Domain floor = Domain.create(new DomainId(UuidV7.next()), name, parent.owner(), server, parent.world(), shape, parent, now)
                     .amend(editor -> editor.settings(input.settings()));
             var record = DomainRecord.of(floor).withSpent(check.price());
             total = total.plus(check.price());
@@ -532,7 +554,7 @@ public final class DomainService {
         return writer.submit((snapshot, now) -> previewFloors(snapshot, actor, input, limits, height, now).flatMap(quote -> {
             if (quote.total().compareTo(expected) != 0) { return Result.err(List.of(new Failure.InvalidRequest("yiyundomain.failure.price_changed"))); }
             return plan(ChangeSet.upsertAll(quote.floors()), actor, Objects.requireNonNull(input.parent().id()), "create.floors", now)
-                    .map(plan -> actor.bypassChecks() ? plan : plan.guardQuota(Objects.requireNonNull(actor.player()), limits))
+                    .map(plan -> actor.skips("limit") ? plan : plan.guardQuota(quote.floors().getFirst().domain().owner(), limits))
                     .map(plan -> expected.isZero() ? plan : plan.with(List.of(Payment.charge("create.floors", actor.player(), expected))));
         }));
     }
@@ -574,11 +596,15 @@ public final class DomainService {
         List<Failure> failures = new ArrayList<>();
         if (parent != null) {
             if (Delivery.blocked(parent)) { failures.add(Delivery.BLOCKED); }
-            failures.addAll(authorize(snapshot, actor, parent, Role.OWNER));
+            var denied = authorize(snapshot, actor, parent, Management.CHILD_CREATE);
+            failures.addAll(denied);
+            if (denied.isEmpty() && !actor.bypassChecks() && !parent.owner().equals(actor.player()) && !parent.owner().equals(owner)) {
+                failures.add(new Failure.NoPermission(parent.id(), true));
+            }
         }
         failures.addAll(rules.checkCreate(snapshot,
                 new CreateProposal(name, owner, world, bounds, parent == null ? null : parent.id()),
-                actor.bypassChecks() ? LimitProfile.UNLIMITED : limits, height));
+                actor.skips("limit") ? LimitProfile.UNLIMITED : limits, height));
         Money price = Money.ZERO;
         if (charge && isCharged(actor)) {
             price = new Money(createQuote(snapshot, owner, world, bounds, parent).total());
@@ -646,7 +672,7 @@ public final class DomainService {
                 return Result.err(List.of(new Failure.NotFound(id)));
             }
             Domain domain = record.domain();
-            List<Failure> failures = authorize(snapshot, actor, domain, Role.OWNER);
+            List<Failure> failures = resizeAccess(snapshot, actor, domain);
             if (!failures.isEmpty()) {
                 return Result.err(failures);
             }
@@ -668,7 +694,7 @@ public final class DomainService {
             ChangeSet changes = domain.shape().equals(bounds) ? ChangeSet.builder().build()
                     : ChangeSet.upsert(record.withDomain(domain.update(now, editor -> editor.shape(bounds))).withSpent(record.spent().minus(released)));
             return plan(changes, actor, id, "resize", now)
-                    .map(plan -> actor.bypassChecks() ? plan : plan.guardQuota(domain.owner(), limits))
+                    .map(plan -> actor.skips("limit") ? plan : plan.guardQuota(domain.owner(), limits))
                     .map(plan -> plan.with(switch (price.signum()) {
                         case 1 -> List.of(Payment.charge("resize", actor.player(), new Money(price)));
                         case -1 -> List.of(Payment.refund("resize", actor.player(), new Money(price.negate())));
@@ -690,9 +716,14 @@ public final class DomainService {
         public Resize { failures = List.copyOf(failures); }
     }
 
+    private static List<Failure> resizeAccess(DomainSnapshot snapshot, Actor actor, Domain domain) {
+        return domain.parentId() == null ? authorize(snapshot, actor, domain, Role.OWNER)
+                : authorize(snapshot, actor, domain, Management.CHILD_EDIT);
+    }
+
     public Resize assessResize(DomainSnapshot snapshot, Actor actor, Domain domain, DomainShape requested,
                                 LimitProfile limits, WorldBounds height) {
-        var denied = authorize(snapshot, actor, domain, Role.OWNER);
+        var denied = resizeAccess(snapshot, actor, domain);
         if (!denied.isEmpty()) { return new Resize(requested, BigDecimal.ZERO, denied); }
         DomainShape bounds;
         try {
@@ -719,7 +750,7 @@ public final class DomainService {
             return new Resize(bounds, BigDecimal.ZERO, List.of(new Failure.InvalidRequest("yiyundomain.failure.claim_disabled")));
         }
         List<Failure> failures = new ArrayList<>(rules.checkResize(snapshot, domain.id(), bounds,
-                actor.bypassChecks() ? LimitProfile.UNLIMITED : limits, height));
+                actor.skips("limit") ? LimitProfile.UNLIMITED : limits, height));
         BigDecimal price = BigDecimal.ZERO;
         if (isCharged(actor)) {
             price = resizeQuote(snapshot, actor, domain, bounds).total();
@@ -735,8 +766,17 @@ public final class DomainService {
                 return Result.err(List.of(new Failure.NotFound(id)));
             }
             Domain domain = record.domain();
-            var denied = authorize(snapshot, actor, domain, Role.OWNER);
-            if (!denied.isEmpty()) { return Result.err(denied); }
+            var denied = new ArrayList<Failure>();
+            if (patch.name() != null) { denied.addAll(authorize(snapshot, actor, domain, Role.OWNER)); }
+            if (patch.member() != null) {
+                denied.addAll(authorize(snapshot, actor, domain, Management.MEMBER_ADD));
+                denied.addAll(delegate(snapshot, actor, domain, patch.member(), null));
+            }
+            if (patch.removedMember() != null) { denied.addAll(authorize(snapshot, actor, domain, Management.MEMBER_REMOVE)); }
+            for (boolean environment : patch.rules().stream().map(DomainEdit.Rule::environment).distinct().toList()) {
+                denied.addAll(authorize(snapshot, actor, domain, environment ? Management.RULE_ENVIRONMENT : Management.RULE_GUEST));
+            }
+            if (!denied.isEmpty()) { return Result.err(denied.stream().distinct().toList()); }
             if (patch.expectedVersion() != domain.version()) {
                 return Result.err(List.of(new Failure.Stale(id, patch.expectedVersion(), domain.version())));
             }
@@ -851,7 +891,7 @@ public final class DomainService {
     /// 设置传送点；`null` 表示清除，使用安全落点。必须在领地范围内。
     public CompletableFuture<Result<Domain, List<Failure>>> setTeleport(Actor actor, DomainId id,
                                                                         @Nullable Position position) {
-        return at(id, actor, new DomainAction.SetTeleport(id, position), Domain.class, () -> edit(actor, id, "teleport", Role.MANAGER, (snapshot, domain) -> {
+        return at(id, actor, new DomainAction.SetTeleport(id, position), Domain.class, () -> edit(actor, id, "teleport", Management.TELEPORT, (snapshot, domain) -> {
             List<Failure> failures = rules.checkEditable(snapshot, id);
             if (position != null && !domain.shape().contains((int) Math.floor(position.x()),
                     (int) Math.floor(position.y()), (int) Math.floor(position.z()))) {
@@ -875,7 +915,7 @@ public final class DomainService {
         if (current == null) {
             return CompletableFuture.completedFuture(Result.err(List.of(new Failure.NotFound(id))));
         }
-        return at(id, actor, new DomainAction.Decorate(id, name, displayName, change.apply(current.appearance())), Domain.class, () -> edit(actor, id, "appearance", Role.MANAGER, (snapshot, domain) -> {
+        return at(id, actor, new DomainAction.Decorate(id, name, displayName, change.apply(current.appearance())), Domain.class, () -> edit(actor, id, "appearance", Management.APPEARANCE, (snapshot, domain) -> {
             List<Failure> failures = rules.checkEditable(snapshot, id);
             if (name != null && !name.equals(domain.name())) {
                 failures.addAll(authorize(snapshot, actor, domain, Role.OWNER));
@@ -931,7 +971,7 @@ public final class DomainService {
     /// 子领地的继承设置。
     public CompletableFuture<Result<Domain, List<Failure>>> setSettings(Actor actor, DomainId id,
                                                                         DomainSettings settings) {
-        return at(id, actor, new DomainAction.SetSettings(id, settings), Domain.class, () -> edit(actor, id, "settings", Role.MANAGER, (snapshot, domain) -> {
+        return at(id, actor, new DomainAction.SetSettings(id, settings), Domain.class, () -> edit(actor, id, "settings", Management.SETTINGS, (snapshot, domain) -> {
             List<Failure> failures = rules.checkEditable(snapshot, id);
             if (domain.isTopLevel()) {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.not_subdomain"));
@@ -1037,7 +1077,12 @@ public final class DomainService {
 
     private CompletableFuture<Result<Domain, List<Failure>>> changeRules(Actor actor, DomainId id, String action,
             RuleSubject subject, Set<FlagKey> touched, UnaryOperator<RuleSet> change) {
-        return edit(actor, id, action, Role.MANAGER, (snapshot, domain) -> {
+        Management power = switch (subject) {
+            case RuleSubject.Environment _ -> Management.RULE_ENVIRONMENT;
+            case RuleSubject.Guest _ -> Management.RULE_GUEST;
+            case RuleSubject.OfMember _ -> Management.RULE_MEMBER;
+        };
+        return edit(actor, id, action, power, (snapshot, domain) -> {
             List<Failure> failures = rules.checkEditable(snapshot, id);
             failures.addAll(flagFailures(snapshot.flags(), actor, touched,
                     subject instanceof RuleSubject.Environment ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE, id));
@@ -1080,7 +1125,7 @@ public final class DomainService {
             case RuleSubject.OfMember(UUID player) -> {
                 Member member = record.members().get(player);
                 yield member == null ? List.of(new Failure.InvalidRequest("yiyundomain.failure.not_member"))
-                        : member.manager() ? authorize(snapshot, actor, domain, Role.OWNER) : List.of();
+                        : ManagementAccess.protectedMember(snapshot.roles(domain.owner()), domain, member) || player.equals(actor.player()) ? authorize(snapshot, actor, domain, Role.OWNER) : List.of();
             }
             case RuleSubject.Environment _, RuleSubject.Guest _ -> List.of();
         };
@@ -1101,18 +1146,21 @@ public final class DomainService {
     public CompletableFuture<Result<Domain, List<Failure>>> addMember(Actor actor, DomainId id, UUID player,
                                                                       @Nullable Instant expiresAt, @Nullable RoleId role,
                                                                       LimitProfile limits) {
-        return at(id, actor, new DomainAction.AddMember(id, player, expiresAt, role, limits), Domain.class, () -> edit(actor, id, "member.add", Role.MANAGER, (snapshot, domain) -> {
+        return at(id, actor, new DomainAction.AddMember(id, player, expiresAt, role, limits), Domain.class, () -> edit(actor, id, "member.add", Management.MEMBER_ADD, (snapshot, domain) -> {
             List<Failure> failures = new ArrayList<>(rules.checkMember(snapshot, id, player,
-                    actor.bypassChecks() ? LimitProfile.UNLIMITED : limits));
+                    actor.skips("limit") ? LimitProfile.UNLIMITED : limits));
             if (domain.owner().equals(player)) {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.owner_as_member"));
             }
             failures.addAll(roleFailures(snapshot, domain, role));
             Member existing = Objects.requireNonNull(snapshot.record(id)).members().get(player);
+            if (existing == null) { failures.addAll(delegate(snapshot, actor, domain, player, role)); }
+            if (existing != null || expiresAt != null) { failures.addAll(authorize(snapshot, actor, domain, Management.MEMBER_TEMPORARY)); }
             if (existing != null) {
+                if (player.equals(actor.player())) { failures.add(new Failure.NoPermission(id, true)); }
                 if (Objects.equals(existing.expiresAt(), expiresAt)) {
                     failures.add(new Failure.InvalidRequest("yiyundomain.failure.already_member"));
-                } else if (existing.manager()) {
+                } else if (ManagementAccess.protectedMember(snapshot.roles(domain.owner()), domain, existing)) {
                     failures.addAll(authorize(snapshot, actor, domain, Role.OWNER));
                 }
             }
@@ -1129,7 +1177,7 @@ public final class DomainService {
 
     public CompletableFuture<Result<Domain, List<Failure>>> temporaryAccess(Actor actor, DomainId id, UUID player,
             FlagKey flag, int minutes, LimitProfile limits) {
-        return edit(actor, id, "member.temporary", Role.MANAGER, (snapshot, domain) -> {
+        return edit(actor, id, "member.temporary", Management.MEMBER_TEMPORARY, (snapshot, domain) -> {
             if (!snapshot.isLocal(domain) || minutes < 1 || minutes > 43_200) {
                 return List.of(new Failure.InvalidRequest("yiyundomain.failure.temporary_local"));
             }
@@ -1152,7 +1200,7 @@ public final class DomainService {
     /// 移除成员。成员可以自己退出，不需要管理权限；租户的朋友也可以自己退出，租户自己要用退租。
     public CompletableFuture<Result<Domain, List<Failure>>> removeMember(Actor actor, DomainId id, UUID player) {
         boolean self = player.equals(actor.player());
-        return at(id, actor, new DomainAction.RemoveMember(id, player), Domain.class, () -> edit(actor, id, "member.remove", self ? Role.GUEST : Role.MANAGER,
+        return at(id, actor, new DomainAction.RemoveMember(id, player), Domain.class, () -> edit(actor, id, "member.remove", (snapshot, domain) -> self ? List.of() : authorize(snapshot, actor, domain, Management.MEMBER_REMOVE),
                 (snapshot, domain) -> {
                     DomainRecord record = Objects.requireNonNull(snapshot.record(id));
                     if (self && !record.members().containsKey(player) && record.resident(player) != null) {
@@ -1191,17 +1239,18 @@ public final class DomainService {
                 : List.of(new Failure.InvalidRequest("yiyundomain.failure.no_role"));
     }
 
-    /// 换一种身份，原来是管理者的同时撤销。单独设置过的权限保留。
+    /// 变更游戏行为身份，保留独立的管理标记与个人覆盖。
     ///
     /// @param role 主人的哪个身份；[RoleId#VISITOR] 表示没有身份
     public CompletableFuture<Result<Domain, List<Failure>>> setMemberRole(Actor actor, DomainId id, UUID player, RoleId role) {
-        return at(id, actor, new DomainAction.SetMemberRole(id, player, role), Domain.class, () -> edit(actor, id, "member.role", Role.MANAGER, (snapshot, domain) -> {
+        return at(id, actor, new DomainAction.SetMemberRole(id, player, role), Domain.class, () -> edit(actor, id, "member.role", Management.MEMBER_ROLE, (snapshot, domain) -> {
             List<Failure> failures = memberFailures(snapshot, actor, domain, player, false);
             failures.addAll(roleFailures(snapshot, domain, role));
+            if (failures.isEmpty()) { failures.addAll(delegate(snapshot, actor, domain, player, role)); }
             return failures;
         }, (record, now) -> {
             Member current = Objects.requireNonNull(record.members().get(player));
-            Member changed = current.withRole(granted(writer.snapshot(), record.domain(), role)).withManager(false);
+            Member changed = current.withRole(granted(writer.snapshot(), record.domain(), role));
             return changed.equals(current) ? record : touch(record.withMember(changed), now);
         }));
     }
@@ -1464,13 +1513,25 @@ public final class DomainService {
     private CompletableFuture<Result<Domain, List<Failure>>> edit(Actor actor, DomainId id, String action,
             Role required, BiFunction<DomainSnapshot, Domain, List<Failure>> check,
             BiFunction<DomainRecord, Instant, DomainRecord> change) {
+        return edit(actor, id, action, (snapshot, domain) -> authorize(snapshot, actor, domain, required), check, change);
+    }
+
+    private CompletableFuture<Result<Domain, List<Failure>>> edit(Actor actor, DomainId id, String action,
+            Management required, BiFunction<DomainSnapshot, Domain, List<Failure>> check,
+            BiFunction<DomainRecord, Instant, DomainRecord> change) {
+        return edit(actor, id, action, (snapshot, domain) -> authorize(snapshot, actor, domain, required), check, change);
+    }
+
+    private CompletableFuture<Result<Domain, List<Failure>>> edit(Actor actor, DomainId id, String action,
+            BiFunction<DomainSnapshot, Domain, List<Failure>> permission, BiFunction<DomainSnapshot, Domain, List<Failure>> check,
+            BiFunction<DomainRecord, Instant, DomainRecord> change) {
         return writer.submit((snapshot, now) -> {
             DomainRecord record = snapshot.record(id);
             if (record == null) {
                 return Result.err(List.of(new Failure.NotFound(id)));
             }
             // 没有权限时只报告这一条，不透露领地的其他情况。
-            List<Failure> denied = authorize(snapshot, actor, record.domain(), required);
+            List<Failure> denied = permission.apply(snapshot, record.domain());
             if (!denied.isEmpty()) {
                 return Result.err(denied);
             }
@@ -1488,6 +1549,19 @@ public final class DomainService {
                                                                          String action, Instant now) {
         return Result.ok(new DomainWriter.Plan<>(changes, new HistoryEntry(id, actor, action, now),
                 after -> Objects.requireNonNull(after.domain(id))));
+    }
+
+    static List<Failure> authorize(DomainSnapshot snapshot, Actor actor, Domain domain, Management required) {
+        return actor.manages(domain) || actor.player() != null && ManagementAccess.allows(snapshot, domain, actor.player(), required)
+                ? List.of() : List.of(new Failure.NoPermission(domain.id(), false));
+    }
+
+    List<Failure> delegate(DomainSnapshot snapshot, Actor actor, Domain domain, UUID target, @Nullable RoleId role) {
+        if (actor.bypassChecks() || domain.owner().equals(actor.player())) { return List.of(); }
+        if (target.equals(actor.player()) || !ManagementAccess.delegable(snapshot.roles(domain.owner()), granted(snapshot, domain, role))) {
+            return List.of(new Failure.NoPermission(domain.id(), true));
+        }
+        return List.of();
     }
 
     static List<Failure> authorize(DomainSnapshot snapshot, Actor actor, Domain domain, Role required) {
@@ -1511,7 +1585,7 @@ public final class DomainService {
     /// 管理员操作不受冻结、租约和保护区限制；归档的领地仍然不能修改。
     private static List<Failure> relax(Actor actor, List<Failure> failures) {
         if (!actor.bypassChecks()) {
-            return failures;
+            return actor.skips("protected-area") ? failures.stream().filter(failure -> !(failure instanceof Failure.ProtectedArea)).toList() : failures;
         }
         return failures.stream().filter(failure -> !switch (failure) {
             case Failure.InvalidState(_, DomainState state) -> state == DomainState.FROZEN;
@@ -1527,7 +1601,7 @@ public final class DomainService {
         Member member = Objects.requireNonNull(snapshot.record(domain.id())).members().get(player);
         if (member == null) {
             failures.add(new Failure.InvalidRequest("yiyundomain.failure.not_member"));
-        } else if (!self && member.manager()) {
+        } else if (!self && ManagementAccess.protectedMember(snapshot.roles(domain.owner()), domain, member)) {
             failures.addAll(authorize(snapshot, actor, domain, Role.OWNER));
         }
         return failures;

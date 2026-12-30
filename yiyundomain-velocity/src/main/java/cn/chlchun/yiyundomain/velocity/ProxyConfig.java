@@ -48,7 +48,12 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
             restrict(file);
         }
         String original = Files.readString(file);
-        var root = YamlConfigurationLoader.builder().source(() -> new java.io.BufferedReader(new java.io.StringReader(original))).build().load();
+        ConfigurationNode root;
+        try {
+            root = YamlConfigurationLoader.builder().source(() -> new java.io.BufferedReader(new java.io.StringReader(original))).build().load();
+        } catch (org.spongepowered.configurate.ConfigurateException invalid) {
+            throw new IOException("config.yml: YAML 格式不正确，请检查缩进和引号");
+        }
         var field = root.node("schema-version");
         String version = field.virtual() ? "1" : field.getString("");
         var key = java.util.regex.Pattern.compile("(?m)^(?:['\"]?schema-version['\"]?)[ \\t]*:");
@@ -83,13 +88,14 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
     }
 
     private static ProxyConfig read(ConfigurationNode root) throws IOException {
-        String secret = root.node("secret").getString("");
+        String secret = credential(root, "secret", "secret-env");
         if (secret.length() < EnvelopeCodec.MIN_SECRET) {
             throw new IOException("config.yml: secret 至少 " + EnvelopeCodec.MIN_SECRET + " 个字符");
         }
         String transport = root.node("transport").getString("PROXY").toUpperCase(Locale.ROOT);
         ConfigurationNode proxy = root.node("proxy");
         ConfigurationNode redis = root.node("redis");
+        String password = credential(redis, "password", "redis.password-env");
         if (!transport.equals("PROXY") && !transport.equals("REDIS")) {
             throw new IOException("config.yml: transport 只能是 PROXY 或 REDIS，现在是 " + transport);
         }
@@ -107,13 +113,26 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
         return new ProxyConfig(secret,
                 relayed ? new InetSocketAddress(proxy.node("host").getString("127.0.0.1"), port(proxy, 25580)) : null,
                 relayed ? null : new RedisTransport.Options(redis.node("host").getString("localhost"), port(redis, 6379),
-                        redis.node("tls").getBoolean(), blankToNull(redis.node("username")), blankToNull(redis.node("password")),
+                        redis.node("tls").getBoolean(), blankToNull(redis.node("username")), password.isBlank() ? null : password,
                         redis.node("channel").getString("yiyundomain")),
                 proxy.node("tls").getBoolean(),
                 root.node("language").getString("zh_CN").startsWith("zh") ? Locale.SIMPLIFIED_CHINESE : Locale.US,
                 Duration.ofSeconds(Math.clamp(root.node("offline-seconds").getInt(45), 5, 3600)), java.util.Set.copyOf(servers),
                 logging.node("startup").get(StartupBanner.Mode.class, StartupBanner.Mode.STANDARD),
                 logging.node("ascii").get(Boolean.class, true), logging.node("colors").get(Boolean.class, true));
+    }
+
+    private static String credential(ConfigurationNode section, String key, String path) throws IOException {
+        var literal = section.node(key);
+        var variable = section.node(key + "-env");
+        if (literal.isList() || literal.isMap() || variable.isList() || variable.isMap()) {
+            throw new IOException("config.yml: " + path + " 凭据和环境变量名必须为文本");
+        }
+        try {
+            return cn.chlchun.yiyundomain.network.Credential.resolve(literal.getString(""), variable.getString(""));
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("config.yml: " + path + " " + invalid.getMessage());
+        }
     }
 
     private static int port(ConfigurationNode section, int fallback) throws IOException {

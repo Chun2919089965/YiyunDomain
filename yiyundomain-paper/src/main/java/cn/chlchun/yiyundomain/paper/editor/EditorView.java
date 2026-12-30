@@ -210,8 +210,9 @@ final class EditorView {
                 } else {
                     var invalid = DomainService.checkParent(snapshot, world.getUID(), proposed, binding);
                     if (invalid != null) { problems.add(invalid); }
-                    var check = service.assessCreate(snapshot, actor, "", player.getUniqueId(), world.getUID(), proposed,
-                            rules.limits(player), Editor.height(world), true);
+                    var enclosing = snapshot.strictlyEnclosing(world.getUID(), proposed);
+                    var check = service.assessCreate(snapshot, actor, "", enclosing == null ? player.getUniqueId() : enclosing.owner(),
+                            world.getUID(), proposed, rules.limits(player, enclosing), Editor.height(world), true);
                     check.failures().stream().filter(issue -> !(issue instanceof Failure.NameInvalid || issue instanceof Failure.NameTaken)).forEach(problems::add);
                     price = check.price().amount();
                 }
@@ -290,7 +291,7 @@ final class EditorView {
         if (pending == null || !pending.corner().world().equals(world.getUID())) {
             return null;
         }
-        Block block = Pointer.block(player, platform.settings().advanced().tool().range());
+        Block block = Pointer.block(player, platform.settings().main().claim().tool().range());
         if (block != null) {
             state.aim = new EditorState.Corner(world.getUID(), block.getX(), block.getY(), block.getZ());
         }

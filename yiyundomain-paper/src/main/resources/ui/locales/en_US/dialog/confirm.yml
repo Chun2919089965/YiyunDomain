@@ -1,5 +1,161 @@
 schema-version: 1
 
+# /yd ui preview confirm dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 145
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  confirm:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  cancel:
+    type: BUTTON
+    icon: "@icon"
+    label: "Cancel"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.back: "Back"
+  # Details and action results
+  access.help.bypass: "Cannot enable bypass. Check the scope, duration and your permissions"
+  admin.rewound: "<green>✔</green> <gold><domain></gold> is back to before that change"
+  axis.x: "east–west"
+  axis.y: "vertically"
+  axis.z: "north–south"
+  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
+  delete.done: "<green>✔</green> Deleted <gold><domain></gold>"
+  edit.committed: "<green>✔</green> <gold><domain></gold> has been resized: <size>"
+  member.added: "<green>✔</green> Added <gold><player></gold> to <gold><domain></gold> as <role>"
+  member.removed: "<green>✔</green> Removed <gold><player></gold> from <gold><domain></gold>"
+  rule.done: "<green>✔</green> <gold><domain></gold>: <gold><flag></gold> set to <value>"
   ui.cancel: "Cancel"
+  ui.confirm: "Confirm"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.limit.unlimited: "Unlimited"
+  ui.more.delete: "Delete domain"
+  ui.more.delete.subdomains: "The <count> subdomains inside are deleted too"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.request_sent: "Request sent. You will be notified when it is answered"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_allowed: "You can already do this, no request needed"
+  failure.already_member: "That player is already a member"
+  failure.appearance_too_long: "The text is too long, please shorten it"
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.claim_dimension: "Incompatible dimensions. Flat claims cannot be resized or split vertically"
+  failure.claim_disabled: "Claiming or expanding is disabled in this world"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.depth: "Subdomains can only go <max> levels deep"
+  failure.disconnected: "The new regions do not meet the connectivity policy"
+  failure.duplicate_request: "The same request is already waiting for an answer"
+  failure.duplicate_server: "Another running server uses the same id, so changes are disabled here. Ask an administrator to check network.server-id in storage.yml"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.flat_parent: "Select a 3D child inside a flat parent"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.height: "The height must be between <min> and <max>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.area_budget: "Your total area would be too large (<current>/<max>), make it smaller"
+  failure.limit.domain_count: "You have reached your domain limit (<current>/<max>), delete one you don't need"
+  failure.limit.domains_in_world: "You have no domain slots left in this world (<current>/<max>). Claim in another world, or delete one you no longer use here"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.limit.subdomains_per_domain: "This domain can't have more subdomains (<current>/<max>)"
+  failure.line: "<red>✘</red> <reason>"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.message_too_long: "The message is too long, please shorten it"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_arrears: "Nothing is owed"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_revision: "Not possible: no such record, or the owner or world changed since"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.no_template: "No such template, it may have been deleted"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_found: "This domain no longer exists"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.not_subdomain: "Only subdomains have this setting"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.orphans: "This would cut off the subdomains <domains>, adjust them first"
+  failure.outside_parent: "A subdomain must be completely inside <domain>"
+  failure.overlap: "This overlaps <domains>, make it smaller or move it"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.protected_area: "This is a protected area (<source>), please choose another place"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.recycle: "Only healthy top-level claims in this world without children, trades or debt qualify. Limit: 10. Staff archives cannot be self-restored"
+  failure.region_limit: "Region limit exceeded"
+  failure.region_listed: "Withdraw the listing before editing regions"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.request_closed: "This request has already been handled"
+  failure.request_cooldown: "You were turned down recently, try again later"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
+  failure.teleport_outside: "The teleport point must be inside the domain, step inside first"
+  failure.template_empty: "There are no changes to save"
+  failure.template_limit: "You have reached the template limit, delete one first"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.too_close: "Too close to <domains>, leave at least <distance> blocks"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.unsafe_selection: "Selection exceeds the server safety limit"
+  failure.world_missing: "Its world is not loaded right now"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

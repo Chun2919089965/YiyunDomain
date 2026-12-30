@@ -27,6 +27,10 @@ import org.jspecify.annotations.Nullable;
 /// 编号按 flag 树的先序遍历分配，所以**分类的编号一定小于它的子项**，
 /// 按编号顺序扫描一遍就能完成 flag 树的解析。
 public final class FlagTable {
+    private final cn.chlchun.yiyundomain.core.permission.ExternalIdentities identities =
+            new cn.chlchun.yiyundomain.core.permission.ExternalIdentities();
+
+    public cn.chlchun.yiyundomain.core.permission.ExternalIdentities identities() { return identities; }
 
     /// 注册时的原始信息，重新应用 `flags/` 的覆盖时以它为准。
     private final FlagSpec[] registered;
@@ -201,6 +205,9 @@ public final class FlagTable {
     }
 
     /// 是否是分类：只用来归类，自己没有值。
+    public int leafCount(int id) { return leaves[id].length; }
+    public int leaf(int id, int index) { return leaves[id][index]; }
+
     public boolean isCategory(int id) {
         return leaves[id].length != 1 || leaves[id][0] != id;
     }

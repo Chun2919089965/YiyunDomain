@@ -42,7 +42,7 @@ public final class Pages {
         /// 除了领地还需要成员、身份或申请，只能从其他页面进入。
         public boolean needsMore() {
             return switch (id) {
-                case "member", "add_member", "role", "presets", "preset", "request", "confirm", "players", "icons",
+                case "management", "member", "add_member", "role", "presets", "preset", "request", "confirm", "players", "icons",
                      "save_template", "options", "draft_exit" -> true;
                 default -> false;
             };
@@ -65,7 +65,13 @@ public final class Pages {
         page("options", _ -> new OptionPicker(text("ui.domains.sort"), Icons.SORT, new Input.Choice(List.of(
                 new Input.Option("name", text("ui.domains.sort.name")), new Input.Option("area", text("ui.domains.sort.area")),
                 new Input.Option("inactive", text("ui.domains.sort.inactive")))), "area", (view, _) -> view.back()));
-        page("groups", _ -> new GroupsPage(List.of()));
+        page("teams", _ -> new TeamsPage());
+        page("management", subject -> new ManagementPage(subject.role()));
+        page("bypass", _ -> new BypassPage());
+        page("groups", _ -> new GroupsPage());
+        page("access", _ -> new AccessPage());
+        page("grant", _ -> new GrantPage());
+        page("grants", _ -> new GrantsPage());
         page("domains", _ -> new DomainsPage(DomainsPage.Filter.OWNED));
         domain("domain", s -> new ManagePage(s.domain()));
         domain("more", s -> new MorePage(s.domain()));
@@ -144,6 +150,24 @@ public final class Pages {
     public static Page of(String id, DomainId domain) {
         UUID none = new UUID(0, 0);
         return Objects.requireNonNull(ALL.get(id), id).factory().apply(new Subject(domain, none, RoleId.VISITOR, none));
+    }
+
+    public static Page preview(Entry entry, Subject subject, String variant, cn.chlchun.yiyundomain.paper.ui.View view) {
+        if (variant.isEmpty()) { return entry.factory().apply(subject); }
+        return switch (entry.id()) {
+            case "grant" -> GrantPage.preview(subject, variant, view);
+            case "access" -> new AccessPage(subject.domain());
+            case "teams" -> TeamsPage.preview(view, variant);
+            case "grants" -> GrantsPage.preview(variant, view);
+            case "templates" -> new TemplatesPage(variant.equals("builtin"));
+            case "groups" -> variant.equals("membership") ? new GroupMembershipPage(subject.domain()) : GroupsPage.preview(view, variant);
+            default -> entry.factory().apply(subject);
+        };
+    }
+
+    public static boolean menuTarget(String id) {
+        Entry entry = find(id);
+        return entry != null && !entry.needsDomain() && !entry.needsMore() && !id.equals("invoices");
     }
 
     public static @Nullable Entry find(String id) {

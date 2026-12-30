@@ -57,7 +57,7 @@ final class BorderScene {
         for (DomainId id : ids) {
             Domain domain = snapshot.domain(id);
             if (domain != null && domain.world().equals(world)) {
-                Paint paint = Paint.of(snapshot, domain, player);
+                Paint paint = domain.state() == cn.chlchun.yiyundomain.api.domain.DomainState.FROZEN ? Paint.FROZEN : Paint.of(snapshot, domain, player);
                 shapes.add(new Shape(id, paint, domain.shape()));
                 if (names != null) {
                     text.add(new Title(domain.name(), domain.displayName(), domain.owner(), names.name(domain.owner())));

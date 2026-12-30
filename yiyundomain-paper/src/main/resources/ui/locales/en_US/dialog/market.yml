@@ -1,34 +1,258 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview market dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  query:
+    type: TEXT
+    label: "Search market"
+    description: "Part of a domain, server ID or owner name"
+    width: 270
+  sort:
+    type: CHOICE
+    label: "Sort by"
+    width: 270
+    options: {}
+  mine:
+    type: TOGGLE
+    label: "My listings"
+    description: "Only show your listings"
+  max_price:
+    type: TEXT
+    label: "Max sale price or daily rent"
+    description: "Empty for no limit"
+    width: 270
+  min_area:
+    type: TEXT
+    label: "Minimum area"
+    description: "Empty for no limit"
+    width: 270
+
+buttons:
+  kind:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  world:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "This world only"
+    tooltip: ["<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Apply filters"
+    tooltip: ["<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  invoices:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Contract invoices"
+    tooltip: ["Rent charged to you or payable to you", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  leases:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "My leases"
+    tooltip: ["View the domains you rent", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  lettings:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "My rental properties"
+    tooltip: ["Manage vacant units, contracts and upcoming expirations", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.market.sale: "Domains for sale"
   ui.market.rent: "Domains for rent"
   ui.market.empty: "Nothing matches right now"
   ui.market.entry: "<domain>  <gold><price></gold>"
-  ui.market.max_price: "Max sale price or daily rent"
-  ui.market.max_price.desc: "Empty for no limit"
-  ui.market.min_area: "Minimum area"
-  ui.market.min_area.desc: "Empty for no limit"
-  ui.market.search: "Apply filters"
-  ui.market.sort: "Sort by"
   ui.market.sort.newest: "Newest"
   ui.market.sort.cheapest: "Lowest sale price or daily rent"
   ui.market.sort.per_block: "Cheapest per block"
   ui.market.sort.largest: "Largest"
   ui.market.sort.nearest: "Nearest"
-  ui.market.world: "This world only"
   ui.market.to_rent: "Show rentals"
   ui.market.to_sale: "Show sales"
-  ui.market.query: "Search market"
-  ui.market.query.desc: "Part of a domain, server ID or owner name"
-  ui.market.mine: "My listings"
-  ui.market.mine.desc: "Only show your listings"
   ui.market.daily: "Daily equivalent"
   ui.market.deadline: "Listing expires"
-  ui.market.invoices: "Contract invoices"
-  ui.market.invoices.desc: "Rent charged to you or payable to you"
-  ui.market.leases: "My leases"
-  ui.market.leases.desc: "View the domains you rent"
-  ui.market.lettings: "My rental properties"
-  ui.market.lettings.desc: "Manage vacant units, contracts and upcoming expirations"
+  # Details and action results
+  freeze.admin: "by an administrator"
+  freeze.inactive: "owner inactive"
+  freeze.upkeep: "unpaid upkeep"
+  network.on_site: "Can only be set on the server this domain is on"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  network.travel: "<gray>You will be teleported there first"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  state.active: "active"
+  state.archived: "archived"
+  state.frozen: "frozen"
+  tp.cooldown: "<red>✘</red> You can teleport again in <seconds>s"
+  tp.crossing: "<yellow>⚠</yellow> Going to <gold><server></gold>…"
+  tp.done: "<green>✔</green> Teleported to <gold><domain></gold>"
+  tp.failed: "<red>✘</red> The teleport failed, please try again"
+  tp.frozen: "<gold><domain></gold> is frozen, only its owner can teleport there"
+  tp.moved: "<red>✘</red> You moved, teleport cancelled"
+  tp.no_arrival: "<red>✘</red> Could not reach <gold><server></gold>, please try again later"
+  tp.no_arrival_refunded: "<red>✘</red> Could not reach <gold><server></gold>, you were refunded"
+  tp.refunded: "<green>✔</green> You were refunded"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> is offline, you cannot teleport there"
+  tp.unavailable: "The world of <gold><domain></gold> is not loaded, you can't go there now"
+  tp.unsafe: "<red>✘</red> No safe spot in <gold><domain></gold>, its owner can set one with /yd settp"
+  tp.warmup: "<yellow>⚠</yellow> Teleporting in <seconds>s, do not move"
+  ui.card.can: "<green>Can: </green><white><flags></white>"
+  ui.card.cannot: "<red>Cannot: </red><white><flags></white>"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.from_to: "<from> to <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "Height"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.mine: "<green>Your domain</green>"
+  ui.card.of: "Domain of <white><owner></white>"
+  ui.card.of_role: "Domain of <white><owner></white> · <aqua>you are <role></aqua>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.owner: "Owner"
+  ui.card.parent: "Parent"
+  ui.card.partly: "<yellow>Partly: </yellow><white><flags></white>"
+  ui.card.place: "Location"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "Size"
+  ui.card.size_area: "<size>, area <count>, unlimited height"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>, volume <count>"
+  ui.card.state: "State"
+  ui.card.unknown_world: "?"
+  ui.domains.found: "Found"
+  ui.domains.server: "Server"
+  ui.domains.sort.area: "By area"
+  ui.domains.sort.inactive: "By owner's absence"
+  ui.domains.sort.name: "By name"
+  ui.domains.world: "World"
+  ui.free: "Free"
+  ui.main.balance: "Balance"
+  ui.no_choice: "-"
+  ui.off: "<gray>Off</gray>"
+  ui.offer.per: "<price> / <period>"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.search.clear: "Clear search"
+  ui.separator: ", "
+  # Interaction and formatting
+  format.flat: "<length> × <width>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.apply: "Apply settings"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.hint.toggle: "Click to toggle"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.no_arrears: "Nothing is owed"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

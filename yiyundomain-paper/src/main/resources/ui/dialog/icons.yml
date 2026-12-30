@@ -1,18 +1,90 @@
-# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview icons dialog
 schema-version: 1
 
-columns: 9
-button-width: 24
-page-size: 45
-icons-only: true
+# /yd ui preview icons dialog · 按钮与表单各自按书写顺序排列。
+title: "选择图标"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# /yd ui preview icons dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+buttons:
+  hand:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "用手里的物品"
+    tooltip: ["任何物品都可以", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  standard:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "恢复默认图标"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.icons.title: "选择图标"
-  ui.icons.hand: "用手里的物品"
-  ui.icons.hand.desc: "任何物品都可以"
+  # 页面状态与提示
   ui.icons.hand.empty: "手里没有物品"
-  ui.icons.standard: "恢复默认图标"
+  # 详情与操作反馈
+  ui.saved: "已保存"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
+  ui.hint.choose: "点击选择"
+  ui.hint.click: "点击打开"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.not_found: "这块领地已经不存在了"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"

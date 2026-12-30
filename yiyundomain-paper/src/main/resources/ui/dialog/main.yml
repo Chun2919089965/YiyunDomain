@@ -1,36 +1,151 @@
-# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview main dialog
 schema-version: 1
 
-columns: 3
-button-width: 112
-body-width: 340
+# /yd ui preview main dialog · 按钮与表单各自按书写顺序排列。
+title: "领地菜单"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
 
-# /yd ui preview main dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+buttons:
+  domains:
+    type: BUTTON
+    icon: "@icon"
+    label: "我的领地"
+    tooltip: ["你拥有、管理、加入和租用的领地", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  create:
+    type: BUTTON
+    icon: "@icon"
+    label: "创建领地"
+    tooltip: ["以自己为中心快速圈地，或自己点两个角", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  nearby:
+    type: BUTTON
+    icon: "@icon"
+    label: "这里和附近"
+    tooltip: ["脚下和周围都是谁的地", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    icon: "@icon"
+    label: "领地分组"
+    tooltip: ["把多块领地放在一起，批量修改或持续授权", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  access:
+    type: BUTTON
+    icon: "@icon"
+    label: "成员与授权"
+    tooltip: ["管理直接成员、授予权限或查询权限来源", "<hints>"]
+    actions: { click: "action:self" }
+  teams:
+    type: BUTTON
+    icon: "@icon"
+    label: "玩家团队"
+    tooltip: ["维护一份玩家名单，团队授权随成员进出自动更新", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  market:
+    type: BUTTON
+    icon: "@icon"
+    label: "领地市场"
+    tooltip: ["购买或租用别人的领地", "<hints>"]
+    actions: { click: "action:self" }
+  inbox:
+    type: BUTTON
+    icon: "@icon"
+    label: "消息中心"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      unread: { label: "<yellow><label>" }
+    actions: { click: "action:self" }
+  preferences:
+    type: BUTTON
+    icon: "@icon"
+    label: "个人设置"
+    tooltip: ["界面样式、边界显示、进出提示", "<hints>"]
+    actions: { click: "action:self" }
+  admin:
+    type: BUTTON
+    icon: "@icon"
+    label: "管理面板"
+    tooltip: ["全服领地、绕过模式、重新加载", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.main.groups: "领地组合"
-  ui.main.groups.desc: "跨服整理领地，批量管理成员和规则"
-  ui.main.title: "领地菜单"
+  # 页面状态与提示
   ui.main.count: "领地"
   ui.main.area: "总面积"
   ui.main.balance: "余额"
-  ui.main.domains: "我的领地"
-  ui.main.domains.desc: "你拥有、管理、加入和租用的领地"
-  ui.main.create: "创建领地"
-  ui.main.create.desc: "以自己为中心快速圈地，或自己点两个角"
-  ui.main.inbox: "收件箱"
   ui.main.inbox.empty: "没有要处理的事"
   ui.main.inbox.pending: "<yellow><count> 件事等你处理</yellow>"
-  ui.main.preferences: "个人设置"
-  ui.main.preferences.desc: "界面样式、边界显示、进出提示"
-  ui.main.admin: "管理员"
-  ui.main.admin.desc: "全服领地、绕过模式、重新加载"
-  ui.main.market: "领地市场"
-  ui.main.market.desc: "购买或租用别人的领地"
-  ui.main.nearby: "这里和附近"
-  ui.main.nearby.desc: "脚下和周围都是谁的地"
   ui.main.nearby.inside: "<yellow>你在 <domain></yellow>"
   ui.main.now: "现在在"
   ui.main.now.wilderness: "荒野"
+  # 详情与操作反馈
+  direction.east: "东"
+  direction.north: "北"
+  direction.northeast: "东北"
+  direction.northwest: "西北"
+  direction.south: "南"
+  direction.southeast: "东南"
+  direction.southwest: "西南"
+  direction.west: "西"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / 无上限"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.owner: "主人"
+  ui.groups.ungrouped: "未分组领地：<count> 块"
+  ui.groups.usage: "分组 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  ui.nearby.nearest: "最近的领地：<domain>，<where>"
+  ui.nearby.none: "周围 <range> 格内没有领地"
+  ui.need.permission: "服务器没有开放给你"
+  ui.teams.grants: "关联 <count> 条有效授权"
+  ui.teams.usage: "团队 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  # 交互提示与数值格式
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.trade_disabled: "服务器没有开放这项交易"

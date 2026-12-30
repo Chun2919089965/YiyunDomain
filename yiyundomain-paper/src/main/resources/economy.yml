@@ -1,9 +1,15 @@
 # YiyunDomain 经济配置 · 所有价格、退款、世界单价与档案优惠都在这里设置。
-# 有偿功能需要通过 Vault 或 VaultUnlocked 接入经济服务；未接入时圈地和传送按免费处理。
+# 有偿功能需要通过 Vault 或 VaultUnlocked 接入经济服务；默认拒绝需要收费的圈地与传送。
 # 金额使用经济插件的货币单位，不写货币符号；0 表示免费，不能填负数。比例 0.05 表示 5%。
 # 先用 /yd admin economy check 检查磁盘文件，再用 /yd admin reload 使修改生效。
 # /yd admin economy info 玩家名 世界名 查看当前生效的价格、倍率与取值来源。
 schema-version: 1
+
+# 经济插件离线时：DENY_IF_PAID 拒绝应付金额非零的操作；FREE 临时免费（有风险）。
+# 有偿买卖、租约与押金不会自动降为免费。不影响真正零元的操作。
+unavailable:
+  claim: DENY_IF_PAID
+  teleport: DENY_IF_PAID
 
 # ── 圈地与扩地 ────────────────────────────────────────────────
 claim:
@@ -11,6 +17,8 @@ claim:
   # FLAT 按水平投影面积，CUBOID 按体积。例如 10×5×10 分别为 100 格和 500 格。
   # 圈地方式由 config.yml 和 worlds/ 决定；更改模式时请重新核对单价。
   price-per-block: 0
+  # 平面单价；-1 沿用上方单价。世界单价优先于两者。
+  flat-price-per-block: -1
 
   # 阶梯单价。[] 表示不分档。启用时把整行 tiers: [] 替换为以下示例，去掉注释符号：
   # tiers:
@@ -47,7 +55,7 @@ teleport:
 trade:
   # 是否允许有偿出售。关闭不影响免费赠送。
   enabled: true
-  # 最低与最高售价；最高价也限制租金。最低价不得超过最高价。
+  # 最低与最高售价；租金和押金另在 rent 设置。最低价不得超过最高价。
   min-price: 1
   max-price: 1000000000
   # 从卖家收入中扣除的手续费比例（0～1），买家仍支付原成交价。
@@ -72,6 +80,11 @@ rent:
   move-out-hours: 0
   # 最短计费周期（分钟），至少 1 分钟。
   minimum-minutes: 60
+  # 单期最长 3660 天；租金、补偿和押金独立于出售上限。免费租约仍须 allow-free。
+  maximum-period: 3660d
+  min-price: 0
+  max-price: 1000000000
+  max-deposit: 1000000000
   # 是否允许租金为 0 的免费借用。
   allow-free: false
   # 是否允许新签押金合约。押金由服务器代管，结束时全额返还；关闭不影响已有押金退款。
@@ -85,6 +98,8 @@ upkeep:
   enabled: false
   # 每格每个周期的费用，按圈地模式计量。不同主人的子领地单独计费，不向上级重复收取。
   price-per-block: 0.001
+  # 平面维护费单价，-1 沿用上方单价。
+  flat-price-per-block: -1
   # 扣费时间，24 小时制，请保留引号。
   time: "04:00"
   # 时区，例如 "Asia/Shanghai"；留空使用服务器时区。
@@ -144,3 +159,17 @@ promotion:
   # 包含开始时刻，不包含结束时刻；同时填写时 end 必须晚于 start。
   start: ""
   end: ""
+
+# 可提前安排多个活动。保留上面的单活动简写；同时命中时取实际应付最低者，不重复打折。
+# worlds、profiles 留空表示不限，max-owned-domains 按当前有效顶层领地计数，-1 不限。
+# start、end 同上。stack 表示能否与档案倍率相乘。示例替换最后一行：
+# promotions:
+#   beginner:
+#     enabled: true
+#     name: "新手优惠"
+#     multiplier: 0.5
+#     stack: false
+#     worlds: [world]
+#     profiles: [default]
+#     max-owned-domains: 1
+promotions: {}

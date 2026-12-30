@@ -48,24 +48,6 @@ CREATE TABLE yiyundomain_region (
     FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
 ) WITHOUT ROWID;
 
-CREATE TABLE yiyundomain_domain_group (
-    id BLOB NOT NULL PRIMARY KEY,
-    owner BLOB NOT NULL,
-    name VARCHAR(64) NOT NULL,
-    version BIGINT NOT NULL CHECK (version > 0),
-    UNIQUE (owner, name)
-);
-
-CREATE TABLE yiyundomain_group_link (
-    group_id BLOB NOT NULL,
-    domain_id BLOB NOT NULL,
-    PRIMARY KEY (group_id, domain_id),
-    FOREIGN KEY (group_id) REFERENCES yiyundomain_domain_group(id) ON DELETE CASCADE,
-    FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
-) WITHOUT ROWID;
-
-CREATE INDEX yiyundomain_group_domain ON yiyundomain_group_link (domain_id, group_id);
-
 CREATE TABLE yiyundomain_flag (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     flag_key VARCHAR(96) NOT NULL UNIQUE
@@ -84,7 +66,8 @@ CREATE TABLE yiyundomain_domain_rule (
 CREATE TABLE yiyundomain_role_book (
     owner BLOB NOT NULL PRIMARY KEY,
     version BIGINT NOT NULL CHECK (version > 0),
-    newcomer VARCHAR(64) NULL
+    newcomer VARCHAR(64) NULL,
+    authority_json TEXT NOT NULL
 );
 
 CREATE TABLE yiyundomain_role (

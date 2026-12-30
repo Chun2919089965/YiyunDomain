@@ -1,55 +1,299 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview more chest
-schema-version: 1
-
-layout:
-  - "+###i###+"
-  - "#p.h.s.o#"
-  - "#...r...#"
-  - "#.v.u.k.#"
-  - "#aaaaaaa#"
-  - "+b##q#d#+"
-
-symbols:
-  "r": regions
-  "p": appearance
-  "h": set_teleport
-  "s": subdomains
-  "o": border
-  "v": sell
-  "u": rent_out
-  "k": upkeep
-  "q": leave
-  "d": delete
-
 # /yd ui preview more chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "<title>"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  appearance:
+    type: BUTTON
+    slot: 10
+    material: "PAINTING"
+    name: "名称和外观"
+    lore: ["名称、简介、进出消息、图标", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  set_teleport:
+    type: BUTTON
+    slot: 12
+    material: "LODESTONE"
+    name: "设置传送点"
+    lore: ["把传送点设在你现在站的位置", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  subdomains:
+    type: BUTTON
+    slot: 14
+    material: "OAK_FENCE"
+    name: "子领地"
+    lore: ["在领地里划出单独管理的区域", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  border:
+    type: BUTTON
+    slot: 16
+    material: "@icon"
+    name: "显示边界"
+    lore: ["关闭菜单，在世界里显示边界和名字", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  regions:
+    type: BUTTON
+    slot: 22
+    material: "GLOWSTONE_DUST"
+    name: "区域管理"
+    lore: ["添加、调整、拆分或切除区域", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  sell:
+    type: BUTTON
+    slot: 29
+    material: "GOLD_INGOT"
+    name: "出售或转让"
+    lore: ["公开出售，或只卖给、送给某个人", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  rent_out:
+    type: BUTTON
+    slot: 31
+    material: "EMERALD"
+    name: "出租"
+    lore: ["设置租金和租期，挂到租赁市场", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  upkeep:
+    type: BUTTON
+    slot: 33
+    material: "CLOCK"
+    name: "维护费"
+    lore: ["下次扣费的时间，补缴欠费", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  history:
+    type: BUTTON
+    slot: 40
+    material: "RECOVERY_COMPASS"
+    name: "变更历史"
+    lore: ["查看领地变更，回滚仍需要管理员权限", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  leave:
+    type: BUTTON
+    slot: 49
+    material: "@icon"
+    name: "退出领地"
+    lore: ["不再是这里的成员", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  delete:
+    type: BUTTON
+    slot: 51
+    material: "LAVA_BUCKET"
+    name: "删除领地"
+    lore: ["删除后不能撤销", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  outline:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.more.regions: "区域管理"
-  ui.more.regions.desc: "添加、调整、拆分或切除区域"
+  # 页面状态与提示
   ui.more.title: "更多：<domain>"
-  ui.more.border: "显示边界"
-  ui.more.border.desc: "关闭菜单，在世界里显示边界和名字"
-  ui.more.upkeep: "维护费"
-  ui.more.upkeep.desc: "下次扣费的时间，补缴欠费"
-  ui.more.leave: "退出领地"
-  ui.more.leave.desc: "不再是这里的成员"
-  ui.more.appearance: "名称和外观"
-  ui.more.appearance.desc: "名称、简介、进出消息、图标"
-  ui.more.set_teleport: "设置传送点"
-  ui.more.set_teleport.desc: "把传送点设在你现在站的位置"
-  ui.more.subdomains: "子领地"
-  ui.more.subdomains.desc: "在领地里划出单独管理的区域"
-  ui.more.sell: "出售或转让"
-  ui.more.sell.desc: "公开出售，或只卖给、送给某个人"
   ui.more.sell.rented: "正在出租，先停止出租"
-  ui.more.rent_out: "出租"
-  ui.more.rent_out.desc: "设置租金和租期，挂到租赁市场"
   ui.more.rent_out.for_sale: "正在出售，先撤下挂牌"
-  ui.more.delete: "删除领地"
-  ui.more.delete.desc: "删除后不能撤销"
   ui.more.delete.confirm: "删除 <domain>？不能撤销，方块不会改变"
   ui.more.delete.subdomains: "里面的 <count> 个子领地会一起删除"
   ui.more.delete.refund: "会退还 <money>"
   ui.more.delete.arrears: "欠的维护费 <money> 会先从退款里扣掉"
+  # 详情与操作反馈
+  axis.x: "东西方向"
+  axis.y: "上下方向"
+  axis.z: "南北方向"
+  delete.done: "<green>✔</green> 已删除 <gold><domain></gold>"
+  freeze.admin: "管理员冻结"
+  freeze.inactive: "主人长期不上线"
+  freeze.upkeep: "欠维护费"
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  refund.done: "，退还 <green><money></green>"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  state.active: "正常"
+  state.archived: "已归档"
+  state.frozen: "冻结"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / 无上限"
+  ui.card.can: "<green>可以：</green><white><flags></white>"
+  ui.card.cannot: "<red>不可以：</red><white><flags></white>"
+  ui.card.for_rent: "<aqua>正在招租：<price> / <period>"
+  ui.card.for_sale: "<gold>正在出售：<price>"
+  ui.card.from_to: "<from> ～ <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "高度"
+  ui.card.leased: "<aqua>租给了 <player>，<time>到期"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.offered: "<gold>等待 <player> 接受转让：<price>"
+  ui.card.owner: "主人"
+  ui.card.parent: "父领地"
+  ui.card.partly: "<yellow>部分可以：</yellow><white><flags></white>"
+  ui.card.place: "位置"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "大小"
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.card.state: "状态"
+  ui.card.unknown_world: "?"
+  ui.domain.teleport_set: "<domain> 的传送点设在这里了"
+  ui.free: "免费"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.limit.unlimited: "无上限"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.rules.environment: "爆炸、火焰、生物等在这里能不能起作用"
+  ui.rules.guest: "没有加入领地的人能做什么"
+  ui.rules.to_environment: "环境权限"
+  ui.rules.to_guest: "访客权限"
+  ui.saved: "已保存"
+  ui.separator: "、"
+  ui.subdomains.count: "子领地"
+  # 交互提示与数值格式
+  format.flat: "<length> × <width>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.appearance_too_long: "文字太长，写短一点"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.claim_dimension: "领地维度不匹配，平面范围不能调整高度或上下分割"
+  failure.claim_disabled: "该世界禁止圈地或扩大领地"
+  failure.delivery_pending: "租赁交付尚未完成，不能重新挂牌或调整区域"
+  failure.depth: "子领地最多分 <max> 层，不能再往里建了"
+  failure.disconnected: "调整后领地不符合区域连通规则"
+  failure.economy: "服务器没有可用的经济插件，请告诉管理员"
+  failure.flat_parent: "请在平面父领地内选择三维子领地的范围"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.funds: "钱不够：需要 <required>，你有 <balance>"
+  failure.height: "高度要在 <min> 到 <max> 之间"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.area_budget: "总面积超出上限（<current>/<max>），收小一点再试"
+  failure.limit.domain_count: "你的领地数量已满（<current>/<max>），删除不用的领地可以腾出名额"
+  failure.limit.domains_in_world: "你在这个世界的领地数量已满（<current>/<max>），换个世界，或者删除这里不用的领地"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.limit.subdomains_per_domain: "这里的子领地已满（<current>/<max>）"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_revision: "退不回去：没有这条记录，或者中间换过主人、搬过世界"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_subdomain: "只有子领地才有这项设置"
+  failure.orphans: "这样会把子领地 <domains> 切到外面，先调整它们"
+  failure.outside_parent: "子领地要完全在 <domain> 里面"
+  failure.overlap: "和 <domains> 重叠了，收小一点或换个位置"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.price_changed: "价格已变动，请重新确认"
+  failure.price_range: "价格超出了服务器允许的范围"
+  failure.protected_area: "这里是服务器的保护区（<source>），换个地方圈地"
+  failure.recycle: "仅支持本世界、无子领地、无交易及欠费的正常顶层领地，最多回收 10 块；管理员归档不能自行恢复"
+  failure.region_limit: "区域数量超过服务器限制"
+  failure.region_listed: "请先撤销交易挂牌再调整区域"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.size: "<axis>现在是 <value> 格，要在 <min> 到 <max> 格之间"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.structure_blocked: "无法安全合并或分离：请检查产权、挂牌、租约、成员、传送点、欠费和附属数据"
+  failure.teleport_outside: "传送点要在领地里面，走进去再设置"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.too_close: "离 <domains> 太近，至少要隔 <distance> 格"
+  failure.unsafe_selection: "选区超过服务器的安全上限"
+  failure.world_missing: "它所在的世界现在没有加载"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

@@ -9,6 +9,7 @@ import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.TriState;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Member;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
@@ -37,6 +38,28 @@ public final class PermissionEvaluator {
     ///
     /// @param at 位置所在的（最深一层）领地；荒野传 `null`
     public Decision privilege(DomainGraph graph, @Nullable Domain at, WorldRules world, UUID player, FlagKey flag) {
+        return privilege(graph, at, world, player, flag, null, null);
+    }
+
+    public record Step(Decision decision, Authority.@Nullable Binding binding) { }
+    public record Report(Decision result, List<Step> steps) { }
+
+    private record Inspection(Chain chain, @Nullable Affiliations affiliations) { }
+
+    public Function<FlagKey, Report> inspection(DomainGraph graph, Domain at, WorldRules world, UUID player,
+                                                Authority.@Nullable Binding omitted) {
+        Chain chain = Chain.of(at, graph);
+        var inspection = new Inspection(chain, Affiliations.compile(graph, chain, table, omitted));
+        return flag -> {
+            if (table.isCategory(table.requireId(flag))) { throw new IllegalArgumentException("Expected leaf"); }
+            List<Step> steps = new java.util.ArrayList<>();
+            Decision result = privilege(graph, at, world, player, flag, inspection, steps);
+            return new Report(result, List.copyOf(steps));
+        };
+    }
+
+    private Decision privilege(DomainGraph graph, @Nullable Domain at, WorldRules world, UUID player, FlagKey flag,
+                               @Nullable Inspection inspection, @Nullable List<Step> steps) {
         int id = table.id(flag);
         if (id < 0) {
             return Decision.of(true, Reason.UNKNOWN_FLAG);
@@ -55,41 +78,68 @@ public final class PermissionEvaluator {
         if (forced != null) {
             return Decision.of(forced, Reason.FORCED);
         }
-        Chain chain = Chain.of(at, graph);
+        Chain chain = inspection == null ? Chain.of(at, graph) : inspection.chain();
         boolean locked = chain.lockedOwners().contains(player);
 
+        Decision winner = null;
         Domain owned = chain.ownedLevel(player);
         if (owned != null && (!grant || table.grantsOwner(id))) {
-            return new Decision(true, Reason.OWNER, owned.id(), null, null, false);
+            winner = new Decision(true, Reason.OWNER, owned.id(), null, null, false);
+            if (steps == null) { return winner; }
+            steps.add(new Step(winner, null));
         }
         List<Member> records = chain.memberRecords(player, graph);
         for (Member member : records) {
-            if (!grant && member.manager()) {
-                return new Decision(true, Reason.MANAGER, member.domain(), null, member.role(), false);
-            }
-        }
-        for (Member member : records) {
             Decision decision = layer(member.overrides(), id, Reason.MEMBER_OVERRIDE, member.domain(), null, locked);
-            if (decision != null) {
-                return decision;
-            }
+            if (decision == null) { continue; }
+            if (steps == null) { return decision; }
+            if (winner == null) { winner = decision; }
+            steps.add(new Step(decision, null));
         }
         for (Member member : records) {
             MemberRole role = graph.role(member);
-            if (role != null) {
-                Decision decision = layer(role.rules(), id, Reason.ROLE_RULE, member.domain(), role.id(), locked);
-                if (decision != null) {
-                    return decision;
+            if (role == null) { continue; }
+            Decision decision = layer(role.rules(), id, Reason.ROLE_RULE, member.domain(), role.id(), locked);
+            if (decision == null) { continue; }
+            if (steps == null) { return decision; }
+            if (winner == null) { winner = decision; }
+            steps.add(new Step(decision, null));
+        }
+        var affiliations = inspection == null ? Affiliations.compile(graph, chain, table) : inspection.affiliations();
+        if (affiliations != null) {
+            var details = new java.util.ArrayList<String>();
+            var candidates = steps == null ? null : new java.util.ArrayList<Affiliations.Layer>();
+            var match = affiliations.match(player, id, details, candidates);
+            if (match != null) {
+                var decision = affiliation(match, id, locked, details);
+                if (steps == null) { return decision; }
+                if (winner == null) { winner = decision; }
+                for (var candidate : Objects.requireNonNull(candidates)) {
+                    steps.add(new Step(candidate == match ? decision : affiliation(candidate, id, locked, List.of()), candidate.binding()));
                 }
             }
         }
         for (Domain level : chain.ruleLevels()) {
             Decision decision = layer(level.guestRules(), id, Reason.GUEST_RULE, level.id(), null, locked);
-            if (decision != null) {
-                return decision;
+            if (decision == null) { continue; }
+            if (steps == null) { return decision; }
+            if (winner == null) { winner = decision; }
+            steps.add(new Step(decision, null));
+        }
+        Decision fallback = worldThenDefault(world, id, locked);
+        if (steps != null) {
+            steps.add(new Step(fallback, null));
+            if (fallback.reason() == Reason.WORLD_DEFAULT) {
+                steps.add(new Step(new Decision(table.defaultValue(id), Reason.FLAG_DEFAULT, null, flag, null, locked), null));
             }
         }
-        return worldThenDefault(world, id, locked);
+        return winner == null ? fallback : winner;
+    }
+
+    private Decision affiliation(Affiliations.Layer match, int id, boolean locked, List<String> details) {
+        Reason reason = match.player() != null ? Reason.PERSONAL : match.team() == null ? Reason.EXTERNAL : Reason.TEAM;
+        return new Decision(!cn.chlchun.yiyundomain.core.flag.Bits.test(match.rules().deny(), id), reason,
+                match.domain(), table.key(id), match.binding().role(), locked, details);
     }
 
     /// 解释环境类 flag 的判定。

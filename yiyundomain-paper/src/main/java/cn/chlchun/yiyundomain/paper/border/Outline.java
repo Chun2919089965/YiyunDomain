@@ -92,7 +92,7 @@ public final class Outline {
 
     /// 离得越远越粗，看上去差不多一样清楚。
     static double width(Paint paint, double distance) {
-        return paint.width * (distance <= 24 ? 1 : distance <= 48 ? 2 : 3.5);
+        return paint.width() * (distance <= 24 ? 1 : distance <= 48 ? 2 : 3.5);
     }
 
     static double stableDistance(@Nullable Double previous, double distance) {
@@ -152,7 +152,7 @@ public final class Outline {
     void composite(Cuboid bounds, ShapeBoundary shape, Paint paint, Frame frame, BorderConfig.@Nullable Divider divider) {
         if (frame == Frame.LOOP) { bounds = bounds.withHeight(Integer.MIN_VALUE, Integer.MAX_VALUE); }
         if (!BorderLines.isInside(bounds, x, z) && BorderLines.gap(bounds, x, z) > reach) { return; }
-        var outer = new Stroke(paint.material, paint.rgb, paint.width);
+        var outer = new Stroke(paint.material(), paint.rgb(), paint.width());
         var inner = divider == null ? null : new Stroke(divider.material(), divider.rgb(), divider.width());
         for (boolean seam : new boolean[]{false, true}) {
             Stroke stroke = seam ? inner : outer;
@@ -178,7 +178,7 @@ public final class Outline {
                         double high = Math.max(previous.height(), run.height());
                         if (frame == Frame.BOX) { low = Math.max(wall.bottom(), low); high = Math.min(wall.top(), high); }
                         if (high > low) {
-                            double weight = width(whole, run.from(), paint) * stroke.width / paint.width;
+                            double weight = width(whole, run.from(), paint) * stroke.width / paint.width();
                             double along = run.from() - (previous.height() < run.height() ? weight : 0);
                             double side = inset(edge.plane(), wall.inside(), weight);
                             add(Axis.Y, new Overlay.Box(edge.alongX() ? along : side, low, edge.alongX() ? side : along,
@@ -196,7 +196,7 @@ public final class Outline {
             double distance = Math.hypot(x - ridge.plane(), z - ridge.level());
             if (distance > reach && (bounds.sizeX() > WHOLE || bounds.sizeZ() > WHOLE)) { return; }
             var key = new BorderLines.Edge(true, (int) ridge.level(), (int) ridge.plane(), (int) ridge.plane(), 1);
-            double weight = width(key, key.from(), paint) * stroke.width / paint.width;
+            double weight = width(key, key.from(), paint) * stroke.width / paint.width();
             add(Axis.Y, new Overlay.Box(inset(ridge.plane(), ridge.inward(), weight), ridge.from(),
                     inset(ridge.level(), ridge.vertical(), weight), weight, ridge.to() - ridge.from(), weight, stroke.material, stroke.rgb));
         } else {
@@ -215,7 +215,7 @@ public final class Outline {
     private void horizontal(BorderLines.Edge whole, int from, int to, int inside, double height, int vertical, Paint paint, Stroke stroke, boolean terrain) {
         for (int start = from; start < to; ) {
             int end = whole.length() <= WHOLE ? to : Math.min(to, (Math.floorDiv(start, WIDTH_GRID) + 1) * WIDTH_GRID);
-            double weight = width(whole, start, paint) * stroke.width / paint.width;
+            double weight = width(whole, start, paint) * stroke.width / paint.width();
             double side = inset(whole.plane(), inside, weight);
             double level = terrain ? height : inset(height, vertical, weight);
             boolean east = whole.alongX();
@@ -313,9 +313,9 @@ public final class Outline {
     }
 
     private void level(BorderLines.Edge whole, GroundPath.Run run, Cuboid b, Paint paint, boolean box) {
-        double y = clamp(run.height(), b, paint.width);
+        double y = clamp(run.height(), b, paint.width());
         // 和已经画了的顶边、底边重合时不再画。
-        if (box && (y + 2 * paint.width >= b.maxY() + 1.0 - OFFSET || y - paint.width <= b.minY() + OFFSET)) {
+        if (box && (y + 2 * paint.width() >= b.maxY() + 1.0 - OFFSET || y - paint.width() <= b.minY() + OFFSET)) {
             return;
         }
         line(b, whole, run.from(), run.to(), w -> clamp(run.height(), b, w), paint);
@@ -366,16 +366,16 @@ public final class Outline {
     private void box(BorderLines.Edge edge, double along, double length, double y, double height, double width, Paint paint) {
         double side = edge.inside() > 0 ? edge.plane() + OFFSET : edge.plane() - OFFSET - width;
         if (edge.alongX()) {
-            add(length >= height ? Axis.X : Axis.Y, new Overlay.Box(along, y, side, length, height, width, paint.material, paint.rgb));
+            add(length >= height ? Axis.X : Axis.Y, new Overlay.Box(along, y, side, length, height, width, paint.material(), paint.rgb()));
         } else {
-            add(length >= height ? Axis.Z : Axis.Y, new Overlay.Box(side, y, along, width, height, length, paint.material, paint.rgb));
+            add(length >= height ? Axis.Z : Axis.Y, new Overlay.Box(side, y, along, width, height, length, paint.material(), paint.rgb()));
         }
     }
 
     private void post(BorderLines.Corner corner, double low, double high, double w, Paint paint) {
         if (high > low) {
             add(Axis.Y, new Overlay.Box(corner.insideX() > 0 ? corner.x() + OFFSET : corner.x() - OFFSET - w, low,
-                    corner.insideZ() > 0 ? corner.z() + OFFSET : corner.z() - OFFSET - w, w, high - low, w, paint.material, paint.rgb));
+                    corner.insideZ() > 0 ? corner.z() + OFFSET : corner.z() - OFFSET - w, w, high - low, w, paint.material(), paint.rgb()));
         }
     }
 
@@ -582,15 +582,15 @@ public final class Outline {
 
     /// 长方体的 12 条棱，不看地面。
     public static void box(List<Overlay.Element> out, Cuboid b, int color) {
-        double w = Paint.DRAFT.width;
+        double w = Paint.DRAFT.width();
         double[] x = {b.minX(), b.maxX() + 1.0};
         double[] y = {b.minY(), b.maxY() + 1.0};
         double[] z = {b.minZ(), b.maxZ() + 1.0};
         for (int i = 0; i < 2; i++) {
             for (int j = 0; j < 2; j++) {
-                out.add(new Overlay.Box(x[0], y[i] - w / 2, z[j] - w / 2, x[1] - x[0], w, w, Paint.DRAFT.material, color));
-                out.add(new Overlay.Box(x[i] - w / 2, y[0], z[j] - w / 2, w, y[1] - y[0], w, Paint.DRAFT.material, color));
-                out.add(new Overlay.Box(x[i] - w / 2, y[j] - w / 2, z[0], w, w, z[1] - z[0], Paint.DRAFT.material, color));
+                out.add(new Overlay.Box(x[0], y[i] - w / 2, z[j] - w / 2, x[1] - x[0], w, w, Paint.DRAFT.material(), color));
+                out.add(new Overlay.Box(x[i] - w / 2, y[0], z[j] - w / 2, w, y[1] - y[0], w, Paint.DRAFT.material(), color));
+                out.add(new Overlay.Box(x[i] - w / 2, y[j] - w / 2, z[0], w, w, z[1] - z[0], Paint.DRAFT.material(), color));
             }
         }
     }

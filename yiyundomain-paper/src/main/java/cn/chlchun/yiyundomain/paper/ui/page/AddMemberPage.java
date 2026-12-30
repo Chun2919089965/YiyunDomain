@@ -15,6 +15,7 @@ import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
 import cn.chlchun.yiyundomain.core.model.RoleId;
+import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.paper.text.Texts;
@@ -66,11 +67,15 @@ final class AddMemberPage extends DomainPage {
         RoleBook book = view.snapshot().roles(record.domain().owner());
         MemberRole newcomer = view.services().domains().newcomer(view.snapshot(), book.owner());
         List<Input.Option> roles = options(book);
+        boolean owner = book.owner().equals(view.player()) || view.actor().bypassChecks();
+        if (!owner) { roles.removeIf(option -> !ManagementAccess.delegable(book, new RoleId(option.value()))); }
         if (role.atLeast(Role.OWNER)) {
             roles.add(new Input.Option(Roles.MANAGER, text("role.manager")));
         }
-        screen.choice("role", Icons.ROLES, newcomer == null ? Roles.VISITOR : newcomer.id().value(), roles).desc();
+        boolean inviteAllowed = owner || newcomer == null || ManagementAccess.delegable(book, newcomer.id());
+        screen.choice("role", Icons.ROLES, !inviteAllowed || newcomer == null ? Roles.VISITOR : newcomer.id().value(), roles).desc();
         screen.choice("term", Icons.TIME, "forever", TERMS.keySet().stream()
+                .filter(term -> term.equals("forever") || view.can(record.domain(), cn.chlchun.yiyundomain.api.Management.MEMBER_TEMPORARY))
                 .map(term -> new Input.Option(term, text("ui.add_member.term." + term))).toList());
         String chosen = form().text("role");
         screen.info("ui.add_member.domain", Texts.domain(record.domain()));
@@ -79,7 +84,7 @@ final class AddMemberPage extends DomainPage {
         } else {
             Roles.describe(view, book.find(new RoleId(chosen)), screen);
         }
-        Component denied = denied(view, record, role, Role.MANAGER);
+        Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ADD);
         screen.button("add", Icons.CONFIRM).desc().primary().blocked(denied).on((v, _) -> {
             Duration term = TERMS.getOrDefault(form().text("term"), Duration.ZERO);
             boolean manager = form().text("role").equals(Roles.MANAGER);
@@ -95,7 +100,7 @@ final class AddMemberPage extends DomainPage {
             });
         });
         screen.button("invite", Icons.SEND).desc()
-                .line("ui.add_member.invite.role", Roles.name(newcomer)).blocked(denied).on((v, _) ->
+                .line("ui.add_member.invite.role", Roles.name(newcomer)).blocked(inviteAllowed ? denied(view, record, cn.chlchun.yiyundomain.api.Management.INVITE) : text("ui.need.owner")).on((v, _) ->
                 v.run(() -> v.services().mail().invite(v.actor(), domain, player, v.limits(record.domain())), _ -> {
                     v.back();
                     v.notice(text("ui.add_member.invited", arg("player", v.name(player))));

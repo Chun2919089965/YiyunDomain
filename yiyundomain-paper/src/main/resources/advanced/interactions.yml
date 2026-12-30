@@ -4,6 +4,11 @@
 #   左边是方块、物品或生物的 ID，# 开头的是原版标签（一整类），同时写了时以单个的为准
 #   右边是权限名，和 flags/ 里的一样；none 表示不检查
 #   左边末尾加 ? 表示这个游戏版本没有它时跳过
+#   也能按权限批量写（请替换原单项，保留的单项会优先）：
+#   container.furnace: [minecraft:furnace, minecraft:blast_furnace, minecraft:smoker]
+#   同一对象不要放入不同列表。两个标签冲突时，明确写出单个对象的权限。
+#   未写的内置映射会自动补齐；要取消检查，请明确写 none，不要删除。
+# 查询实际结果：/yd admin interaction inspect minecraft:chest，也能用 container.chest 反查。
 schema-version: 1
 
 # 右键方块

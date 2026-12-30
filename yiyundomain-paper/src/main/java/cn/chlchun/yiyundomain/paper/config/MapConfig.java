@@ -14,11 +14,25 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import static cn.chlchun.yiyundomain.paper.config.ConfigFiles.MAPS;
 
 @ConfigSerializable
-public record MapConfig(boolean enabled, Adapters adapters, Scope scope, List<String> mappings, Display display,
+public record MapConfig(boolean enabled, Adapters adapters, Scope scope, List<Mapping> mappings, Display display, Privacy privacy,
                         Layers layers, Templates templates, int intervalMs, int batchSize, int queueCapacity, Divider regionDivider) {
     public enum Scope { LOCAL, NETWORK, CUSTOM }
-    @ConfigSerializable public record Adapters(boolean bluemap, boolean squaremap, boolean dynmap, boolean pl3xmap,
-                                               DomainMaps.Mode mode, int planeY, boolean volumeDepthTest) {}
+    @ConfigSerializable public record Adapter(boolean enabled) { }
+    @ConfigSerializable public record BlueMap(boolean enabled, DomainMaps.Mode mode, int planeY, boolean volumeDepthTest) { }
+    @ConfigSerializable public record Adapters(BlueMap bluemap, Adapter squaremap, Adapter dynmap, Adapter pl3xmap) { }
+    @ConfigSerializable public record Target(String adapter, String map) { }
+    @ConfigSerializable public record Mapping(String server, UUID world, List<Target> targets) {
+        public Mapping { targets = targets == null ? List.of() : List.copyOf(targets); }
+    }
+    @ConfigSerializable public record Privacy(Map<UUID, Map<String, Boolean>> worlds, Map<String, Boolean> frozen) {
+        public Privacy {
+            worlds = worlds.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> Map.copyOf(entry.getValue())));
+            frozen = Map.copyOf(frozen);
+        }
+        public boolean allows(UUID world, boolean isFrozen, String field) {
+            return (!isFrozen || frozen.getOrDefault(field, true)) && worlds.getOrDefault(world, Map.of()).getOrDefault(field, true);
+        }
+    }
     @ConfigSerializable public record Display(boolean subdomains, boolean frozen, boolean owner, boolean description,
                                               boolean memberCount, boolean market, boolean customColors, boolean allowHide) {}
     @ConfigSerializable public record Templates(String domain, String sale, String rent) {}
@@ -54,16 +68,25 @@ public record MapConfig(boolean enabled, Adapters adapters, Scope scope, List<St
         styles.put(Layer.RENT, layers.rent.resolve());
         styles.put(Layer.LABEL, layers.label.resolve());
         Map<DomainMaps.World, List<String>> targets = new HashMap<>();
-        for (String mapping : mappings) {
-            String[] fields = mapping.strip().split("\\s+", 3);
-            if (fields.length != 3 || !fields[2].matches("[a-z0-9_-]+:\\S+")) {
-                throw new IllegalArgumentException("映射格式应为：服务器 世界UUID 适配器:地图标识");
+        for (var mapping : mappings) {
+            var key = new DomainMaps.World(mapping.server(), mapping.world());
+            var destinations = targets.computeIfAbsent(key, ignored -> new ArrayList<>());
+            for (var target : mapping.targets()) {
+                String name = target.adapter() + ":" + target.map();
+                if (destinations.contains(name)) { throw new IllegalArgumentException("mappings 重复的目标：" + name); }
+                destinations.add(name);
             }
-            var key = new DomainMaps.World(fields[0], UUID.fromString(fields[1]));
-            targets.computeIfAbsent(key, ignored -> new ArrayList<>()).add(fields[2]);
         }
-        return new DomainMaps.Context(styles, targets, scope == Scope.CUSTOM, adapters.mode, adapters.planeY,
-                regionDivider.resolve(), adapters.volumeDepthTest);
+        return new DomainMaps.Context(styles, targets, scope == Scope.CUSTOM, adapters.bluemap.mode, adapters.bluemap.planeY,
+                regionDivider.resolve(), adapters.bluemap.volumeDepthTest);
+    }
+
+    private static void validatePrivacy(org.spongepowered.configurate.ConfigurationNode node) throws ConfigException {
+        Settings.require(node.isMap(), MAPS, ConfigFiles.path(node), "请填写隐私字段");
+        for (var field : node.childrenMap().values()) {
+            Settings.require(List.of("publish", "owner", "description", "member-count", "market").contains(field.key()) && field.rawScalar() instanceof Boolean,
+                    MAPS, ConfigFiles.path(field), "未知隐私字段或不是 true/false");
+        }
     }
 
     public static MapConfig load(ConfigFiles files) throws ConfigException {
@@ -76,6 +99,28 @@ public record MapConfig(boolean enabled, Adapters adapters, Scope scope, List<St
             if (!node.node("layers", key).isMap()) { throw new ConfigException(MAPS, "layers." + key, "应为图层样式"); }
         }
         if (!node.node("mappings").isList()) { throw new ConfigException(MAPS, "mappings", "应为世界映射列表"); }
+        for (var source : node.node("mappings").childrenList()) {
+            String path = ConfigFiles.path(source);
+            Settings.require(source.node("server").getString("").matches("[a-zA-Z0-9_.-]{1,64}"), MAPS, path + ".server", "请填写服务器标识");
+            Settings.require(source.node("world").getString("").matches("(?i)[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}"), MAPS, path + ".world", "请填写世界 UUID");
+            Settings.require(!source.node("targets").childrenList().isEmpty(), MAPS, path + ".targets", "至少填写一个目标");
+            for (var target : source.node("targets").childrenList()) {
+                Settings.require(target.node("adapter").getString("").matches("[a-z0-9_-]+"), MAPS, ConfigFiles.path(target) + ".adapter", "适配器 ID 无效");
+                Settings.require(target.node("map").getString("").matches("\\S+"), MAPS, ConfigFiles.path(target) + ".map", "地图名称不能为空或含空格");
+            }
+        }
+        for (String adapter : List.of("bluemap", "squaremap", "dynmap", "pl3xmap")) {
+            Settings.require(node.node("adapters", adapter).isMap(), MAPS, "adapters." + adapter, "请按示例分行填写 enabled");
+        }
+        var privacy = node.node("privacy");
+        Settings.require(privacy.isMap() && privacy.node("worlds").isMap(), MAPS, "privacy", "请填写隐私策略映射");
+        var policies = new ArrayList<>(privacy.node("worlds").childrenMap().values());
+        for (var policy : privacy.node("worlds").childrenMap().values()) {
+            try { UUID.fromString(policy.key().toString()); }
+            catch (IllegalArgumentException invalid) { throw new ConfigException(MAPS, ConfigFiles.path(policy), "请用世界 UUID"); }
+        }
+        validatePrivacy(privacy.node("frozen"));
+        for (var policy : policies) { validatePrivacy(policy); }
         var config = ConfigFiles.map(MAPS, node, MapConfig.class);
         Settings.between(MAPS, "interval-ms", config.intervalMs, 50, 60000);
         Settings.between(MAPS, "batch-size", config.batchSize, 1, 10000);

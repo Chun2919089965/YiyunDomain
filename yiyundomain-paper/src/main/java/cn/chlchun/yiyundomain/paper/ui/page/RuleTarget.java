@@ -97,7 +97,11 @@ sealed interface RuleTarget {
         @Override
         public @Nullable Component denied(View view) {
             DomainRecord record = Objects.requireNonNull(view.snapshot().record(domain));
-            return DomainPage.denied(view, record, view.role(record.domain()), Role.MANAGER);
+            return DomainPage.denied(view, record, switch (subject) {
+                case RuleSubject.Guest _ -> cn.chlchun.yiyundomain.api.Management.RULE_GUEST;
+                case RuleSubject.Environment _ -> cn.chlchun.yiyundomain.api.Management.RULE_ENVIRONMENT;
+                case RuleSubject.OfMember _ -> cn.chlchun.yiyundomain.api.Management.RULE_MEMBER;
+            });
         }
 
         @Override

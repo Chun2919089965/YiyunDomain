@@ -1,0 +1,268 @@
+schema-version: 1
+
+# /yd ui preview teams dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  name:
+    type: TEXT
+    label: "Team name"
+    description: "1–32 letters, numbers or _ + - without spaces"
+    width: 270
+  minutes:
+    type: NUMBER
+    label: "Duration in minutes"
+    description: "<about>"
+    width: 270
+  role:
+    type: CHOICE
+    label: "Select a role, then a domain"
+    width: 270
+    options: {}
+
+buttons:
+  create:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Create team"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  pick:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Choose members"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  submit:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Create team"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  rename:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Rename"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  grant:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Quick grant"
+    tooltip: ["Choose a domain, a group or all current editable domains", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  add:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Add or renew"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  bindings:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Individual domain roles"
+    tooltip: ["Edits only individual domain roles, not group grants or single actions", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  delete:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Delete team"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+variants:
+  create:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  overview:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  members:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  bindings:
+    title: "<title>"
+    layout: { columns: 1, button-width: 285 }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.teams.title: "Player teams"
+  ui.teams.empty: "No teams yet. Choose Create team to start"
+  ui.teams.count: "<count> members"
+  ui.teams.dynamic: "Approved dynamic identity · Choose domains"
+  ui.teams.unbind: "Unbind"
+  ui.teams.unbound: "Unbound"
+  ui.teams.minutes.desc: "0 for permanent, or 1–<max> minutes"
+  ui.teams.permanent: "Permanent"
+  ui.teams.remove: "Click to remove"
+  ui.teams.warning: "All bindings will be removed. Reusing the name does not restore access"
+  ui.teams.error: "Team data changed. Reopen the team and try again"
+  ui.teams.forever: "This sets a permanent role. Use Quick grant for temporary access"
+  ui.teams.impact: "Linked to <count> grants. Roster changes take effect immediately"
+  ui.teams.kick: "Confirm team removal"
+  ui.teams.usage: "Teams <aqua><used>/<max></aqua> · <remaining> available"
+  ui.teams.grants: "<count> active grants"
+  ui.teams.intro: "Team grants follow everyone who joins or leaves the roster"
+  ui.teams.full: "Team limit reached (<used>/<max>)"
+  ui.teams.roster: "Members <count>/<max>"
+  ui.teams.optional: "Members are optional. Duration applies to all selected members"
+  ui.teams.blank: "Enter a team name first"
+  ui.teams.duplicate: "You already have a team named <name>. Choose a different name"
+  ui.teams.capacity: "Team member limit: <max>"
+  ui.teams.limited: "Temporary members only: 1–<max> minutes"
+  ui.teams.created: "Team created: <name>"
+  ui.teams.no_grants: "Your profile does not allow team grants"
+  ui.teams.no_members: "No members yet. Choose Add or renew to add players"
+  ui.teams.no_domains: "No domains to bind"
+  # Details and action results
+  preset.builder: "Builder"
+  preset.builder.desc: "Everything a friend can do, plus building"
+  preset.farm: "Public farm"
+  preset.farm.desc: "Anyone can harvest, plant and fertilize, but not build"
+  preset.friend: "Friend"
+  preset.friend.desc: "Everything except placing and breaking blocks"
+  preset.neighbor: "Neighbor"
+  preset.neighbor.desc: "Doors, redstone, riding and trading, but no containers"
+  preset.public: "Public area"
+  preset.public.desc: "Anyone can use the facilities, but not build or open containers"
+  preset.shop: "Shop"
+  preset.shop.desc: "Anyone can enter, trade with villagers and open barrels"
+  preset.storage: "Private storage"
+  preset.storage.desc: "Outsiders cannot enter or use anything"
+  preset.tenant: "Tenant"
+  preset.tenant.desc: "Can use the whole unit like their own home"
+  preset.visitor: "Visitor"
+  preset.visitor.desc: "No extra permissions, same as people who have not joined"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.gone.text: "This domain has been deleted"
+  ui.grant.locked: "Remove leased, frozen or archived domains from the group first"
+  ui.grants.auto: "Automatic · <name> (variable audience)"
+  ui.grants.expired: "Expired · inactive"
+  ui.grants.keep: "Only this source is removed. Other roles, direct membership and overlapping grants remain"
+  ui.grants.player: "Player · <name> (1 player)"
+  ui.grants.role: "Role · <role>"
+  ui.grants.team: "Team · <name> (<count> players)"
+  ui.grants.until: "Expires: <time>"
+  ui.groups.full: "Domain group limit reached (<used>/<max>)"
+  ui.management.change: "<from> → <to>"
+  ui.no_choice: "-"
+  ui.role.empty: "Nothing is set, same as visitors"
+  ui.saved: "Saved"
+  ui.simulation.player: "Choose a player"
+  # Interaction and formatting
+  format.role: "<role><number>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_found: "This domain no longer exists"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

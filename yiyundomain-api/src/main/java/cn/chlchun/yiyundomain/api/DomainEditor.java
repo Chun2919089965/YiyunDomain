@@ -60,7 +60,7 @@ public interface DomainEditor extends DomainRegions, DomainStructure {
 
     /// 创建时放宽的条件。
     ///
-    /// 须由 `advanced/settings.yml` 中 `addons.trusted-plugins` 授权的附属上下文提交，否则得到 [Failure.NoPermission]。
+    /// 须由 `advanced/addons.yml` 中 `plugins.<插件名>.abilities: [TRUSTED_CREATION]` 授权的附属上下文提交，否则得到 [Failure.NoPermission]。
     ///
     /// @param plugin          使用这些选项的插件名；没有放宽任何条件时可以为空字符串
     /// @param chargePrice     是否收费

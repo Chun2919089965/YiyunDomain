@@ -48,7 +48,8 @@ public final class Roles {
 
     /// 成员现在的身份。
     public static Component name(DomainSnapshot snapshot, Member member) {
-        return member.manager() ? text("role.manager") : name(snapshot.role(member));
+        Component role = name(snapshot.role(member));
+        return member.manager() ? role.append(Component.text(" · ")).append(text("role.manager")) : role;
     }
 
     /// 身份能做什么：没有改过的自带身份用现成的说明，其他的列出设置过的权限。
@@ -78,13 +79,24 @@ public final class Roles {
     }
 
     private static boolean isStock(View view, MemberRole role) {
-        return view.snapshot().stockRoles().stream().anyMatch(stock -> stock.id().equals(role.id()) && stock.rules().equals(role.rules()));
+        return role.stock() != null && original(view, role.id().value(), role.rules());
+    }
+
+    static boolean original(View view, String id, cn.chlchun.yiyundomain.core.model.RuleSet rules) {
+        var original = Presets.find(id);
+        var flags = view.snapshot().flags();
+        return original != null && flags.expand(original.rules()).equals(flags.expand(rules));
     }
 
     /// 领地里的成员用到的身份。
     public static List<MemberRole> used(DomainSnapshot snapshot, DomainRecord record) {
         return snapshot.roles(record.domain().owner()).roles().stream().filter(role -> record.members().values().stream()
                 .anyMatch(member -> role.id().equals(member.role()))).toList();
+    }
+
+    static Component preset(View view, Presets.Preset preset) {
+        String name = view.roleDefaults().names().get(preset.id());
+        return name == null ? text("preset." + preset.id()) : Component.text(name);
     }
 
     static Icon icon(@Nullable MemberRole role) {

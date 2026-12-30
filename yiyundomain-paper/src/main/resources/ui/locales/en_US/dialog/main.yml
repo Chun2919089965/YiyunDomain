@@ -1,28 +1,151 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview main dialog · Buttons and fields use file order.
+title: "Domain menu"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  domains:
+    type: BUTTON
+    icon: "@icon"
+    label: "My domains"
+    tooltip: ["Domains you own, manage, joined or rent", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  create:
+    type: BUTTON
+    icon: "@icon"
+    label: "Create a domain"
+    tooltip: ["Claim the land around you, or pick two corners yourself", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  nearby:
+    type: BUTTON
+    icon: "@icon"
+    label: "Here and nearby"
+    tooltip: ["Whose land is under your feet and around you", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    icon: "@icon"
+    label: "Domain groups"
+    tooltip: ["Organize land for one-time edits or ongoing grants", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  access:
+    type: BUTTON
+    icon: "@icon"
+    label: "Members & access"
+    tooltip: ["Manage members, grant access or inspect permissions", "<hints>"]
+    actions: { click: "action:self" }
+  teams:
+    type: BUTTON
+    icon: "@icon"
+    label: "Player teams"
+    tooltip: ["Grant access to a roster that follows joins and departures", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  market:
+    type: BUTTON
+    icon: "@icon"
+    label: "Market"
+    tooltip: ["Buy or rent domains from other players", "<hints>"]
+    actions: { click: "action:self" }
+  inbox:
+    type: BUTTON
+    icon: "@icon"
+    label: "Inbox"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      unread: { label: "<yellow><label>" }
+    actions: { click: "action:self" }
+  preferences:
+    type: BUTTON
+    icon: "@icon"
+    label: "Preferences"
+    tooltip: ["Interface style, borders, greetings", "<hints>"]
+    actions: { click: "action:self" }
+  admin:
+    type: BUTTON
+    icon: "@icon"
+    label: "Admin panel"
+    tooltip: ["All domains, bypass mode, reload", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.main.groups: "Domain groups"
-  ui.main.groups.desc: "Organize domains across servers and apply shared settings"
-  ui.main.title: "Domain menu"
+  # Page states and messages
   ui.main.count: "Domains"
   ui.main.area: "Total area"
   ui.main.balance: "Balance"
-  ui.main.domains: "My domains"
-  ui.main.domains.desc: "Domains you own, manage, joined or rent"
-  ui.main.create: "Create a domain"
-  ui.main.create.desc: "Claim the land around you, or pick two corners yourself"
-  ui.main.inbox: "Inbox"
   ui.main.inbox.empty: "Nothing to take care of"
   ui.main.inbox.pending: "<yellow><count> waiting for you</yellow>"
-  ui.main.preferences: "Preferences"
-  ui.main.preferences.desc: "Interface style, borders, greetings"
-  ui.main.admin: "Administration"
-  ui.main.admin.desc: "All domains, bypass mode, reload"
-  ui.main.market: "Market"
-  ui.main.market.desc: "Buy or rent domains from other players"
-  ui.main.nearby: "Here and nearby"
-  ui.main.nearby.desc: "Whose land is under your feet and around you"
   ui.main.nearby.inside: "<yellow>You are in <domain></yellow>"
   ui.main.now: "You are in"
   ui.main.now.wilderness: "the wilderness"
+  # Details and action results
+  direction.east: "east"
+  direction.north: "north"
+  direction.northeast: "northeast"
+  direction.northwest: "northwest"
+  direction.south: "south"
+  direction.southeast: "southeast"
+  direction.southwest: "southwest"
+  direction.west: "west"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / Unlimited"
+  ui.card.mine: "<green>Your domain</green>"
+  ui.card.of: "Domain of <white><owner></white>"
+  ui.card.of_role: "Domain of <white><owner></white> · <aqua>you are <role></aqua>"
+  ui.card.owner: "Owner"
+  ui.groups.ungrouped: "Ungrouped domains: <count>"
+  ui.groups.usage: "Groups <aqua><used>/<max></aqua> · <remaining> available"
+  ui.nearby.nearest: "Closest domain: <domain>, <where>"
+  ui.nearby.none: "No domains within <range> blocks"
+  ui.need.permission: "You don't have access to this"
+  ui.teams.grants: "<count> active grants"
+  ui.teams.usage: "Teams <aqua><used>/<max></aqua> · <remaining> available"
+  # Interaction and formatting
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.trade_disabled: "This kind of trade is disabled on this server"

@@ -4,13 +4,19 @@
 
 <h1 align="center">逸云领地 · YiyunDomain</h1>
 
+> **破坏性更新：`1.0.0-beta.9` 与 beta.8 及更早版本、早期同名预览构建均不兼容。** 本版重新建立 V1 基线，不提供旧版迁移。请先停服并完整备份，使用全新的插件目录和空数据库；请勿覆盖旧数据、伪造标识或在新旧节点间混用。
+>
+> 测试阶段可能频繁出现破坏性更新，感谢各位服主和玩家的理解与反馈。正式稳定版发布后，我们将保证旧版本有受支持的无损升级路径，必要时提供数据与配置迁移、兼容过渡，不会再要求清库或重新圈地。 [安装与回退](docs/UPGRADE.md#升级窗口)
+
+管理权限与游戏行为分别设置。从 `/yd access` 进入「成员与授权」：玩家团队管人，领地分组管地，权限角色定义行为。可以快速授权、查询原因、预览撤销结果；在 `ui/chest/` 逐页配置槽位、名称和 Lore，在 `ui/dialog/` 编排正文、表单、按钮、悬停提示和多步向导。两套界面共用条件、安全动作和业务校验。详见[命令](docs/COMMANDS.md)与[界面定制](docs/UI.md)。
+
 <p align="center">
   <strong>面向 Paper 与 Folia 的开源 Minecraft 领地保护插件，支持 Velocity 群组服。</strong><br>
   按建筑形状圈地，按楼层分配权限，在网页地图上展示公开房源。
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.8/YiyunDomain-1.0.0-beta.8.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.8-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.8 通用 JAR"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.9/YiyunDomain-1.0.0-beta.9.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.9-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.9 通用 JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
 </p>
 
@@ -37,7 +43,7 @@
 </table>
 
 - **空间管理**　[多区域领地](docs/REGIONS.md)可以拼成 L 形、切出公共道路；子领地可以按楼层批量创建。跨世界的领地也能组合管理，产权互相独立。
-- **精细保护**　用[身份和权限模板](docs/FEATURES.md#权限与环境保护)区分访客、店员和建筑师。可以允许顾客开门，却禁止翻箱子，还能拦截跨界漏斗、活塞和流体。
+- **精细保护**　用[权限角色和模板](docs/FEATURES.md#权限与环境保护)区分访客、店员和建筑师。可以允许顾客开门，却禁止翻箱子，还能拦截跨界漏斗、活塞和流体。
 - **可视化编辑**　用金锄推拉选区，预览费用差额，已有区域一次保存，新建草稿支持 100 步撤销与重做。[相邻区域共用外框](docs/BORDERS.md)，内部接缝和地形描边可单独设置。
 - **交易与租赁**　[挂牌出售领地或出租独立子领地](docs/TRADING.md)，支持定向邀请、押金托管、自动续租预算、宽限期与退租结算。
 - **网页地图**　[BlueMap 按真实高度分层显示](docs/MAPS.md)，squaremap、Dynmap、Pl3xMap 展示平面轮廓。扩地与切除会同步到公开图层，无需额外桥接插件。
@@ -52,7 +58,7 @@
 
 **运行环境**：Java 25，Paper 或 Folia 26.1.2+。
 
-**Beta 测试版**：升级前请完整备份，按[升级与恢复指南](docs/UPGRADE.md)核对版本差异。服主可用 `/yd admin config check` 校验配置、`/yd admin doctor` 检查运行状态。网页、收藏推荐和新手引导由[第三方附属](docs/api/addons.md)按需实现。
+**Beta 测试版**：升级前请完整备份，按[升级与恢复指南](docs/UPGRADE.md)核对版本差异。服主可用 `/yd admin config check` 校验配置、`/yd admin reload preview` 预览改动、`/yd admin doctor` 检查运行状态。网页、收藏推荐和新手引导由[第三方附属](docs/api/addons.md)按需实现。
 
 **单服安装**：在[发行页面](https://github.com/Chun2919089965/YiyunDomain/releases)查看已知问题并核对 SHA-256，只需将通用插件 JAR 放入 `plugins/`，无需自行编译。首次启动会下载缺少的运行库，默认使用 SQLite。数据库与跨服设置集中在 [storage.yml](yiyundomain-paper/src/main/resources/storage.yml)，修改后重启。执行 `/yd` 打开主菜单，按[快速开始](docs/GETTING-STARTED.md#用金锄圈地)完成第一次圈地。
 
@@ -80,7 +86,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.8.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.9.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

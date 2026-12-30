@@ -42,7 +42,7 @@ final class AppearancePage extends DomainPage {
             icon = appearance.icon();
             loaded = true;
         }
-        Component denied = denied(view, record, role, Role.MANAGER);
+        Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.APPEARANCE);
         if (role.atLeast(Role.OWNER)) {
             screen.input("name", Icons.HOME, current.name(), 64).desc();
         }

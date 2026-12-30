@@ -8,8 +8,8 @@
 
 如需接入网站或自建可视化工具，请使用[公开地图 Java API](api/maps.md)读取快照、分页或订阅变化。本体只提供数据与地图插件适配，不启动 HTTP 服务。
 
-1. 将 `build/libs/YiyunDomain-1.0.0-beta.8.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
-2. 启动后检查 `plugins/YiyunDomain/maps.yml`。默认 `enabled: true`，自动对接已启用的四款地图，范围为本服。正式公开前请核对 `display`。只想使用第三方适配器，可单独关闭 `adapters` 下的 `bluemap`、`squaremap`、`dynmap` 和 `pl3xmap`。顶层 `enabled: false` 会让 Java 查询和订阅也只得到空的领地集。
+1. 将 `build/libs/YiyunDomain-1.0.0-beta.9.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
+2. 启动后检查 `plugins/YiyunDomain/maps.yml`。默认 `enabled: true`，自动对接已启用的四款地图，范围为本服。正式公开前请核对 `display`。只想使用第三方适配器，可将各适配器的 `adapters.<名称>.enabled` 单独设为 `false`。顶层 `enabled: false` 会让 Java 查询和订阅也只得到空的领地集。
 3. 使用 `/yd admin map adapters` 查看已注册适配器及能力。在有公开领地的世界检查图层和提示。打开默认折叠的子领地、标注图层；没有对应领地时不一定创建图层。地图自己的标记刷新间隔会带来额外延迟。
 
 | 适配器 ID | 地图标识 | 绘制方式 |
@@ -19,11 +19,11 @@
 | `dynmap` | Dynmap 世界名 | 有洞时用不重叠的矩形填充，另描外轮廓和内环；独立点标记 |
 | `pl3xmap` | Pl3xMap 世界名 | 多片多边形、内环、悬停、弹窗和常显标注 |
 
-BlueMap 的 `adapters.mode` 新配置默认 `AUTO`：按领地自身维度绘制，平面领地画投影，三维领地与楼层按实际高度拉伸；切换世界模式不改变已有领地的显示。也可以显式设置 `FLAT`（全部平面）、`VOLUME`（全部立体）或 `HYBRID`（顶层平面、子领地立体）。`adapters.plane-y` 设置平面和点标记高度，不改变保护范围。其他内置地图使用 X/Z 投影，垂直堆叠的领地可能重叠。
+BlueMap 的 `adapters.bluemap.mode` 新配置默认 `AUTO`：按领地自身维度绘制，平面领地画投影，三维领地与楼层按实际高度拉伸；切换世界模式不改变已有领地的显示。也可以显式设置 `FLAT`（全部平面）、`VOLUME`（全部立体）或 `HYBRID`（顶层平面、子领地立体）。`adapters.bluemap.plane-y` 设置平面和点标记高度，不改变保护范围。其他内置地图使用 X/Z 投影，垂直堆叠的领地可能重叠。
 
-`adapters.volume-depth-test` 默认 `false`：BlueMap 的立体填充、外框和区域分界均透过地形显示，地下扩展仍按实际 Y 坐标绘制。希望山体、建筑等遮挡立体标记时改为 `true`，执行 `/yd admin map reload`。该选项不改变平面图层、标注或游戏内边界。第三方立体适配器可读取 `context.volumeDepthTest()`。
+`adapters.bluemap.volume-depth-test` 默认 `false`：BlueMap 的立体填充、外框和区域分界均透过地形显示，地下扩展仍按实际 Y 坐标绘制。希望山体、建筑等遮挡立体标记时改为 `true`，执行 `/yd admin map reload`。该选项不改变平面图层、标注或游戏内边界。第三方立体适配器可读取 `context.volumeDepthTest()`。
 
-**检查地图模式**：三维圈地在 BlueMap 上仍是平面时，先执行 `/yd admin map status`。若看到 `mode=HYBRID`，将 `adapters` 下的 `mode` 改为 `AUTO`，执行 `/yd admin map reload`，检查 `mode=AUTO` 和 `failures=0`。不需要重圈领地或重渲染地形。
+**检查地图模式**：三维圈地在 BlueMap 上仍是平面时，先执行 `/yd admin map status`。若看到 `mode=HYBRID`，将 `adapters.bluemap` 下的 `mode` 改为 `AUTO`，执行 `/yd admin map reload`，检查 `mode=AUTO` 和 `failures=0`。不需要重圈领地或重渲染地形。
 
 ## 区域分界
 
@@ -42,6 +42,8 @@ region-divider:
 
 ## 图层和隐私
 
+`privacy.worlds.<世界UUID>` 和 `privacy.frozen` 可以进一步关闭 `publish`、`owner`、`description`、`member-count`、`market`。例如将冻结领地的 `owner` 设为 `false` 隐藏领主名。任何一层关闭后都不能用另一层的 `true` 重新公开，Java API 和内置地图使用相同的过滤结果。
+
 - 图层为 `domain`、`subdomain`、`frozen`、`sale`、`rent`、`label`。基础图层三选一，公开挂牌和标注叠加显示。支持标题、默认折叠 `hidden`、优先级、填充色、边框色、两种不透明度及边宽。颜色写成带引号的 `"#RRGGBB"`，不透明度 0～1，边宽 0～32。**折叠图层不是隐藏数据。**
 - `display.subdomains`、`frozen` 控制相应领地是否公开。归档领地不公开；隐藏父领地会同时隐藏后代。`owner`、`description` 默认打开，`member-count` 默认关闭。不会发布领主 UUID、成员名单、租客、资金流水、传送点或权限表。
 - `display.market` 只输出未过期且没有定向对象的公开出售、待出租挂牌。已出租的合约不作为出租挂牌。关闭此项不会隐藏领地本身。网页信息只用于展示，成交以服内实时校验为准。
@@ -50,16 +52,22 @@ region-divider:
 
 ## 跨服世界映射
 
-`LOCAL` 仅发布本服。`NETWORK` 发布快照内可见的全网领地，内置适配器不会把未映射的远端世界画到同名本地世界。`CUSTOM` 只发布 `mappings` 出现过的来源世界，且不自动匹配目标。每行是 `来源服务器ID 来源世界UUID 适配器ID:目标标识`，同一来源可多次指定目标。显式目标替代该适配器的本地自动匹配。示例：
+`LOCAL` 仅发布本服。`NETWORK` 发布快照内可见的全网领地，内置适配器不会把未映射的远端世界画到同名本地世界。`CUSTOM` 只发布 `mappings` 出现过的来源世界，且不自动匹配目标。每个来源填写 `server`、世界 UUID `world` 和目标列表 `targets`。显式目标替代该适配器的本地自动匹配。示例：
 
 ```yaml
 scope: CUSTOM
 mappings:
-  - "survival 00000000-0000-0000-0000-00000000aaaa bluemap:survival-day"
-  - "survival 00000000-0000-0000-0000-00000000aaaa bluemap:survival-night"
-  - "survival 00000000-0000-0000-0000-00000000aaaa squaremap:minecraft:overworld"
-  - "resource 00000000-0000-0000-0000-00000000bbbb dynmap:resource_world"
-  - "resource 00000000-0000-0000-0000-00000000bbbb pl3xmap:resource_world"
+  - server: survival
+    world: 00000000-0000-0000-0000-00000000aaaa
+    targets:
+      - {adapter: bluemap, map: survival-day}
+      - {adapter: bluemap, map: survival-night}
+      - {adapter: squaremap, map: "minecraft:overworld"}
+  - server: resource
+    world: 00000000-0000-0000-0000-00000000bbbb
+    targets:
+      - {adapter: dynmap, map: resource_world}
+      - {adapter: pl3xmap, map: resource_world}
 ```
 
 替换示例的服务器 ID、世界 UUID 和目标标识。映射只决定画到哪张图，不传输地形、不变换坐标，也不是按接入方授权。未过滤的 Java 订阅看到的是整个公开范围，不能用某个适配器的前缀限制其他订阅者。不要用 `NETWORK` 代替公开世界白名单。

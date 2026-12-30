@@ -112,7 +112,7 @@ public final class MapService implements DomainMaps, AutoCloseable {
         int queued;
         synchronized (queue) { queued = pending.size(); }
         var config = projection.config;
-        return "enabled=" + config.enabled() + " mode=" + config.adapters().mode() + " adapters=" + adapters.keySet() + " subscribers=" + listeners.size()
+        return "enabled=" + config.enabled() + " mode=" + config.adapters().bluemap().mode() + " adapters=" + adapters.keySet() + " subscribers=" + listeners.size()
                 + " features=" + size + " regions=" + regions + " queued=" + queued + " revision=" + revision + " resets=" + resets
                 + " failures=" + failures + " last=" + lastMicros + "µs";
     }

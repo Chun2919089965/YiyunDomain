@@ -37,9 +37,13 @@ final class MapProjection {
         this.names = names;
     }
 
+    private boolean allows(Domain domain, String field) {
+        return config.privacy().allows(domain.world(), domain.state() == DomainState.FROZEN, field);
+    }
+
     private boolean visible(Domain domain) {
         var display = config.display();
-        return domain.state() != DomainState.ARCHIVED && (display.frozen() || domain.state() != DomainState.FROZEN)
+        return allows(domain, "publish") && domain.state() != DomainState.ARCHIVED && (display.frozen() || domain.state() != DomainState.FROZEN)
                 && (display.subdomains() || domain.isTopLevel()) && !domain.appearance().map().hidden();
     }
 
@@ -69,11 +73,11 @@ final class MapProjection {
         var display = config.display();
         MapLook look = domain.appearance().map();
         String label = look.label().isBlank() ? domain.display().map(MapProjection::plain).filter(value -> !value.isBlank()).orElse(domain.name()) : look.label();
-        String owner = display.owner() && !look.hideOwner() ? names.apply(domain.owner()) : null;
-        String description = display.description() && !look.hideDescription() && domain.appearance().description() != null
+        String owner = display.owner() && allows(domain, "owner") && !look.hideOwner() ? names.apply(domain.owner()) : null;
+        String description = display.description() && allows(domain, "description") && !look.hideDescription() && domain.appearance().description() != null
                 ? plain(domain.appearance().description()) : null;
-        Integer members = display.memberCount() && !look.hideMembers() ? record.members().size() : null;
-        var market = display.market() ? offer(record, now) : null;
+        Integer members = display.memberCount() && allows(domain, "member-count") && !look.hideMembers() ? record.members().size() : null;
+        var market = display.market() && allows(domain, "market") ? offer(record, now) : null;
         var styles = new EnumMap<Layer, LayerStyle>(Layer.class);
         Layer layer = domain.state() == DomainState.FROZEN ? Layer.FROZEN : domain.isTopLevel() ? Layer.DOMAIN : Layer.SUBDOMAIN;
         LayerStyle base = context.layers().get(layer);

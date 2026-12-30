@@ -15,6 +15,6 @@ public interface DomainStorage {
     ///
     /// 用完立即关闭 `Connection`，不要关闭连接池，也不要直接修改本体的表。SQLite 只有一个连接，占用期间本体不能保存。
     ///
-    /// @return 服主在 `advanced/settings.yml` 中关闭了 `addons.share-database` 时为空
+    /// @return 服主在 `advanced/addons.yml` 中关闭了 `share-database` 时为空
     Optional<DataSource> dataSource();
 }

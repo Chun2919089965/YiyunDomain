@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
+import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -78,25 +80,96 @@ public final class Sessions implements Listener {
 
     public boolean isBypassing(UUID player) {
         PlayerSession session = sessions.get(player);
-        if (session == null || !session.bypass.enabled()) { return false; }
+        if (!platform.access().enabled() || session == null || !session.bypass.enabled()) { return false; }
         Player online = Bukkit.getPlayer(player);
         if (online == null) { return false; }
         if (Bukkit.isOwnedByCurrentRegion(online)) { verifyBypass(online, session); }
         return session.bypass();
     }
 
+    public boolean configure(Player player, String id, AccessSettings.Preset requested, int minutes, String scope) {
+        var policy = platform.access();
+        if (!policy.enabled() || !requested.scopes().contains(scope)) { return false; }
+        try {
+            if (!policy.resolve(id).equals(requested)) { return false; }
+        } catch (IllegalArgumentException removed) { return false; }
+        var categories = requested.categories();
+        if (categories.isEmpty() || !AccessSettings.CATEGORIES.containsAll(categories) || minutes < 1 || minutes > policy.maximum()
+                || !permitted(player, categories)) { return false; }
+        var location = player.getLocation();
+        Domain here = platform.snapshot().at(player.getWorld().getUID(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        if (!Set.of("server", "world", "domain").contains(scope) || scope.equals("domain") && here == null
+                || !scope.equals("server") && categories.stream().anyMatch(Set.of("economy", "limit", "protected-area")::contains)) { return false; }
+        PlayerSession session = of(player);
+        session.bypass.enable(new BypassState.Grant(categories, scope.equals("server") ? null : player.getWorld().getUID(),
+                scope.equals("domain") ? here.id() : null, System.currentTimeMillis() + minutes * 60_000L), System.nanoTime());
+        auditBypass(session, "bypass.configure");
+        platform.flight().refresh(session.player());
+        return true;
+    }
+
+    private static boolean permitted(Player player, Set<String> categories) {
+        return player.hasPermission(Permissions.ADMIN_BYPASS) || categories.stream()
+                .allMatch(category -> player.hasPermission(Permissions.ADMIN_BYPASS + "." + category));
+    }
+
+    public boolean skips(UUID player, String category, UUID world, @Nullable Domain domain) {
+        return skips(player, category, world, domain, true);
+    }
+
+    private boolean skips(UUID player, String category, UUID world, @Nullable Domain domain, boolean audit) {
+        PlayerSession session = sessions.get(player);
+        if (session == null || !isBypassing(player)) { return false; }
+        var grant = session.bypass.grant();
+        if (grant == null || !grant.covers(category, world, domain == null ? null : domain.id())) { return false; }
+        if (audit && session.bypass.audit(category)) {
+            platform.journal().record(player.toString(), "bypass.use." + category, world + "/" + (domain == null ? "-" : domain.id()));
+        }
+        return true;
+    }
+
+    public boolean bypass(UUID player, DomainSnapshot snapshot, UUID world, int east, int height, int south, int flag) {
+        return bypass(player, snapshot, world, east, height, south, flag, true);
+    }
+
+    public boolean bypass(UUID player, DomainSnapshot snapshot, UUID world, int east, int height, int south, int flag, boolean audit) {
+        PlayerSession session = sessions.get(player);
+        if (session == null || !session.bypass.enabled() || snapshot.flags().spec(flag).grant()) { return false; }
+        var key = snapshot.flags().key(flag);
+        if (!key.namespace().equals(cn.chlchun.yiyundomain.api.flag.FlagKey.BUILTIN_NAMESPACE)) { return false; }
+        String path = key.path();
+        int separator = path.indexOf('.');
+        String category = separator < 0 ? path : path.substring(0, separator);
+        return skips(player, category, world, snapshot.at(world, east, height, south), audit);
+    }
+
+    public void disableBypass(Player player) {
+        PlayerSession session = of(player);
+        if (!session.bypass.enabled()) { return; }
+        session.bypass.set(false, false, System.nanoTime());
+        auditBypass(session, "bypass.off");
+        platform.flight().refresh(session.player());
+    }
+
     public boolean toggleBypass(Player player, String source) {
         PlayerSession session = of(player);
-        boolean authorized = player.hasPermission(Permissions.ADMIN_BYPASS);
-        session.bypass.set(!session.bypass.enabled(), authorized, System.nanoTime());
+        boolean authorized = platform.access().enabled() && player.hasPermission(Permissions.ADMIN_BYPASS);
+        if (authorized && !session.bypass.enabled()) { fullBypass(session); }
+        else { session.bypass.set(false, false, System.nanoTime()); }
         auditBypass(session, authorized ? source : "bypass.revoked");
         platform.flight().refresh(session.player());
         return session.bypass();
     }
 
+    private void fullBypass(PlayerSession session) {
+        session.bypass.enable(new BypassState.Grant(AccessSettings.CATEGORIES, null, null,
+                System.currentTimeMillis() + platform.access().minutes() * 60_000L), System.nanoTime());
+    }
+
     private void verifyBypass(Player player, PlayerSession session) {
         if (!session.bypass.enabled()) { return; }
-        boolean authorized = player.hasPermission(Permissions.ADMIN_BYPASS);
+        var grant = session.bypass.grant();
+        boolean authorized = platform.access().enabled() && grant != null && System.currentTimeMillis() < grant.until() && permitted(player, grant.categories());
         session.bypass.set(true, authorized, System.nanoTime());
         if (!authorized) {
             auditBypass(session, "bypass.revoked");
@@ -106,7 +179,7 @@ public final class Sessions implements Listener {
     }
 
     private void auditBypass(PlayerSession session, String source) {
-        platform.journal().record(session.player().toString(), source, Boolean.toString(session.bypass.enabled()));
+        platform.journal().record(session.player().toString(), source, String.valueOf(session.bypass.grant()));
         platform.plugin().getSLF4JLogger().info("audit actor={} action={} enabled={}", session.player(), source, session.bypass.enabled());
     }
 
@@ -185,7 +258,15 @@ public final class Sessions implements Listener {
     /// 修改领地时的操作者。绕过模式同时跳过权限和限额检查。
     public Actor actor(Player player) {
         Actor actor = Actor.player(player.getUniqueId(), player.getName()).withScope(Permissions.scope(platform, player));
-        return isBypassing(player.getUniqueId()) ? actor.withBypass() : actor;
+        if (!isBypassing(player.getUniqueId())) { return actor; }
+        var grant = of(player).bypass.grant();
+        if (grant == null) { return actor; }
+        Set<String> categories = grant.categories();
+        if (grant.world() != null) {
+            categories = !categories.contains("management") ? Set.of() : Set.of("management@" +
+                    (grant.domain() == null ? grant.world() : grant.domain()));
+        }
+        return actor.limited(categories, Math.min(grant.until(), System.currentTimeMillis() + 500));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -220,7 +301,7 @@ public final class Sessions implements Listener {
         UUID id = player.getUniqueId();
         Overlay overlay = overlay(player);
         Overlay signs = overlay(player);
-        boolean bypass = platform.settings().main().admin().bypassByDefault()
+        boolean bypass = platform.access().enabled() && platform.access().onLogin()
                 && player.hasPermission(Permissions.ADMIN_BYPASS);
         String name = player.getName();
         String full = player.locale().toString();
@@ -232,12 +313,14 @@ public final class Sessions implements Listener {
         profiles.put(id, new JdbcPlayerStore.Profile(name, now, locale, preferences, tier));
         elsewhere.remove(id);
         platform.network().broadcast(new Message.PlayerSeen(id, name, locale, tier, now, true));
-        PlayerSession session = new PlayerSession(id, overlay, signs, preferences, bypass);
+        PlayerSession session = new PlayerSession(id, overlay, signs, preferences, false);
+        if (bypass) { fullBypass(session); }
         overlay.monitor(platform.borders().stats());
         if (overlay instanceof ParticleOverlay fallback) {
             fallback.bind(session.borders(), () -> platform.settings().borders().fallback().particles());
         }
         sessions.put(id, session);
+        sample(player);
         if (bypass) { auditBypass(session, "bypass.login"); }
         boolean renamed = !name.equals(platform.names().name(id));
         platform.names().seen(id, name);
@@ -263,6 +346,7 @@ public final class Sessions implements Listener {
         });
         platform.schedulers().repeat(player, SIGN_TICKS, () -> {
             if (sessions.get(id) == session) {
+                sample(player);
                 String activeTier = platform.tier(player).name();
                 if (!activeTier.equals(tier(id))) {
                     Instant changed = Instant.now();
@@ -298,7 +382,13 @@ public final class Sessions implements Listener {
         return session;
     }
 
+    private void sample(Player player) {
+        var flags = platform.snapshot().flags();
+        flags.identities().publish(player.getUniqueId(), platform.access().sample(player));
+    }
+
     private void close(UUID player) {
+        platform.snapshot().flags().identities().remove(player);
         PlayerSession session = sessions.remove(player);
         if (session != null) {
             platform.editor().abandon(session);

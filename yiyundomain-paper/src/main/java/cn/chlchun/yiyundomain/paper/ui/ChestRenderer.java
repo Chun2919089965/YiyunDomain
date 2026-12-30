@@ -67,35 +67,27 @@ final class ChestRenderer {
     }
 
     /// 没有东西的格子返回 `null`。
-    @Nullable ItemStack item(ChestArrangement.Slot slot, ChestArrangement arrangement) {
-        ChestTheme.Frame frame = theme.frame(layout.frame());
+    @Nullable ItemStack item(int index, ChestArrangement.Slot slot, ChestArrangement arrangement) {
+        var control = arrangement.controls().get(index);
+        if (control == null) { return null; }
+        String id = control.id();
         return switch (slot) {
-            case ChestArrangement.Slot.Of(Element element) -> element(element);
-            case ChestArrangement.Slot.Border _ -> frame.border() == null ? null : decoration(frame.border());
-            case ChestArrangement.Slot.Corner _ -> frame.corner() == null ? null : decoration(frame.corner());
-            case ChestArrangement.Slot.Inner _ -> frame.inner() == null ? null : decoration(frame.inner());
-            case ChestArrangement.Slot.Decoration(char symbol) -> decoration(Objects.requireNonNull(theme.decorations().get(symbol)));
-            case ChestArrangement.Slot.Info _ -> info();
+            case ChestArrangement.Slot.Of(Element element) -> element(id, element);
+            case ChestArrangement.Slot.Inner _ -> null;
+            case ChestArrangement.Slot.Decoration _ -> simple(id, Icon.named("help"), Component.empty(), List.of(), "label");
+            case ChestArrangement.Slot.Info _ -> info(id);
             case ChestArrangement.Slot.NoEntries _ -> simple("empty", Icon.named("empty"),
                     Objects.requireNonNullElse(screen.empty(), Component.empty()), List.of(), "muted");
-            case ChestArrangement.Slot.Back _ -> root ? simple("back", Icon.named("close"), text("ui.close"), List.of(), "label")
-                    : simple("back", Icon.named("back"), text("ui.back"), List.of(), "label");
-            case ChestArrangement.Slot.Turn(int delta) -> simple(delta < 0 ? "previous" : "next",
+            case ChestArrangement.Slot.Back _ -> root ? simple(id, Icon.named("close"), text("ui.close"), List.of(), "label")
+                    : simple(id, Icon.named("back"), text("ui.back"), List.of(), "label");
+            case ChestArrangement.Slot.Turn(int delta) -> simple(id,
                     delta < 0 ? Icon.named("previous") : Icon.named("next"), text(delta < 0 ? "ui.previous" : "ui.next"),
                     signed(theme.lore().about(), List.of(text("ui.page", arg("page", arrangement.page() + 1),
                             arg("pages", arrangement.pages()))), "muted"), "label");
         };
     }
 
-    /// 装饰格：鼠标移上去什么都不显示。
-    private ItemStack decoration(Look look) {
-        ItemStack item = stack(paint, look, null);
-        item.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().hideTooltip(true).build());
-        return item;
-    }
-
-    /// 页首信息。有操作结果时显示在最前面。
-    private ItemStack info() {
+    private ItemStack info(String id) {
         List<Component> lines = new ArrayList<>();
         if (notice != null) {
             section(lines, signed(theme.lore().about(), List.of(notice.colorIfAbsent(paint.theme().color(failed ? "bad" : "good"))), "text"));
@@ -112,11 +104,11 @@ final class ChestRenderer {
             part.addAll(signed(line.fact() ? theme.lore().fact() : theme.lore().about(), List.of(line.text()), "text"));
         }
         section(lines, part);
-        return simple("info", screen.icon(), screen.title(), lines, "title");
+        return dress(paint, look(id), screen.icon(), theme.lore().name(), screen.title(), "title", lines, Screen.requiresSummary(screen.id()));
     }
 
     private ItemStack simple(String id, Icon icon, Component label, List<Component> lore, String color) {
-        return dress(paint, look(id), icon, theme.lore().name(), label, color, lore, id.equals("info") && Screen.requiresSummary(screen.id()));
+        return dress(paint, look(id), icon, theme.lore().name(), label, color, lore, false);
     }
 
     /// 页面自己的改动优先，没有时用主题里的。
@@ -124,7 +116,17 @@ final class ChestRenderer {
         return layout.items().getOrDefault(id, Look.NONE).over(theme.items().getOrDefault(id, Look.NONE));
     }
 
-    record Presentation(Component label, String state, String color, List<Component> lore) {}
+    record Presentation(Component label, String state, String color, List<Component> lore, int about, int options, int facts) {
+        List<Component> section(String name) {
+            return switch (name) {
+                case "<about>" -> lore.subList(0, about);
+                case "<options>" -> lore.subList(about, options);
+                case "<facts>" -> lore.subList(options, facts);
+                case "<hints>" -> lore.subList(facts, lore.size());
+                default -> List.of();
+            };
+        }
+    }
 
     static Look look(ChestLayout layout, ChestTheme theme, Element element, String state) {
         boolean blocked = element instanceof Element.Button button && button.blocked() != null;
@@ -138,11 +140,12 @@ final class ChestRenderer {
         return element.icon().appearance() == null ? result : result.over(element.icon().appearance().with(state, blocked));
     }
 
-    private ItemStack element(Element element) {
+    private ItemStack element(String id, Element element) {
         Presentation content = presentation(element);
-        Look look = look(layout, theme, element, content.state());
+        Look look = layout.items().getOrDefault(id, Look.NONE).with(content.state(),
+                element instanceof Element.Button button && button.blocked() != null).over(look(layout, theme, element, content.state()));
         Paint context = paint.element(element, content.state(), form);
-        ItemStack item = dress(context, look, element.icon(), mark(content.state()), content.label(), content.color(), content.lore(), false);
+        ItemStack item = dress(context, look, element.icon(), mark(content.state()), content.label(), content.color(), content.lore(), false, content);
         if (look.amount() == null && element instanceof Element.Button button) { item.setAmount(button.amount()); }
         return item;
     }
@@ -151,10 +154,13 @@ final class ChestRenderer {
         ChestTheme.Lore style = theme.lore();
         List<Component> lore = new ArrayList<>();
         section(lore, signed(style.about(), element.about(), "muted"));
+        int about = lore.size();
         switch (element) {
             case Element.Button button -> {
                 if (button.options() != null) { options(lore, button.options()); }
+                int options = lore.size();
                 section(lore, signed(style.fact(), element.facts(), "text"));
+                int facts = lore.size();
                 String color = "label";
                 if (button.blocked() != null) {
                     color = "blocked";
@@ -167,7 +173,7 @@ final class ChestRenderer {
                     };
                     section(lore, signed(style.hint(), button.hints().isEmpty() ? List.of(text("ui.hint.run")) : button.hints(), "accent"));
                 }
-                return new Presentation(button.label(), button.state(), color, lore);
+                return new Presentation(button.label(), button.state(), color, lore, about, options, facts);
             }
             case Element.Field field -> {
                 String state = field.input() instanceof Input.Toggle ? form.on(field.id()) ? "on" : "off" : field.state();
@@ -199,9 +205,11 @@ final class ChestRenderer {
                                 : field.input() instanceof Input.Text ? "ui.hint.type" : "ui.hint.adjust"));
                     }
                 }
+                int options = lore.size();
                 section(lore, signed(style.fact(), element.facts(), "text"));
+                int facts = lore.size();
                 section(lore, signed(style.hint(), hints, "accent"));
-                return new Presentation(label, state, "label", lore);
+                return new Presentation(label, state, "label", lore, about, options, facts);
             }
         }
     }
@@ -261,6 +269,11 @@ final class ChestRenderer {
     }
 
     private ItemStack dress(Paint context, Look look, Icon icon, Component mark, Component label, String color, List<Component> lore, boolean required) {
+        return dress(context, look, icon, mark, label, color, lore, required, null);
+    }
+
+    private ItemStack dress(Paint context, Look look, Icon icon, Component mark, Component label, String color, List<Component> lore,
+                            boolean required, @Nullable Presentation sections) {
         Look base = look.over(theme.item());
         ItemStack item = stack(paint, base, paint.source(icon));
         if (icon.head() != null && base.head() == null && item.getType() == Material.PLAYER_HEAD) {
@@ -272,13 +285,21 @@ final class ChestRenderer {
         List<Component> lines = lore;
         if (base.lore() != null) {
             lines = required ? new ArrayList<>(lore) : new ArrayList<>();
-            for (Component line : context.lines(base.lore(), screen, label, required ? List.of() : lore)) {
-                lines.addAll(wrap(line, "muted", theme.lore().width()));
+            for (var row : base.lore()) {
+                if (!row.visible(context.variables())) { continue; }
+                if (sections != null && java.util.Set.of("<about>", "<options>", "<facts>", "<hints>").contains(row.text())) {
+                    var part = sections.section(row.text());
+                    if (!part.isEmpty() && lines.isEmpty() && part.getFirst().equals(Component.empty())) { part = part.subList(1, part.size()); }
+                    lines.addAll(part);
+                } else if (row.text().equals("<lines>")) {
+                    if (!required) { lines.addAll(lore); }
+                } else { lines.addAll(wrap(context.template(row.text(), screen, label), "muted", theme.lore().width())); }
             }
         }
         if (required && Boolean.TRUE.equals(base.hideTooltip())) {
             item.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().hideTooltip(false).build());
         }
+        if (lines.isEmpty() && base.lore() != null) { item.unsetData(DataComponentTypes.LORE); }
         if (!lines.isEmpty()) {
             item.setData(DataComponentTypes.LORE, ItemLore.lore(lines.subList(0, Math.min(lines.size(), 256)).stream()
                     .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)).toList()));

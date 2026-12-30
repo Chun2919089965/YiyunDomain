@@ -89,7 +89,7 @@ public final class LibraryLoader {
     }
 
     private void download(HttpClient client, Library library, Path target) throws IOException {
-        IOException failure = new IOException("无法下载 " + library.fileName() + "。可以在 advanced/settings.yml 的 downloads.repositories"
+        IOException failure = new IOException("无法下载 " + library.fileName() + "。可以在 advanced/system.yml 的 downloads.repositories"
                 + " 中更换镜像，或手动把它放到 " + target + "（SHA-256: " + library.sha256() + "）");
         Files.createDirectories(target.getParent());
         for (String repository : repositories) {

@@ -13,6 +13,8 @@ database:
   name: yiyundomain
   user: root
   password: ""
+  # 或清空上面的值，在此填启动进程的环境变量名（如 YD_DB_PASSWORD）。填了但读不到会拒绝启动。
+  password-env: ""
   # 每台后端的连接池大小，1 到 100。SQLite 固定使用一个连接。
   pool-size: 4
 
@@ -30,6 +32,8 @@ network:
   transport: PROXY
   # 所有节点共用，至少 16 个字符。使用 Velocity 时从代理 plugins/yiyundomain/config.yml 复制。
   secret: ""
+  # 或清空上面的值，在此填启动进程的环境变量名（如 YD_NETWORK_SECRET）。填了但读不到会拒绝启动。
+  secret-env: ""
 
   proxy:
     host: localhost
@@ -43,6 +47,8 @@ network:
     tls: false
     username: ""
     password: ""
+    # 或清空上面的值，在此填启动进程的环境变量名（如 YD_REDIS_PASSWORD）。填了但读不到会拒绝启动。
+    password-env: ""
     # 多个群组共用 Redis 时，每个群组使用不同频道
     channel: yiyundomain
 

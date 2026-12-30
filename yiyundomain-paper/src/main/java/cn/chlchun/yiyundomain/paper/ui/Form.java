@@ -12,8 +12,10 @@ import cn.chlchun.yiyundomain.paper.text.Messages;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
@@ -25,6 +27,13 @@ public final class Form {
     private static final Pattern NUMBER = Pattern.compile("[+-]?\\d{1,20}(\\.\\d{1,10})?");
 
     private final Map<String, String> values = new HashMap<>();
+    private final Set<String> initialized = new HashSet<>();
+
+    boolean initial(Element.Field field, @Nullable String suggested) {
+        if (!initialized.add(field.id()) || suggested == null) { return false; }
+        String previous = text(field.id());
+        return accept(field, suggested) == null && !previous.equals(text(field.id()));
+    }
 
     /// 第一次显示时填入默认值。
     void init(String id, String value) {
@@ -32,12 +41,14 @@ public final class Form {
     }
 
     public void set(String id, String value) {
+        initialized.add(id);
         values.put(id, value);
     }
 
     /// 丢弃填写的内容，下次显示时重新取默认值。
     public void clear() {
         values.clear();
+        initialized.clear();
     }
 
     public String text(String id) {
@@ -100,12 +111,12 @@ public final class Form {
             case Input.Choice(List<Input.Option> options) -> {
                 String chosen = value;
                 if (options.stream().noneMatch(option -> option.value().equals(chosen))) {
-                    return null;
+                    return Messages.text("ui.input.invalid_choice", arg("field", field.label()));
                 }
             }
             case Input.Toggle _ -> value = Boolean.toString(Boolean.parseBoolean(value));
         }
-        values.put(field.id(), value);
+        set(field.id(), value);
         return null;
     }
 

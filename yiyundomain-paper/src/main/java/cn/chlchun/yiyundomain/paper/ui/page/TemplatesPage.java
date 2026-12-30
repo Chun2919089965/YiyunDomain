@@ -19,6 +19,9 @@ import net.kyori.adventure.text.Component;
 
 /// 我的模板。
 public final class TemplatesPage extends Page {
+    private final boolean builtIn;
+    public TemplatesPage() { this(false); }
+    TemplatesPage(boolean builtIn) { this.builtIn = builtIn; }
 
     @Override
     public String id() {
@@ -28,8 +31,20 @@ public final class TemplatesPage extends Page {
     @Override
     public Screen render(View view) {
         List<Template> templates = view.mailbox().templates(view.player());
-        Screen.Builder screen = Screen.of(this, text("ui.templates.title"), Icons.TEMPLATE).list(text("ui.templates.empty"));
-        screen.info("ui.templates.count", Bars.of(templates.size(), TemplateService.MAX_TEMPLATES));
+        Screen.Builder screen = Screen.of(this, text("ui.templates.title"), Icons.TEMPLATE).list(text("ui.templates.empty"))
+                .variant(builtIn ? "builtin" : "mine");
+        screen.button("builtin", Icons.PRESET).desc().state(builtIn).on((next, _) -> next.replace(new TemplatesPage(true)));
+        screen.button("mine", Icons.TEMPLATE).desc().state(!builtIn).on((next, _) -> next.replace(new TemplatesPage(false)));
+        screen.info(text("ui.templates.copy"));
+        if (builtIn) {
+            for (var preset : view.roleDefaults().presets()) {
+                var item = screen.entry("preset_" + preset.id(), cn.chlchun.yiyundomain.paper.ui.Icon.of(preset.icon()), Roles.preset(view, preset));
+                Cards.rules(view, preset.rules()).stream().limit(12).forEach(item::line);
+                if (!preset.rules().isEmpty()) { item.hint(text("ui.templates.duplicate")).opens(() -> new SaveTemplatePage(preset.rules())); }
+            }
+            return screen.build();
+        }
+        screen.info("ui.templates.count", Bars.of(templates.size(), view.accessLimits().templates()));
         screen.info(text("ui.templates.info"));
         for (Template template : templates) {
             Screen.Builder.Item item = screen.entry("template_" + template.id(), Icons.TEMPLATE, Component.text(template.name()));

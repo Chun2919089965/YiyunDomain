@@ -9,6 +9,9 @@ import java.util.UUID;
 /// 按当前快照和世界规则判断操作，不附加命令管理员旁路。玩家行为与环境行为使用不同种类的权限。
 /// 批次固定创建时的快照，仅限同一线程的短任务，不应跨事件缓存。
 public interface DomainPermissions {
+    record ManagementDecision(boolean allowed, String source) { }
+    ManagementDecision management(UUID player, DomainId domain, Management operation);
+
     boolean check(UUID player, UUID world, int east, int height, int south, FlagKey flag);
     boolean checkEnvironment(UUID world, int east, int height, int south, FlagKey flag);
     Decision decision(UUID player, UUID world, int east, int height, int south, FlagKey flag);
@@ -28,11 +31,13 @@ public interface DomainPermissions {
 
     enum Reason {
         UNKNOWN_FLAG, FLAG_DISABLED, FORCED, WILDERNESS, OWNER, MANAGER, MEMBER_OVERRIDE,
-        ROLE_RULE, GUEST_RULE, ENVIRONMENT_RULE, WORLD_DEFAULT, FLAG_DEFAULT
+        ROLE_RULE, PERSONAL, TEAM, EXTERNAL, GUEST_RULE, ENVIRONMENT_RULE, WORLD_DEFAULT, FLAG_DEFAULT
     }
 
     record Decision(boolean allowed, Reason reason, Optional<DomainId> domain, Optional<FlagKey> decidingFlag,
-                    Optional<String> role, boolean landlordRestricted) {}
+                    Optional<String> role, boolean landlordRestricted, java.util.List<String> sources) {
+        public Decision { sources = java.util.List.copyOf(sources); }
+    }
 
     @FunctionalInterface
     interface Batch {

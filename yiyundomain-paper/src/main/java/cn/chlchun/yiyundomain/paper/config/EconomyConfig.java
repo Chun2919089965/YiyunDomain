@@ -34,12 +34,16 @@ import org.spongepowered.configurate.ConfigurationNode;
 
 /// 全部金额、比率和世界单价只来自 economy.yml；计量方式仍由全局和世界圈地模式决定。
 public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy upkeep, Policies.Promotion promotion,
-                            EconomyResolver resolver) {
+                            EconomyResolver resolver, boolean denyUnpaid, boolean denyUnpaidTeleport, List<Campaign> campaigns) {
+
+    private enum Unavailable { FREE, DENY_IF_PAID }
+    public record Campaign(Policies.Promotion promotion, List<String> worlds, List<String> profiles, int maxOwned) { }
 
     private static final String FILE = ConfigFiles.ECONOMY;
 
     static EconomyConfig load(ConfigFiles files, List<Tier> tiers) throws ConfigException {
         KnownKeys keys = KnownKeys.of(files.loadBundled(FILE))
+                .with("promotions", KnownKeys.each(KnownKeys.of("enabled", "name", "multiplier", "stack", "start", "end", "profiles", "worlds", "max-owned-domains")))
                 .with("profiles", KnownKeys.each(EconomyResolver.PROFILE_KEYS))
                 .with("worlds", KnownKeys.each(EconomyResolver.WORLD_KEYS));
         ConfigurationNode root = files.load(FILE, keys);
@@ -48,7 +52,58 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
         validateKeys(root.node("worlds"), EconomyResolver.WORLD_KEYS);
         fixedCost(root.node("teleport", "cost"));
         return new EconomyConfig(price(root.node("claim"), root.node("refund")), trade(root.node("trade"), root.node("rent")),
-                upkeep(root.node("upkeep")), promotion(root.node("promotion")), EconomyResolver.load(root, tiers));
+                upkeep(root.node("upkeep")), promotion(root.node("promotion")), EconomyResolver.load(root, tiers),
+                ConfigFiles.map(FILE, root.node("unavailable", "claim"), Unavailable.class) == Unavailable.DENY_IF_PAID,
+                ConfigFiles.map(FILE, root.node("unavailable", "teleport"), Unavailable.class) == Unavailable.DENY_IF_PAID,
+                campaigns(root.node("promotions"), tiers));
+    }
+
+    private static List<Campaign> campaigns(ConfigurationNode section, List<Tier> tiers) throws ConfigException {
+        var result = new ArrayList<Campaign>();
+        var profiles = tiers.stream().map(Tier::name).toList();
+        for (var node : section.childrenMap().values()) {
+            Settings.require(node.isMap(), FILE, ConfigFiles.path(node), "活动必须按名称分行填写");
+            var worlds = names(node.node("worlds"));
+            var allowed = names(node.node("profiles")).stream().map(Limits::id).toList();
+            Settings.require(profiles.containsAll(allowed), FILE, ConfigFiles.path(node.node("profiles")), "引用了不存在的档案");
+            var max = node.node("max-owned-domains");
+            int limit = max.virtual() ? -1 : ConfigFiles.map(FILE, max, Integer.class);
+            Settings.require(limit >= -1, FILE, ConfigFiles.path(max), "不得小于 -1");
+            if (node.node("stack").virtual()) { node.node("stack").raw(false); }
+            if (node.node("name").virtual()) { node.node("name").raw(node.key().toString()); }
+            result.add(new Campaign(promotion(node), worlds, allowed, limit));
+        }
+        return List.copyOf(result);
+    }
+
+    private static List<String> names(ConfigurationNode node) throws ConfigException {
+        if (node.virtual() || node.isList() && node.childrenList().isEmpty()) { return List.of(); }
+        return Limits.strings(FILE, node);
+    }
+
+    private Policies.Campaigns selector(Function<String, @Nullable UUID> worldId, Function<UUID, Tier> tierOf) {
+        var matches = new HashMap<Campaign, List<UUID>>();
+        for (var item : campaigns) {
+            matches.put(item, item.worlds().stream().map(worldId).filter(Objects::nonNull).toList());
+        }
+        return (owner, world, owned, now) -> {
+            var tier = tierOf.apply(owner);
+            var profile = resolver.profile(tier).claimMultiplier();
+            var best = promotion;
+            for (var item : campaigns) {
+                var candidate = item.promotion();
+                if (!candidate.active(now) || item.maxOwned() >= 0 && owned > item.maxOwned()
+                        || !item.worlds().isEmpty() && !matches.get(item).contains(world)
+                        || !item.profiles().isEmpty() && !item.profiles().contains(tier.name())) { continue; }
+                if (!best.active(now) || candidate.apply(profile, now).compareTo(best.apply(profile, now)) < 0) { best = candidate; }
+            }
+            return best;
+        };
+    }
+
+    private static BigDecimal flat(ConfigurationNode section) throws ConfigException {
+        var value = section.node("flat-price-per-block");
+        return value.getString("").equals("-1") ? decimal(FILE, section.node("price-per-block")) : decimal(FILE, value);
     }
 
     private static void validateKeys(ConfigurationNode section, KnownKeys allowed) throws ConfigException {
@@ -65,7 +120,7 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
         }
         Instant start = instant(node.node("start"));
         Instant end = instant(node.node("end"));
-        Settings.require(start == null || end == null || start.isBefore(end), FILE, "promotion.end", "结束时间必须晚于开始时间");
+        Settings.require(start == null || end == null || start.isBefore(end), FILE, ConfigFiles.path(node.node("end")), "结束时间必须晚于开始时间");
         return new Policies.Promotion(bool(node.node("enabled")), node.node("name").getString(""), share(node.node("multiplier")),
                 bool(node.node("stack")), start, end);
     }
@@ -87,7 +142,7 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
         }
         return checked("claim", () -> new PricePolicy(ClaimModes.CUBOID, decimal(FILE, price.node("price-per-block")), Map.of(), tiers,
                 decimal(FILE, price.node("extra-per-domain")), decimal(FILE, price.node("subdomain-multiplier")),
-                new PricePolicy.Refunds(share(refund.node("delete")), share(refund.node("shrink")))));
+                new PricePolicy.Refunds(share(refund.node("delete")), share(refund.node("shrink"))), flat(price)));
     }
 
     private static TradePolicy trade(ConfigurationNode trade, ConfigurationNode rent) throws ConfigException {
@@ -97,7 +152,8 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
                 bool(trade.node("check-size")), hours(rent.node("grace-hours")), bool(rent.node("refund-on-quit")),
                 hours(trade.node("listing-hours")), hours(rent.node("move-out-hours")),
                 duration(rent.node("minimum-minutes"), 60), bool(rent.node("allow-free")),
-                bool(rent.node("allow-deposits"))));
+                bool(rent.node("allow-deposits")), fixedCost(rent.node("min-price")), fixedCost(rent.node("max-price")),
+                fixedCost(rent.node("max-deposit")), duration(rent.node("maximum-period"), 60)));
     }
 
     private static UpkeepPolicy upkeep(ConfigurationNode upkeep) throws ConfigException {
@@ -107,7 +163,7 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
                 Objects.requireNonNull(parsed(upkeep.node("time"), "要写成 \"04:00\" 这样的时间，并且加上引号", LocalTime::parse)),
                 parsed(upkeep.node("weekday"), "只能写 MONDAY、TUESDAY、WEDNESDAY、THURSDAY、FRIDAY、SATURDAY、SUNDAY，或者 \"\"",
                         day -> day.isBlank() ? null : DayOfWeek.valueOf(day.toUpperCase(Locale.ROOT))),
-                days(upkeep.node("grace-days")), hours(upkeep.node("reminder-hours")), bool(upkeep.node("charge-missed")));
+                days(upkeep.node("grace-days")), hours(upkeep.node("reminder-hours")), bool(upkeep.node("charge-missed")), flat(upkeep));
     }
 
     @FunctionalInterface
@@ -145,6 +201,10 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
     }
 
     private static Duration duration(ConfigurationNode node, long seconds) throws ConfigException {
+        if (node.getString("").matches(".*[a-z]$")) {
+            if (seconds == 60) { return Duration.ofMinutes(Durations.read(FILE, node, 60000, 1, Integer.MAX_VALUE)); }
+            return Duration.ofSeconds(Durations.read(FILE, node, 1000, 0, Integer.MAX_VALUE));
+        }
         long value = ConfigFiles.map(FILE, node, Long.class);
         Settings.require(value >= 0 && value <= Long.MAX_VALUE / seconds, FILE, ConfigFiles.path(node), "时长不能为负数或超出范围");
         return Duration.ofSeconds(value * seconds);
@@ -185,23 +245,24 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
     ///
     /// @param worldId   世界名对应的 UID；还没有加载时返回 `null`
     /// @param tierOf 玩家已有的档案匹配结果，不再做第二次权限检查
-    Policies policies(MainConfig main, AdvancedConfig.MailSection mail, WorldConfig base, Map<String, WorldConfig> worlds,
+    Policies policies(MainConfig main, cn.chlchun.yiyundomain.core.model.RoleId newcomer, WorldConfig base, Map<String, WorldConfig> worlds,
                       Function<String, @Nullable UUID> worldId, Function<UUID, Tier> tierOf) {
+        var mail = main.mail();
         MainConfig.InactiveSection inactive = main.inactive();
         ClaimModes modes = new ClaimModes(base.mode() == null ? main.claim().mode() : base.mode(), resolve(worlds, WorldConfig::mode, worldId));
         Function<UUID, EconomyResolver.EconomyProfile> profile = tierOf.andThen(resolver::profile);
         return new Policies(
                 new PricePolicy(modes, price.unitPrice(), resolve(resolver.worlds(), EconomyResolver.WorldPricing::claim, worldId), price.tiers(),
-                        price.perDomain(), price.subdomainRate(), price.refunds()),
+                        price.perDomain(), price.subdomainRate(), price.refunds(), price.flatPrice()),
                 trade,
                 new UpkeepPolicy(upkeep.enabled(), modes, upkeep.unitPrice(), resolve(resolver.worlds(), EconomyResolver.WorldPricing::upkeep, worldId),
                         upkeep.zone(), upkeep.time(), upkeep.weekday(), upkeep.grace(), upkeep.reminder(),
-                        upkeep.chargeMissed()),
+                        upkeep.chargeMissed(), upkeep.flatPrice()),
                 new InactivityPolicy(inactive.enabled(), Duration.ofDays(inactive.days()), Duration.ofDays(inactive.graceDays())),
                 new MailPolicy(Duration.ofDays(mail.requestDays()), Duration.ofHours(mail.deniedCooldownHours()),
-                        Duration.ofDays(mail.retentionDays()), main.members().newcomer()),
+                        Duration.ofDays(mail.retentionDays()), newcomer),
                 owner -> profile.apply(owner).upkeepMultiplier(), owner -> profile.apply(owner).claimMultiplier(),
-                owner -> profile.apply(owner).tradeFeeMultiplier(), promotion);
+                owner -> profile.apply(owner).tradeFeeMultiplier(), promotion, denyUnpaid, campaigns.isEmpty() ? null : selector(worldId, tierOf));
     }
 
     private static <W, T> Map<UUID, T> resolve(Map<String, W> worlds, Function<W, @Nullable T> setting,

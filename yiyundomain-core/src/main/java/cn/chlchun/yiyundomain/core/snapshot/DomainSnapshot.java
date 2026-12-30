@@ -409,6 +409,8 @@ public final class DomainSnapshot implements DomainGraph {
     }
 
     /// 改过身份的玩家的全部身份。
+    @Override public @Nullable RoleBook book(UUID owner) { return roles.get(owner); }
+
     public List<RoleBook> roleBooks() {
         return roles.values();
     }
@@ -759,12 +761,16 @@ public final class DomainSnapshot implements DomainGraph {
     ///
     /// @param flags 必须来自同一次注册（编号一致），见 [FlagTable#withOverrides]
     public DomainSnapshot reconfigure(FlagTable flags, WorldRules defaultWorldRules, Map<UUID, WorldRules> worldRules) {
+        return reconfigure(flags, defaultWorldRules, worldRules, stockRoles);
+    }
+
+    public DomainSnapshot reconfigure(FlagTable flags, WorldRules defaultWorldRules, Map<UUID, WorldRules> worldRules, List<MemberRole> initialRoles) {
         if (!flags.keys().equals(this.flags.keys())) {
             throw new IllegalArgumentException("flag 编号与当前快照不一致");
         }
         long[] wilderness = new AccessCompiler(flags).wilderness(defaultWorldRules);
         DomainSnapshot base = new DomainSnapshot(version, server, flags, defaultWorldRules, wilderness, Map.copyOf(worldRules),
-                worlds, entries, names, owned, tenancies, roles, slots, slotCount, freeSlots, stock(flags), localCount, listings, population);
+                worlds, entries, names, owned, tenancies, roles, slots, slotCount, freeSlots, List.copyOf(initialRoles), localCount, listings, population);
         return new Mutation(base).apply(ChangeSet.builder().build(), true);
     }
 
@@ -1160,6 +1166,9 @@ public final class DomainSnapshot implements DomainGraph {
             RoleBook book = domain == null ? null : roles.get(domain.owner());
             return domain == null ? null : base.resolveRole(book, member.role());
         }
+
+        @Override
+        public @Nullable RoleBook book(UUID owner) { return roles.get(owner); }
 
         @Override
         public boolean isLeased(DomainId domain) {

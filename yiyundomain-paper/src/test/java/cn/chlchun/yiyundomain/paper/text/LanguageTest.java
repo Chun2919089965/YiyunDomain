@@ -38,12 +38,11 @@ class LanguageTest {
                 properties.putAll(TextCatalog.read(file, files.loadBundled(file).node("messages")));
             }
             String prefix = locale.equals("zh_CN") ? "ui/" : "ui/locales/" + locale + "/";
-            List<String> templates = new ArrayList<>(List.of(prefix + "common.yml"));
             for (String kind : List.of("chest", "dialog")) {
-                for (String page : files.bundled("ui/" + kind + "/index.txt")) { templates.add(prefix + kind + "/" + page + ".yml"); }
-            }
-            for (String file : templates) {
-                if (files.isBundled(file)) { properties.putAll(TextCatalog.read(file, files.loadBundled(file).node("texts"))); }
+                for (String page : files.bundled("ui/" + kind + "/index.txt")) {
+                    String file = prefix + kind + "/" + page + ".yml";
+                    if (files.isBundled(file)) { properties.putAll(TextCatalog.page(file, page, files.loadBundled(file))); }
+                }
             }
         } catch (ConfigException invalid) {
             throw new IOException(invalid);
@@ -60,6 +59,22 @@ class LanguageTest {
             }
         }
         return names;
+    }
+
+    @Test
+    void eachMenuHasItsOwnCompleteEnglishTranslation() throws Exception {
+        var files = new ConfigFiles(Path.of("."), LanguageTest.class.getClassLoader());
+        for (String kind : List.of("chest", "dialog")) {
+            for (String page : files.bundled("ui/" + kind + "/index.txt")) {
+                String name = kind + "/" + page + ".yml";
+                String base = "ui/" + name;
+                String english = "ui/locales/en_US/" + name;
+                var original = TextCatalog.page(base, page, files.loadBundled(base));
+                var translated = TextCatalog.page(english, page, files.loadBundled(english));
+                assertEquals(new TreeSet<>(original.keySet()), new TreeSet<>(translated.keySet()), name);
+                original.forEach((key, text) -> assertEquals(arguments(text), arguments(translated.get(key)), name + " : " + key));
+            }
+        }
     }
 
     @Test

@@ -8,7 +8,11 @@ package cn.chlchun.yiyundomain.paper.border;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
+import cn.chlchun.yiyundomain.paper.config.BorderConfig;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -26,26 +30,40 @@ public enum Paint {
     /// 冲突的部分，或者刚刚被拦下。
     BLOCKED(Material.RED_CONCRETE, 0.12, 0xFFE9E4, 0xFF4545, 0xFF4F9A),
     /// 最远能推到的位置。
-    LIMIT(Material.YELLOW_CONCRETE, 0.08, 0xFFFBE0, 0xFFD030, 0xFFB020);
+    LIMIT(Material.YELLOW_CONCRETE, 0.08, 0xFFFBE0, 0xFFD030, 0xFFB020),
+    FROZEN(Material.GRAY_CONCRETE, 0.08, 0xF2FAFF, 0xB7C8E0, 0x93A7D6);
 
-    final Material material;
-    /// 实线的粗细。
-    final double width;
-    final int rgb;
-    /// 一组光点从尾到头的颜色，见 [Flow#COMET]。
-    private final Color[] shades = new Color[Flow.COMET];
+    private record Style(Material material, double width, int rgb, Color[] shades) { }
+    private static volatile Map<Paint, Style> palette = Map.of();
+    private final Style fallback;
 
     Paint(Material material, double width, int head, int body, int tail) {
-        this.material = material;
-        this.width = width;
-        this.rgb = body;
-        // 尾巴到身体占前六成，再亮起来到头。
-        double middle = 0.6 * (shades.length - 1);
-        for (int i = 0; i < shades.length; i++) {
-            shades[i] = i <= middle ? mix(Color.fromRGB(tail), Color.fromRGB(body), i / middle)
-                    : mix(Color.fromRGB(body), Color.fromRGB(head), (i - middle) / (shades.length - 1 - middle));
-        }
+        fallback = style(material, width, head, body, tail);
     }
+
+    public static void configure(BorderConfig config) {
+        var next = new EnumMap<Paint, Style>(Paint.class);
+        for (Paint paint : values()) {
+            var source = config.styles().get(paint.name().toLowerCase(Locale.ROOT));
+            next.put(paint, style(source.material(), source.width(), Integer.decode(source.head()),
+                    Integer.decode(source.color()), Integer.decode(source.tail())));
+        }
+        palette = Map.copyOf(next);
+    }
+
+    private static Style style(Material material, double width, int head, int body, int tail) {
+        Color[] shades = new Color[Flow.COMET];
+        double middle = 0.6 * (shades.length - 1);
+        for (int index = 0; index < shades.length; index++) {
+            shades[index] = index <= middle ? mix(Color.fromRGB(tail), Color.fromRGB(body), index / middle)
+                    : mix(Color.fromRGB(body), Color.fromRGB(head), (index - middle) / (shades.length - 1 - middle));
+        }
+        return new Style(material, width, body, shades);
+    }
+
+    private Style style() { return palette.getOrDefault(this, fallback); }
+    double width() { return style().width; }
+    Material material() { return style().material; }
 
     private static Color mix(Color from, Color to, double share) {
         return Color.fromRGB((int) (from.getRed() + (to.getRed() - from.getRed()) * share),
@@ -56,17 +74,18 @@ public enum Paint {
     /// 第几颗光点是什么颜色。两块领地紧贴的地方，两种颜色一组一组地交替。
     static Color shade(List<Paint> paints, long number) {
         Paint paint = paints.get((int) Math.floorMod(Math.floorDiv(number, (long) Flow.COMET), (long) paints.size()));
-        return paint.shades[(int) Math.floorMod(number, (long) Flow.COMET)];
+        return paint.style().shades[(int) Math.floorMod(number, (long) Flow.COMET)];
     }
 
     public int rgb() {
-        return rgb;
+        return style().rgb;
     }
 
     /// 一次性效果用的颜色。
     ///
     /// @param light 0 是尾巴，1 是最亮的头
     Color shade(double light) {
+        Color[] shades = style().shades;
         return shades[(int) Math.round(Math.clamp(light, 0, 1) * (shades.length - 1))];
     }
 

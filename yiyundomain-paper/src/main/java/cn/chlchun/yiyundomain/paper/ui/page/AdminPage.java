@@ -44,12 +44,7 @@ public final class AdminPage extends Page {
         if (!view.servers().isEmpty()) {
             screen.button("servers", Icons.SERVER).desc().amount(view.servers().size()).opens(ServersPage::new);
         }
-        screen.button("bypass", Icons.WAND).desc().state(view.isBypassing()).hint(text("ui.hint.toggle"))
-                .blocked(view.has(Permissions.ADMIN_BYPASS) ? null : text("ui.need.permission")).on((v, _) ->
-                        v.act((platform, player) -> {
-                            platform.sessions().toggleBypass(player, "bypass.gui");
-                            v.refresh();
-                        }));
+        screen.button("bypass", Icons.WAND).desc().state(view.isBypassing()).opens(BypassPage::new);
         screen.button("reload", Icons.REDO).desc().blocked(view.has(Permissions.ADMIN) ? null : text("ui.need.permission")).on((v, _) -> v.act((platform, player) -> platform.reload(player, v::notice, v::fail)));
         return screen.build();
     }

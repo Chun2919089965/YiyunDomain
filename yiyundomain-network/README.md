@@ -2,7 +2,7 @@
 
 [模块导览](../CONTRIBUTING.md#代码导览) · [群组服部署](../docs/NETWORK.md) · [跨服 API](../docs/api/integration.md#跨服与诊断)
 
-跨服协议 1 支持 Redis、代理中转和数据库轮询。代理与所有后端使用同一份构建，消息与握手签名均使用 `yiyundomain:network` 标识。
+跨服协议 1 支持 Redis、代理中转和数据库轮询。代理与所有后端使用同一份构建，消息与握手签名均使用 `yiyundomain:beta9/network` 标识。
 
 ## 依赖与验证
 

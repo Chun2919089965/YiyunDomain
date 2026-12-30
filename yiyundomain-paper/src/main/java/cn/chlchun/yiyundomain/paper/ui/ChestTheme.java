@@ -94,9 +94,9 @@ record ChestTheme(Theme base, Look item, Map<String, Frame> frames, Map<Characte
         Map<Character, Look> decorations = new HashMap<>();
         for (Map.Entry<Object, ? extends ConfigurationNode> entry : root.node("decorations").childrenMap().entrySet()) {
             String symbol = entry.getKey().toString();
-            if (symbol.length() != 1 || ChestLayout.isReserved(symbol.charAt(0))) {
+            if (symbol.length() != 1) {
                 throw new ConfigException(file, ConfigFiles.path(entry.getValue()),
-                        "符号必须是一个字符，并且不能是 " + ChestLayout.RESERVED + " 之一: " + symbol);
+                        "符号必须是一个字符: " + symbol);
             }
             decorations.put(symbol.charAt(0), pane(file, entry.getValue()));
         }

@@ -8,102 +8,143 @@ package cn.chlchun.yiyundomain.paper.ui;
 import cn.chlchun.yiyundomain.paper.config.ConfigException;
 import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
 import cn.chlchun.yiyundomain.paper.config.KnownKeys;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.serialize.SerializationException;
 
-///
-/// @param frame   边框的配色，在 `theme.yml` 里定义
-/// @param rows    每行 9 个符号
-/// @param symbols 符号对应的元素 ID。写了几个时放第一个有的，例如主人看到"成员"，访客在同一格看到"申请加入"
-/// @param title   标题模板，`<title>` 是默认标题
-/// @param hidden  不显示的元素
-record ChestLayout(String frame, List<String> rows, Map<Character, List<String>> symbols, @Nullable String title,
-                   Set<String> hidden, Map<String, Look> items) {
-
-    static final int ROWS = 6;
-    /// 预留的符号。
-    static final char BORDER = '#';
-    static final char CORNER = '+';
-    static final char EMPTY = '.';
-    static final char INFO = 'i';
-    static final char AUTO = 'a';
-    static final char LIST = 'l';
-    static final char BACK = 'b';
-    static final char PREVIOUS = '<';
-    static final char NEXT = '>';
-    static final String RESERVED = "#+.ialb<>";
-
-    static final KnownKeys KEYS = KnownKeys.of("frame", "layout", "rows", "symbols", "hidden", "title", "texts").with("items", KnownKeys.each(Look.KEYS));
-
-    ChestLayout {
-        rows = List.copyOf(rows);
-        symbols = Map.copyOf(symbols);
-        items = Map.copyOf(items);
-        hidden = Set.copyOf(hidden);
+record ChestLayout(String frame, int size, @Nullable String title, Set<String> hidden, Map<String, Look> items,
+                   Map<Integer, List<Placement>> positions, List<Integer> listSlots) {
+    enum Type { BUTTON, LIST, INFO, BACK, PREVIOUS, NEXT, DECORATION, CUSTOM, AUTO }
+    record Placement(String id, Type type, String source, int priority, UiCondition condition, Map<String, List<String>> actions) {
+        List<String> actions(Click click) {
+            return actions.getOrDefault(click.name().toLowerCase(Locale.ROOT).replace('_', '-'), actions.getOrDefault("any", List.of()));
+        }
     }
+    static final KnownKeys KEYS = KnownKeys.of("frame", "layout", "size", "hidden", "title", "texts").with("items", KnownKeys.each(Look.KEYS));
 
     static ChestLayout load(String file, ConfigurationNode root, ChestTheme theme) throws ConfigException {
-        List<String> rows = strings(file, root.node("layout"));
-        if (rows.isEmpty() || rows.size() > ROWS || !root.node("rows").virtual() && root.node("rows").getInt() != rows.size()) {
-            throw new ConfigException(file, "layout", "应为 1～6 行，并且与 rows 一致");
+        for (String obsolete : List.of("rows", "symbols", "extras")) {
+            if (!root.node(obsolete).virtual()) { throw new ConfigException(file, obsolete, "箱子界面请改用 items"); }
+        }
+        if (!root.node("layout").virtual() && !root.node("layout").isList()
+                || !root.node("items").virtual() && !root.node("items").isMap()
+                || !root.node("hidden").virtual() && !root.node("hidden").isList()) {
+            throw new ConfigException(file, "layout", "layout、hidden 必须为列表，items 必须为映射");
+        }
+        var rows = root.node("layout").childrenList();
+        int size = root.node("size").getInt(rows.size() * 9);
+        if (size < 9 || size > 54 || size % 9 != 0 || !rows.isEmpty() && size != rows.size() * 9) {
+            throw new ConfigException(file, "size", "箱子必须为 9～54 格、9 的倍数，并与 layout 行数一致");
         }
         String frame = root.node("frame").getString(ChestTheme.STANDARD);
-        if (!theme.frames().containsKey(frame)) {
-            throw new ConfigException(file, "frame", "theme.yml 里没有这种边框: " + frame);
+        if (!theme.frames().containsKey(frame)) { throw new ConfigException(file, "frame", "未知边框: " + frame); }
+        StringBuilder grid = new StringBuilder();
+        for (var row : rows) {
+            if (row.getString("").length() != 9) { throw new ConfigException(file, "layout", "每行必须有 9 个字符"); }
+            grid.append(row.getString());
         }
-        Map<Character, List<String>> symbols = new HashMap<>();
-        for (Map.Entry<Object, ? extends ConfigurationNode> entry : root.node("symbols").childrenMap().entrySet()) {
-            String symbol = entry.getKey().toString();
-            if (symbol.length() != 1 || isReserved(symbol.charAt(0)) || theme.decorations().containsKey(symbol.charAt(0))) {
-                throw new ConfigException(file, ConfigFiles.path(entry.getValue()),
-                        "符号必须是一个字符，并且不能是 " + RESERVED + " 之一，也不能和 theme.yml 里的装饰重复: " + symbol);
+        Map<Integer, List<Placement>> positions = new LinkedHashMap<>();
+        List<Integer> listSlots = new ArrayList<>();
+        Map<String, Look> looks = new HashMap<>();
+        var page = file.substring(file.lastIndexOf('/') + 1).replaceFirst("[.]yml$", "");
+        for (var entry : root.node("items").childrenMap().entrySet()) {
+            String id = entry.getKey().toString();
+            var node = entry.getValue();
+            String path = ConfigFiles.path(node);
+            Type type;
+            try { type = Type.valueOf(node.node("type").getString("BUTTON").toUpperCase(Locale.ROOT)); }
+            catch (IllegalArgumentException invalid) { throw new ConfigException(file, path, "未知物品类型"); }
+            String source = node.node("source").getString(type == Type.LIST ? page : id);
+            var condition = UiCondition.load(file, node);
+            if (type == Type.LIST && (!listSlots.isEmpty() || !source.equals(page) && !source.equals("entries"))) {
+                throw new ConfigException(file, path, "每页只能有一个 LIST，source 必须是本页 ID 或 entries");
             }
-            symbols.put(symbol.charAt(0), entry.getValue().isList() ? strings(file, entry.getValue())
-                    : List.of(entry.getValue().getString("")));
-        }
-        Set<Character> seen = new HashSet<>();
-        for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).length() != 9) {
-                throw new ConfigException(file, "layout[" + i + "]", "每行必须是 9 格，现在是 " + rows.get(i).length() + " 格");
-            }
-            for (char symbol : rows.get(i).toCharArray()) {
-                if (!isReserved(symbol) && !theme.decorations().containsKey(symbol)) {
-                    if (!symbols.containsKey(symbol)) {
-                        throw new ConfigException(file, "layout[" + i + "]", "符号没有在 symbols 里定义: " + symbol);
-                    }
-                    if (!seen.add(symbol)) {
-                        throw new ConfigException(file, "layout[" + i + "]", "同一个元素只能放一次: " + symbol);
-                    }
+            var placement = new Placement(id, type, source, node.node("priority").getInt(), condition, MenuActions.parse(file, node.node("actions"), false));
+            var slots = positions(file, node, grid, size);
+            if (type == Type.LIST) { listSlots.addAll(slots); }
+            for (int slot : slots) {
+                var alternatives = positions.computeIfAbsent(slot, _ -> new ArrayList<>());
+                if (alternatives.stream().anyMatch(other -> type != Type.BUTTON || other.type != Type.BUTTON || other.priority == placement.priority)) {
+                    throw new ConfigException(file, path, "槽位冲突: " + slot + "，备用按钮须使用不同 priority");
                 }
+                alternatives.add(placement);
+            }
+            Look look = Look.load(file, node);
+            if (type == Type.DECORATION && node.node("material").virtual()) {
+                var style = theme.frame(frame);
+                Look fallback = switch (id) {
+                    case "border" -> style.border();
+                    case "corner" -> style.corner();
+                    case "inner" -> style.inner();
+                    default -> theme.decorations().get(node.node("symbol").getString(" ").charAt(0));
+                };
+                if (fallback != null) { look = look.over(fallback); }
+            }
+            looks.put(id, look);
+        }
+        for (int slot = 0; slot < grid.length(); slot++) {
+            if (grid.charAt(slot) != ' ' && !positions.containsKey(slot)) { throw new ConfigException(file, "layout", "未定义格子: " + slot); }
+        }
+        positions.replaceAll((slot, values) -> values.stream().sorted(java.util.Comparator.comparingInt(Placement::priority).reversed()).toList());
+        return new ChestLayout(frame, size, root.node("title").getString(), hidden(root), Map.copyOf(looks), Map.copyOf(positions), List.copyOf(listSlots));
+    }
+
+    private static List<Integer> positions(String file, ConfigurationNode node, StringBuilder grid, int size) throws ConfigException {
+        var slots = new ArrayList<Integer>();
+        String path = ConfigFiles.path(node);
+        int modes = 0;
+        if (!node.node("symbol").virtual()) {
+            modes++;
+            String symbol = node.node("symbol").getString("");
+            if (symbol.length() != 1) { throw new ConfigException(file, path, "symbol 必须是单个字符"); }
+            for (int index = 0; index < grid.length(); index++) { if (grid.charAt(index) == symbol.charAt(0)) { slots.add(index); } }
+        }
+        if (!node.node("slots").virtual()) { modes++; }
+        if (!node.node("slot").virtual()) { modes++; }
+        List<? extends ConfigurationNode> ranges = node.node("slot").virtual() ? node.node("slots").childrenList() : List.of(node.node("slot"));
+        for (var range : ranges) {
+            String value = range.getString("");
+            if (!value.matches("[0-9]{1,2}(-[0-9]{1,2})?")) { throw new ConfigException(file, path, "槽位需要数字或范围，例如 10-16"); }
+            String[] parts = value.split("-");
+            int start = Integer.parseInt(parts[0]);
+            int end = Integer.parseInt(parts[parts.length - 1]);
+            if (start > end || end >= size) { throw new ConfigException(file, path, "槽位越界: " + range.getString()); }
+            for (int index = start; index <= end; index++) { slots.add(index); }
+        }
+        if (modes != 1 || slots.isEmpty() || new HashSet<>(slots).size() != slots.size()) {
+            throw new ConfigException(file, path, "请选择 slot、slots、symbol 之一，不能重复或为空");
+        }
+        return slots;
+    }
+
+    void validateActions(String file, Set<String> pages) throws ConfigException {
+        var controls = positions.values().stream().flatMap(List::stream).distinct().toList();
+        var buttons = controls.stream().filter(item -> item.type() == Type.BUTTON).map(Placement::source)
+                .filter(source -> !hidden.contains(source)).collect(Collectors.toSet());
+        for (Placement item : controls) {
+            for (var steps : item.actions().values()) {
+                boolean self = item.type() == Type.BUTTON || item.type() == Type.LIST || item.type() == Type.AUTO;
+                MenuActions.validate(file, "items." + item.id() + ".actions", steps, pages, buttons, self);
             }
         }
-        return new ChestLayout(frame, rows, symbols, root.node("title").getString(), hidden(root), ChestTheme.looks(file, root.node("items")));
     }
 
-    static boolean isReserved(char symbol) {
-        return RESERVED.indexOf(symbol) >= 0;
-    }
-
-    private static List<String> strings(String file, ConfigurationNode node) throws ConfigException {
-        try {
-            return node.getList(String.class, List.of());
-        } catch (SerializationException e) {
-            throw new ConfigException(file, ConfigFiles.path(node), String.valueOf(e.rawMessage()));
-        }
+    boolean contains(Type type, String source) {
+        return positions.values().stream().map(List::getFirst).anyMatch(item -> item.type == type && item.condition.equals(UiCondition.ALWAYS)
+                && (source.isEmpty() || item.source.equals(source) && (item.actions().isEmpty()
+                || java.util.Arrays.stream(Click.values()).anyMatch(click -> item.actions(click).contains("action:self")
+                || item.actions(click).contains("action:" + source)))));
     }
 
     static Set<String> hidden(ConfigurationNode root) {
-        return root.node("hidden").childrenList().stream().map(node -> node.getString("")).collect(Collectors.toSet());
-    }
-
-    int slots(char symbol) {
-        return (int) rows.stream().flatMapToInt(String::chars).filter(c -> c == symbol).count();
+        return root.node("hidden").childrenList().stream().map(node -> node.getString("")).collect(Collectors.toUnmodifiableSet());
     }
 }

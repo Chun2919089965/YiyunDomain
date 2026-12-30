@@ -1,46 +1,322 @@
+# /yd ui preview rent_out chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: trade
 
-# English page text.
+items:
+  price:
+    type: BUTTON
+    slot: 11
+    material: "GOLD_INGOT"
+    name: "Rent per period"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  period:
+    type: BUTTON
+    slot: 13
+    material: "RECOVERY_COMPASS"
+    name: "Billing period"
+    lore: ["Examples: 30m, 6h, 7d, 2w. Server minimum applies", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  max_periods:
+    type: BUTTON
+    slot: 15
+    material: "IRON_BARS"
+    name: "Maximum periods"
+    lore: ["The remaining prepaid time after renewal must also fit this cap", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  minimum:
+    type: BUTTON
+    slot: 19
+    material: "IRON_BARS"
+    name: "Minimum initial periods"
+    lore: ["Applies to signing, not renewal", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  contract_cap:
+    type: BUTTON
+    slot: 20
+    material: "IRON_BARS"
+    name: "Lifetime period cap"
+    lore: ["From signing; 0 means unlimited", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  stop_at:
+    type: BUTTON
+    slot: 21
+    material: "RECOVERY_COMPASS"
+    name: "Hard deadline"
+    lore: ["Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  lifetime:
+    type: BUTTON
+    slot: 22
+    material: "RECOVERY_COMPASS"
+    name: "Listing duration"
+    lore: ["Try 12h or 7d; 0 never expires. Signed leases are unaffected", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  renewable:
+    type: BUTTON
+    slot: 23
+    material: "SUGAR"
+    name: "Renewable"
+    lore: ["Disable both manual and automatic renewals for a fixed term", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  target:
+    type: BUTTON
+    slot: 24
+    material: "@icon"
+    name: "Designated tenant"
+    lore: ["Click again to clear. Private offers are not relisted", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  permissions:
+    type: BUTTON
+    slot: 29
+    material: "BOOKSHELF"
+    name: "<label>"
+    lore: ["Your own templates can be used", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  guests:
+    type: BUTTON
+    slot: 31
+    material: "TOTEM_OF_UNDYING"
+    name: "Guests"
+    lore: ["How many friends the tenant may add", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  auto_renew:
+    type: BUTTON
+    slot: 33
+    material: "SUGAR"
+    name: "Allow automatic renewal"
+    lore: ["The rent is charged when a period ends", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  deposit:
+    type: BUTTON
+    slot: 37
+    material: "GOLD_INGOT"
+    name: "Refundable deposit"
+    lore: ["Held by the server and returned in full when closed. Zero disables it", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  compensation:
+    type: BUTTON
+    slot: 39
+    material: "GOLD_INGOT"
+    name: "Early repossession compensation"
+    lore: ["Paid by the landlord on top of the unused rent for early repossession", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  relist:
+    type: BUTTON
+    slot: 41
+    material: "BUCKET"
+    name: "List again afterwards"
+    lore: ["It returns to the market when a lease ends", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  reclaim:
+    type: BUTTON
+    slot: 43
+    material: "RED_DYE"
+    name: "Allow early repossession"
+    lore: ["If off, only the tenant can end early. Administrative overrides remain possible", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  list:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  withdraw:
+    type: BUTTON
+    slot: 51
+    material: "RED_DYE"
+    name: "Stop renting out"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.rent_out.info: "Tenants receive the stated permissions. Signed terms cannot be edited unilaterally"
   ui.rent_out.independent: "<yellow>Once rented out, this subdomain no longer follows its parent</yellow>"
-  ui.rent_out.price: "Rent per period"
   ui.rent_out.days: "Days per period"
   ui.rent_out.days.desc: "How long one payment lasts"
-  ui.rent_out.max_periods: "Maximum periods"
-  ui.rent_out.max_periods.desc: "The remaining prepaid time after renewal must also fit this cap"
   ui.rent_out.permissions: "Tenant permissions"
-  ui.rent_out.permissions.desc: "Your own templates can be used"
-  ui.rent_out.guests: "Guests"
-  ui.rent_out.guests.desc: "How many friends the tenant may add"
-  ui.rent_out.auto_renew: "Allow automatic renewal"
-  ui.rent_out.auto_renew.desc: "The rent is charged when a period ends"
-  ui.rent_out.relist: "List again afterwards"
-  ui.rent_out.relist.desc: "It returns to the market when a lease ends"
   ui.rent_out.list: "List for rent"
   ui.rent_out.update: "Update terms"
   ui.rent_out.done: "Listed on the rental market"
-  ui.rent_out.withdraw: "Stop renting out"
   ui.rent_out.withdrawn: "No longer for rent"
   ui.rent_out.title: "Rent out: <domain>"
-  ui.rent_out.period: "Billing period"
-  ui.rent_out.period.desc: "Examples: 30m, 6h, 7d, 2w. Server minimum applies"
-  ui.rent_out.minimum: "Minimum initial periods"
-  ui.rent_out.minimum.desc: "Applies to signing, not renewal"
-  ui.rent_out.contract_cap: "Lifetime period cap"
-  ui.rent_out.contract_cap.desc: "From signing; 0 means unlimited"
-  ui.rent_out.stop_at: "Hard deadline"
-  ui.rent_out.stop_at.desc: "Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only"
-  ui.rent_out.lifetime: "Listing duration"
-  ui.rent_out.lifetime.desc: "Try 12h or 7d; 0 never expires. Signed leases are unaffected"
-  ui.rent_out.renewable: "Renewable"
-  ui.rent_out.renewable.desc: "Disable both manual and automatic renewals for a fixed term"
-  ui.rent_out.target: "Designated tenant"
-  ui.rent_out.target.desc: "Click again to clear. Private offers are not relisted"
-  ui.rent_out.reclaim: "Allow early repossession"
-  ui.rent_out.reclaim.desc: "If off, only the tenant can end early. Administrative overrides remain possible"
-  ui.rent_out.deposit: "Refundable deposit"
   ui.rent_out.deposit_state: "Deposits enabled"
-  ui.rent_out.deposit.desc: "Held by the server and returned in full when closed. Zero disables it"
-  ui.rent_out.compensation: "Early repossession compensation"
-  ui.rent_out.compensation.desc: "Paid by the landlord on top of the unused rent for early repossession"
+  # Details and action results
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  preset.tenant: "Tenant"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.cancel: "Cancel"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "Confirm"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.no_choice: "-"
+  ui.off: "<gray>Off</gray>"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  ui.sell.anyone: "Anyone"
+  ui.sell.buyer_now: "Now"
+  ui.separator: ", "
+  # Interaction and formatting
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ <count> more above"
+  ui.choice.below: "↓ <count> more below"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
+  ui.hint.cycle: "Left <gray>Next</gray>  Right <gray>Previous</gray>"
+  ui.hint.options: "Shift+Left-click <gray>Show all</gray>"
+  ui.hint.run: "Click to do this"
+  ui.hint.toggle: "Click to toggle"
+  ui.hint.type: "Click to type"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_arrears: "Nothing is owed"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_template: "No such template, it may have been deleted"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_found: "This domain no longer exists"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

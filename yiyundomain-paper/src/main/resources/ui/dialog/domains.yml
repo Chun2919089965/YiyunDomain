@@ -1,10 +1,98 @@
 schema-version: 1
 
-# /yd ui preview domains dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview domains dialog · 按钮与表单各自按书写顺序排列。
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  filter:
+    type: CHOICE
+    label: "领地分类"
+    width: 270
+    options: {}
+  sort:
+    type: CHOICE
+    label: "排序"
+    width: 270
+    options: {}
+  query:
+    type: TEXT
+    label: "搜索"
+    description: "名称或主人，也可以用条件\n例如 area>10000 inactive>30"
+    width: 270
+  server:
+    type: CHOICE
+    label: "服务器"
+    width: 270
+    options: {}
+  world:
+    type: CHOICE
+    label: "世界"
+    width: 270
+    options: {}
+
+buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "搜索"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "领地分组"
+    tooltip: ["管理自己的领地分组，可批量修改或持续授权", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 页面状态与提示
   ui.domains.title.owned: "我的领地"
   ui.domains.title.managed: "我管理的领地"
   ui.domains.title.member: "我加入的领地"
@@ -14,16 +102,96 @@ texts:
   ui.domains.title.archived: "归档的领地"
   ui.domains.empty: "没有符合条件的领地"
   ui.domains.found: "数量"
-  ui.domains.filter: "领地分类"
-  ui.domains.query: "搜索"
-  ui.domains.search: "搜索"
   ui.domains.any: "不限"
-  ui.domains.server: "服务器"
-  ui.domains.world: "世界"
-  ui.domains.sort: "排序"
   ui.domains.sort.name: "按名称"
   ui.domains.sort.area: "按面积"
   ui.domains.sort.inactive: "按主人离线时间"
-  ui.domains.query.desc: "名称或主人，也可以用条件\n例如 area>10000 inactive>30"
   ui.domains.title.let: "我的出租"
   ui.domains.occupancy: "已租 <leased> · 空置 <vacant> · 7 天内到期或已逾期 <ending>"
+  # 详情与操作反馈
+  freeze.admin: "管理员冻结"
+  freeze.inactive: "主人长期不上线"
+  freeze.upkeep: "欠维护费"
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  search.invalid: "<red>看不懂的条件：<term>"
+  state.active: "正常"
+  state.archived: "已归档"
+  state.frozen: "冻结"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.card.can: "<green>可以：</green><white><flags></white>"
+  ui.card.cannot: "<red>不可以：</red><white><flags></white>"
+  ui.card.for_rent: "<aqua>正在招租：<price> / <period>"
+  ui.card.for_sale: "<gold>正在出售：<price>"
+  ui.card.from_to: "<from> ～ <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "高度"
+  ui.card.leased: "<aqua>租给了 <player>，<time>到期"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.offered: "<gold>等待 <player> 接受转让：<price>"
+  ui.card.owner: "主人"
+  ui.card.parent: "父领地"
+  ui.card.partly: "<yellow>部分可以：</yellow><white><flags></white>"
+  ui.card.place: "位置"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "大小"
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.card.state: "状态"
+  ui.card.unknown_world: "?"
+  ui.groups.usage: "分组 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  ui.no_choice: "-"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.search.clear: "清除搜索"
+  ui.separator: "、"
+  ui.teams.usage: "团队 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  # 交互提示与数值格式
+  format.flat: "<length> × <width>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.choice.apply: "应用设置"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

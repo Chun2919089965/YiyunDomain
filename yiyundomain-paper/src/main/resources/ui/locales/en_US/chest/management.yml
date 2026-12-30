@@ -1,0 +1,170 @@
+# /yd ui preview management chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
+schema-version: 1
+size: 54
+title: "Management · separate from gameplay"
+frame: default
+
+items:
+  delegate:
+    type: BUTTON
+    slot: 13
+    material: "PAPER"
+    name: "Delegable role"
+    lore: ["Only roles with no management powers can be delegated", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["19-25", "28-34", "37-43"]
+    source: management
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous page"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next page"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.management.impact: "This setting affects <count> direct membership records"
+  ui.management.change: "<from> → <to>"
+  ui.management.allow: "Allow"
+  ui.management.deny: "Deny"
+  ui.management.inherit: "Inherit"
+  ui.management.member.add: "member add"
+  ui.management.member.remove: "member remove"
+  ui.management.member.role: "member role"
+  ui.management.member.temporary: "member temporary"
+  ui.management.invite: "invite"
+  ui.management.request: "request"
+  ui.management.rule.guest: "rule guest"
+  ui.management.rule.environment: "rule environment"
+  ui.management.rule.member: "rule member"
+  ui.management.teleport: "teleport"
+  ui.management.appearance: "appearance"
+  ui.management.settings: "settings"
+  ui.management.history: "history"
+  ui.management.child.create: "child create"
+  ui.management.child.edit: "child edit"
+  # Details and action results
+  preset.builder: "Builder"
+  preset.builder.desc: "Everything a friend can do, plus building"
+  preset.farm: "Public farm"
+  preset.farm.desc: "Anyone can harvest, plant and fertilize, but not build"
+  preset.friend: "Friend"
+  preset.friend.desc: "Everything except placing and breaking blocks"
+  preset.neighbor: "Neighbor"
+  preset.neighbor.desc: "Doors, redstone, riding and trading, but no containers"
+  preset.public: "Public area"
+  preset.public.desc: "Anyone can use the facilities, but not build or open containers"
+  preset.shop: "Shop"
+  preset.shop.desc: "Anyone can enter, trade with villagers and open barrels"
+  preset.storage: "Private storage"
+  preset.storage.desc: "Outsiders cannot enter or use anything"
+  preset.tenant: "Tenant"
+  preset.tenant.desc: "Can use the whole unit like their own home"
+  preset.visitor: "Visitor"
+  preset.visitor.desc: "No extra permissions, same as people who have not joined"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.gone.text: "This domain has been deleted"
+  ui.grants.auto: "Automatic · <name> (variable audience)"
+  ui.grants.expired: "Expired · inactive"
+  ui.grants.player: "Player · <name> (1 player)"
+  ui.grants.role: "Role · <role>"
+  ui.grants.team: "Team · <name> (<count> players)"
+  ui.grants.until: "Expires: <time>"
+  ui.role.empty: "Nothing is set, same as visitors"
+  ui.saved: "Saved"
+  ui.simulation.player: "Choose a player"
+  ui.teams.permanent: "Permanent"
+  # Interaction and formatting
+  format.role: "<role><number>"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Click to do this"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_found: "This domain no longer exists"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

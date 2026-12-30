@@ -8,6 +8,8 @@ package cn.chlchun.yiyundomain.paper.ui.page;
 import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
+import cn.chlchun.yiyundomain.api.Management;
+import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.core.mail.DomainRequest;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
@@ -67,18 +69,27 @@ final class RequestPage extends Page {
             screen.button("withdraw", Icons.REMOVE).on((v, _) -> v.run(() -> v.services().mail().withdraw(v.actor(), request), _ -> v.refresh()));
             return screen.build();
         }
+        if (current.kind() == DomainRequest.Kind.INVITE ? !view.player().equals(current.target()) : !view.can(record.domain(), Management.REQUEST)) {
+            return screen.info(text("ui.need.permission")).build();
+        }
         switch (current.kind()) {
             case INVITE -> screen.button("accept", Icons.CONFIRM).primary().on((v, _) -> approve(v, record, null, false));
             case JOIN -> {
                 RoleBook book = view.snapshot().roles(record.domain().owner());
                 MemberRole newcomer = view.services().domains().newcomer(view.snapshot(), book.owner());
-                screen.choice("role", Icons.ROLES, newcomer == null ? Roles.VISITOR : newcomer.id().value(), AddMemberPage.options(book));
+                var options = AddMemberPage.options(book);
+                boolean owner = book.owner().equals(view.player()) || view.actor().bypassChecks();
+                if (!owner) { options.removeIf(option -> !ManagementAccess.delegable(book, new RoleId(option.value()))); }
+                String defaultRole = newcomer == null || !owner && !ManagementAccess.delegable(book, newcomer.id()) ? Roles.VISITOR : newcomer.id().value();
+                screen.choice("role", Icons.ROLES, defaultRole, options);
                 screen.button("approve", Icons.CONFIRM).desc().primary().on((v, _) ->
                         approve(v, record, new RoleId(form().text("role")), false));
             }
             case PERMISSION -> {
-                screen.button("approve_player", Icons.CONFIRM).desc().primary().on((v, _) -> approve(v, record, null, false));
-                screen.button("approve_everyone", Icons.MEMBERS).desc().on((v, _) -> approve(v, record, null, true));
+                screen.button("approve_player", Icons.CONFIRM).desc().primary()
+                        .blocked(DomainPage.denied(view, record, Management.RULE_MEMBER)).on((v, _) -> approve(v, record, null, false));
+                screen.button("approve_everyone", Icons.MEMBERS).desc()
+                        .blocked(DomainPage.denied(view, record, Management.RULE_GUEST)).on((v, _) -> approve(v, record, null, true));
             }
         }
         screen.button("deny", Icons.REMOVE).danger().on((v, _) -> v.run(() -> v.services().mail().deny(v.actor(), request),

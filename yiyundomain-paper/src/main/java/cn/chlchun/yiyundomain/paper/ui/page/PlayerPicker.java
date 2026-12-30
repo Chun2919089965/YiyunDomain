@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 
 /// 选择一名玩家：在线的直接点，不在线的输入名字。
-public final class PlayerPicker extends Page {
+public final class PlayerPicker extends Page.Prompt {
 
     private static final int MAX_MATCHES = 45;
 
@@ -54,7 +54,7 @@ public final class PlayerPicker extends Page {
     @Override
     public Screen render(View view) {
         String query = form().text("query");
-        Screen.Builder screen = Screen.of(this, title, Icons.MEMBERS).list(text(query.isEmpty() ? "ui.players.none" : "ui.players.empty"));
+        Screen.Builder screen = Screen.of(this, supplied(title), Icons.MEMBERS).list(text(query.isEmpty() ? "ui.players.none" : "ui.players.empty"));
         List<UUID> players = query.isEmpty() ? Stream.concat(Stream.of(view.player()), view.online().stream()).toList()
                 : view.names(query, MAX_MATCHES).stream().map(view::find).filter(Objects::nonNull).toList();
         List<UUID> shown = players.stream().filter(player -> isAllowed(view, player)).limit(MAX_MATCHES).toList();

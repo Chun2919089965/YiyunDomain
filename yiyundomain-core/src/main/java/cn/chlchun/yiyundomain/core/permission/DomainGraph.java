@@ -18,6 +18,8 @@ public interface DomainGraph {
 
     @Nullable Domain domain(DomainId id);
 
+    default cn.chlchun.yiyundomain.core.model.@Nullable RoleBook book(UUID owner) { return null; }
+
     /// 这块领地自己的、现在生效的成员（不含从父领地继承的）。租约期间是租户和他的朋友。
     Collection<Member> members(DomainId domain);
 

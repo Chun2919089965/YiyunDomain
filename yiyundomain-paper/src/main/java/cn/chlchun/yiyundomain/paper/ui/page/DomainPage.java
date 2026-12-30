@@ -60,6 +60,10 @@ abstract class DomainPage extends Page {
     // ———————————————————————— 不能操作的原因 ————————————————————————
 
     /// 修改领地前的共同条件：身份、状态、没有租出去。
+    protected static @Nullable Component denied(View view, DomainRecord record, cn.chlchun.yiyundomain.api.Management operation) {
+        return view.can(record.domain(), operation) ? uneditable(view, record) : text("ui.need.manager");
+    }
+
     protected static @Nullable Component denied(View view, DomainRecord record, Role role, Role required) {
         if (!role.atLeast(required)) {
             return text(required == Role.OWNER ? "ui.need.owner" : "ui.need.manager");

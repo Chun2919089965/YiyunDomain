@@ -1,19 +1,318 @@
+# /yd ui preview floors chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: default
 
-# English page text.
+items:
+  bottom:
+    type: BUTTON
+    slot: 10
+    material: "COMPASS"
+    name: "Starting Y"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  height:
+    type: BUTTON
+    slot: 11
+    material: "LADDER"
+    name: "Blocks per floor"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  count:
+    type: BUTTON
+    slot: 12
+    material: "LIME_DYE"
+    name: "Number of floors"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  gap:
+    type: BUTTON
+    slot: 13
+    material: "GLOWSTONE_DUST"
+    name: "Empty blocks between floors"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  pattern:
+    type: BUTTON
+    slot: 14
+    material: "FEATHER"
+    name: "Name pattern (include {n})"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  members:
+    type: BUTTON
+    slot: 15
+    material: "TOTEM_OF_UNDYING"
+    name: "Inherit members"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  rules:
+    type: BUTTON
+    slot: 16
+    material: "IRON_DOOR"
+    name: "Inherit rules"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  edit:
+    type: BUTTON
+    slot: 38
+    material: "FEATHER"
+    name: "Change settings"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  preview:
+    type: BUTTON
+    slot: 40
+    priority: 2
+    material: "FILLED_MAP"
+    name: "Check areas and price"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  confirm:
+    type: BUTTON
+    slot: 40
+    priority: 1
+    material: "EMERALD_BLOCK"
+    name: "Create all floors"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  world:
+    type: BUTTON
+    slot: 42
+    material: "BLAZE_ROD"
+    name: "Preview floors in the world"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["19-25", "28-34"]
+    source: floors
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous page"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next page"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.floors.title: "Divide <domain> into floors"
   ui.floors.hint: "{n} is the floor number, starting at 1. All floors are created together or none are charged"
-  ui.floors.bottom: "Starting Y"
-  ui.floors.height: "Blocks per floor"
-  ui.floors.gap: "Empty blocks between floors"
-  ui.floors.count: "Number of floors"
-  ui.floors.pattern: "Name pattern (include {n})"
-  ui.floors.members: "Inherit members"
-  ui.floors.rules: "Inherit rules"
-  ui.floors.preview: "Check areas and price"
   ui.floors.total: "<count> floors · total <price>"
-  ui.floors.edit: "Change settings"
-  ui.floors.world: "Preview floors in the world"
-  ui.floors.confirm: "Create all floors"
   ui.floors.done: "All floors created"
+  # Details and action results
+  axis.x: "east–west"
+  axis.y: "vertically"
+  axis.z: "north–south"
+  edit.cancelled: "Cancelled, the domain was not changed"
+  edit.committed: "<green>✔</green> <gold><domain></gold> has been resized: <size>"
+  edit.no_face: "<red>✘</red> Aim at one face of the area and try again"
+  edit.none: "Nothing is selected or being adjusted. Hold a <wand>, left-click and right-click two corners to start"
+  edit.rebased: "<green>✔</green> Updated to the latest border, you can continue"
+  edit.redo_empty: "Nothing to redo"
+  edit.resumed: "Continuing your unfinished adjustment: <gold><domain>"
+  edit.stale: "<yellow>⚠</yellow> <gold><domain></gold> was just changed: it is now <current>, you adjusted it to <draft>"
+  edit.started: "Adjusting <gold><domain></gold>, nothing changes until you confirm"
+  edit.unchanged: "The area has not changed"
+  edit.undo: "Undone"
+  edit.undo_back: "Undone. Press <aqua>sneak + Q</aqua> again to return to the menu"
+  edit.undo_empty: "Nothing to undo"
+  face.down: "bottom"
+  face.east: "east"
+  face.north: "north"
+  face.south: "south"
+  face.up: "top"
+  face.west: "west"
+  network.on_site: "Can only be set on the server this domain is on"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  stop.area: "You have used all of your area (<max>)"
+  stop.balance: "Not enough money: this would cost <price>, you have <balance>"
+  stop.child: "The subdomain <domain> is in the way"
+  stop.height: "This is the height limit (<y>)"
+  stop.max_size: "At most <max> blocks <axis>"
+  stop.min_size: "At least <min> blocks <axis>"
+  stop.neighbor: "This is the border of <domain>"
+  stop.neighbor_distance: "Keep <distance> blocks away from <domain>"
+  stop.parent: "This is the border of the parent <domain>"
+  ui.cancel: "Cancel"
+  ui.card.from_to: "<from> to <to>"
+  ui.card.owner: "Owner"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "Confirm"
+  ui.create.price: "Price"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.limit.unlimited: "Unlimited"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.off: "<gray>Off</gray>"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.empty: "No regions"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.stale: "Domain changed. Reload before editing"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  format.area: "<value> m²"
+  format.flat: "<length> × <width>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
+  ui.hint.run: "Click to do this"
+  ui.hint.toggle: "Click to toggle"
+  ui.hint.type: "Click to type"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.appearance_too_long: "The text is too long, please shorten it"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.claim_dimension: "Incompatible dimensions. Flat claims cannot be resized or split vertically"
+  failure.claim_disabled: "Claiming or expanding is disabled in this world"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.depth: "Subdomains can only go <max> levels deep"
+  failure.disconnected: "The new regions do not meet the connectivity policy"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.flat_parent: "Select a 3D child inside a flat parent"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.height: "The height must be between <min> and <max>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.area_budget: "Your total area would be too large (<current>/<max>), make it smaller"
+  failure.limit.domain_count: "You have reached your domain limit (<current>/<max>), delete one you don't need"
+  failure.limit.domains_in_world: "You have no domain slots left in this world (<current>/<max>). Claim in another world, or delete one you no longer use here"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.limit.subdomains_per_domain: "This domain can't have more subdomains (<current>/<max>)"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_revision: "Not possible: no such record, or the owner or world changed since"
+  failure.not_found: "This domain no longer exists"
+  failure.not_subdomain: "Only subdomains have this setting"
+  failure.orphans: "This would cut off the subdomains <domains>, adjust them first"
+  failure.outside_parent: "A subdomain must be completely inside <domain>"
+  failure.overlap: "This overlaps <domains>, make it smaller or move it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.protected_area: "This is a protected area (<source>), please choose another place"
+  failure.recycle: "Only healthy top-level claims in this world without children, trades or debt qualify. Limit: 10. Staff archives cannot be self-restored"
+  failure.region_limit: "Region limit exceeded"
+  failure.region_listed: "Withdraw the listing before editing regions"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
+  failure.teleport_outside: "The teleport point must be inside the domain, step inside first"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.too_close: "Too close to <domains>, leave at least <distance> blocks"
+  failure.unsafe_selection: "Selection exceeds the server safety limit"
+  failure.world_missing: "Its world is not loaded right now"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

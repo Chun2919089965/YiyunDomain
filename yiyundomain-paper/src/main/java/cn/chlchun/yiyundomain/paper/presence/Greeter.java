@@ -25,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 /// 进出领地的提示。
 public final class Greeter {
 
-    private static final long COOLDOWN_MILLIS = 1500;
 
     private final YiyunDomainPlatform platform;
 
@@ -70,24 +69,32 @@ public final class Greeter {
 
     private void moved(Player player, PlayerSession session, @Nullable DomainId from, @Nullable DomainId to) {
         MainConfig.GreetingsSection config = platform.settings().main().greetings();
-        if (config.style() == MainConfig.GreetingStyle.NONE || !session.preferences().greetings()) {
+        DomainSnapshot snapshot = platform.snapshot();
+        Domain destination = to == null ? null : snapshot.domain(to);
+        if (!config.subdomains() && destination != null && !destination.isTopLevel()) { return; }
+        var style = destination == null ? config.leave() : switch (cn.chlchun.yiyundomain.core.permission.Role.of(snapshot, destination, player.getUniqueId())) {
+            case OWNER -> config.own();
+            case GUEST -> config.visitor();
+            default -> config.member();
+        };
+        if (style == MainConfig.GreetingStyle.DEFAULT) { style = config.style(); }
+        if (style == MainConfig.GreetingStyle.NONE || !session.preferences().greetings()) {
             return;
         }
         // 在边界上来回走时不刷屏。
-        if (!session.tryUse("greet:" + (to == null ? from : to), COOLDOWN_MILLIS)) {
+        if (!session.tryUse("greet:" + (to == null ? from : to), config.cooldown())) {
             return;
         }
-        DomainSnapshot snapshot = platform.snapshot();
         Greetings.Greeting greeting = platform.greetings(player).moved(from == null ? null : snapshot.domain(from),
                 to == null ? null : snapshot.domain(to), config.wilderness());
         if (greeting == null) {
             return;
         }
-        if (config.style() == MainConfig.GreetingStyle.ACTION_BAR) {
+        if (style == MainConfig.GreetingStyle.ACTION_BAR) {
             platform.messages().actionBar(player, greeting.line());
         } else {
             player.showTitle(Title.title(platform.messages().render(player, greeting.title()), platform.messages().render(player, greeting.subtitle()),
-                    Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1500), Duration.ofMillis(500))));
+                    Title.Times.times(Duration.ofMillis(config.fadeIn()), Duration.ofMillis(config.stay()), Duration.ofMillis(config.fadeOut()))));
         }
     }
 }

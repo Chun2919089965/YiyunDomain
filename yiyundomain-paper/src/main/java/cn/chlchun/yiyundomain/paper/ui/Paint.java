@@ -62,7 +62,10 @@ record Paint(Theme theme, Locale locale, CustomItems items, UiTexts texts, Map<S
         values.put("pages", Component.text(pages));
         values.put("has_previous", Component.text(page > 0));
         values.put("has_next", Component.text(page + 1 < pages));
-        if (screen.entries() != null) { values.put("entry_count", Component.text(screen.entries().size())); }
+        if (screen.entries() != null) {
+            values.put("entry_count", Component.text(screen.entries().size()));
+            values.put("empty", Component.text(screen.entries().isEmpty()));
+        }
         indexed(values, "info", screen.info().stream().map(Screen.Line::text).toList());
         return new Paint(theme, locale, items, texts, Map.copyOf(values), extensions);
     }
@@ -94,6 +97,35 @@ record Paint(Theme theme, Locale locale, CustomItems items, UiTexts texts, Map<S
             if (!line.visible(variables)) { continue; }
             if (line.text().equals("<lines>")) { result.addAll(defaults); }
             else { result.add(template(line.text(), screen, label)); }
+        }
+        return result;
+    }
+
+    List<Component> tooltip(@Nullable List<UiTemplates.Line> lines, Screen screen, Element.@Nullable Button button, Component label) {
+        if (button == null) { return lines == null ? List.of() : lines(lines, screen, label, List.of()); }
+        List<Component> options = new ArrayList<>();
+        var choices = button.options();
+        if (choices != null) {
+            for (int index = choices.start(8); index < choices.end(8); index++) {
+                options.add(line(choices.labels().get(index), index == choices.selected() ? "primary" : "muted"));
+            }
+        }
+        var defaults = new ArrayList<>(button.about());
+        defaults.addAll(options);
+        defaults.addAll(button.facts());
+        defaults.addAll(button.hints());
+        if (lines == null) { return defaults; }
+        List<Component> result = new ArrayList<>();
+        for (var row : lines) {
+            if (!row.visible(variables)) { continue; }
+            switch (row.text()) {
+                case "<lines>" -> result.addAll(defaults);
+                case "<about>" -> result.addAll(button.about());
+                case "<options>" -> result.addAll(options);
+                case "<facts>" -> result.addAll(button.facts());
+                case "<hints>" -> result.addAll(button.hints());
+                default -> result.add(template(row.text(), screen, label));
+            }
         }
         return result;
     }

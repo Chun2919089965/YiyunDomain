@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.bukkit.event.Listener;
 
-/// 全部保护模块，键是 `advanced/settings.yml` 里 `protection.modules` 的开关名。
+/// 全部保护模块，键是 `advanced/protection.yml` 里 `protection.modules` 的开关名。
 public final class ProtectionModules {
 
     private ProtectionModules() {

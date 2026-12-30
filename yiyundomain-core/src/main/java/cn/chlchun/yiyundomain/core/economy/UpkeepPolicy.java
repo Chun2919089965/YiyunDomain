@@ -44,7 +44,14 @@ public record UpkeepPolicy(
         @Nullable DayOfWeek weekday,
         Duration grace,
         Duration reminder,
-        boolean chargeMissed) {
+        boolean chargeMissed, BigDecimal flatPrice) {
+
+    public UpkeepPolicy(boolean enabled, ClaimModes modes, BigDecimal unitPrice, Map<UUID, BigDecimal> worldPrices,
+                        ZoneId zone, LocalTime time, @Nullable DayOfWeek weekday, Duration grace, Duration reminder, boolean chargeMissed) {
+        this(enabled, modes, unitPrice, worldPrices, zone, time, weekday, grace, reminder, chargeMissed, unitPrice);
+    }
+
+    public BigDecimal unit(UUID world, boolean flat) { return worldPrices.getOrDefault(world, flat ? flatPrice : unitPrice); }
 
     public static final UpkeepPolicy DISABLED = new UpkeepPolicy(false, ClaimModes.CUBOID, BigDecimal.ZERO,
             Map.of(), ZoneId.of("UTC"), LocalTime.of(4, 0), null, Duration.ofDays(7), Duration.ofHours(24), false);
@@ -80,7 +87,7 @@ public record UpkeepPolicy(
         var excluded = new ArrayList<Cuboid>();
         long foreign = foreignSize(snapshot, domain, mode, excluded);
         size -= mode == ClaimMode.FLAT ? DomainShape.projectedArea(excluded) : foreign;
-        BigDecimal unit = worldPrices.getOrDefault(domain.world(), unitPrice);
+        BigDecimal unit = unit(domain.world(), mode == ClaimMode.FLAT);
         return Money.rounded(unit.multiply(BigDecimal.valueOf(Math.max(0, size))).multiply(discount));
     }
 

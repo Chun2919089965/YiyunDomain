@@ -1,0 +1,115 @@
+schema-version: 1
+
+# /yd ui preview bypass dialog · Buttons and fields use file order.
+title: "Temporary bypass"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  minutes:
+    type: NUMBER
+    label: "Minutes (0 = preset)"
+    width: 270
+  scope:
+    type: CHOICE
+    label: "Scope"
+    width: 270
+    options: {}
+
+buttons:
+  disable:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Disable all bypasses"
+    tooltip: ["<about>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
+texts:
+  # Page states and messages
+  ui.bypass.hint: "Choose scope and duration, then a category or preset. Billing, quota and protected areas require server scope"
+  ui.bypass.default: "Use preset"
+  ui.bypass.category.build: "build"
+  ui.bypass.category.interact: "interact"
+  ui.bypass.category.entity: "entity"
+  ui.bypass.category.movement: "movement"
+  ui.bypass.category.container: "container"
+  ui.bypass.category.combat: "combat"
+  ui.bypass.category.vehicle: "vehicle"
+  ui.bypass.category.farming: "farming"
+  ui.bypass.category.item: "item"
+  ui.bypass.category.projectile: "projectile"
+  ui.bypass.category.redstone: "redstone"
+  ui.bypass.category.management: "management"
+  ui.bypass.category.limit: "limit"
+  ui.bypass.category.economy: "economy"
+  ui.bypass.category.protected-area: "protected area"
+  ui.bypass.domain: "Current domain"
+  ui.bypass.world: "Current world"
+  ui.bypass.server: "Current server"
+  # Details and action results
+  access.help.bypass: "Cannot enable bypass. Check the scope, duration and your permissions"
+  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
+  ui.need.permission: "You don't have access to this"
+  ui.no_choice: "-"
+  # Interaction and formatting
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

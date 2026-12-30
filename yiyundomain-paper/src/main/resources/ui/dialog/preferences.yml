@@ -1,22 +1,73 @@
 schema-version: 1
 
-# /yd ui preview preferences dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview preferences dialog · 按钮与表单各自按书写顺序排列。
+title: "个人设置"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  ui:
+    type: CHOICE
+    label: "界面样式"
+    description: "对话框可以直接打字，箱子适合用鼠标快速点"
+    width: 270
+    options: {}
+  borders:
+    type: TOGGLE
+    label: "靠近时显示边界"
+    description: "走近别人的领地、穿过边界时，显示几秒流动的边界"
+  terrain:
+    type: CHOICE
+    label: "地形描边"
+    description: "让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线"
+    width: 270
+    options: {}
+  greetings:
+    type: TOGGLE
+    label: "进出提示"
+    description: "进出领地时显示名称和消息"
+
+buttons:
+  apply:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  terrain:
+    type: BUTTON
+    icon: "@icon"
+    label: "地形描边"
+    tooltip: ["让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.preferences.title: "个人设置"
+  # 页面状态与提示
   ui.preferences.info: "只对你自己生效，在所有服务器上通用"
-  ui.preferences.ui: "界面样式"
-  ui.preferences.ui.desc: "对话框可以直接打字，箱子适合用鼠标快速点"
   ui.preferences.ui.auto: "按服务器默认"
   ui.preferences.ui.chest: "箱子菜单"
   ui.preferences.ui.dialog: "对话框"
   ui.preferences.chosen: "<green>界面样式：<ui>"
-  ui.preferences.borders: "靠近时显示边界"
-  ui.preferences.borders.desc: "走近别人的领地、穿过边界时，显示几秒流动的边界"
-  ui.preferences.terrain: "地形描边"
-  ui.preferences.terrain.desc: "让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线"
   ui.preferences.terrain.auto: "跟随服务器"
   ui.preferences.terrain.on: "始终开启"
   ui.preferences.terrain.off: "始终关闭"
@@ -27,5 +78,22 @@ texts:
   ui.preferences.terrain.editing.on: "编辑预览：<green>开启"
   ui.preferences.terrain.editing.off: "编辑预览：<gray>关闭"
   ui.preferences.terrain.locked: "服务器已统一设置地形描边，保留你的个人偏好"
-  ui.preferences.greetings: "进出提示"
-  ui.preferences.greetings.desc: "进出领地时显示名称和消息"
+  # 详情与操作反馈
+  ui.need.permission: "服务器没有开放给你"
+  ui.no_choice: "-"
+  ui.off: "<gray>关闭</gray>"
+  ui.on: "<green>开启</green>"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
+  ui.choice.apply: "应用设置"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

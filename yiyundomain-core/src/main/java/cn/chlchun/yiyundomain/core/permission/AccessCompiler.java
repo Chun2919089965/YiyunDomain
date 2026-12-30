@@ -26,7 +26,7 @@ import java.util.UUID;
 ///
 /// 1. 全服禁用时普通行为放行、能力不授予；强制规则优先于领地规则
 /// 2. 管理员绕过只放行普通行为（由平台层判断）
-/// 3. 主人或管理者放行普通行为，主人可显式获授能力（被锁定的出租人除外）
+/// 3. 主人放行普通行为，主人可显式获授能力（被锁定的出租人除外）
 /// 4. 成员个人覆盖：成员链上的成员记录，最近的在前
 /// 5. 身份的权限：同上
 /// 6. 访客规则：规则链上的领地，最近的在前
@@ -104,7 +104,7 @@ public final class AccessCompiler {
             boolean owner = players.containsKey(player);
             players.put(player, compilePlayer(memberRecords, graph, owner, ownerAccess, guest, guestLayers));
         });
-        return new CompiledAccess(guest, environment, Map.copyOf(players));
+        return new CompiledAccess(guest, environment, Map.copyOf(players), Affiliations.compile(graph, chain, table));
     }
 
     private Access compilePlayer(List<Member> memberRecords, DomainGraph graph, boolean owner, Access ownerAccess,
@@ -129,14 +129,12 @@ public final class AccessCompiler {
 
     private Access resolvePlayer(List<Member> memberRecords, DomainGraph graph, boolean owner, Access ownerAccess,
                                  long[] guest, List<ResolvedRules> guestLayers) {
-        boolean elevated = owner;
         boolean custom = false;
         for (Member member : memberRecords) {
-            elevated |= member.manager();
             custom |= member.role() != null || !member.overrides().isEmpty();
         }
         if (!custom) {
-            return owner ? ownerAccess : elevated ? privileged(guest, false) : Access.of(guest);
+            return owner ? ownerAccess : Access.direct(guest, new long[words]);
         }
         List<ResolvedRules> layers = new ArrayList<>();
         for (Member member : memberRecords) {
@@ -148,9 +146,13 @@ public final class AccessCompiler {
                 layers.add(resolve(role.rules()));
             }
         }
+        long[] specified = new long[words];
+        for (ResolvedRules layer : layers) {
+            for (int word = 0; word < words; word++) { specified[word] |= layer.allow()[word] | layer.deny()[word]; }
+        }
         layers.addAll(guestLayers);
         long[] bits = combine(layers);
-        return elevated ? privileged(bits, owner) : Access.of(Arrays.equals(bits, guest) ? guest : bits);
+        return owner ? privileged(bits, true) : Access.direct(Arrays.equals(bits, guest) ? guest : bits, specified);
     }
 
     private Access privileged(long[] rules, boolean owner) {

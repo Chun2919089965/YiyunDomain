@@ -1,6 +1,54 @@
 schema-version: 1
 
+# /yd ui preview options dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Details and action results
+  ui.domains.sort: "Sort"
+  ui.domains.sort.area: "By area"
+  ui.domains.sort.inactive: "By owner's absence"
+  ui.domains.sort.name: "By name"
+  ui.none: "None"
+  # Interaction and formatting
+  ui.blocked: "<reason>"
   ui.choice.selected: "Selected"
   ui.hint.choose: "Click to choose"
-  ui.none: "None"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

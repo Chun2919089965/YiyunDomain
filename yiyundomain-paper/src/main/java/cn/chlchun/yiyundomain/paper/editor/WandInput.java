@@ -258,7 +258,7 @@ public final class WandInput implements Listener {
             return;
         }
         // 点击可能比转动视角的数据包先到，能用客户端报告的方块就不自己算。
-        Block block = clicked != null ? clicked : Pointer.block(player, platform.settings().advanced().tool().range());
+        Block block = clicked != null ? clicked : Pointer.block(player, platform.settings().main().claim().tool().range());
         if (block == null) {
             state.notice(text("wand.no_target"));
             return;
@@ -268,7 +268,7 @@ public final class WandInput implements Listener {
         Cuboid at = corner.to(corner);
         EditSession selection = state.selection;
         if (selection != null && (!selection.world().equals(world.getUID())
-                || selection.draft().horizontalGap(at) > platform.settings().advanced().tool().range())) {
+                || selection.draft().horizontalGap(at) > platform.settings().main().claim().tool().range())) {
             if (state.isRequested(selection) || state.isFromPage(selection)
                     || state.regions != null && state.regions.operation() == RegionDraft.Operation.RESIZE) {
                 state.notice(text("wand.far"));
@@ -315,7 +315,7 @@ public final class WandInput implements Listener {
         if (here != null) {
             return here;
         }
-        Pointer.Sight sight = Pointer.sight(player, platform.settings().advanced().tool().range());
+        Pointer.Sight sight = Pointer.sight(player, platform.settings().main().claim().tool().range());
         Domain first = null;
         double nearest = sight.length() + SURFACE;
         for (Domain domain : snapshot.intersecting(world, sight.reach())) {

@@ -4,7 +4,7 @@ import cn.chlchun.yiyundomain.api.domain.DomainShape;
 
 public record RegionPolicy(int perDomain, int perChild, int perOwner, Connectivity connectivity, int gap) {
     public enum Connectivity { CONNECTED, NEARBY, UNRESTRICTED }
-    public static final RegionPolicy DEFAULT = new RegionPolicy(8, 4, 64, Connectivity.CONNECTED, 16);
+    public static final RegionPolicy DEFAULT = new RegionPolicy(8, 4, 64, Connectivity.NEARBY, 16);
 
     public RegionPolicy {
         if (perDomain < 1 || perChild < 1 || perDomain > DomainShape.MAX_REGIONS || perChild > DomainShape.MAX_REGIONS

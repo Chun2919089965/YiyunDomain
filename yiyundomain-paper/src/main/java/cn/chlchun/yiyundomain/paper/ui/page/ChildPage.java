@@ -21,7 +21,7 @@ final class ChildPage extends DomainPage {
     @Override public String id() { return "child"; }
 
     static @Nullable Component blocked(View view, DomainRecord record, Role role) {
-        Component reason = denied(view, record, role, Role.OWNER);
+        Component reason = denied(view, record, cn.chlchun.yiyundomain.api.Management.CHILD_CREATE);
         if (reason != null) { return reason; }
         if (!view.has(Permissions.CREATE)) { return text("ui.need.permission"); }
         if (view.isRemote(record.domain()) || !record.domain().world().equals(view.here().world())) { return text("network.on_site"); }

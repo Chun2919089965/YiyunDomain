@@ -43,7 +43,7 @@ public final class Wand {
     }
 
     private ItemSource source() {
-        String text = settings.get().main().claim().tool();
+        String text = settings.get().main().claim().tool().material();
         Parsed last = parsed;
         if (last == null || !last.text().equals(text)) {
             last = new Parsed(text, Objects.requireNonNull(ItemSource.parse(text)));

@@ -2,6 +2,7 @@ package cn.chlchun.yiyundomain.paper.ui;
 
 import cn.chlchun.yiyundomain.paper.config.ConfigException;
 import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
+import cn.chlchun.yiyundomain.paper.text.TextCatalog;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -14,12 +15,32 @@ import org.spongepowered.configurate.ConfigurationNode;
 final class UiTemplates {
     private UiTemplates() { }
 
+    private static final Set<String> VARIABLES = Set.of("title", "label", "player", "lines", "about", "options", "facts", "hints", "info",
+            "action", "actor", "allowed", "area", "balance", "blocked", "can_manage", "can_rewind", "choice", "coordinate", "count", "created_at",
+            "description", "distance", "domain", "domain_count", "domain_id", "empty", "entry_count", "face", "flag", "flag_key", "floor_count",
+            "from", "has_balance", "has_cost", "has_description", "has_expiry", "has_members", "has_name", "has_next", "has_pending",
+            "has_previous", "has_refund", "height", "id", "in_domain", "length", "maximum", "member", "member_count", "member_role", "message",
+            "minimum", "name", "online", "owner", "page", "pages", "pending", "place", "price", "range", "reason", "region_count", "region_id",
+            "remaining", "role", "server", "server_id", "size", "slots_limit", "slots_used", "state", "target", "time", "to", "value", "variant",
+            "group_count", "group_limit", "team_count", "team_limit", "ungrouped_count", "team_grants",
+            "volume", "width", "world");
+
+    static void check(ConfigFiles files, String file, ConfigurationNode node) {
+        if ("texts".equals(node.key())) { return; }
+        if (node.rawScalar() instanceof String text && text.contains("<")) {
+            for (String name : TextCatalog.arguments(text)) {
+                if (!VARIABLES.contains(name) && !name.matches("is_[a-z0-9_]+|(info|about|fact|hint)_[1-9][0-9]*")) {
+                    files.warn(file, ConfigFiles.path(node), ConfigFiles.path(node) + "：未知布局变量 <" + name + ">");
+                }
+            }
+        }
+        node.childrenMap().values().forEach(child -> check(files, file, child));
+        node.childrenList().forEach(child -> check(files, file, child));
+    }
+
     record Line(String when, String text) {
         boolean visible(Map<String, Component> variables) {
-            if (when.isEmpty()) { return true; }
-            boolean inverse = when.startsWith("!");
-            Component value = variables.get(inverse ? when.substring(1) : when);
-            return inverse != (value != null && !value.equals(Component.empty()) && !value.equals(Component.text(false)));
+            return when.isEmpty() || UiCondition.matches(when, variables, null);
         }
     }
 
@@ -58,6 +79,10 @@ final class UiTemplates {
         for (var item : section.childrenMap().values()) {
             resolve(file, item, components, new HashSet<>());
         }
+    }
+
+    static void component(String file, ConfigurationNode node, ConfigurationNode components) throws ConfigException {
+        resolve(file, node, components, new HashSet<>());
     }
 
     private static void resolve(String file, ConfigurationNode item, ConfigurationNode components, Set<String> path) throws ConfigException {

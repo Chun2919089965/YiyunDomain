@@ -1,0 +1,61 @@
+# 实际拦截规则与飞行安全。普通开关重载生效，监听模块变化会拒绝整次重载，必须重启。
+# 访客默认权限请改 flags/；方块和实体映射请改 advanced/interactions.yml。
+schema-version: 1
+
+# 保护
+protection:
+  # MUTUAL：双方都能战斗；ATTACKER：只看攻击者；ZONE：按访客规则。检查来源和受击位置。
+  pvp-mode: MUTUAL
+  # 未成熟作物按破坏方块判定，而非收获。
+  harvest-mature-only: true
+  # 额外检查命令、外部插件传送目的地的 movement.teleport。
+  check-command-teleport: false
+  check-plugin-teleport: false
+  # 只看不拦：true 时不拦截任何行为，只在控制台写出本来会拦下什么。用来在导入数据后检查，平时必须是 false
+  observe-only: false
+  # 不允许在出生点保护范围内圈地，范围是 server.properties 的 spawn-protection：true / false
+  spawn-protection: true
+  # 玩家没有权限时，同一句提示最快几秒出现一次
+  deny-message-seconds: 1.5
+  # 各类保护的开关，写 false 就完全不管这一类，会让领地少一部分保护【重启】
+  modules:
+    # 放置、破坏方块
+    building: true
+    # 容器、门、工作台等的右键
+    interaction: true
+    # 打玩家、打生物
+    combat: true
+    projectile: true
+    # 骑乘、拴绳、剪毛、交易等
+    entity: true
+    # 爆炸
+    explosion: true
+    # 水、岩浆、火、植物生长
+    fluid-growth: true
+    # 活塞、漏斗、发射器跨过领地的边界
+    redstone: true
+    # 走进、飞行、传送
+    movement: true
+    # 生物生成
+    spawning: true
+    # 地狱门、末地平台
+    portal: true
+    # 生物和空的船、矿车进出领地
+    passage: true
+    # CraftEngine 的家具、方块和物品，没有安装时没有作用
+    craft-engine: true
+
+flight:
+  # 复核外部插件改变的飞行状态，单位 tick（2 到 200，奇数向上取偶数）。
+  verify-interval: 20
+  safety:
+    # 禁飞和临时能力到期分别处理：FALL_PROTECTION、SLOW_FALLING、SAFE_LANDING、NONE。
+    denied: FALL_PROTECTION
+    grant-revoked: FALL_PROTECTION
+    max-duration-seconds: 30
+  messages:
+    granted: true
+    revoked: true
+    denied: true
+  # 外部插件正在提供飞行能力的标志节点，仅用于交接，不要填 /fly 命令权限。
+  external-flight-permissions: []

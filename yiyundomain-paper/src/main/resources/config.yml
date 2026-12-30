@@ -10,13 +10,15 @@
 #   数据库、连接池、跨服通信和服务器标识            storage.yml【重启】
 #   SQLite 自动备份、保留数量和轮换时间             backup.yml
 #   网页地图、图层、跨服世界映射与公开字段          maps.yml
-#   菜单文字、颜色、图标和排列                      ui/chest/ 或 ui/dialog/，共享文字在 ui/common.yml
+#   菜单文字、颜色、图标和排列                      ui/chest/ 或 ui/dialog/ 的对应页面，其他语言在 ui/locales/
 #   聊天、命令、通知等提示                          lang/zh_CN/，投递方式在 presentation.yml
-#   下载镜像、保护模块、新方块要什么权限……          advanced/
+#   团队、自动授权、限时授权与管理员绕过              access.yml
+#   初始角色、区域预设与租客权限                      roles.yml
+#   保护模块、交互映射、附属信任与系统告警             advanced/
 #
-# 修改后先用 /yd admin config check 校验，再用 /yd admin reload 应用。标有【重启】的设置不支持热重载。
+# 修改后用 /yd admin config check 校验，/yd admin reload preview 查看差异，再用 /yd admin reload 应用。标有【重启】的设置不支持热重载。
 # 重载失败时保留运行中的设置。启动报错请先检查控制台和备份，确认保护正常再开放服务器。
-# 使用 UTF-8 和空格缩进。同名选项只写一次，缺少的选项会按默认值补齐。
+# 使用 UTF-8 和空格缩进。同名选项只写一次。角色、授权方案和菜单入口按文件内容加载，不会补回主动删除的条目。
 schema-version: 1
 
 # 控制台语言：zh_CN 或 en_US。玩家默认跟随客户端，可用 /yd language 单独选择。
@@ -29,12 +31,27 @@ claim:
   mode: CUBOID
   # 拿在手里就能圈地的物品，玩家自己合成的就行，不用领取
   # 装了 CraftEngine 时可以写它的物品，例如 craftengine:default:topaz_rod
-  tool: GOLDEN_HOE
+  tool:
+    material: GOLDEN_HOE
+    # 最远选点距离，1～200 格。
+    range: 100
+  # 快捷圈地从脚下向下、向上各留几格，0～384。平面领地忽略。
+  around:
+    below: 8
+    above: 24
+  names:
+    # 名称正则。默认允许各国文字、数字、下划线和减号，最多 64 字。
+    pattern: '[\p{L}\p{N}_-]+'
+    max-length: 32
 
 # 菜单
 ui:
   # 玩家没有自己选择时用哪一种：CHEST 箱子菜单 / DIALOG 原生对话框。玩家用 /yd ui 更换
   default: CHEST
+  # false 时固定使用服务器默认界面，但保留原个人偏好。
+  allow-player-switch: true
+  # 箱子菜单的文字输入方式：DIALOG 原生、ANVIL 铁砧、CHAT 聊天栏。
+  text-input: DIALOG
 
 # 进出领地的提示
 greetings:
@@ -42,6 +59,17 @@ greetings:
   style: ACTION_BAR
   # 走出领地、回到荒野时也提示：true 提示 / false 不提示
   wilderness: true
+  # 同一边界的提示间隔，以及标题淡入、停留和淡出。支持 ms、s、t（1t = 50ms）。
+  cooldown: 1.5s
+  fade-in: 300ms
+  stay: 1.5s
+  fade-out: 500ms
+  # 按关系覆盖 style：DEFAULT 沿用上方设置，TITLE、ACTION_BAR、NONE 可单独指定。
+  own: DEFAULT
+  member: DEFAULT
+  visitor: DEFAULT
+  leave: DEFAULT
+  subdomains: true
 
 placeholders:
   wilderness: ""
@@ -51,11 +79,14 @@ placeholders:
   denied: ""
   date-format: "yyyy-MM-dd HH:mm"
 
-# 成员
-members:
-  # 新加入的成员是什么身份：visitor 和访客一样 / neighbor 邻居 / friend 朋友 / builder 建造者
-  # 领地主人可以在"成员身份"里给自己的领地另选
-  default-role: builder
+# 收件箱和申请
+mail:
+  # 申请几天没人处理就作废
+  request-days: 7
+  # 被拒绝后，过多少小时才能再申请
+  denied-cooldown-hours: 12
+  # 看过的通知保留几天
+  retention-days: 30
 
 # 主人很久没上线的领地。先冻结（保护还在，只是不能改设置），再过一段时间归档（地皮空出来，可以恢复）
 inactive:
@@ -68,18 +99,10 @@ inactive:
 
 # 管理员
 admin:
-  # OP 进服后是不是直接无视领地保护：true / false。写 false 时，需要的时候执行 /yd admin bypass
-  bypass-by-default: false
   # 管理员改了别人的领地，要不要在主人的收件箱里留一条通知：true / false
   notify-owner: true
   # 将被拒绝的玩家交互写入本机审计（包含玩家 UUID 和领地 ID，每玩家每秒最多一次）
   log-denials: false
-  # 资金或存储异常导致只读时，同时禁止新登录；不会踢出已在线玩家
-  block-read-only-login: false
-  # 每分钟检查一次：待处理的写入请求达到此数量时告警（1～1024）
-  queue-warning: 512
-  # 上一次提交耗时达到此毫秒数时告警（1～60000）
-  slow-commit-millis: 1000
 
 # bStats 使用统计（YiyunDomain 项目 ID：36345），只在 Paper / Folia 后端运行。
 bstats:

@@ -58,7 +58,7 @@ class SqliteStoreTest extends StoreContract {
     @EnumSource(Dialect.class)
     void allDialectsStoreFlatProtectionIndependentlyOfHeight(Dialect dialect) throws Exception {
         String sql = script(dialect);
-        assertEquals(41, sql.lines().filter(line -> line.startsWith("CREATE TABLE ")).count());
+        assertEquals(39, sql.lines().filter(line -> line.startsWith("CREATE TABLE ")).count());
         assertEquals(7, sql.lines().filter(line -> line.startsWith("CREATE VIEW ")).count());
         for (String table : StorageBaseline.TABLES) {
             assertTrue(sql.contains("CREATE TABLE yiyundomain_" + table + " ("), table);

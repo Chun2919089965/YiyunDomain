@@ -9,7 +9,9 @@ import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.FlagKind;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.paper.craftengine.CraftEngineBridge;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +39,12 @@ public final class Interactions {
     private final int[] entities;
     private final Map<String, Integer> custom;
 
-    private Interactions(int[] blocks, int[] items, int[] entities, Map<String, Integer> custom) {
+    private record Mapping(String section, String object, String source, int flag) { }
+    private final List<Mapping> mappings;
+
+    private Interactions(int[] blocks, int[] items, int[] entities, Map<String, Integer> custom, List<Mapping> mappings) {
+        custom.forEach((id, flag) -> mappings.add(new Mapping("craftengine", id, id, flag)));
+        this.mappings = List.copyOf(mappings);
         this.blocks = blocks;
         this.items = items;
         this.entities = entities;
@@ -67,6 +74,73 @@ public final class Interactions {
         return custom.get(id);
     }
 
+    public List<String> inspect(String query, FlagTable flags) {
+        String id = query.contains(":") ? query : "minecraft:" + query;
+        var report = new ArrayList<String>();
+        for (Mapping mapping : mappings) {
+            String rule = mapping.flag == NONE ? "none" : flags.key(mapping.flag).toString();
+            if (mapping.object.equals(id) || mapping.source.equals(query) || rule.equals(query)
+                    || mapping.flag != NONE && flags.key(mapping.flag).path().equals(query)) {
+                report.add(mapping.section + " · " + mapping.object + " ← " + mapping.source + " → " + rule
+                        + (mapping.flag == NONE ? "（跳过此项检查）" : flags.isDisabled(mapping.flag) ? "（已禁用）" : ""));
+            }
+        }
+        if (report.isEmpty()) { report.add("没有匹配的交互映射；其他保护规则仍可能生效。"); }
+        return report.stream().sorted().toList();
+    }
+
+    private static String objectKey(String written) {
+        String name = written.startsWith("#") ? written.substring(1) : written;
+        return (written.startsWith("#") ? "#" : "") + (name.contains(":") ? name : "minecraft:" + name);
+    }
+
+    private static String identity(String written) {
+        return written.endsWith("?") ? written.substring(0, written.length() - 1) : written;
+    }
+
+    static void expandBatches(ConfigurationNode root, ConfigurationNode defaults, ConfigText lines) throws ConfigException {
+        record Entry(String object, String rule, String path) { }
+        for (String name : List.of("interact-block", "use-item-on-block", "interact-entity")) {
+            var section = root.node(name);
+            if (section.virtual()) { continue; }
+            if (!section.isMap()) { throw new ConfigException(ConfigFiles.INTERACTIONS, name, "这里应是映射表"); }
+            Map<String, Entry> batches = new LinkedHashMap<>();
+            Map<String, Entry> singles = new LinkedHashMap<>();
+            for (var entry : section.childrenMap().entrySet()) {
+                var node = entry.getValue();
+                String path = ConfigFiles.path(node);
+                String key = entry.getKey().toString();
+                if (!node.isList()) {
+                    String object = objectKey(key);
+                    if (singles.put(identity(object), new Entry(object, node.getString(""), path)) != null) {
+                        throw new ConfigException(ConfigFiles.INTERACTIONS, path, "同一对象不能重复指定：" + object);
+                    }
+                    continue;
+                }
+                for (var target : node.childrenList()) {
+                    String written = target.getString("").strip();
+                    if (written.isEmpty()) { throw new ConfigException(ConfigFiles.INTERACTIONS, path, "请填写方块、物品、实体或标签 ID"); }
+                    String object = objectKey(written);
+                    var previous = batches.putIfAbsent(identity(object), new Entry(object, key, path));
+                    if (previous != null && !previous.rule.equals(key)) {
+                        throw new ConfigException(ConfigFiles.INTERACTIONS, path, object + " 也写在 " + previous.rule + " 的列表中，请只保留一项");
+                    }
+                }
+            }
+            batches.putAll(singles);
+            section.raw(Map.of());
+            var bundled = defaults.node(name);
+            for (var key : List.copyOf(bundled.childrenMap().keySet())) {
+                if (batches.containsKey(identity(key.toString()))) { bundled.removeChild(key); }
+            }
+            for (var entry : batches.values()) {
+                var node = section.node(entry.object);
+                node.raw(entry.rule);
+                lines.origin(ConfigFiles.path(node), entry.path);
+            }
+        }
+    }
+
     static void restoreMissingMappings(ConfigFiles files, ConfigurationNode root, FlagTable flags) throws ConfigException {
         ConfigurationNode defaults = null;
         for (var section : root.childrenMap().entrySet()) {
@@ -82,15 +156,16 @@ public final class Interactions {
     }
 
     static Interactions load(String file, ConfigurationNode root, FlagTable flags) throws ConfigException {
+        var mappings = new ArrayList<Mapping>();
         return new Interactions(
                 section(file, root.node("interact-block"), flags, Material.values().length,
-                        key -> Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class), Interactions::material),
+                        key -> Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class), Interactions::material, mappings),
                 section(file, root.node("use-item-on-block"), flags, Material.values().length,
-                        key -> Bukkit.getTag(Tag.REGISTRY_ITEMS, key, Material.class), Interactions::material),
+                        key -> Bukkit.getTag(Tag.REGISTRY_ITEMS, key, Material.class), Interactions::material, mappings),
                 section(file, root.node("interact-entity"), flags, EntityType.values().length,
                         key -> Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES, key, EntityType.class),
-                        Registry.ENTITY_TYPE::get),
-                custom(file, root.node("craftengine"), flags));
+                        Registry.ENTITY_TYPE::get, mappings),
+                custom(file, root.node("craftengine"), flags), mappings);
     }
 
     private static Map<String, Integer> custom(String file, ConfigurationNode section, FlagTable flags) throws ConfigException {
@@ -110,10 +185,12 @@ public final class Interactions {
     }
 
     private static <T extends Enum<T> & Keyed> int[] section(String file, ConfigurationNode section, FlagTable flags,
-            int size, Function<NamespacedKey, @Nullable Tag<T>> tags, Function<NamespacedKey, @Nullable T> single)
+            int size, Function<NamespacedKey, @Nullable Tag<T>> tags, Function<NamespacedKey, @Nullable T> single, List<Mapping> mappings)
             throws ConfigException {
         int[] result = new int[size];
         Arrays.fill(result, NONE);
+        Map<T, Mapping> matched = new LinkedHashMap<>();
+        Map<T, String> conflicts = new HashMap<>();
         // 单个条目覆盖标签，和书写顺序无关。
         for (boolean tagPass : new boolean[] {true, false}) {
             for (Map.Entry<Object, ? extends ConfigurationNode> entry : section.childrenMap().entrySet()) {
@@ -151,9 +228,19 @@ public final class Interactions {
                     }
                     targets = List.of(value);
                 }
-                targets.forEach(target -> result[target.ordinal()] = flag);
+                for (T target : targets) {
+                    var mapping = new Mapping(String.valueOf(section.key()), target.getKey().asString(), written, flag);
+                    var previous = matched.put(target, mapping);
+                    if (!isTag) { conflicts.remove(target); }
+                    if (previous != null && previous.flag != flag && isTag) {
+                        conflicts.put(target, previous.source + " 与 " + written + " 对 " + mapping.object + " 的映射冲突，请单独指定此对象");
+                    }
+                    result[target.ordinal()] = flag;
+                }
             }
         }
+        if (!conflicts.isEmpty()) { throw new ConfigException(file, ConfigFiles.path(section), conflicts.values().iterator().next()); }
+        mappings.addAll(matched.values());
         return result;
     }
 

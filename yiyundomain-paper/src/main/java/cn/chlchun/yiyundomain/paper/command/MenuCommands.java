@@ -73,23 +73,48 @@ final class MenuCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = literal("ui").executes(commands.runPlayer((call, _) -> page(call, new PreferencesPage())));
         for (Preferences.Ui ui : Preferences.Ui.values()) {
             root.then(literal(ui.name().toLowerCase(Locale.ROOT)).executes(commands.runPlayer((call, player) -> {
+                if (!call.platform().settings().main().ui().allowPlayerSwitch()) { call.send("ui.need.permission"); return; }
                 call.platform().sessions().preferences(player, call.platform().sessions().of(player).preferences().withUi(ui));
                 call.send("ui.preferences.chosen", arg("ui", text("ui.preferences.ui." + ui.name().toLowerCase(Locale.ROOT))));
             })));
         }
         LiteralArgumentBuilder<CommandSourceStack> preview = literal("preview").requires(DomainCommands.permission(Permissions.ADMIN));
         RequiredArgumentBuilder<CommandSourceStack, String> page = argument("page", StringArgumentType.word())
-                .suggests(commands.suggest((_, _) -> Pages.all().stream().map(Pages.Entry::id).toList()))
+                .suggests(commands.suggest((platform, _) -> platform.ui().config().pageIds()))
                 .executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), null)));
         page.then(literal("chest").executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), true))));
-        page.then(literal("dialog").executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), false))));
+        page.then(literal("dialog").executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), false)))
+                .then(argument("variant", StringArgumentType.word()).suggests(commands.suggest((platform, context) ->
+                        platform.ui().config().variants(DomainCommands.string(context, "page"), context.getSource().getSender() instanceof Player player
+                                ? platform.messages().locale(player) : Locale.ROOT))).executes(commands.run((call, callContext) -> {
+                    Player player = call.player();
+                    if (player == null) { return; }
+                    String id = DomainCommands.string(callContext, "page");
+                    String variant = DomainCommands.string(callContext, "variant");
+                    var entry = Pages.find(id);
+                    if (entry == null || !call.platform().ui().config().variants(id, call.messages().locale(player)).contains(variant)) {
+                        call.send("ui.no_page", arg("name", id + "/" + variant));
+                    } else { call.platform().ui().preview(player, entry, false, variant); }
+                }))));
+        var inspect = argument("page", StringArgumentType.word()).suggests(commands.suggest((platform, _) -> platform.ui().config().pageIds()));
+        for (String kind : List.of("chest", "dialog")) {
+            inspect.then(literal(kind).executes(commands.run((call, context) -> {
+                String id = DomainCommands.string(context, "page");
+                Locale locale = call.sender() instanceof Player player ? call.messages().locale(player) : Locale.ROOT;
+                var lines = call.platform().ui().config().inspect(id, locale, kind.equals("chest"));
+                if (lines.isEmpty()) { call.send("ui.no_page", arg("name", id)); }
+                else { lines.forEach(line -> call.messages().line(call.sender(), Component.text(line))); }
+            })));
+        }
+        root.then(literal("inspect").requires(DomainCommands.permission(Permissions.ADMIN)).then(inspect));
         LiteralArgumentBuilder<CommandSourceStack> export = literal("export").requires(DomainCommands.permission(Permissions.ADMIN));
         RequiredArgumentBuilder<CommandSourceStack, String> exported = argument("page", StringArgumentType.word())
                 .suggests(commands.suggest((_, _) -> Pages.all().stream().map(Pages.Entry::id).toList()))
                 .executes(commands.run((call, context) -> export(call, DomainCommands.string(context, "page"), true, true)));
         exported.then(literal("chest").executes(commands.run((call, context) -> export(call, DomainCommands.string(context, "page"), true, false))));
         exported.then(literal("dialog").executes(commands.run((call, context) -> export(call, DomainCommands.string(context, "page"), false, true))));
-        root.then(literal("check").requires(DomainCommands.permission(Permissions.ADMIN)).executes(commands.run((call, _) ->
+        for (String name : List.of("check", "validate")) {
+            root.then(literal(name).requires(DomainCommands.permission(Permissions.ADMIN)).executes(commands.run((call, _) ->
                 call.platform().schedulers().io("检查界面", () -> {
                     try {
                         var plugin = call.platform().plugin();
@@ -103,6 +128,7 @@ final class MenuCommands {
                         AdminCommands.respond(call, () -> call.send("admin.reload_failed", arg("reason", error.getMessage())));
                     }
                 }))));
+        }
         return root.then(preview.then(page)).then(export.then(exported)).then(literal("reload").requires(DomainCommands.permission(Permissions.ADMIN))
                 .executes(commands.run((call, _) -> call.platform().schedulers().io("重新加载界面", () -> {
                     try {
@@ -118,14 +144,15 @@ final class MenuCommands {
         Player player = call.player();
         Pages.Entry entry = Pages.find(id);
         if (entry == null) {
+            if (player != null && call.platform().ui().previewCustom(player, id, chest)) { return; }
             call.send("ui.no_page", arg("name", id));
         } else if (player != null) {
-            call.platform().ui().preview(player, entry, chest);
+            call.platform().ui().preview(player, entry, chest, "");
         }
     }
 
     private static void export(DomainCommands.Call call, String id, boolean chest, boolean dialog) {
-        if (Pages.find(id) == null) {
+        if (!id.matches("[a-z0-9][a-z0-9_.-]{0,63}") || id.contains("..") || id.equals("theme")) {
             call.send("ui.no_page", arg("name", id));
             return;
         }

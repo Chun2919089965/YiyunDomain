@@ -9,6 +9,9 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
+import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.api.domain.DomainShape;
+import cn.chlchun.yiyundomain.core.edit.RegionDraft;
 import cn.chlchun.yiyundomain.core.mail.Mailbox;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Draft;
@@ -33,23 +36,33 @@ final class PreviewView extends LiveView {
 
     private final Samples samples;
     private String page = "";
+    private boolean start;
+    private @Nullable RegionDraft work;
 
     PreviewView(YiyunDomainPlatform platform, Player player, Consumer<LiveView.Move> navigator, boolean dialog) {
         super(platform, player, navigator, dialog);
         samples = new Samples(player.getUniqueId(), player.getName(), player.getWorld().getUID(), platform.snapshot().flags(), Instant.now());
     }
 
-    Page page(Pages.Entry entry) {
+    Page page(Pages.Entry entry, String variant) {
         page = entry.id();
-        return entry.factory().apply(samples.subject(entry.id()));
+        start = page.equals("create") && variant.equals("start");
+        if (page.equals("create") && variant.equals("pending")) {
+            var selection = samples.draft(page);
+            work = new RegionDraft(selection.world(), null, 0, DomainShape.of(selection.draft()), null);
+            work.start(RegionDraft.Operation.ADD, 0);
+        }
+        return Pages.preview(entry, samples.subject(entry.id()), variant, this);
     }
+
+    @Override public void extend(String page, @Nullable DomainId domain, Screen.Builder screen) { }
 
     @Override
     public DomainSnapshot snapshot() {
         return samples.snapshot();
     }
 
-    @Override public cn.chlchun.yiyundomain.core.edit.RegionDraft regions() { return null; }
+    @Override public @Nullable RegionDraft regions() { return work; }
     @Override public cn.chlchun.yiyundomain.core.model.Draft.Parent binding() { return null; }
 
     @Override
@@ -88,8 +101,8 @@ final class PreviewView extends LiveView {
     }
 
     @Override
-    public Draft draft() {
-        return new Draft(samples.draft(page), null, List.of());
+    public @Nullable Draft draft() {
+        return start ? null : new Draft(samples.draft(page), null, List.of());
     }
 
     @Override

@@ -6,7 +6,7 @@
 package cn.chlchun.yiyundomain.storage;
 
 
-import cn.chlchun.yiyundomain.api.DomainGroups;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.ALICE;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.BOB;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.CAROL;
@@ -122,22 +122,20 @@ abstract class StoreContract {
         Commit create = new Commit(ChangeSet.upsert(DomainRecord.of(expanded)), new HistoryEntry(town.id(), actor, "create", NOW));
         store.commit(Fixtures.empty(), create);
         assertEquals(expanded.shape(), store.loadAll().getFirst().domain().shape());
-        var groupStore = new JdbcGroupStore(database);
-        var group = new DomainGroups.Group(UUID.randomUUID(), ALICE, "estate", 1, Set.of(town.id()));
-        groupStore.save(group);
-        assertEquals(List.of(group), groupStore.ownedBy(ALICE));
-        assertThrows(StoreException.class, () -> groupStore.save(new DomainGroups.Group(
-                UUID.randomUUID(), BOB, "foreign", 1, Set.of(town.id()))));
-        assertTrue(groupStore.ownedBy(BOB).isEmpty());
-        assertFalse(groupStore.delete(BOB, group.id(), 1));
+        var group = new Authority.Estate(UUID.randomUUID(), "estate", 1, Set.of(Authority.Plot.of(expanded)));
+        var grant = new Authority.Binding(null, 0, group.id(), "player:" + BOB, null, BuiltinFlags.BUILD_BREAK, Long.MAX_VALUE);
+        var snapshot = Fixtures.empty().apply(create.changes());
+        var book = snapshot.roles(ALICE).withAuthority(Authority.EMPTY.update(group, false).grant(List.of(grant))).withVersion(1);
+        var grouped = commit(snapshot, ChangeSet.builder().roles(book).build(), "group");
+        assertEquals(List.of(book), store.loadRoles(List.of(ALICE)));
         Domain reduced = expanded.update(NOW, editor -> editor.shape(expanded.shape().remove(1)).owner(BOB).ownerSince(NOW));
-        store.commit(Fixtures.empty().apply(create.changes()), new Commit(ChangeSet.upsert(DomainRecord.of(reduced)),
-                new HistoryEntry(town.id(), actor, "transfer", NOW)));
+        var retired = book.withAuthority(book.authority().retire(expanded, List.of(), null)).withVersion(2);
+        commit(grouped, ChangeSet.builder().upsert(DomainRecord.of(reduced)).roles(retired).build(), "transfer");
         assertEquals(reduced.shape(), store.loadAll().getFirst().domain().shape());
-        assertTrue(groupStore.ownedBy(ALICE).getFirst().domains().isEmpty());
-        assertEquals(2, groupStore.ownedBy(ALICE).getFirst().version());
-        assertFalse(groupStore.delete(ALICE, group.id(), 1));
-        assertTrue(groupStore.delete(ALICE, group.id(), 2));
+        assertEquals(List.of(retired), store.loadRoles(List.of(ALICE)));
+        assertTrue(retired.authority().group(group.id()).plots().isEmpty());
+        assertEquals(2, retired.authority().group(group.id()).version());
+        assertThrows(ConflictException.class, () -> commit(grouped, ChangeSet.builder().roles(book.withVersion(2)).build(), "stale"));
         assertEquals(1, store.loadAll().size());
     }
 
@@ -336,7 +334,7 @@ abstract class StoreContract {
         var copy = directory.resolve("迁服 copy.db");
         var destination = DatabaseSettings.sqlite(copy);
         var preview = OfflineTransfer.transfer(settings, destination, remap, false);
-        assertEquals(41, preview.size());
+        assertEquals(39, preview.size());
         assertEquals(1L, preview.get("addon_player_data"));
         assertEquals(1L, preview.get("domain"));
         assertFalse(java.nio.file.Files.exists(copy));
@@ -539,7 +537,10 @@ abstract class StoreContract {
         Domain shop = child("Shop", town, column(2, 2, 7, 7)).withSettings(DomainSettings.INDEPENDENT, NOW);
         Lease lease = Lease.starting(BOB, mixed, NOW, NOW.plusSeconds(3600), false).withGuest(CAROL);
         Rental rental = Rental.terms(shop.id(), Money.of("10"), Duration.ofHours(1), 3, false, null, 2, false).with(lease);
-        RoleBook roles = new RoleBook(ALICE, 1, null, List.of(new MemberRole(RoleId.random(), "staff", "minecraft:book", mixed)));
+        var single = Authority.Binding.at(town, "player:" + CAROL, null, spell, Long.MAX_VALUE);
+        var retained = Authority.Binding.at(town, "player:" + CAROL, null, BuiltinFlags.BUILD_PLACE, Long.MAX_VALUE);
+        RoleBook roles = new RoleBook(ALICE, 1, null, List.of(new MemberRole(RoleId.random(), "staff", "minecraft:book", mixed)),
+                Authority.EMPTY.grant(List.of(single, retained)));
         ChangeSet changes = ChangeSet.builder().upsert(DomainRecord.of(town)).roles(roles)
                 .upsert(DomainRecord.of(shop).withMember(Member.of(shop.id(), CAROL, NOW).withOverrides(mixed)).withRental(rental)).build();
         DomainRequest request = new DomainRequest(UUID.randomUUID(), DomainRequest.Kind.PERMISSION, town.id(), BOB, null,
@@ -554,8 +555,8 @@ abstract class StoreContract {
         try {
             var review = FlagCleanup.inspect(writer.snapshot(), writer.mailbox(), diagnostics.flags().keys(), "magic");
             assertEquals(2, review.flags().size());
-            assertEquals(new FlagCleanup.Usage(5, 1), review.flags().get(spell));
-            assertEquals(6, review.rules());
+            assertEquals(new FlagCleanup.Usage(6, 1), review.flags().get(spell));
+            assertEquals(7, review.rules());
             assertStored(writer.snapshot());
             assertTrue(FlagCleanup.clean(writer, Actor.system(), review).get().isOk());
             assertFalse(FlagCleanup.clean(writer, Actor.system(), review).get().isOk());
@@ -565,6 +566,7 @@ abstract class StoreContract {
             assertEquals(rental.with(lease.withRules(kept)), writer.snapshot().record(shop.id()).rental());
             assertEquals(kept, writer.snapshot().record(shop.id()).members().get(CAROL).overrides());
             assertEquals(kept, writer.snapshot().roles(ALICE).roles().getFirst().rules());
+            assertEquals(List.of(retained), writer.snapshot().roles(ALICE).authority().bindings());
             assertEquals(kept, writer.mailbox().template(template.id()).rules());
             assertEquals(DomainRequest.Status.EXPIRED, writer.mailbox().request(request.id()).status());
             assertEquals(writer.mailbox().export(), store.loadMail());
@@ -676,7 +678,11 @@ abstract class StoreContract {
     @Test
     void rolesAreStoredPerPlayerAndDetectConflicts() throws Exception {
         DomainSnapshot empty = Fixtures.empty();
-        RoleBook first = empty.roles(ALICE).with(new MemberRole(RoleId.random(), "工人 😀", "minecraft:brick",
+        var team = new cn.chlchun.yiyundomain.core.model.Authority.Team(UUID.randomUUID(), "Builders", Map.of(BOB, Long.MAX_VALUE));
+        var authority = cn.chlchun.yiyundomain.core.model.Authority.EMPTY.update(team, false)
+                .power("friend", cn.chlchun.yiyundomain.api.Management.INVITE, cn.chlchun.yiyundomain.api.flag.TriState.ALLOW)
+                .bind(top("Farm", ALICE, column(10, 10, 30, 30)), team.key(), new RoleId("friend"));
+        RoleBook first = empty.roles(ALICE).withAuthority(authority).with(new MemberRole(RoleId.random(), "工人 😀", "minecraft:brick",
                 RuleSet.builder().allow(BuiltinFlags.BUILD).deny(FlagKey.of("gone-addon", "spell")).build())).withVersion(1);
         DomainSnapshot created = commit(empty, ChangeSet.builder().roles(first).build(), "role");
         RoleBook second = first.without(new RoleId("builder")).withNewcomer(RoleId.VISITOR).withVersion(2);

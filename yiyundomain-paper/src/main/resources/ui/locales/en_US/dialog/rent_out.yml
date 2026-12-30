@@ -1,46 +1,233 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview rent_out dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  price:
+    type: AMOUNT
+    label: "Rent per period"
+    width: 270
+  deposit:
+    type: AMOUNT
+    label: "Refundable deposit"
+    description: "Held by the server and returned in full when closed. Zero disables it"
+    width: 270
+  compensation:
+    type: AMOUNT
+    label: "Early repossession compensation"
+    description: "Paid by the landlord on top of the unused rent for early repossession"
+    width: 270
+  reclaim:
+    type: TOGGLE
+    label: "Allow early repossession"
+    description: "If off, only the tenant can end early. Administrative overrides remain possible"
+  period:
+    type: TEXT
+    label: "Billing period"
+    description: "Examples: 30m, 6h, 7d, 2w. Server minimum applies"
+    width: 270
+  minimum:
+    type: NUMBER
+    label: "Minimum initial periods"
+    description: "Applies to signing, not renewal"
+    width: 270
+  max_periods:
+    type: NUMBER
+    label: "Maximum periods"
+    description: "The remaining prepaid time after renewal must also fit this cap"
+    width: 270
+  contract_cap:
+    type: NUMBER
+    label: "Lifetime period cap"
+    description: "From signing; 0 means unlimited"
+    width: 270
+  stop_at:
+    type: TEXT
+    label: "Hard deadline"
+    description: "Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only"
+    width: 270
+  lifetime:
+    type: TEXT
+    label: "Listing duration"
+    description: "Try 12h or 7d; 0 never expires. Signed leases are unaffected"
+    width: 270
+  renewable:
+    type: TOGGLE
+    label: "Renewable"
+    description: "Disable both manual and automatic renewals for a fixed term"
+  permissions:
+    type: CHOICE
+    label: "Tenant permissions"
+    description: "Your own templates can be used"
+    width: 270
+    options: {}
+  guests:
+    type: SLIDER
+    label: "Guests"
+    description: "How many friends the tenant may add"
+    width: 270
+  auto_renew:
+    type: TOGGLE
+    label: "Allow automatic renewal"
+    description: "The rent is charged when a period ends"
+  relist:
+    type: TOGGLE
+    label: "List again afterwards"
+    description: "It returns to the market when a lease ends"
+
+buttons:
+  target:
+    type: BUTTON
+    icon: "@icon"
+    label: "Designated tenant"
+    tooltip: ["Click again to clear. Private offers are not relisted", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  list:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  withdraw:
+    type: BUTTON
+    icon: "@icon"
+    label: "Stop renting out"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.rent_out.info: "Tenants receive the stated permissions. Signed terms cannot be edited unilaterally"
   ui.rent_out.independent: "<yellow>Once rented out, this subdomain no longer follows its parent</yellow>"
-  ui.rent_out.price: "Rent per period"
   ui.rent_out.days: "Days per period"
   ui.rent_out.days.desc: "How long one payment lasts"
-  ui.rent_out.max_periods: "Maximum periods"
-  ui.rent_out.max_periods.desc: "The remaining prepaid time after renewal must also fit this cap"
-  ui.rent_out.permissions: "Tenant permissions"
-  ui.rent_out.permissions.desc: "Your own templates can be used"
-  ui.rent_out.guests: "Guests"
-  ui.rent_out.guests.desc: "How many friends the tenant may add"
-  ui.rent_out.auto_renew: "Allow automatic renewal"
-  ui.rent_out.auto_renew.desc: "The rent is charged when a period ends"
-  ui.rent_out.relist: "List again afterwards"
-  ui.rent_out.relist.desc: "It returns to the market when a lease ends"
   ui.rent_out.list: "List for rent"
   ui.rent_out.update: "Update terms"
   ui.rent_out.done: "Listed on the rental market"
-  ui.rent_out.withdraw: "Stop renting out"
   ui.rent_out.withdrawn: "No longer for rent"
   ui.rent_out.title: "Rent out: <domain>"
-  ui.rent_out.period: "Billing period"
-  ui.rent_out.period.desc: "Examples: 30m, 6h, 7d, 2w. Server minimum applies"
-  ui.rent_out.minimum: "Minimum initial periods"
-  ui.rent_out.minimum.desc: "Applies to signing, not renewal"
-  ui.rent_out.contract_cap: "Lifetime period cap"
-  ui.rent_out.contract_cap.desc: "From signing; 0 means unlimited"
-  ui.rent_out.stop_at: "Hard deadline"
-  ui.rent_out.stop_at.desc: "Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only"
-  ui.rent_out.lifetime: "Listing duration"
-  ui.rent_out.lifetime.desc: "Try 12h or 7d; 0 never expires. Signed leases are unaffected"
-  ui.rent_out.renewable: "Renewable"
-  ui.rent_out.renewable.desc: "Disable both manual and automatic renewals for a fixed term"
-  ui.rent_out.target: "Designated tenant"
-  ui.rent_out.target.desc: "Click again to clear. Private offers are not relisted"
-  ui.rent_out.reclaim: "Allow early repossession"
-  ui.rent_out.reclaim.desc: "If off, only the tenant can end early. Administrative overrides remain possible"
-  ui.rent_out.deposit: "Refundable deposit"
   ui.rent_out.deposit_state: "Deposits enabled"
-  ui.rent_out.deposit.desc: "Held by the server and returned in full when closed. Zero disables it"
-  ui.rent_out.compensation: "Early repossession compensation"
-  ui.rent_out.compensation.desc: "Paid by the landlord on top of the unused rent for early repossession"
+  # Details and action results
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  preset.tenant: "Tenant"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.no_choice: "-"
+  ui.off: "<gray>Off</gray>"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  ui.sell.anyone: "Anyone"
+  ui.sell.buyer_now: "Now"
+  ui.separator: ", "
+  # Interaction and formatting
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_arrears: "Nothing is owed"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_template: "No such template, it may have been deleted"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_found: "This domain no longer exists"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

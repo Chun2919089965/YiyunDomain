@@ -6,27 +6,23 @@
 
 `YiyunDomain.paper().attach(this)` 仅用于已启用、由 Bukkit 注册的真实插件实例。相同插件在有效期内复用上下文。优先通过 `scope` 注册监听、占位符、命令、约束、页面、按钮、频道和政策回调；插件停用后自动逆序清理。也可提前调用返回的 `Registration.close()`，或在 `onDisable` 主动 `scope.close()`。用全局 API 取得的其他注册句柄需要自行关闭，也可用 `scope.track(handle)` 托管。`scope.onReload` 只在整套新配置成功发布后通知，适合清理自己的缓存。
 
-`advanced/settings.yml` 中按插件描述文件的实际名称授权，例如：
+`advanced/addons.yml` 中按插件描述文件的实际名称授权，例如：
 
 ```yaml
-addons:
-  trusted-plugins:
-    - MyClaimTool
-
-  administrators:
-    - MyDomainAdmin
-
-  policy-providers:
-    - MyRewards
-
-  delivery-providers: []
-  share-database: false
+share-database: false
+plugins:
+  MyClaimTool:
+    abilities: [TRUSTED_CREATION]
+  MyDomainAdmin:
+    abilities: [ADMINISTRATION]
+  MyRewards:
+    abilities: [POLICY]
 ```
 
-- `trusted-plugins`：允许用 `scope.editor()` 提交 `DomainEditor.Options.of(getName()).chargePrice(false).ignoreSizeLimit(true)`。不等于管理员权限；仍检查冲突、数量、世界高度等。未授权返回 `Failure.NoPermission`。
-- `administrators`：允许使用 `scope.editor()` 和 `DomainActor.plugin(getName())` 做管理操作，包括直接过户和绕过检查。全局 `api.editor()` 不接受这类身份，仅填写一个名称不能获得授权。
-- `delivery-providers`：默认空。授权后通过 `scope.delivery()` 操作，写入前检查 `scope.has(AddonContext.Capability.MANAGE_DELIVERY)`。在有效租约期间调用 `acquire(domain, contractId, reason)`，同插件同合约重复申请幂等；用 `pending(domain)` 核对，结束且处理完毕后由原插件 `release(domain, contractId)`。必须检查异步结果。附属自行持久化任务和恢复进度，参见[交付锁](../TRADING.md#多区域和交付锁)。
-- `policy-providers`：允许 `scope.priceModifier` 和 `scope.extraQuota`。前者返回调整后的应付金额，按注册顺序接收前一个结果，只处理正价圈地和扩张，不修改退款；后者返回数量与面积的**增量**，此处 `-1` 是减少一份，不是无限制。配置取消授权后已注册的提供者也不再调整价格和额度。
+- `TRUSTED_CREATION`：允许用 `scope.editor()` 提交 `DomainEditor.Options.of(getName()).chargePrice(false).ignoreSizeLimit(true)`。不等于管理员权限；仍检查冲突、数量、世界高度等。未授权返回 `Failure.NoPermission`。
+- `ADMINISTRATION`：允许使用 `scope.editor()` 和 `DomainActor.plugin(getName())` 做管理操作，包括直接过户和绕过检查。全局 `api.editor()` 不接受这类身份，仅填写一个名称不能获得授权。
+- `DELIVERY`：默认空。授权后通过 `scope.delivery()` 操作，写入前检查 `scope.has(AddonContext.Capability.MANAGE_DELIVERY)`。在有效租约期间调用 `acquire(domain, contractId, reason)`，同插件同合约重复申请幂等；用 `pending(domain)` 核对，结束且处理完毕后由原插件 `release(domain, contractId)`。必须检查异步结果。附属自行持久化任务和恢复进度，参见[交付锁](../TRADING.md#多区域和交付锁)。
+- `POLICY`：允许 `scope.priceModifier` 和 `scope.extraQuota`。前者返回调整后的应付金额，按注册顺序接收前一个结果，只处理正价圈地和扩张，不修改退款；后者返回数量与面积的**增量**，此处 `-1` 是减少一份，不是无限制。配置取消授权后已注册的提供者也不再调整价格和额度。
 - `share-database`：控制 `storage().dataSource()` 是否可用，是全局开关。只在自己的 IO 任务中使用并尽快关闭连接；表名使用 `yiyundomain_<附属名>_<表名>`，不要关闭连接池或读写本体内部表。授权是协作接口，不是同一 JVM 内的安全沙箱。图鉴接入不需要以上特殊授权。
 
 ```java

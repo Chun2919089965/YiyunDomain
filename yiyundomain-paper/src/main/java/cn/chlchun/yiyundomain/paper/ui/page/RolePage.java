@@ -43,7 +43,15 @@ final class RolePage extends Page {
         boolean newcomer = current.equals(view.services().domains().newcomer(view.snapshot(), view.player()));
         Screen.Builder screen = Screen.of(this, text("ui.role.title", arg("role", Roles.name(current))), Roles.icon(current));
         screen.info("ui.role.uses", Component.text(uses));
+        var grants = view.snapshot().roles(view.player()).authority().bindings().stream()
+                .filter(binding -> role.equals(binding.role()) && binding.until() > view.now().toEpochMilli()).toList();
+        var authority = view.snapshot().roles(view.player()).authority();
+        long affected = view.snapshot().ownedBy(view.player()).stream().filter(domain -> grants.stream().anyMatch(binding -> binding.applies(domain, authority))
+                || view.snapshot().members(domain.id()).stream().anyMatch(member -> role.equals(member.role()))).count();
+        var impact = text("ui.role.impact", arg("domains", affected), arg("grants", grants.size()));
+        screen.info(impact);
         screen.info(target.about());
+        screen.button("management", Icons.MANAGER).desc().opens(() -> new ManagementPage(role));
         RuleEntries.categories(view, target, null, screen);
         screen.input("name", Icons.EDIT, view.plain(Roles.name(current)), 32);
         screen.button("rename", Icons.SAVE).on((v, _) -> changed(v, "name"));
@@ -54,7 +62,7 @@ final class RolePage extends Page {
         RuleEntries.clear(view, target, current.rules(), null, screen);
         screen.button("delete", Icons.DELETE).desc().danger().on((v, _) ->
                 v.open(new ConfirmPage(text("ui.role.delete"), List.of(text("ui.role.delete.confirm", arg("role", Roles.name(current)),
-                        arg("count", uses))), text("ui.role.delete"), confirmed ->
+                        arg("count", uses)), impact), text("ui.role.delete"), confirmed ->
                         confirmed.run(() -> confirmed.services().roles().delete(confirmed.actor(), role), _ -> {
                             confirmed.back();
                             confirmed.back();

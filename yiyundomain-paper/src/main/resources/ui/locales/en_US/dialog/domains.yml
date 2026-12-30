@@ -1,7 +1,98 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview domains dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  filter:
+    type: CHOICE
+    label: "Domain list"
+    width: 270
+    options: {}
+  sort:
+    type: CHOICE
+    label: "Sort"
+    width: 270
+    options: {}
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Name or owner. Filters work too,\nfor example area>10000 inactive>30"
+    width: 270
+  server:
+    type: CHOICE
+    label: "Server"
+    width: 270
+    options: {}
+  world:
+    type: CHOICE
+    label: "World"
+    width: 270
+    options: {}
+
+buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  groups:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Domain groups"
+    tooltip: ["Manage your groups, batch edits and ongoing grants", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.domains.title.owned: "My domains"
   ui.domains.title.managed: "Domains I manage"
   ui.domains.title.member: "Domains I joined"
@@ -11,16 +102,96 @@ texts:
   ui.domains.title.archived: "Archived domains"
   ui.domains.empty: "No matching domains"
   ui.domains.found: "Found"
-  ui.domains.filter: "Domain list"
-  ui.domains.query: "Search"
-  ui.domains.search: "Search"
   ui.domains.any: "Any"
-  ui.domains.server: "Server"
-  ui.domains.world: "World"
-  ui.domains.sort: "Sort"
   ui.domains.sort.name: "By name"
   ui.domains.sort.area: "By area"
   ui.domains.sort.inactive: "By owner's absence"
-  ui.domains.query.desc: "Name or owner. Filters work too,\nfor example area>10000 inactive>30"
   ui.domains.title.let: "My rental properties"
   ui.domains.occupancy: "Occupied <leased> · Vacant <vacant> · Due within 7 days or overdue <ending>"
+  # Details and action results
+  freeze.admin: "by an administrator"
+  freeze.inactive: "owner inactive"
+  freeze.upkeep: "unpaid upkeep"
+  network.on_site: "Can only be set on the server this domain is on"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  network.travel: "<gray>You will be teleported there first"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  search.invalid: "<red>Unknown filter: <term>"
+  state.active: "active"
+  state.archived: "archived"
+  state.frozen: "frozen"
+  tp.cooldown: "<red>✘</red> You can teleport again in <seconds>s"
+  tp.crossing: "<yellow>⚠</yellow> Going to <gold><server></gold>…"
+  tp.done: "<green>✔</green> Teleported to <gold><domain></gold>"
+  tp.failed: "<red>✘</red> The teleport failed, please try again"
+  tp.frozen: "<gold><domain></gold> is frozen, only its owner can teleport there"
+  tp.moved: "<red>✘</red> You moved, teleport cancelled"
+  tp.no_arrival: "<red>✘</red> Could not reach <gold><server></gold>, please try again later"
+  tp.no_arrival_refunded: "<red>✘</red> Could not reach <gold><server></gold>, you were refunded"
+  tp.refunded: "<green>✔</green> You were refunded"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> is offline, you cannot teleport there"
+  tp.unavailable: "The world of <gold><domain></gold> is not loaded, you can't go there now"
+  tp.unsafe: "<red>✘</red> No safe spot in <gold><domain></gold>, its owner can set one with /yd settp"
+  tp.warmup: "<yellow>⚠</yellow> Teleporting in <seconds>s, do not move"
+  ui.card.can: "<green>Can: </green><white><flags></white>"
+  ui.card.cannot: "<red>Cannot: </red><white><flags></white>"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.from_to: "<from> to <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "Height"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.mine: "<green>Your domain</green>"
+  ui.card.of: "Domain of <white><owner></white>"
+  ui.card.of_role: "Domain of <white><owner></white> · <aqua>you are <role></aqua>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.owner: "Owner"
+  ui.card.parent: "Parent"
+  ui.card.partly: "<yellow>Partly: </yellow><white><flags></white>"
+  ui.card.place: "Location"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "Size"
+  ui.card.size_area: "<size>, area <count>, unlimited height"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>, volume <count>"
+  ui.card.state: "State"
+  ui.card.unknown_world: "?"
+  ui.groups.usage: "Groups <aqua><used>/<max></aqua> · <remaining> available"
+  ui.no_choice: "-"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.search.clear: "Clear search"
+  ui.separator: ", "
+  ui.teams.usage: "Teams <aqua><used>/<max></aqua> · <remaining> available"
+  # Interaction and formatting
+  format.flat: "<length> × <width>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.apply: "Apply settings"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

@@ -34,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -74,7 +75,17 @@ class LiveView implements View {
     private final boolean dialog;
     private @Nullable Paint paint;
 
-    void paint(Paint paint) { this.paint = paint; }
+    private UnaryOperator<Component> feedback = UnaryOperator.identity();
+    private @Nullable UnaryOperator<Component> operation;
+
+    void paint(Paint paint, Page page) {
+        this.paint = paint;
+        feedback = page instanceof Page.Prompt prompt ? prompt::supplied : paint::translate;
+    }
+
+    private Component resultText(Component message) {
+        return operation == null ? message : operation.apply(message);
+    }
 
     LiveView(YiyunDomainPlatform platform, Player bukkit, Consumer<Move> navigator, boolean dialog) {
         this.platform = platform;
@@ -169,6 +180,14 @@ class LiveView implements View {
     public Actor resizeActor(Domain domain) {
         return platform.editor().resizeActor(bukkit, domain);
     }
+
+    @Override
+    public cn.chlchun.yiyundomain.paper.session.AccessSettings accessSettings() { return platform.access(); }
+
+    @Override
+    public cn.chlchun.yiyundomain.paper.config.RoleDefaults roleDefaults() { return platform.settings().roles(); }
+    @Override public cn.chlchun.yiyundomain.core.rules.AccessLimits accessLimits() { return platform.accessLimits(player()); }
+    @Override public boolean allowUiSwitch() { return platform.settings().main().ui().allowPlayerSwitch(); }
 
     @Override
     public boolean isBypassing() {
@@ -326,27 +345,31 @@ class LiveView implements View {
 
     @Override
     public void notice(Component message) {
-        navigator.accept(new Move.Notice(message, null, false));
+        navigator.accept(new Move.Notice(resultText(message), null, false));
     }
 
     @Override
     public void celebrate(Component message) {
-        navigator.accept(new Move.Notice(message, "success", false));
+        navigator.accept(new Move.Notice(resultText(message), "success", false));
     }
 
     @Override
     public void fail(Component message) {
-        navigator.accept(new Move.Notice(message, "fail", true));
+        navigator.accept(new Move.Notice(resultText(message), "fail", true));
     }
 
     @Override
     public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
+        var origin = feedback;
         change.get().whenComplete((result, error) -> platform.schedulers().entity(bukkit, () -> {
             if (error != null) {
                 platform.plugin().getSLF4JLogger().error("修改领地时出错", error);
                 fail(text("failure.internal"));
             } else if (result.isOk()) {
-                success.accept(result.value());
+                var previous = operation;
+                operation = origin;
+                try { success.accept(result.value()); }
+                finally { operation = previous; }
             } else {
                 fail(failures(result.error()));
             }

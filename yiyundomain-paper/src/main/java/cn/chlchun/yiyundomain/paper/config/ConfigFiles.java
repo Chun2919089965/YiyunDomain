@@ -44,7 +44,9 @@ public final class ConfigFiles {
     static final String PERMISSIONS = "flags/settings.yml";
     static final String WORLDS = "worlds/default.yml";
     static final String STORAGE = StorageLayout.FILE;
-    static final String ADVANCED = "advanced/settings.yml";
+    static final String ADVANCED = "advanced/system.yml";
+    static final String PROTECTION = "advanced/protection.yml";
+    static final String ADDONS = "advanced/addons.yml";
     static final String BORDERS = "borders.yml";
     static final String MAPS = "maps.yml";
     static final String INTERACTIONS = "advanced/interactions.yml";
@@ -105,8 +107,8 @@ public final class ConfigFiles {
     }
 
     /// 新版本多出来的选项会加进这些文件。
-    private static final List<String> UPDATED = List.of(MAIN, LIMITS, WORLDS, ECONOMY, PERMISSIONS, STORAGE, BORDERS, MAPS, ADVANCED, INTERACTIONS, "backup.yml",
-            "presentation.yml", "ui/chest/theme.yml", "ui/chest/_default.yml", "ui/dialog/theme.yml", "ui/dialog/_default.yml");
+    private static final List<String> UPDATED = List.of(MAIN, LIMITS, WORLDS, ECONOMY, PERMISSIONS, STORAGE, BORDERS, MAPS, ADVANCED, PROTECTION, ADDONS, "backup.yml",
+            "presentation.yml", "ui/chest/theme.yml", "ui/dialog/theme.yml");
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
@@ -119,6 +121,9 @@ public final class ConfigFiles {
     private @Nullable ConfigText indexedLines;
     /// 写坏了、改用副本的文件。
     private final Set<String> replaced = new HashSet<>();
+    private final ConfigSnapshot.Capture capture = new ConfigSnapshot.Capture();
+    public ConfigSnapshot snapshot() { return capture.freeze(); }
+
     private final List<String> warnings = new ArrayList<>();
 
     public ConfigFiles(Path directory, ClassLoader resources) {
@@ -241,10 +246,8 @@ public final class ConfigFiles {
             throw new ConfigException(name, "schema-version", "配置升级中断，请检查 .config-upgrade-pending 指向的备份，恢复后移除标记");
         }
         Path file = directory.resolve(name);
-        if (!stagedCategories.containsKey(name) && !replaced.contains(name) && Files.notExists(file) && isBundled(name)) {
-            return loadBundled(name);
-        }
-        String text = stagedCategories.containsKey(name) ? categoryText(name) : replaced.contains(name) ? readCopy(name) : readOwn(name);
+        String text = stagedCategories.containsKey(name) ? categoryText(name) : replaced.contains(name) ? readCopy(name)
+                : Files.notExists(file) && isBundled(name) ? bundledText(name) : readOwn(name);
         ConfigText lines = ConfigText.parse(name, text);
         if (lines.duplicates().contains("schema-version")) {
             throw new ConfigException(name, "schema-version", "重复的版本号").at(lines);
@@ -266,7 +269,7 @@ public final class ConfigFiles {
         indexedText = text;
         indexedLines = lines;
         for (String duplicate : lines.duplicates()) {
-            if (name.equals(STORAGE) || name.equals(ECONOMY) || name.startsWith("flags/") || isPresentation(name)
+            if (menuPage(name) || name.equals(STORAGE) || name.equals(INTERACTIONS) || name.equals(PROTECTION) || name.equals(ECONOMY) || name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.startsWith("flags/") || isPresentation(name)
                     || name.equals(MAIN) && (duplicate.equals("updates") || duplicate.startsWith("updates.")
                     || duplicate.equals("placeholders") || duplicate.startsWith("placeholders.")
                     || duplicate.equals("bstats") || duplicate.startsWith("bstats."))) {
@@ -274,17 +277,37 @@ public final class ConfigFiles {
             }
         }
         lines.duplicates().forEach(path -> warn(name, lines.line(path), path + " 写了两次，只有后面的有效"));
+        if (name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS)) {
+            var unknownPaths = new ArrayList<String>();
+            keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> unknownPaths.add(path(unknown)));
+            if (!unknownPaths.isEmpty()) { throw new ConfigException(name, unknownPaths.getFirst(), "未知的授权选项，请核对名称与缩进").at(lines); }
+        }
         keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> warn(name, lines.line(path(unknown)),
                 "没有 " + path(unknown) + " 这个选项，已经忽略" + (hint.isEmpty() ? "" : "。" + hint)));
         if ((!name.startsWith("flags/") || name.equals(PERMISSIONS)) && isBundled(name)) {
             var defaults = name.equals(ECONOMY) ? parse(name, EconomyResolver.template(node, bundledText(name))) : loadBundled(name);
+            if (name.equals(INTERACTIONS)) { Interactions.expandBatches(node, defaults, lines); }
             if (name.startsWith("ui/") || name.startsWith("lang/")) {
                 String section = name.startsWith("ui/") ? "texts" : "messages";
                 TextCatalog.checkArguments(node.node(section), defaults.node(section), (key, message) ->
                         warn(name, lines.line(section + "." + key), key + "：" + message));
             }
-            fill(node, defaults);
+            if (menuPage(name)) {
+                if (!defaults.node("texts").virtual()) { fill(node.node("texts"), defaults.node("texts")); }
+                if (!text.equals(bundledText(name))) { TextCatalog.restoreLabels(name, node, defaults); }
+            } else if (!name.equals("roles.yml")) {
+                if (name.equals("access.yml")) { defaults.node("bypass", "presets").raw(Map.of()); }
+                fill(node, defaults);
+            }
         }
+        if (name.equals(MAIN)) {
+            var greeting = node.node("greetings");
+            for (String key : List.of("cooldown", "fade-in", "stay", "fade-out")) {
+                var time = greeting.node(key);
+                time.raw(Durations.read(MAIN, time, 1, key.equals("stay") ? 1 : 0, 3600000));
+            }
+        }
+        capture.read(name, text, node, lines);
         if (name.equals(MAIN) && replaced.contains(MAIN)) {
             node.node("bstats", "enabled").raw(false);
         }
@@ -420,17 +443,12 @@ public final class ConfigFiles {
         return plan;
     }
 
+    private static boolean menuPage(String name) {
+        return name.startsWith("ui/") && (name.contains("/chest/") || name.contains("/dialog/")) && !name.endsWith("/theme.yml");
+    }
+
     private List<String> updatedFiles() throws ConfigException {
         List<String> updated = new ArrayList<>(UPDATED);
-        updated.add("ui/common.yml");
-        updated.add("ui/locales/en_US/common.yml");
-        for (String kind : List.of("chest", "dialog")) {
-            for (String page : bundled("ui/" + kind + "/index.txt")) {
-                String layout = kind + "/" + page + ".yml";
-                if (!page.equals("_default")) { updated.add("ui/" + layout); }
-                if (isBundled("ui/locales/en_US/" + layout)) { updated.add("ui/locales/en_US/" + layout); }
-            }
-        }
         for (String module : bundled("lang/index.txt")) {
             for (String locale : List.of("zh_CN", "en_US")) { updated.add("lang/" + locale + "/" + module + ".yml"); }
         }
@@ -450,6 +468,14 @@ public final class ConfigFiles {
         var plan = new ConfigUpgrade(directory);
         var source = new ConfigFiles(path, resources);
         var names = new java.util.LinkedHashSet<>(updatedFiles());
+        names.addAll(List.of("access.yml", "roles.yml", INTERACTIONS));
+        for (String kind : List.of("chest", "dialog")) {
+            for (String page : bundled("ui/" + kind + "/index.txt")) {
+                String layout = kind + "/" + page + ".yml";
+                names.add("ui/" + layout);
+                if (isBundled("ui/locales/en_US/" + layout)) { names.add("ui/locales/en_US/" + layout); }
+            }
+        }
         names.addAll(source.categories("limitations"));
         names.addAll(source.categories("worlds"));
         for (String name : names) {
@@ -495,9 +521,40 @@ public final class ConfigFiles {
         return withCopy(List.of("", "advanced", "flags", "worlds", "limitations", "ui", "lang"), plan, staged -> {
             staged.upgrade(true).apply();
             var settings = Settings.load(staged, flags::withOverrides);
+            cn.chlchun.yiyundomain.paper.session.AccessSettings.load(staged);
             cn.chlchun.yiyundomain.paper.text.Messages.prepare(settings.language(), staged, null);
             cn.chlchun.yiyundomain.paper.ui.UiConfig.load(staged);
             return staged.warnings();
+        });
+    }
+
+    public List<String> preview(Settings current, ConfigSnapshot active, cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot domains,
+                                java.util.function.Function<java.util.UUID, @Nullable String> profile) throws ConfigException, IOException {
+        checkStorageLayout();
+        return withCopy(List.of("", "advanced", "flags", "worlds", "limitations", "ui", "lang"), new ConfigUpgrade(directory), staged -> {
+            var next = Settings.load(staged, current.flags()::withOverrides);
+            cn.chlchun.yiyundomain.paper.session.AccessSettings.load(staged);
+            cn.chlchun.yiyundomain.paper.text.Messages.prepare(next.language(), staged, null);
+            cn.chlchun.yiyundomain.paper.ui.UiConfig.load(staged);
+            var result = new ArrayList<>(active.changes(staged.snapshot(), !current.storage().equals(next.storage()),
+                    !current.flags().sameDefinitions(next.flags())));
+            if (!current.roles().stock().equals(next.roles().stock())) {
+                var changed = new java.util.HashSet<cn.chlchun.yiyundomain.core.model.RoleId>();
+                current.roles().stock().stream().filter(role -> !next.roles().stock().contains(role)).forEach(role -> changed.add(role.id()));
+                next.roles().stock().stream().filter(role -> !current.roles().stock().contains(role)).forEach(role -> changed.add(role.id()));
+                long members = domains.localRecords().stream().filter(record -> domains.roles(record.domain().owner()).version() == 0)
+                        .flatMap(record -> record.members().values().stream()).filter(member -> changed.contains(member.role())).count();
+                result.add(1, "【默认角色】本服有 " + members + " 条成员记录引用了变更的初始角色；已保存的个人角色册不覆盖。");
+            }
+            if (!current.tiers().equals(next.tiers())) {
+                long owners = domains.roleBooks().stream().filter(book -> {
+                    String name = profile.apply(book.owner());
+                    return next.tier(name).access().exceededBy(book.authority()) && !current.tier(name).access().exceededBy(book.authority());
+                }).count();
+                result.add(1, "【额度】按最近记录的档案估算，新增 " + owners + " 位领主超过团队、领地分组或授权数量上限。");
+            }
+            result.addAll(staged.warnings());
+            return List.copyOf(result);
         });
     }
 
@@ -541,15 +598,6 @@ public final class ConfigFiles {
     public ConfigurationNode loadBundled(String name) throws ConfigException {
         ConfigurationNode defaults = parse(name, bundledText(name));
         switch (name) {
-            case ADVANCED -> {
-                emptyList(defaults.node("addons", "trusted-plugins"));
-                emptyList(defaults.node("addons", "administrators"));
-                emptyList(defaults.node("addons", "policy-providers"));
-            }
-            case "ui/dialog/_default.yml" -> {
-                emptyList(defaults.node("first"));
-                emptyList(defaults.node("hidden"));
-            }
             case "ui/chest/_default.yml" -> emptyList(defaults.node("hidden"));
         }
         return defaults;

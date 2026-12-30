@@ -12,6 +12,7 @@ import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.core.model.Member;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.RoleId;
+import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.service.RuleSubject;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
@@ -57,24 +58,29 @@ final class MemberPage extends DomainPage {
         if (member.expiresAt() != null) {
             screen.info("ui.members.expires", Texts.relative(member.expiresAt(), view.now()));
         }
-        if (!member.overrides().isEmpty() && !member.manager()) {
+        if (!member.overrides().isEmpty()) {
             screen.info(text("ui.member.custom", arg("count", member.overrides().size())));
         }
-        Component denied = denied(view, record, role, Role.MANAGER);
+        Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ROLE);
         Component ownerOnly = denied(view, record, role, Role.OWNER);
         screen.list(Component.empty());
         MemberRole current = view.snapshot().role(member);
-        choice(view, member, null, current, member.manager() ? ownerOnly : denied, screen);
-        for (MemberRole option : view.snapshot().roles(record.domain().owner()).roles()) {
-            choice(view, member, option, current, member.manager() ? ownerOnly : denied, screen);
+        var book = view.snapshot().roles(record.domain().owner());
+        boolean protectedMember = ManagementAccess.protectedMember(book, record.domain(), member);
+        choice(view, member, null, current, protectedMember ? ownerOnly : denied, screen);
+        for (MemberRole option : book.roles()) {
+            choice(view, member, option, current, protectedMember || !ManagementAccess.delegable(book, option.id()) ? ownerOnly : denied, screen);
         }
         screen.entry("role_manager", Icons.MANAGER, text("role.manager")).about(text("ui.member.manager.desc"))
                 .state(member.manager() ? "selected" : "").hint(text("ui.hint.choose")).blocked(ownerOnly)
-                .on((v, _) -> v.run(() -> v.services().domains().setMemberManager(v.actor(), domain, player, true), _ -> v.refresh()));
+                .on((v, _) -> v.run(() -> v.services().domains().setMemberManager(v.actor(), domain, player, !member.manager()), _ -> v.refresh()));
+        if (record.domain().owner().equals(view.player())) {
+            screen.button("management", Icons.MANAGER).desc().opens(() -> new ManagementPage(member));
+        }
         Screen.Builder.Item rules = screen.button("rules", Icons.RULES).desc();
         Cards.summary(view, record.domain(), player, rules);
         rules.opens(() -> new RulesPage(domain, new RuleSubject.OfMember(player)));
-        screen.button("remove", Icons.REMOVE).desc().danger().blocked(member.manager() ? ownerOnly : denied).on((v, _) ->
+        screen.button("remove", Icons.REMOVE).desc().danger().blocked(protectedMember ? ownerOnly : denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_REMOVE)).on((v, _) ->
                 v.open(new ConfirmPage(text("ui.member.remove"), List.of(text("ui.member.remove.confirm", arg("player", v.name(player)),
                         arg("domain", Texts.domain(record.domain())))), text("ui.member.remove"), confirmed ->
                         confirmed.run(() -> confirmed.services().domains().removeMember(confirmed.actor(), domain, player), _ -> {
@@ -91,7 +97,12 @@ final class MemberPage extends DomainPage {
         RoleId id = option == null ? RoleId.VISITOR : option.id();
         Screen.Builder.Item item = screen.entry("role_" + id, Roles.icon(option), Roles.name(option));
         Roles.describe(view, option, item);
-        item.state(!member.manager() && Objects.equals(option, current) ? "selected" : "").hint(text("ui.hint.choose")).blocked(denied)
+        var domainRecord = view.snapshot().domain(domain);
+        if (domainRecord != null && !domainRecord.owner().equals(view.player())
+                && !cn.chlchun.yiyundomain.core.permission.ManagementAccess.delegable(view.snapshot().roles(domainRecord.owner()), id)) {
+            denied = text("ui.need.owner");
+        }
+        item.state(Objects.equals(option, current) ? "selected" : "").hint(text("ui.hint.choose")).blocked(denied)
                 .on((v, _) -> v.run(() -> v.services().domains().setMemberRole(v.actor(), domain, player, id), _ -> v.refresh()));
     }
 }

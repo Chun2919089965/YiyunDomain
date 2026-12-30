@@ -1,27 +1,243 @@
 schema-version: 1
 
-# /yd ui preview groups dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview groups dialog · 按钮与表单各自按书写顺序排列。
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  name:
+    type: TEXT
+    label: "分组名称"
+    description: "1～64 个字，不能只填空格或包含控制字符"
+    width: 270
+  member:
+    type: TEXT
+    label: "玩家名"
+    width: 270
+
+buttons:
+  create:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "创建分组"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  submit:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "确认创建分组"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  apply:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "保存所属分组"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  save:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "保存分组"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  grant:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "持续授权"
+    tooltip: ["让玩家、团队或自动条件持续跟随本分组", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  invite:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "一次性添加成员"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  templates:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "一次性应用访客模板"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  delete:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "删除分组"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  remove:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "一次性移除成员"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green>✓ <label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+variants:
+  create:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  membership:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  overview:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  edit:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.groups.title: "领地组合"
-  ui.groups.name: "组合名称"
-  ui.groups.empty: "暂无组合或领地"
+  # 页面状态与提示
+  ui.groups.joining: "<green>加入 <name></green> · <count> 条持续授权"
+  ui.groups.leaving: "<red>移出 <name></red> · <count> 条持续授权"
+  ui.groups.more: "另有 <count> 个分组发生变化"
+  ui.groups.title: "领地分组"
+  ui.groups.empty: "还没有分组，点击「创建分组」开始"
   ui.groups.count: "已关联 <count> 块领地"
-  ui.groups.create: "创建组合"
-  ui.groups.save: "保存组合"
-  ui.groups.delete: "删除组合"
-  ui.groups.keep: "只解除关联，不删除领地"
-  ui.groups.hint: "点击领地切换关联，批量操作以已保存的组合为准"
+  ui.groups.keep: "移除本组持续授权，不删除领地，不撤销已完成的批量修改"
+  ui.groups.hint: "点击领地加入或移出分组，不改变产权。批量修改只执行一次"
   ui.groups.inside: "已加入，点击移出"
   ui.groups.outside: "未加入，点击添加"
-  ui.groups.member: "玩家名"
-  ui.groups.invite: "批量添加成员"
-  ui.groups.remove: "批量移除成员"
-  ui.groups.templates: "批量应用访客模板"
-  ui.groups.batch: "确认批量操作"
+  ui.groups.batch: "确认一次性批量修改"
   ui.groups.preview: "将逐个尝试修改 <count> / <total> 块领地，失败不撤销已完成项"
   ui.groups.result: "已完成 <count> / <total> 块领地的修改"
-  ui.groups.error: "组合可能已变化、重名或超限，请重新打开核对"
+  ui.groups.error: "分组、领地或额度已变化，请返回后重新打开"
   ui.groups.target: "<action>: <player>"
+  ui.groups.live: "关联 <count> 条持续授权；增减领地会同步生效"
+  ui.groups.unsaved: "请先保存分组变更"
+  ui.groups.delta: "新增 <added> 块，移出 <removed> 块；只更新本分组的授权"
+  ui.groups.usage: "分组 <aqua><used>/<max></aqua> · 剩余 <remaining> 个"
+  ui.groups.ungrouped: "未分组领地：<count> 块"
+  ui.groups.intro: "批量修改只执行一次；持续授权会自动跟随分组增减"
+  ui.groups.full: "领地分组名额已满（<used>/<max>），无法新建"
+  ui.groups.optional: "领地可选，创建后也能添加或移出"
+  ui.groups.blank: "请先填写分组名称"
+  ui.groups.duplicate: "你已经有名为「<name>」的分组，请换个名称"
+  ui.groups.capacity: "该分组最多容纳 <max> 块领地"
+  ui.groups.selected: "已选领地 <count>/<max>"
+  ui.groups.created: "已创建分组「<name>」"
+  ui.groups.membership_hint: "可多选。加入或移出分组会同步更新持续授权，不改变产权"
+  ui.groups.membership_delta: "将加入 <added> 个分组，移出 <removed> 个分组"
+  ui.groups.no_change: "请先选择要加入或移出的分组"
+  ui.groups.no_domains: "没有可选领地，仍可保存空分组"
+  # 详情与操作反馈
+  command.no_player: "<red>✘</red> 没有见过叫 <gold><name></gold> 的玩家"
+  ui.domain.groups: "所属分组"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.grant.follow: "持续授权：分组增减领地时自动更新"
+  ui.grant.locked: "分组含出租中、冻结或已归档的领地，请先调整分组"
+  ui.grants.auto: "自动授权 · <name>（人数动态变化）"
+  ui.grants.expired: "已到期，不再生效"
+  ui.grants.player: "玩家 · <name>（1 人）"
+  ui.grants.role: "权限角色 · <role>"
+  ui.grants.team: "玩家团队 · <name>（<count> 人）"
+  ui.grants.until: "到期时间：<time>"
+  ui.management.change: "<from> → <to>"
+  ui.need.owner: "只有主人可以操作"
+  ui.saved: "已保存"
+  ui.simulation.player: "选择实际玩家"
+  ui.teams.full: "团队名额已满（<used>/<max>），无法新建"
+  ui.teams.permanent: "永久"
+  ui.templates.empty: "还没有模板"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.access_limit: "已超过团队、分组或授权额度，或此档案不允许该授权方式或期限"
+  failure.already_member: "这个人已经是成员了"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.flag_locked: "服务器已锁定这项权限"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.invalid_authority: "团队、角色或授权无效，请刷新后重试"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_role: "没有这个角色，可能已经删除"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_member: "这个人还不是成员，先添加成员"
+  failure.owner_as_member: "主人本来就有全部权限，不用添加"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.role_exists: "已经有同名的角色，换个名称"
+  failure.roles_changed: "你的角色刚刚在别的服务器上改过，请再试一次"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.unknown_flag: "没有这项权限，输入时按 Tab 可以选择"
+  failure.wrong_flag_kind: "这项权限不能用在这里：爆炸、火焰等属于环境，其他的才能给人设置"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

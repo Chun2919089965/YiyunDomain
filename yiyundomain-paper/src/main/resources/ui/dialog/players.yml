@@ -1,20 +1,124 @@
-# 各项的含义见 _default.yml，没有写的项用那里的值。预览：/yd ui preview players dialog
 schema-version: 1
 
-columns: 3
-button-width: 112
-body-width: 340
-page-size: 24
+# /yd ui preview players dialog · 按钮与表单各自按书写顺序排列。
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# /yd ui preview players dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+inputs:
+  query:
+    type: TEXT
+    label: "玩家名"
+    description: "不在线的玩家也可以搜索"
+    width: 270
+
+buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "搜索"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.players.query: "玩家名"
-  ui.players.query.desc: "不在线的玩家也可以搜索"
-  ui.players.search: "搜索"
+  # 页面状态与提示
   ui.players.empty: "没有找到，试试输入完整的名字"
   ui.players.none: "没有其他玩家在线，可以输入名字搜索"
   ui.players.online: "在线玩家"
   ui.players.matching: "符合的玩家"
+  # 详情与操作反馈
+  ui.members.add: "添加成员"
+  ui.saved: "已保存"
+  ui.search.clear: "清除搜索"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.choose: "点击选择"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.access_limit: "已超过团队、分组或授权额度，或此档案不允许该授权方式或期限"
+  failure.already_member: "这个人已经是成员了"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.flag_locked: "服务器已锁定这项权限"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.invalid_authority: "团队、角色或授权无效，请刷新后重试"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_role: "没有这个角色，可能已经删除"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_member: "这个人还不是成员，先添加成员"
+  failure.owner_as_member: "主人本来就有全部权限，不用添加"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.role_exists: "已经有同名的角色，换个名称"
+  failure.roles_changed: "你的角色刚刚在别的服务器上改过，请再试一次"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.unknown_flag: "没有这项权限，输入时按 Tab 可以选择"
+  failure.wrong_flag_kind: "这项权限不能用在这里：爆炸、火焰等属于环境，其他的才能给人设置"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

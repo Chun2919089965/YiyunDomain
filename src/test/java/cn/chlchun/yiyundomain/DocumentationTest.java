@@ -115,7 +115,7 @@ final class DocumentationTest {
             for (String name : List.of("paper-plugin.yml", "velocity-plugin.json", "cn/chlchun/yiyundomain/libs/libraries.txt",
                     "META-INF/LICENSE", "META-INF/LICENSE-API-MIT", "META-INF/LICENSE-bStats-MIT",
                     "backup.yml", "config.yml", "storage.yml", "velocity/config.yml",
-                    "presentation.yml", "ui/common.yml", "ui/chest/regions.yml", "ui/dialog/regions.yml", "ui/locales/en_US/chest/regions.yml",
+                    "presentation.yml", "ui/chest/main.yml", "ui/chest/regions.yml", "ui/dialog/regions.yml", "ui/locales/en_US/chest/regions.yml",
                     "ui/locales/en_US/dialog/regions.yml", "lang/index.txt", "lang/zh_CN/common.yml", "lang/en_US/common.yml",
                     "velocity/zh_CN.yml", "velocity/en_US.yml")) {
                 var entry = jar.getJarEntry(name);

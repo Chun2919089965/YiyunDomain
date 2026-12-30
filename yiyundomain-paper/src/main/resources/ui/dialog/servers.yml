@@ -1,11 +1,57 @@
 schema-version: 1
 
-# /yd ui preview servers dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview servers dialog · 按钮与表单各自按书写顺序排列。
+title: "服务器"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  all:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "全部领地"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.servers.title: "服务器"
+  # 页面状态与提示
   ui.servers.empty: "没有加入群组服"
   ui.servers.online: "在线"
   ui.servers.offline: "<red>离线"
@@ -16,4 +62,44 @@ texts:
   ui.servers.players: "玩家"
   ui.servers.heartbeat: "最后心跳"
   ui.servers.stopped: "已正常停止"
-  ui.servers.all: "全部领地"
+  # 详情与操作反馈
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.card.state: "状态"
+  ui.domains.found: "数量"
+  # 交互提示与数值格式
+  format.ratio: "<value> / <max>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.duplicate_server: "本服的标识和另一台正在运行的服务器相同，已停止接受修改。请管理员检查 storage.yml 的 network.server-id"
+  failure.internal: "出了点问题，请告诉管理员"

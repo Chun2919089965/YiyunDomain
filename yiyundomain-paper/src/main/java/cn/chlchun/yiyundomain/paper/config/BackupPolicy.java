@@ -2,18 +2,34 @@ package cn.chlchun.yiyundomain.paper.config;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
-@ConfigSerializable
-public record BackupPolicy(boolean enabled, String daily, int keepDaily, int keepWeekly, int keepMonthly, boolean includeSettings) {
+public record BackupPolicy(boolean enabled, String daily, int keepDaily, int keepWeekly, int keepMonthly, boolean includeSettings,
+                           boolean languages, boolean interfaces, java.time.ZoneId zone, boolean notifySuccess) {
+    public BackupPolicy(boolean enabled, String daily, int days, int weeks, int months, boolean include) {
+        this(enabled, daily, days, weeks, months, include, include, include, java.time.ZoneId.systemDefault(), false);
+    }
+
     static BackupPolicy load(ConfigFiles files) throws ConfigException {
-        String name = "backup.yml";
-        BackupPolicy policy = ConfigFiles.map(name, files.load(name), BackupPolicy.class);
-        try { LocalTime.parse(policy.daily()); }
-        catch (DateTimeParseException invalid) { throw new ConfigException(name, "daily", "需要 24 小时时间，如 04:00"); }
-        Settings.between(name, "keep-daily", policy.keepDaily(), 1, 365);
-        Settings.between(name, "keep-weekly", policy.keepWeekly(), 0, 104);
-        Settings.between(name, "keep-monthly", policy.keepMonthly(), 0, 120);
-        return policy;
+        String file = "backup.yml";
+        var root = files.load(file);
+        String time = root.node("schedule", "time").getString("");
+        String zone = root.node("schedule", "time-zone").getString("");
+        try { LocalTime.parse(time); }
+        catch (DateTimeParseException invalid) { throw new ConfigException(file, "schedule.time", "需要 24 小时时间，如 04:00"); }
+        java.time.ZoneId selected;
+        try { selected = zone.isBlank() ? java.time.ZoneId.systemDefault() : java.time.ZoneId.of(zone); }
+        catch (java.time.DateTimeException invalid) { throw new ConfigException(file, "schedule.time-zone", "请填写有效时区或留空"); }
+        var keep = root.node("retention");
+        int daily = ConfigFiles.map(file, keep.node("daily"), Integer.class);
+        int weekly = ConfigFiles.map(file, keep.node("weekly"), Integer.class);
+        int monthly = ConfigFiles.map(file, keep.node("monthly"), Integer.class);
+        Settings.between(file, "retention.daily", daily, 1, 365);
+        Settings.between(file, "retention.weekly", weekly, 0, 104);
+        Settings.between(file, "retention.monthly", monthly, 0, 120);
+        return new BackupPolicy(ConfigFiles.map(file, root.node("enabled"), Boolean.class), time, daily, weekly, monthly,
+                ConfigFiles.map(file, root.node("contents", "settings"), Boolean.class),
+                ConfigFiles.map(file, root.node("contents", "languages"), Boolean.class),
+                ConfigFiles.map(file, root.node("contents", "interfaces"), Boolean.class), selected,
+                ConfigFiles.map(file, root.node("notifications", "on-success"), Boolean.class));
     }
 }

@@ -60,6 +60,7 @@ public final class YiyunDomainVelocity {
     void onProxyInitialize(ProxyInitializeEvent event) {
         long started = System.nanoTime();
         try {
+            cn.chlchun.yiyundomain.core.Baseline.verify(directory);
             ProxyConfig config = ProxyConfig.load(directory);
             guardedServers = config.guardedServers();
             EnvelopeCodec codec = new EnvelopeCodec(config.secret());

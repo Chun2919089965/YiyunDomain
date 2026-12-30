@@ -15,12 +15,10 @@ import org.jspecify.annotations.Nullable;
 final class UiTexts implements Translator {
     private static final String PREFIX = "yiyundomain.";
     private final Map<String, String> page;
-    private final Map<String, String> shared;
     private final TranslatableComponentRenderer<Locale> renderer = TranslatableComponentRenderer.usingTranslationSource(this);
 
-    UiTexts(Map<String, String> page, Map<String, String> shared) {
+    UiTexts(Map<String, String> page) {
         this.page = page;
-        this.shared = shared;
     }
 
     @Override public Key name() { return Key.key("yiyundomain", "interface"); }
@@ -30,7 +28,8 @@ final class UiTexts implements Translator {
 
         @Override protected @Nullable String getMiniMessageString(String key, Locale locale) {
             String name = key.startsWith(PREFIX) ? key.substring(PREFIX.length()) : key;
-            return page.getOrDefault(name, shared.get(name));
+            String value = page.get(name);
+            return value == null && (name.startsWith("failure.") || name.startsWith("name.")) ? page.get("failure.internal") : value;
         }
     };
 

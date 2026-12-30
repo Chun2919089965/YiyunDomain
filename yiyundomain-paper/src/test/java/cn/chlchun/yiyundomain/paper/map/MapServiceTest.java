@@ -90,9 +90,12 @@ class MapServiceTest {
             java.nio.file.Files.writeString(directory.resolve("maps.yml"), """
                     scope: CUSTOM
                     mappings:
-                      - "mines %1$s bluemap:day"
-                      - "mines %1$s bluemap:night"
-                      - "mines %1$s squaremap:minecraft:overworld"
+                      - server: mines
+                        world: %1$s
+                        targets:
+                          - {adapter: bluemap, map: day}
+                          - {adapter: bluemap, map: night}
+                          - {adapter: squaremap, map: 'minecraft:overworld'}
                     """.formatted(WORLD));
             maps.configure(MapConfig.load(new ConfigFiles(directory, getClass().getClassLoader())));
             var result = maps.query().world(WORLD).chunk(0, 0).find().toCompletableFuture().get();

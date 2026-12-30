@@ -47,8 +47,10 @@ final class RolesPage extends Page {
         screen.button("create", Icons.ADD).desc().primary().blocked(book.roles().size() < view.limits().maxRoles() ? null
                 : text("failure.limit.roles", arg("current", book.roles().size()), arg("max", view.limits().maxRoles()))).opens(CreateRolePage::new);
         List<MemberRole> stock = view.snapshot().stockRoles();
+        var changed = stock.stream().filter(role -> !book.roles().contains(role)).toList();
+        int affected = changed.stream().mapToInt(role -> RoleService.uses(view.snapshot(), view.player(), role.id())).sum();
         screen.button("restore", Icons.RESET).desc().blocked(book.roles().containsAll(stock) ? text("ui.roles.restore.same") : null).on((v, _) ->
-                v.open(new ConfirmPage(text("ui.roles.restore"), List.of(text("ui.roles.restore.confirm")), text("ui.roles.restore"), confirmed ->
+                v.open(new ConfirmPage(text("ui.roles.restore"), List.of(text("ui.roles.restore.confirm", arg("roles", changed.size()), arg("members", affected))), text("ui.roles.restore"), confirmed ->
                         confirmed.run(() -> confirmed.services().roles().restore(confirmed.actor()), _ -> confirmed.back()))));
         view.extend(id(), null, screen);
         return screen.build();

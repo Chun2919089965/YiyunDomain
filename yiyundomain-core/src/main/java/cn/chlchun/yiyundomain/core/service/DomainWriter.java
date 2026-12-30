@@ -818,6 +818,7 @@ public final class DomainWriter {
     /// 由事实推导的部分：冻结状态，以及已经失效的转让提议（挂牌变了，买家收件箱里的旧条目就作废）。
     private Commit settled(DomainSnapshot before, Commit commit, Instant now) {
         ChangeSet changes = Holds.settle(before, commit.changes(), now);
+        Map<UUID, RoleBook> retired = new LinkedHashMap<>();
         SideEffects.Builder effects = null;
         List<Payment> payments = null;
         for (DomainId id : touched(changes)) {
@@ -826,6 +827,17 @@ public final class DomainWriter {
                 continue;
             }
             DomainRecord next = changes.upserted(id);
+            Domain domain = previous.domain();
+            boolean transferred = next == null || !domain.owner().equals(next.domain().owner()) || !domain.ownerSince().equals(next.domain().ownerSince());
+            if (transferred || !previous.members().equals(next.members())) {
+                RoleBook book = retired.get(domain.owner());
+                if (book == null) { book = changes.roles().get(domain.owner()); }
+                if (book == null) { book = before.book(domain.owner()); }
+                if (book != null && (!book.authority().powers().isEmpty() || transferred && (!book.authority().bindings().isEmpty() || !book.authority().groups().isEmpty()))) {
+                    var updated = book.authority().retire(domain, previous.members().values(), transferred ? null : next.members());
+                    if (updated != book.authority()) { retired.put(domain.owner(), book.withAuthority(updated)); }
+                }
+            }
             if (previous.isLeased()) {
                 var lease = Objects.requireNonNull(previous.rental().lease());
                 boolean ended = next == null || !next.isLeased() || !lease.contractId().equals(next.rental().lease().contractId());
@@ -853,6 +865,7 @@ public final class DomainWriter {
                 }
             }
         }
+        if (!retired.isEmpty()) { changes = ChangeSet.builder().all(changes).roles(retired.values()).build(); }
         Commit settled = changes == commit.changes() ? commit : commit.with(changes);
         if (payments != null) {
             settled = settled.with(payments);

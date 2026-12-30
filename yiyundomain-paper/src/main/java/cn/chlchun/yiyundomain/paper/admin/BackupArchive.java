@@ -56,14 +56,16 @@ public final class BackupArchive {
         }
     }
 
-    public synchronized void scheduled(BackupPolicy policy, LocalDateTime now) throws IOException, StoreException {
+    public synchronized String scheduled(BackupPolicy policy, LocalDateTime now) throws IOException, StoreException {
         LocalDate today = now.toLocalDate();
-        if (!policy.enabled() || today.equals(last) || now.toLocalTime().isBefore(LocalTime.parse(policy.daily()))) { return; }
+        if (!policy.enabled() || today.equals(last) || now.toLocalTime().isBefore(LocalTime.parse(policy.daily()))) { return ""; }
+        String created = "";
         if (list().stream().noneMatch(name -> name.startsWith("daily-" + today + "-"))) {
-            create(policy, today, true);
+            created = create(policy, today, true);
         }
         last = today;
         for (String name : expired(list(), policy)) { Files.deleteIfExists(directory.resolve(name)); }
+        return created;
     }
 
     static List<String> expired(List<String> newestFirst, BackupPolicy policy) {
@@ -114,13 +116,14 @@ public final class BackupArchive {
                                 add(output, manifest, file.getFileName().toString(), file);
                             }
                         }
-                        for (String folder : List.of("advanced", "flags", "lang", "limitations", "ui", "worlds")) {
-                            Path root = data.resolve(folder);
-                            if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) { continue; }
-                            try (var files = Files.walk(root)) {
-                                for (Path file : files.filter(path -> path.toString().endsWith(".yml") || path.toString().endsWith(".properties")).toList()) {
-                                    add(output, manifest, data.relativize(file).toString().replace('\\', '/'), file);
-                                }
+                    }
+                    for (String folder : List.of("advanced", "flags", "lang", "limitations", "ui", "worlds")) {
+                        if (!(folder.equals("ui") ? policy.interfaces() : folder.equals("lang") ? policy.languages() : policy.includeSettings())) { continue; }
+                        Path root = data.resolve(folder);
+                        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) { continue; }
+                        try (var files = Files.walk(root)) {
+                            for (Path file : files.filter(path -> path.toString().endsWith(".yml") || path.toString().endsWith(".properties")).toList()) {
+                                add(output, manifest, data.relativize(file).toString().replace('\\', '/'), file);
                             }
                         }
                     }

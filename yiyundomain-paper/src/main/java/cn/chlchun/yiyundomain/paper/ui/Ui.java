@@ -58,7 +58,10 @@ public final class Ui implements Listener {
         private final LiveView view;
         private final Deque<Page> stack = new ArrayDeque<>();
         private final boolean chest;
-        private int token;
+        private String token = "";
+        private @Nullable DialogArrangement dialog;
+        private @Nullable DialogLayout layout;
+        private @Nullable UiConfig snapshot;
         private @Nullable Page displayed;
         private @Nullable Screen screen;
         private @Nullable ChestArrangement arrangement;
@@ -80,16 +83,24 @@ public final class Ui implements Listener {
             return Objects.requireNonNull(inventory);
         }
 
+        private void prepare(Page.Prompt prompt) {
+            var origin = stack.getFirst();
+            var locale = platform.messages().locale(player);
+            prompt.prepare(origin, config.texts(chest, origin.id(), locale), locale);
+        }
+
         private void navigate(LiveView.Move move) {
             if (windows.get(player.getUniqueId()) != this) {
                 return;
             }
             switch (move) {
                 case LiveView.Move.Open(Page page) -> {
+                    if (page instanceof Page.Prompt prompt) { prepare(prompt); }
                     stack.push(page);
                     show(this);
                 }
                 case LiveView.Move.Replace(Page page) -> {
+                    if (page instanceof Page.Prompt prompt) { prepare(prompt); }
                     stack.pop();
                     stack.push(page);
                     show(this);
@@ -194,10 +205,22 @@ public final class Ui implements Listener {
     /// 用示例数据打开页面，所有操作都不会生效。
     ///
     /// @param chest 用哪套界面；为空时按玩家的设置
-    public void preview(Player player, Pages.Entry page, @Nullable Boolean chest) {
+    public boolean previewCustom(Player player, String id, @Nullable Boolean chest) {
+        boolean boxes = chest != null ? chest : usesChest(player);
+        var locale = platform.messages().locale(player);
+        if (Pages.find(id) != null || id.startsWith("_") || !(boxes ? config.chest(locale) : config.dialog(locale)).layouts().containsKey(id)) { return false; }
+        platform.schedulers().entity(player, () -> {
+            Window window = new Window(player, boxes, true);
+            window.stack.push(new MenuPage(id));
+            start(window);
+        });
+        return true;
+    }
+
+    public void preview(Player player, Pages.Entry page, @Nullable Boolean chest, String variant) {
         platform.schedulers().entity(player, () -> {
             Window window = new Window(player, chest != null ? chest : usesChest(player), true);
-            window.stack.push(((PreviewView) window.view).page(page));
+            window.stack.push(((PreviewView) window.view).page(page, variant));
             start(window);
         });
     }
@@ -227,7 +250,7 @@ public final class Ui implements Listener {
 
     private boolean usesChest(Player player) {
         Preferences.Ui chosen = platform.sessions().of(player).preferences().ui();
-        return (chosen == Preferences.Ui.AUTO ? platform.settings().main().ui().standard() : chosen) == Preferences.Ui.CHEST;
+        return (!platform.settings().main().ui().allowPlayerSwitch() || chosen == Preferences.Ui.AUTO ? platform.settings().main().ui().standard() : chosen) == Preferences.Ui.CHEST;
     }
 
     private Paint paint(Window window) {
@@ -247,19 +270,26 @@ public final class Ui implements Listener {
         try {
             UiConfig snapshot = config;
             Paint paint = paint(window, snapshot, page.id());
-            window.view.paint(paint);
-            Screen screen = (window.chest ? snapshot.chest(paint.locale()) : snapshot.dialog(paint.locale())).decorate(page.render(window.view));
+            window.view.paint(paint, page);
+            Screen screen = page.render(window.view);
+            if (!window.chest && snapshot.dialog(paint.locale()).layout(screen.id()).variant(screen.variant()).initialize(screen, page.form())) {
+                screen = page.render(window.view);
+            }
+            window.snapshot = snapshot;
             window.screen = screen;
             window.rendered = window.view.snapshot();
-            window.token++;
             if (window.chest) {
                 showChest(window, page, screen, paint, snapshot);
             } else {
-                DialogLayout layout = snapshot.dialog(paint.locale()).layout(screen.id());
-                page.index(Math.min(page.index(), DialogRenderer.pages(layout, screen) - 1));
-                paint = paint.page(screen, page.index(), DialogRenderer.pages(layout, screen));
+                DialogLayout layout = snapshot.dialog(paint.locale()).layout(screen.id()).variant(screen.variant());
+                int pages = DialogArrangement.pages(layout, screen);
+                page.index(Math.min(page.index(), pages - 1));
+                paint = paint.page(screen, page.index(), pages);
+                window.token = UUID.randomUUID().toString();
+                window.layout = layout;
+                window.dialog = DialogArrangement.arrange(layout, screen, page.index(), paint.variables(), window.view::has);
                 player.showDialog(new DialogRenderer(paint, snapshot.dialogTheme(), layout, screen, page.form(), window.token)
-                        .render(page.index(), window.stack.size() == 1, window.notice, window.failed));
+                        .render(window.dialog, window.stack.size() == 1, window.notice, window.failed));
             }
             window.notice = null;
             if (window.displayed != page && !(window.view instanceof PreviewView) && windows.get(player.getUniqueId()) == window) {
@@ -279,7 +309,7 @@ public final class Ui implements Listener {
 
     private void showChest(Window window, Page page, Screen screen, Paint paint, UiConfig snapshot) {
         ChestLayout layout = snapshot.chest(paint.locale()).layout(screen.id());
-        ChestArrangement arrangement = ChestArrangement.arrange(layout, screen, page.index());
+        ChestArrangement arrangement = ChestArrangement.arrange(layout, screen, page.index(), window.view::has);
         page.index(arrangement.page());
         paint = paint.page(screen, arrangement.page(), arrangement.pages());
         ChestRenderer renderer = new ChestRenderer(paint, snapshot.chestTheme(), layout, screen, page.form(), window.notice, window.failed,
@@ -293,7 +323,7 @@ public final class Ui implements Listener {
             inventory = Bukkit.createInventory(window, size, title);
         }
         ItemStack[] items = new ItemStack[size];
-        arrangement.slots().forEach((slot, content) -> items[slot] = renderer.item(content, arrangement));
+        arrangement.slots().forEach((slot, content) -> items[slot] = renderer.item(slot, content, arrangement));
         inventory.setContents(items);
         window.arrangement = arrangement;
         window.inventory = inventory;
@@ -401,7 +431,7 @@ public final class Ui implements Listener {
                             currentView.refresh();
                         }
                     });
-                    picker.index(choice.index(selected) / Math.max(1, config.chest(platform.messages().locale(window.player)).layout(picker.id()).slots(ChestLayout.LIST)));
+                    picker.index(choice.index(selected) / Math.max(1, config.chest(platform.messages().locale(window.player)).layout(picker.id()).listSlots().size()));
                     window.view.open(picker);
                 }
                 case Element.Field field -> {
@@ -461,13 +491,74 @@ public final class Ui implements Listener {
                 || !platform.sessions().of(window.player).tryUse("ui-click", CLICK_COOLDOWN_MILLIS)) {
             return;
         }
+        if (window.snapshot != config) { show(window); return; }
+        var control = arrangement.controls().get(event.getSlot());
+        if (control == null || slot instanceof ChestArrangement.Slot.NoEntries) { return; }
+        if (slot instanceof ChestArrangement.Slot.Of(Element.Button button) && button.blocked() != null) {
+            window.view.fail(button.blocked());
+            return;
+        }
+        if (!control.actions().isEmpty()) {
+            for (String action : control.actions(click)) {
+                configured(window, slot instanceof ChestArrangement.Slot.Of shown ? shown.element() : null, click, action);
+            }
+            return;
+        }
         switch (slot) {
             case ChestArrangement.Slot.Of(Element element) -> press(window, element, click);
             case ChestArrangement.Slot.Back _ -> back(window, false);
             case ChestArrangement.Slot.Turn(int delta) -> turn(window, delta);
-            case ChestArrangement.Slot.Info _, ChestArrangement.Slot.NoEntries _, ChestArrangement.Slot.Border _,
-                 ChestArrangement.Slot.Corner _, ChestArrangement.Slot.Inner _, ChestArrangement.Slot.Decoration _ -> { }
+            case ChestArrangement.Slot.Info _, ChestArrangement.Slot.NoEntries _, ChestArrangement.Slot.Inner _, ChestArrangement.Slot.Decoration _ -> { }
         }
+    }
+
+    private void configured(Window window, @Nullable Element self, Click click, String action) {
+        var screen = Objects.requireNonNull(window.screen);
+        String[] parts = action.split(":", 2);
+        String value = parts.length == 2 ? parts[1] : "";
+        switch (parts[0]) {
+            case "back" -> back(window, false);
+            case "close" -> window.view.close();
+            case "refresh" -> show(window);
+            case "previous" -> turn(window, -1);
+            case "next" -> turn(window, 1);
+            case "action" -> {
+                Element element = value.equals("self") ? self : screen.find(value);
+                if (element == null) { return; }
+                if (!value.equals("self") && !(window.chest ? window.arrangement.slots().values().contains(new ChestArrangement.Slot.Of(element))
+                        : window.dialog.contains(element))) { return; }
+                press(window, element, click);
+            }
+            case "sound" -> window.player.playSound(Sound.sound(net.kyori.adventure.key.Key.key(value), Sound.Source.MASTER,
+                    config.theme(window.chest).volume(), 1), Sound.Emitter.self());
+            case "message" -> {
+                var page = window.stack.getFirst();
+                var context = paint(window).page(screen, page.index(), window.chest ? window.arrangement.pages() : window.dialog.pages());
+                if (self != null) { context = context.element(self, self.state(), page.form()); }
+                window.player.sendMessage(context.template(value, screen, self == null ? Component.empty() : self.label()));
+            }
+            case "player" -> {
+                if (!(window.view instanceof PreviewView)) { platform.schedulers().entity(window.player, () -> window.player.performCommand(value)); }
+            }
+            case "open" -> {
+                if (window.stack.size() >= 32) { return; }
+                var builtin = Pages.find(value);
+                if (Pages.menuTarget(value)) { window.view.open(Pages.of(value)); }
+                else if (builtin == null) {
+                    var locale = platform.messages().locale(window.player);
+                    if ((window.chest ? config.chest(locale) : config.dialog(locale)).layouts().containsKey(value)) {
+                        window.view.open(new MenuPage(value));
+                    }
+                }
+            }
+        }
+    }
+
+    private static final class MenuPage extends Page {
+        private final String id;
+        MenuPage(String id) { this.id = id; }
+        @Override public String id() { return id; }
+        @Override public Screen render(View view) { return Screen.of(this, Component.text(id), Icon.named("help")).build(); }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -552,38 +643,35 @@ public final class Ui implements Listener {
             return;
         }
         // 编号不对说明是连点的第二下，新的一页已经发出去了。
-        if (!Integer.toString(window.token).equals(token)) {
-            return;
-        }
-        String button = Objects.requireNonNullElse(response.getText(DialogRenderer.BUTTON), "");
-        Page page = Objects.requireNonNull(window.stack.peek());
-        if (button.equals(DialogRenderer.BACK) && !(page instanceof Page.Editing)) {
-            back(window, false);
+        var dialog = window.dialog;
+        var layout = window.layout;
+        if (dialog == null || layout == null || !window.token.equals(token)) { return; }
+        if (window.snapshot != config) { show(window); return; }
+        String key = Objects.requireNonNullElse(response.getText(DialogRenderer.BUTTON), "");
+        boolean exit = key.equals(DialogRenderer.BACK);
+        var shown = dialog.resolve(key);
+        if (!exit && shown == null) { return; }
+        Page page = window.stack.getFirst();
+        if (exit && !(page instanceof Page.Editing)) { back(window, false); return; }
+        if (!platform.sessions().of(player).tryUse("ui-click", CLICK_COOLDOWN_MILLIS)) { return; }
+        if (shown != null && shown.button() != null && shown.button().blocked() != null) {
+            window.view.fail(shown.button().blocked());
             return;
         }
         Component error = null;
-        for (Element element : window.screen.elements()) {
-            String value = element instanceof Element.Field field ? DialogRenderer.read(response, field) : null;
-            if (value != null) {
-                Component problem = page.form().accept((Element.Field) element, value);
-                error = error == null ? problem : error;
-            }
+        for (var field : dialog.fields()) {
+            if (!DialogArrangement.editable(layout.inputs().get(field.id()), field)) { continue; }
+            String value = DialogRenderer.read(response, field);
+            if (value == null) { if (!exit) { show(window); return; } continue; }
+            Component problem = page.form().accept(field, value);
+            if (error == null) { error = problem; }
         }
-        if (error != null && !button.equals("cancel")) {
-            window.view.fail(error);
-            return;
-        }
-        switch (button) {
-            case DialogRenderer.BACK -> back(window, false);
-            case DialogRenderer.PREVIOUS -> turn(window, -1);
-            case DialogRenderer.NEXT -> turn(window, 1);
-            default -> {
-                Element element = window.screen.find(button);
-                if (element instanceof Element.Button && !config.dialog(platform.messages().locale(window.player)).layout(window.screen.id()).hidden().contains(button)) {
-                    press(window, element, Click.LEFT);
-                }
-            }
-        }
+        boolean cancel = shown != null && shown.button() != null && shown.id().equals("cancel") && shown.actions().contains("action:self");
+        if (error != null && !cancel) { window.view.fail(error); return; }
+        if (exit) { back(window, false); return; }
+        if (page.id().equals("confirm") && shown.actions().stream().anyMatch(action -> action.equals("action:confirm")
+                || action.equals("action:self") && shown.id().equals("confirm"))) { window.token = UUID.randomUUID().toString(); }
+        for (String action : shown.actions()) { configured(window, shown.button(), Click.LEFT, action); }
     }
 
     @EventHandler

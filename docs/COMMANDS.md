@@ -21,14 +21,34 @@
 | 管理区域、合并和分离产权 | `/yd region [领地名]` |
 | 继续添加、切除或确认新建草稿 | `/yd create` |
 | 绑定父级或按楼层创建 | `/yd menu <父领地名>` → 更多 → 子领地 → 创建子领地 |
-| 管理领地组合、批量增删成员或应用访客模板 | `/yd group` |
+| 管理领地分组、批量修改或持续授权 | `/yd group` |
 | 添加成员，默认就能建造 | `/yd member add <玩家>` |
 | 显示脚下领地的边界 | `/yd border` |
 | 管理网页地图标注、颜色和隐私 | `/yd menu` → 外观 → 网页地图 |
-| 查看全部命令 | `/yd help` |
+| 分类命令帮助 | `/yd help` 或 `/yd help start`（常用）、`/yd help land`（领地）、`/yd help access`（授权）、`/yd help tools`（工具）、`/yd help admin`（按权限显示管理命令） |
 | 切换箱子 / 对话框界面 | `/yd ui chest`、`/yd ui dialog`、`/yd ui auto` |
 
+聊天帮助中点击分类会切换页面；点击命令只会填入聊天框，不会直接执行。控制台显示可用的文本命令。分类、提示和配色可在 `lang/<地区>/commands.yml` 的 `help.*` 中调整。
+
 **回收站不是删除撤销。** 仅能存放本人在本服当前世界的正常顶层领地，最多 10 块。先处理子领地、冻结、欠费、挂牌、租约和交付锁。放入后不退款、不保留原地保护；恢复需要创建权限，重新校验当前世界规则、区域冲突与额度。管理员归档和直接删除的领地不在个人回收站内。
+
+## 团队与授权
+
+主菜单可直接打开玩家团队和领地分组。团队名称为 1～32 个文字或数字，也可用 `_`、`+`、`-`，不含空格；分组名称为 1～64 个字符。各自不区分大小写重名。创建时可留空成员或领地。默认各 64 个名额，管理员可用 `/yd admin config explain teams.max 玩家名` 和 `/yd admin config explain domain-groups.max 玩家名` 核对档案。快速授权也能新建团队或分组，创建后继续选择授权内容。
+
+`/yd access` 打开「成员与授权」；`/yd access grant` 快速授权，`/yd access grants` 查看和撤销已有授权。`/yd group` 管理领地分组，`/yd team` 管理玩家团队。角色属于领主，跨领地复用。含空格的领地或角色请通过菜单选择；角色也可使用稳定 ID。
+
+| 操作 | 命令 |
+|---|---|
+| 创建、改名、删除 | `/yd team create 工程组`、`/yd team rename 工程组 建筑组`、`/yd team delete 建筑组 confirm` |
+| 添加或续期、移除 | `/yd team add 建筑组 Alex [分钟]`、`/yd team remove 建筑组 Alex`；省略分钟表示永久，临时范围 1～43200 |
+| 绑定、解除 | `/yd team bind 建筑组 主城 builder`、`/yd team unbind 建筑组 主城` |
+| 列出角色、设置管理能力 | `/yd access list`、`/yd access role friend invite allow` |
+| 个人管理例外、查看来源 | `/yd access member 主城 Alex invite deny`、`/yd access check 主城 Alex invite` |
+| 允许委派或撤回 | `/yd access delegate friend on` / `off`；有管理规则的角色不能委派 |
+| 自动授权 | `/yd access bind permission:server.builder 主城 builder`、`/yd access unbind permission:server.builder 主城` |
+
+管理规则取值为 `allow`、`deny`、`inherit`。支持 `member.add`、`member.remove`、`member.role`、`member.temporary`、`invite`、`request`、`rule.guest`、`rule.environment`、`rule.member`、`teleport`、`appearance`、`settings`、`history`、`child.create`、`child.edit`。身份修改会影响本人名下使用该身份的领地。个人覆盖与管理标记独立于游戏行为，删除、转让、出租和出售不在可委派项中。使用 `child.create` 代建子领地或批量楼层时，产权和额度归父领地主人，操作人承担确认的费用；预设访客规则另需 `rule.guest`，修改楼层继承另需 `settings`。
 
 ## 管理与诊断
 
@@ -39,6 +59,9 @@
 | 诊断、脱敏报告与依赖 | `/yd admin doctor`、`/yd admin report`、`/yd admin integrations` |
 | [手动检查更新](CONFIGURATION.md#版本检查)、查看状态与已缓存的更新日志 | `/yd admin update check`、`/yd admin update status`、`/yd admin update changelog` |
 | 忽略当前推荐版本，或恢复指定版本（省略时恢复最近一项） | `/yd admin update ignore`、`/yd admin update unignore [版本号]` |
+| 预览磁盘改动，不应用 | `/yd admin reload preview`；重点核对保护、授权、收费和重启提示 |
+| 查询生效值及来源 | `/yd admin config explain <路径或文件.yml:路径> [玩家] [世界]` |
+| 查交互映射及反查对象 | `/yd admin interaction inspect <对象ID或权限>`，如 `minecraft:chest`、`container.chest` |
 | 配置副本校验、升级预览与确认 | `/yd admin config check`、`/yd admin config diff`、`/yd admin config upgrade preview`、`/yd admin config upgrade confirm` |
 | [恢复配置备份](UPGRADE.md#配置升级) | 仅控制台 `yd admin config restore config-<编号> [confirm]` |
 | 权限视角与脚下规则模拟，旁路状态单独显示 | `/yd admin permission view`、`/yd admin permission simulate <玩家> <权限键>` |
@@ -50,9 +73,11 @@
 | 重载配置、查看在线节点 | `/yd admin reload`、`/yd admin servers` |
 | 查看边界与圈地预览的耗时、缓存、粒子和展示实体发包 | `/yd admin performance border` |
 | 查看玩家的线框锚点交接、实体数量和最近更新原因 | `/yd admin performance border <在线玩家>` |
-| 查看在线玩家最近一次被拒绝的权限、位置、原因和观察状态；实体交互还会显示主副手、鱼钩命中或收竿等动作及目标类型 | `/yd admin inspect <在线玩家>` |
+| 分类旁路 | `/yd admin bypass <预设或逗号分隔的类别> [分钟] [domain、world 或 server]`，例如 `/yd admin bypass warehouse 5 domain`；`/yd admin bypass off` 关闭 |
+| 限时追踪 | `/yd admin trace player Alex 30`、`/yd admin trace domain 主城 60`、`/yd admin trace environment 30`；`/yd admin trace show` 或 `stop` 查看或结束 |
+| 查看在线玩家最近 16 次被拒绝的权限、位置、原因和观察状态；实体交互还会显示主副手、鱼钩命中或收竿等动作及目标类型 | `/yd admin inspect <在线玩家>` |
 | 诊断飞行许可、授飞规则、运行策略、能力来源和下落保护 | `/yd admin flight <在线玩家>` |
-| [检查和重载界面](UI.md)，预览页面、补写缺失的布局（可指定 `chest` 或 `dialog`） | `/yd ui check`、`/yd ui reload`、`/yd ui preview <页面> [类型]`、`/yd ui export <页面> [类型]` |
+| [检查和重载界面](UI.md)，预览页面、补写缺失的布局（可指定 `chest` 或 `dialog`） | `/yd ui check`（或 `validate`）、`/yd ui reload`、`/yd ui inspect <页面> <类型>`、`/yd ui preview <页面> [类型]`、`/yd ui preview grant dialog when`、`/yd ui export <页面> [类型]` |
 | 列出语言，检查、对比、重载非界面消息与投递规则 | `/yd admin lang list`、`/yd admin lang check`、`/yd admin lang diff`、`/yd admin lang reload` |
 | 查消息来源、预览模板、搜索键或文本、导出内置语言 | `/yd admin lang info <键>`、`/yd admin lang preview <键>`、`/yd admin lang search <关键词>`、`/yd admin lang export <zh_CN或en_US>` |
 | 搜索、管理任意领地（冻结、转让、改权限、归档、恢复……） | `/yd admin search <条件>`、`/yd admin domain <领地> <操作>` |
@@ -82,7 +107,8 @@
 | `yiyundomain.teleport` | 所有人 | 普通领地传送，包括市场看地和附属发起的传送；预热期间撤销会取消传送 |
 | `yiyundomain.wand` | OP | 直接领取工具，不是使用金锄的前提 |
 | `yiyundomain.admin` | OP | 管理本服领地 |
-| `yiyundomain.admin.bypass` | OP | 使用旁路模式 |
+| `yiyundomain.admin.bypass` | OP | 可启用所有旁路类别；无参数切换本服 15 分钟全类别旁路 |
+| `yiyundomain.admin.bypass.<类别>` | 单独授予 | 只可启用指定类别；无参数打开旁路菜单，不授予其他管理命令；使用预设须同时具备所含全部类别 |
 | `yiyundomain.admin.network` | OP | 管理全网及离线代管 |
 | `yiyundomain.admin.server.<标识>` | 单独授予 | 管理指定服务器 |
 

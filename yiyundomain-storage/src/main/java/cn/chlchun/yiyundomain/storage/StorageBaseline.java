@@ -13,7 +13,7 @@ import java.util.zip.CRC32;
 final class StorageBaseline {
     private static final List<String> SCRIPTS = List.of("domain_storage");
     static final int CURRENT = SCRIPTS.size();
-    static final List<String> TABLES = List.of("domain", "region", "domain_group", "group_link", "flag", "domain_rule",
+    static final List<String> TABLES = List.of("domain", "region", "flag", "domain_rule",
             "role_book", "role", "role_rule", "member", "member_rule", "attachment", "market_listing", "rental",
             "lease_contract", "lease_invoice", "lease", "lease_guest", "lease_rule", "player", "operation", "history",
             "payment", "draft", "sale", "upkeep", "template", "template_rule", "inbox", "request", "server", "world",
@@ -24,7 +24,7 @@ final class StorageBaseline {
     private StorageBaseline() { }
 
     private static SQLException incompatible() {
-        return new SQLException("数据库结构或迁移记录与发布基线 V1 不兼容，请停服备份并使用空库，不要手动修改迁移记录");
+        return new SQLException("数据库结构或迁移记录与 Beta.9 新基线 V1 不兼容，请停服备份并使用空库，不要手动修改迁移记录");
     }
 
     private static int checksum(Dialect dialect, String script) throws SQLException {
@@ -72,6 +72,7 @@ final class StorageBaseline {
                         || rows.getObject(3) == null || rows.getInt(3) != checksum(dialect, script)) { throw incompatible(); }
             } while (rows.next());
         }
+        requireColumn(connection, schema, "yiyundomain_role_book", "authority_json");
         requireColumn(connection, schema, "yiyundomain_domain", "is_flat");
         requireColumn(connection, schema, "yiyundomain_draft", "workspace");
         requireColumn(connection, schema, "yiyundomain_payment_review", "reviewed_at");

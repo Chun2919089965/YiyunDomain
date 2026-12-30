@@ -1,0 +1,115 @@
+schema-version: 1
+
+# /yd ui preview bypass dialog · 按钮与表单各自按书写顺序排列。
+title: "临时分类旁路"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  minutes:
+    type: NUMBER
+    label: "有效分钟数（0 跟随方案）"
+    width: 270
+  scope:
+    type: CHOICE
+    label: "有效范围"
+    width: 270
+    options: {}
+
+buttons:
+  disable:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "关闭所有旁路"
+    tooltip: ["<about>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
+texts:
+  # 页面状态与提示
+  ui.bypass.hint: "选择范围及时限，再点击一个类别或绕过方案。经济、限额、保护区只能按本服启用"
+  ui.bypass.default: "跟随方案"
+  ui.bypass.category.build: "建造"
+  ui.bypass.category.interact: "方块交互"
+  ui.bypass.category.entity: "实体交互"
+  ui.bypass.category.movement: "移动"
+  ui.bypass.category.container: "容器"
+  ui.bypass.category.combat: "战斗"
+  ui.bypass.category.vehicle: "载具"
+  ui.bypass.category.farming: "农耕"
+  ui.bypass.category.item: "物品使用"
+  ui.bypass.category.projectile: "投射物"
+  ui.bypass.category.redstone: "红石"
+  ui.bypass.category.management: "领地管理"
+  ui.bypass.category.limit: "额度"
+  ui.bypass.category.economy: "费用"
+  ui.bypass.category.protected-area: "外部保护区"
+  ui.bypass.domain: "脚下领地"
+  ui.bypass.world: "当前世界"
+  ui.bypass.server: "当前服务器"
+  # 详情与操作反馈
+  access.help.bypass: "无法启用旁路，请检查范围、时长和所需权限"
+  bypass.enabled: "<yellow>⚠</yellow> 已临时启用选定类别的旁路"
+  ui.need.permission: "服务器没有开放给你"
+  ui.no_choice: "-"
+  # 交互提示与数值格式
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field>需要在 0 到 <max> 之间，最多两位小数"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.not_a_number: "<field>需要填写数字"
+  ui.input.range: "<field>必须在 <min> 到 <max> 之间"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

@@ -44,14 +44,14 @@ final class MorePage extends DomainPage {
         Domain current = record.domain();
         DomainSnapshot snapshot = view.snapshot();
         Rental rental = record.rental();
-        if (!role.atLeast(Role.MANAGER)) {
+        if (!view.manages(current)) {
             screen.info(text("ui.need.manager"));
             return;
         }
         Component absent = view.isRemote(current) ? text("network.on_site") : null;
-        screen.button("appearance", Icons.APPEARANCE).desc().blocked(denied(view, record, role, Role.MANAGER))
+        screen.button("appearance", Icons.APPEARANCE).desc().blocked(denied(view, record, cn.chlchun.yiyundomain.api.Management.APPEARANCE))
                 .opens(() -> new AppearancePage(domain));
-        screen.button("set_teleport", Icons.SPAWN).desc().blocked(denied(view, record, role, Role.MANAGER)).blocked(absent).on((v, _) -> {
+        screen.button("set_teleport", Icons.SPAWN).desc().blocked(denied(view, record, cn.chlchun.yiyundomain.api.Management.TELEPORT)).blocked(absent).on((v, _) -> {
             View.Spot at = v.here();
             v.run(() -> v.services().domains().setTeleport(v.actor(), domain,
                     new Position(at.x() + 0.5, at.y(), at.z() + 0.5, at.yaw(), 0)),
@@ -60,6 +60,8 @@ final class MorePage extends DomainPage {
         screen.button("subdomains", Icons.SUBDOMAIN).desc()
                 .line("ui.subdomains.count", Bars.of(snapshot.children(domain).size(), view.limits(current).maxSubdomainsPerDomain()))
                 .opens(() -> new SubdomainsPage(domain));
+        screen.button("history", Icons.TIME).desc().blocked(view.can(current, cn.chlchun.yiyundomain.api.Management.HISTORY)
+                ? null : text("ui.need.manager")).on((next, _) -> HistoryPage.open(next, domain, false));
         ManagePage.border(view, current, screen);
         if (role.atLeast(Role.OWNER) && (rental == null || !rental.isLeased())) {
             trade(view, record, role, screen);

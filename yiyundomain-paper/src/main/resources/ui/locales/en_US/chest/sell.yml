@@ -1,27 +1,207 @@
+# /yd ui preview sell chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: trade
 
-# English page text.
+items:
+  price:
+    type: BUTTON
+    slot: 19
+    material: "GOLD_INGOT"
+    name: "Price"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  buyer:
+    type: BUTTON
+    slot: 21
+    material: "@icon"
+    name: "Sell to"
+    lore: ["With one player chosen, a price of 0 makes it a gift", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  keep_members:
+    type: BUTTON
+    slot: 23
+    material: "TOTEM_OF_UNDYING"
+    name: "Keep current members"
+    lore: ["When off, the new owner starts fresh", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  lifetime:
+    type: BUTTON
+    slot: 25
+    material: "RECOVERY_COMPASS"
+    name: "Listing duration"
+    lore: ["Blank for default, 0 forever, or enter 6h, 7d, 2w", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  list:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "List for sale"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  withdraw:
+    type: BUTTON
+    slot: 51
+    material: "RED_DYE"
+    name: "Withdraw"
+    lore: ["Stop selling it", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.sell.info: "Once listed, players can buy it on the market or at the sign in the domain"
   ui.sell.range: "Price range"
   ui.sell.fee: "Fee"
   ui.sell.children: "The <count> subdomains inside are transferred too"
-  ui.sell.price: "Price"
   ui.sell.keep: "Keep members"
-  ui.sell.keep_members: "Keep current members"
-  ui.sell.keep_members.desc: "When off, the new owner starts fresh"
-  ui.sell.buyer: "Sell to"
-  ui.sell.buyer.desc: "With one player chosen, a price of 0 makes it a gift"
   ui.sell.buyer_now: "Now"
   ui.sell.anyone: "Anyone"
-  ui.sell.list: "List for sale"
   ui.sell.offer: "Send offer"
   ui.sell.done: "Listed on the market"
   ui.sell.offered: "Sent. It takes effect once they accept"
   ui.sell.listed: "Listed"
-  ui.sell.withdraw: "Withdraw"
-  ui.sell.withdraw.desc: "Stop selling it"
   ui.sell.withdrawn: "Withdrawn"
   ui.sell.title: "Sell or give away: <domain>"
-  ui.sell.lifetime: "Listing duration"
-  ui.sell.lifetime.desc: "Blank for default, 0 forever, or enter 6h, 7d, 2w"
+  # Details and action results
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.cancel: "Cancel"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.from_to: "<from> to <to>"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "Confirm"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.members.expires: "Ends"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.off: "<gray>Off</gray>"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  ui.separator: ", "
+  # Interaction and formatting
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
+  ui.hint.run: "Click to do this"
+  ui.hint.toggle: "Click to toggle"
+  ui.hint.type: "Click to type"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_arrears: "Nothing is owed"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_found: "This domain no longer exists"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

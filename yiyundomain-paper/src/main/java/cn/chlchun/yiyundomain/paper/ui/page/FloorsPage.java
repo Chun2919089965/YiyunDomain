@@ -27,6 +27,7 @@ final class FloorsPage extends DomainPage {
         Component reason = ChildPage.blocked(view, record, role);
         if (reason != null) { screen.info(reason); return; }
         Domain parent = record.domain();
+        screen.info("ui.card.owner", Component.text(view.name(parent.owner())));
         if (preview != null && preview.parent().version() != parent.version()) {
             preview = null;
             screen.info(text("ui.regions.stale"));
@@ -53,7 +54,7 @@ final class FloorsPage extends DomainPage {
                 var total = quote.total();
                 if (!next.has(Permissions.CREATE)) { next.fail(text("ui.need.permission")); return; }
                 if (!next.here().world().equals(parent.world())) { next.fail(text("network.on_site")); return; }
-                next.run(() -> next.services().domains().createFloors(next.actor(), plan, next.limits(), next.height(), total), updated -> {
+                next.run(() -> next.services().domains().createFloors(next.actor(), plan, next.limits(parent), next.height(), total), updated -> {
                     preview = null;
                     next.replace(new SubdomainsPage(updated.id()));
                     next.celebrate(text("ui.floors.done"));
@@ -68,16 +69,19 @@ final class FloorsPage extends DomainPage {
         screen.number("count", Icons.ADD, 2, 1, 32, 1);
         screen.number("gap", Icons.BORDER, 0, 0, bounds.sizeY(), 1);
         screen.input("pattern", Icons.EDIT, parent.name().substring(0, Math.min(27, parent.name().length())) + "_{n}", 33);
-        screen.toggle("members", Icons.MEMBERS, true);
-        screen.toggle("rules", Icons.RULES, true);
+        boolean configure = view.can(parent, cn.chlchun.yiyundomain.api.Management.SETTINGS);
+        if (configure) {
+            screen.toggle("members", Icons.MEMBERS, true);
+            screen.toggle("rules", Icons.RULES, true);
+        }
         screen.button("preview", Icons.MAP).primary().on((next, _) -> {
             if (!next.has(Permissions.CREATE)) { next.fail(text("ui.need.permission")); return; }
             if (!next.here().world().equals(parent.world())) { next.fail(text("network.on_site")); return; }
             if (!form().text("pattern").contains("{n}")) { next.fail(text("ui.floors.hint")); return; }
             var input = new DomainService.Floors(Draft.Parent.of(parent), (int) form().number("bottom"), (int) form().number("height"),
                     (int) form().number("count"), (int) form().number("gap"), form().text("pattern"),
-                    new DomainSettings(form().on("members"), form().on("rules")));
-            var result = next.services().domains().previewFloors(next.snapshot(), next.actor(), input, next.limits(), next.height(), next.now());
+                    configure ? new DomainSettings(form().on("members"), form().on("rules")) : DomainSettings.DEFAULT);
+            var result = next.services().domains().previewFloors(next.snapshot(), next.actor(), input, next.limits(parent), next.height(), next.now());
             if (!result.isOk()) { next.fail(next.failures(result.error())); return; }
             quote = result.value();
             preview = input;

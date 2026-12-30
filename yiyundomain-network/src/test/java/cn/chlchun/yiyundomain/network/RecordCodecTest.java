@@ -39,6 +39,7 @@ import cn.chlchun.yiyundomain.core.model.Position;
 import cn.chlchun.yiyundomain.core.model.Preferences;
 import cn.chlchun.yiyundomain.core.model.Quota;
 import cn.chlchun.yiyundomain.core.model.Rental;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
 import cn.chlchun.yiyundomain.core.model.RoleId;
 import cn.chlchun.yiyundomain.core.model.RuleSet;
@@ -115,6 +116,20 @@ class RecordCodecTest {
         DomainRecord record = full();
         roundTrip(new Message.Changed(List.of(record), Map.of(newId(), 3L), List.of(new RoleBook(ALICE, 2, RoleId.VISITOR,
                 List.of(new MemberRole(RoleId.random(), "工人", "minecraft:brick", RuleSet.builder().allow(BuiltinFlags.CONTAINER).build())))), effects), Message.class);
+    }
+
+    @Test
+    void groupAndIndividualGrantsSurviveBroadcast() {
+        var record = full();
+        var team = new Authority.Team(java.util.UUID.randomUUID(), "crew", Map.of(BOB, Long.MAX_VALUE));
+        var group = new Authority.Estate(java.util.UUID.randomUUID(), "district", 2, Set.of(Authority.Plot.of(record.domain())));
+        var authority = Authority.EMPTY.update(team, false);
+        var first = new Authority.Estate(group.id(), "district", 1, Set.of());
+        var grants = authority.update(first, false).update(group, false).grant(List.of(
+                new Authority.Binding(null, 0, group.id(), team.key(), null, BuiltinFlags.BUILD_BREAK, Long.MAX_VALUE),
+                Authority.Binding.at(record.domain(), "player:" + BOB, null, BuiltinFlags.BUILD_PLACE, 1234567890123L)));
+        var book = new RoleBook(ALICE, 2, null, List.of(), grants);
+        roundTrip(new Message.Changed(List.of(record), Map.of(), List.of(book), SideEffects.NONE), Message.class);
     }
 
     @Test

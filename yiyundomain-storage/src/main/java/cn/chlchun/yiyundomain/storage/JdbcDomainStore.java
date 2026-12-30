@@ -26,6 +26,7 @@ import cn.chlchun.yiyundomain.core.model.LeasePlan;
 import cn.chlchun.yiyundomain.core.model.MarketListing;
 import cn.chlchun.yiyundomain.core.model.RenewalLimit;
 import cn.chlchun.yiyundomain.core.model.Member;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.Money;
 import cn.chlchun.yiyundomain.core.model.Position;
@@ -278,6 +279,8 @@ public final class JdbcDomainStore implements DomainStore {
         return database.snapshot("加载身份", connection -> readRoles(connection, owners));
     }
 
+    private static final com.google.gson.Gson AUTHORIZATION = new com.google.gson.Gson();
+
     private List<RoleBook> readRoles(Connection connection, @Nullable Collection<UUID> owners) throws SQLException {
         List<UUID> all = owners == null ? List.of() : List.copyOf(new LinkedHashSet<>(owners));
         List<RoleBook> books = new ArrayList<>();
@@ -300,7 +303,7 @@ public final class JdbcDomainStore implements DomainStore {
                 UUID owner = uuid(row, "owner");
                 String newcomer = row.getString("newcomer");
                 books.add(new RoleBook(owner, row.getLong("version"), newcomer == null ? null : new RoleId(newcomer),
-                        roles.getOrDefault(owner, List.of())));
+                        roles.getOrDefault(owner, List.of()), AUTHORIZATION.fromJson(row.getString("authority_json"), Authority.class)));
             }, part.toArray());
         }
         return books;
@@ -311,10 +314,10 @@ public final class JdbcDomainStore implements DomainStore {
             String newcomer = book.newcomer() == null ? null : book.newcomer().value();
             RoleBook previous = before.roles(book.owner());
             if (previous.version() == 0) {
-                execute(connection, "INSERT INTO yiyundomain_role_book (owner, version, newcomer) VALUES (?, ?, ?)",
-                        book.owner(), book.version(), newcomer);
-            } else if (execute(connection, "UPDATE yiyundomain_role_book SET version = ?, newcomer = ? WHERE owner = ? AND version = ?",
-                    book.version(), newcomer, book.owner(), previous.version()) != 1) {
+                execute(connection, "INSERT INTO yiyundomain_role_book (owner, version, newcomer, authority_json) VALUES (?, ?, ?, ?)",
+                        book.owner(), book.version(), newcomer, AUTHORIZATION.toJson(book.authority()));
+            } else if (execute(connection, "UPDATE yiyundomain_role_book SET version = ?, newcomer = ?, authority_json = ? WHERE owner = ? AND version = ?",
+                    book.version(), newcomer, AUTHORIZATION.toJson(book.authority()), book.owner(), previous.version()) != 1) {
                 throw new SQLException("身份的版本冲突: " + book.owner());
             }
             if (previous.version() != 0) {
@@ -663,7 +666,6 @@ public final class JdbcDomainStore implements DomainStore {
         for (DomainId id : changes.removals()) {
             DomainRecord previous = Objects.requireNonNull(before.record(id));
             batch.removed.add(id);
-            batch.unlink.add(new Object[] {id.value()});
             batch.deletes.add(new Object[] {id.value(), previous.domain().version()});
             writeContract(batch, commit.history(), previous, null);
             writeHistory(batch, commit, previous.domain().server(), id, previous, null, recorded);
@@ -763,7 +765,6 @@ public final class JdbcDomainStore implements DomainStore {
         private final @Nullable GroupStatements group;
         private String updateSql = UPDATE_DOMAIN;
         private final List<DomainId> removed = new ArrayList<>();
-        private final List<@Nullable Object[]> unlink = new ArrayList<>();
         private final List<@Nullable Object[]> deletes = new ArrayList<>();
         private final List<DomainId> updated = new ArrayList<>();
         private final List<@Nullable Object[]> updates = new ArrayList<>();
@@ -844,19 +845,6 @@ public final class JdbcDomainStore implements DomainStore {
         }
 
         void write(Connection connection) throws SQLException {
-            if (!unlink.isEmpty()) {
-                if (dialect != Dialect.SQLITE) {
-                    for (int start = 0; start < unlink.size(); start += BATCH_SIZE) {
-                        var part = unlink.subList(start, Math.min(start + BATCH_SIZE, unlink.size()));
-                        String keys = String.join(",", Collections.nCopies(part.size(), "?"));
-                        each(connection, "SELECT id FROM yiyundomain_domain WHERE id IN (" + keys + ") ORDER BY id FOR UPDATE",
-                                ignored -> { }, part.stream().map(row -> row[0]).toArray());
-                    }
-                }
-                send(connection, "UPDATE yiyundomain_domain_group SET version = version + 1 WHERE id IN "
-                        + "(SELECT group_id FROM yiyundomain_group_link WHERE domain_id = ?)", unlink);
-                send(connection, "DELETE FROM yiyundomain_group_link WHERE domain_id = ?", unlink);
-            }
             matched(connection, "DELETE FROM yiyundomain_domain WHERE id = ? AND version = ?", deletes, removed);
             matched(connection, updateSql, updates, updated);
             send(connection, INSERT_DOMAIN, creates);
@@ -944,9 +932,6 @@ public final class JdbcDomainStore implements DomainStore {
         values.add(d.shape().nextId());
         values.add(d.isFlat());
         values.add(d.shape().footprintArea());
-        if (previous != null && !previous.domain().owner().equals(d.owner())) {
-            batch.unlink.add(new Object[] {d.id().value()});
-        }
         values.add(optional(d.parentId() == null ? null : d.parentId().value(), Types.BINARY));
         values.add(d.depth());
         values.add(state(d.state()));

@@ -41,10 +41,10 @@ public final class MapPlugins implements Listener {
         this.config = config;
         Bukkit.getWorlds().forEach(this::world);
         var options = config.adapters();
-        bind("BlueMap", options.bluemap(), ignored -> new BlueMapAdapter());
-        bind("squaremap", options.squaremap(), ignored -> new SquaremapAdapter(keys::get));
-        bind("dynmap", options.dynmap(), other -> new DynmapAdapter(other, names::get));
-        bind("Pl3xMap", options.pl3xmap(), ignored -> new Pl3xAdapter(names::get));
+        bind("BlueMap", options.bluemap().enabled(), ignored -> new BlueMapAdapter());
+        bind("squaremap", options.squaremap().enabled(), ignored -> new SquaremapAdapter(keys::get));
+        bind("dynmap", options.dynmap().enabled(), other -> new DynmapAdapter(other, names::get));
+        bind("Pl3xMap", options.pl3xmap().enabled(), ignored -> new Pl3xAdapter(names::get));
     }
 
     private void bind(String name, boolean enabled, Function<Plugin, Adapter> factory) {

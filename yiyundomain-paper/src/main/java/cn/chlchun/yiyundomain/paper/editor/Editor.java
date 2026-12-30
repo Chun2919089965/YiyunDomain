@@ -209,7 +209,7 @@ public final class Editor {
         boolean scoped = adminTicket
                 && player.hasPermission(Permissions.ADMIN_BYPASS) && Permissions.administers(platform, player, domain)
                 && !Role.of(platform.snapshot(), domain, player.getUniqueId()).atLeast(Role.OWNER)
-                && !platform.sessions().isBypassing(player.getUniqueId());
+                && !platform.sessions().actor(player).bypassChecks();
         return begin(player, domain, scoped);
     }
 
@@ -220,13 +220,15 @@ public final class Editor {
             platform.messages().fail(player, text("ui.regions.busy"));
             return false;
         }
-        if (!scoped && !platform.sessions().isBypassing(player.getUniqueId())
+        if (!scoped && !platform.sessions().actor(player).bypassChecks()
+                && (domain.isTopLevel() || !cn.chlchun.yiyundomain.core.permission.ManagementAccess.allows(platform.snapshot(), domain,
+                        player.getUniqueId(), cn.chlchun.yiyundomain.api.Management.CHILD_EDIT))
                 && !Role.of(platform.snapshot(), domain, player.getUniqueId()).atLeast(Role.OWNER)) {
             platform.messages().fail(player, platform.failures(List.of(new Failure.NoPermission(domain.id(), true))));
             return false;
         }
         List<Failure> failures = platform.service().rules().checkEditable(platform.snapshot(), domain.id());
-        if (!failures.isEmpty() && !scoped && !platform.sessions().isBypassing(player.getUniqueId())) {
+        if (!failures.isEmpty() && !scoped && !platform.sessions().actor(player).bypassChecks()) {
             platform.messages().fail(player, platform.failures(failures));
             return false;
         }
@@ -651,8 +653,11 @@ public final class Editor {
         if (DomainClaimConfirmedEvent.getHandlerList().getRegisteredListeners().length > 0) {
             new DomainClaimConfirmedEvent(player, world.getUID(), submitted, name).callEvent();
         }
-        platform.respond(player, platform.service().create(platform.sessions().actor(player), name, player.getUniqueId(),
-                world.getUID(), submitted, guestRules, rules.limits(player), height(world), true, expected, locked == null ? binding : locked), domain -> {
+        var parent = platform.snapshot().strictlyEnclosing(world.getUID(), submitted);
+        var owner = parent == null ? player.getUniqueId() : parent.owner();
+        var parentLock = locked != null ? locked : binding != null ? binding : Draft.Parent.of(parent);
+        platform.respond(player, platform.service().create(platform.sessions().actor(player), name, owner,
+                world.getUID(), submitted, guestRules, rules.limits(player, parent), height(world), true, expected, parentLock), domain -> {
             if (state.regions == draft && state.selection == selection && (draft == null ? selection.draft().equals(submitted.envelope())
                     : draft.shape().equals(submitted))) { state.discard(); }
             platform.borders().celebrate(player, session, domain);

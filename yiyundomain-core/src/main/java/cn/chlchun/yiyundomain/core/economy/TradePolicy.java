@@ -33,7 +33,14 @@ public record TradePolicy(
         Duration moveOut,
         Duration minimumPeriod,
         boolean freeRental,
-        boolean depositsEnabled) {
+        boolean depositsEnabled, Money minimumRent, Money maximumRent, Money maximumDeposit, Duration maximumPeriod) {
+
+    public TradePolicy(boolean saleEnabled, boolean rentEnabled, Money minPrice, Money maxPrice, BigDecimal feeRate,
+                       Duration resaleCooldown, Duration offerLifetime, boolean checkSize, Duration leaseGrace, boolean refundOnQuit,
+                       Duration listingLifetime, Duration moveOut, Duration minimumPeriod, boolean freeRental, boolean depositsEnabled) {
+        this(saleEnabled, rentEnabled, minPrice, maxPrice, feeRate, resaleCooldown, offerLifetime, checkSize, leaseGrace,
+                refundOnQuit, listingLifetime, moveOut, minimumPeriod, freeRental, depositsEnabled, Money.ZERO, maxPrice, maxPrice, Duration.ofDays(3660));
+    }
 
     public TradePolicy(boolean saleEnabled, boolean rentEnabled, Money minPrice, Money maxPrice, BigDecimal feeRate,
                        Duration resaleCooldown, Duration offerLifetime, boolean checkSize, Duration leaseGrace, boolean refundOnQuit,
@@ -52,6 +59,9 @@ public record TradePolicy(
             BigDecimal.ZERO, Duration.ZERO, Duration.ofDays(7), false, Duration.ofDays(3), false);
 
     public TradePolicy {
+        if (minimumRent.compareTo(maximumRent) > 0 || minimumPeriod.compareTo(maximumPeriod) > 0 || maximumPeriod.compareTo(Duration.ofDays(3660)) > 0) {
+            throw new IllegalArgumentException("租金或租期上下限无效，最长 3660 天");
+        }
         if (listingLifetime.isNegative() || leaseGrace.isNegative() || moveOut.isNegative() || offerLifetime.isNegative()
                 || minimumPeriod.compareTo(Duration.ofMinutes(1)) < 0 || minimumPeriod.compareTo(Duration.ofDays(3660)) > 0
                 || leaseGrace.compareTo(Duration.ofDays(3650)) > 0 || moveOut.compareTo(Duration.ofDays(3650)) > 0

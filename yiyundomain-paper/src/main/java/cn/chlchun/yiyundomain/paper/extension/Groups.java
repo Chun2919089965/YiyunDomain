@@ -9,7 +9,7 @@ import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
 import cn.chlchun.yiyundomain.core.service.Actor;
 import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
-import cn.chlchun.yiyundomain.storage.JdbcGroupStore;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,27 +26,46 @@ record Groups(YiyunDomainPlatform platform) implements DomainGroups {
 
     @Override
     public CompletionStage<List<Group>> ownedBy(UUID owner) {
-        return platform.schedulers().query(() -> new JdbcGroupStore(platform.database()).ownedBy(owner));
+        var groups = platform.snapshot().roles(owner).authority().groups().stream().map(group -> group.describe(owner))
+                .sorted(java.util.Comparator.comparing(Group::name)).toList();
+        return CompletableFuture.completedStage(groups);
     }
 
     @Override
     public CompletionStage<Group> create(DomainActor actor, String name, Set<DomainId> domains) {
-        return save(new Group(UUID.randomUUID(), owner(actor), name, 1, domains));
+        return save(actor, new Group(UUID.randomUUID(), owner(actor), name, 1, domains));
     }
 
     @Override
     public CompletionStage<Group> update(DomainActor actor, Group previous, String name, Set<DomainId> domains) {
-        return save(new Group(previous.id(), owner(actor), name, Math.incrementExact(previous.version()), domains));
+        if (!owner(actor).equals(previous.owner())) { throw new IllegalArgumentException("Not owned"); }
+        return save(actor, new Group(previous.id(), owner(actor), name, Math.incrementExact(previous.version()), domains));
     }
 
-    private CompletionStage<Group> save(Group group) {
-        return platform.schedulers().query(() -> new JdbcGroupStore(platform.database()).save(group));
+    private CompletionStage<Group> save(DomainActor actor, Group group) {
+        var snapshot = platform.snapshot();
+        var book = snapshot.roles(group.owner());
+        var plots = new java.util.HashSet<Authority.Plot>();
+        for (DomainId id : group.domains()) {
+            var domain = snapshot.domain(id);
+            if (domain == null || !domain.owner().equals(group.owner())) { throw new IllegalArgumentException("Not owned"); }
+            plots.add(Authority.Plot.of(domain));
+        }
+        var updated = new Authority.Estate(group.id(), group.name(), group.version(), plots);
+        return platform.services().roles().authority(Actor.player(group.owner(), actor.name()), book.version(),
+                current -> current.update(updated, false)).thenApply(result -> result.value().authority().group(group.id()).describe(group.owner()));
     }
 
     @Override
     public CompletionStage<Boolean> delete(DomainActor actor, Group previous) {
         UUID player = owner(actor);
-        return platform.schedulers().query(() -> new JdbcGroupStore(platform.database()).delete(player, previous.id(), previous.version()));
+        var book = platform.snapshot().roles(player);
+        if (!player.equals(previous.owner())) { return CompletableFuture.completedStage(false); }
+        return platform.services().roles().authority(Actor.player(player, actor.name()), book.version(), current -> {
+            var group = current.group(previous.id());
+            if (!group.describe(player).equals(previous)) { throw new IllegalArgumentException("Stale group"); }
+            return current.update(group, true);
+        }).thenApply(Result::isOk);
     }
 
     @Override

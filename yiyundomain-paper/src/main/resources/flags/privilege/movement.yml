@@ -29,7 +29,7 @@ flags:
   movement.grant_flight:
     enabled: true
     default: deny
-    # 显式授予领主（不含管理者与被锁定的出租人），禁用和强制规则优先。
+    # 显式授予领主（不含领地管理员与被锁定的出租人），禁用和强制规则优先。
     grant-owner: false
     admin-only: true
     force: none

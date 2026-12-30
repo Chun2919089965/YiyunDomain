@@ -54,16 +54,19 @@ public final class CreatePage extends Page implements Page.Editing {
             screen.info(text("ui.regions.busy"));
             screen.button("regions", Icons.BORDER).opens(() -> new RegionsPage(work.domain()));
         } else if (work != null && work.operation() != null) {
-            RegionsPage.pending(screen, work);
+            RegionsPage.pending(screen.variant("pending"), work);
         } else if (work != null) {
             confirm(view, work.world(), work.shape(), screen);
         } else if (draft == null || draft.session().domain() != null) {
             if (view.binding() != null) {
                 Domain parent = view.binding().id() == null ? null : view.snapshot().domain(view.binding().id());
-                if (parent != null) { screen.info("ui.card.parent", Texts.domain(parent)); }
+                if (parent != null) {
+                    screen.info("ui.card.parent", Texts.domain(parent));
+                    screen.info("ui.card.owner", Component.text(view.name(parent.owner())));
+                }
                 discard(screen);
             }
-            start(view, screen);
+            start(view, screen.variant("start"));
         } else if (draft.staged() || !view.services().domains().rules().safe(draft.session().draft(), 0)) {
             screen.info(text("ui.regions.invalid"));
             discard(screen);
@@ -93,7 +96,7 @@ public final class CreatePage extends Page implements Page.Editing {
     }
 
     static void discount(View view, Screen.Builder screen, DomainService.Quote quote) {
-        if (quote.saved().signum() > 0 && !view.isBypassing()) {
+        if (quote.saved().signum() > 0 && !view.actor().skips("economy")) {
             Component rate = text("format.percent", arg("value", quote.total().movePointRight(2).divide(quote.original(), 2,
                     java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()));
             screen.info(text("ui.price.discount", arg("original", view.money(quote.original())), arg("saved", view.money(quote.saved())),
@@ -103,6 +106,7 @@ public final class CreatePage extends Page implements Page.Editing {
     }
 
     private void confirm(View view, UUID world, DomainShape shape, Screen.Builder screen) {
+        screen.variant("review");
         DomainSnapshot snapshot = view.snapshot();
         if (!view.here().world().equals(world)) {
             screen.info(text("network.on_site"));
@@ -113,8 +117,9 @@ public final class CreatePage extends Page implements Page.Editing {
         var lock = view.binding() == null ? Draft.Parent.of(snapshot.strictlyEnclosing(world, shape)) : view.binding();
         Domain parent = lock.id() == null ? null : snapshot.domain(lock.id());
         DomainService domains = view.services().domains();
-        DomainService.Quote quote = domains.createQuote(snapshot, view.player(), world, shape);
-        Money price = view.isBypassing() ? Money.ZERO : new Money(quote.total());
+        UUID owner = parent == null ? view.player() : parent.owner();
+        DomainService.Quote quote = domains.createQuote(snapshot, owner, world, shape);
+        Money price = view.actor().skips("economy") ? Money.ZERO : new Money(quote.total());
         screen.argument("region_count", Component.text(shape.regions().size())).argument("size", Texts.size(shape))
                 .argument("area", Component.text(shape.footprintArea())).argument("volume", Component.text(shape.volume()))
                 .argument("is_flat", Component.text(shape.flat())).argument("has_cost", Component.text(!price.isZero()))
@@ -127,6 +132,7 @@ public final class CreatePage extends Page implements Page.Editing {
         if (!shape.flat()) { screen.info("ui.card.height", text("ui.card.from_to", arg("from", bounds.minY()), arg("to", bounds.maxY()))); }
         if (parent != null) {
             screen.info("ui.card.parent", Texts.domain(parent));
+            screen.info("ui.card.owner", Component.text(view.name(owner)));
         }
         BigDecimal balance = view.balance();
         if (balance != null) {
@@ -136,7 +142,7 @@ public final class CreatePage extends Page implements Page.Editing {
         }
         // 名称在下面填写，这里只看范围本身有没有问题。
         var bindingProblem = DomainService.checkParent(snapshot, world, shape, lock);
-        List<Failure> problems = domains.assessCreate(snapshot, view.actor(), "", view.player(), world, shape, view.limits(), view.height(), true).failures().stream()
+        List<Failure> problems = domains.assessCreate(snapshot, view.actor(), "", owner, world, shape, parent == null ? view.limits() : view.limits(parent), view.height(), true).failures().stream()
                 .filter(failure -> !(failure instanceof Failure.NameInvalid) && !(failure instanceof Failure.NameTaken)).toList();
         if (bindingProblem != null) { problems = List.of(bindingProblem); }
         Component problem = problems.isEmpty() ? null : view.failures(problems);
@@ -146,10 +152,12 @@ public final class CreatePage extends Page implements Page.Editing {
         screen.input("name", Icons.EDIT, Titles.suggest(view.snapshot(), parent == null ? view.playerName() : parent.name()), 32).desc();
         List<Input.Option> uses = new ArrayList<>();
         uses.add(new Input.Option("none", text("ui.create.use.none")));
-        Presets.all().stream().filter(Presets.Preset::area).forEach(preset -> uses.add(new Input.Option(preset.id(), text("preset." + preset.id()))));
+        if (parent == null || view.can(parent, cn.chlchun.yiyundomain.api.Management.RULE_GUEST)) {
+            view.roleDefaults().presets().stream().filter(Presets.Preset::area).forEach(preset -> uses.add(new Input.Option(preset.id(), Roles.preset(view, preset))));
+        }
         screen.choice("use", Icons.PRESET, "none", uses).desc();
         screen.button("create", Icons.CONFIRM).label(text(parent == null ? "ui.create.create" : "ui.subdomains.create")).desc().primary().blocked(problem).on((v, _) -> {
-            Presets.Preset use = Presets.find(form().text("use"));
+            Presets.Preset use = view.roleDefaults().presets().stream().filter(item -> item.area() && item.id().equals(form().text("use"))).findFirst().orElse(null);
             v.act((platform, player) -> platform.editor().create(player, form().text("name"), use == null ? RuleSet.EMPTY : use.rules(), price.amount(), shape, lock,
                     created -> {
                         v.replace(new ManagePage(created.id()));

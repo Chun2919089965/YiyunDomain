@@ -2,15 +2,19 @@
 schema-version: 1
 enabled: true
 adapters:
-  bluemap: true
-  squaremap: true
-  dynmap: true
-  pl3xmap: true
-  # BlueMap：AUTO 跟随各领地实际维度、FLAT 平面、VOLUME 立体、HYBRID 顶层平面/子领地立体
-  mode: AUTO
-  plane-y: 64
-  # BlueMap 立体范围是否受地形遮挡。默认关闭，地下和低于地表的扩展区域也可见。
-  volume-depth-test: false
+  bluemap:
+    enabled: true
+    # AUTO 跟随实际维度、FLAT 平面、VOLUME 立体、HYBRID 顶层平面/子领地立体。
+    mode: AUTO
+    plane-y: 64
+    # 立体范围是否受地形遮挡。false 时地下扩展也可见。
+    volume-depth-test: false
+  squaremap:
+    enabled: true
+  dynmap:
+    enabled: true
+  pl3xmap:
+    enabled: true
 
 # 网页地图面向所有访客，默认只描外轮廓。启用后同时显示同一领地的区域分界。
 region-divider:
@@ -20,7 +24,15 @@ region-divider:
 
 # LOCAL 仅本服；NETWORK 全网（远端世界需映射）；CUSTOM 仅显式映射
 scope: LOCAL
-# 每个目标一行，例如 - "survival 00000000-0000-0000-0000-00000000aaaa squaremap:minecraft:overworld"
+# 同一来源可以投递到多张地图。world 是世界 UUID，不能填世界名。示例替换 mappings: []：
+# mappings:
+#   - server: survival
+#     world: 00000000-0000-0000-0000-00000000aaaa
+#     targets:
+#       - adapter: squaremap
+#         map: minecraft:overworld
+#       - adapter: bluemap
+#         map: survival
 mappings: []
 display:
   subdomains: true
@@ -31,6 +43,13 @@ display:
   market: true
   custom-colors: true
   allow-hide: false
+
+# 隐私限制在公开 API 和所有地图之前执行，只能进一步隐藏，不能放宽 display 和玩家设置。
+# worlds 用 UUID，支持 publish、owner、description、member-count、market。false 隐藏。
+# 例如 worlds: {"00000000-0000-0000-0000-00000000aaaa": {publish: false}}
+privacy:
+  worlds: {}
+  frozen: {}
 
 # hidden 只表示图层初始折叠，不能用于保密。颜色为 #RRGGBB。
 layers:
@@ -91,7 +110,14 @@ layers:
 
 # 纯文本，空字段所在行自动略过。玩家输入不作为 HTML 或二次模板处理。
 templates:
-  domain: "{label}\n领主：{owner}\n占地：{area} 格² · 高度：{minY} ~ {maxY}\n区域：{regions}\n成员：{members}\n{description}\n/yd tp {name}"
+  domain: |-
+    {label}
+    领主：{owner}
+    占地：{area} 格² · 高度：{minY} ~ {maxY}
+    区域：{regions}
+    成员：{members}
+    {description}
+    /yd tp {name}
   sale: "出售：{price}"
   rent: "出租：{price} / {period}"
 interval-ms: 500

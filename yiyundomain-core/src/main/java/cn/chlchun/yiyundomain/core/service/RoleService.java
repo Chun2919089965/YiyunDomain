@@ -12,6 +12,7 @@ import cn.chlchun.yiyundomain.api.flag.TriState;
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Failure.LimitExceeded.Limit;
 import cn.chlchun.yiyundomain.api.result.Result;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.DomainNames;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
@@ -33,6 +34,13 @@ import org.jspecify.annotations.Nullable;
 public final class RoleService {
 
     private static final DomainId NONE = new DomainId(new UUID(0, 0));
+
+    private volatile java.util.function.Function<UUID, cn.chlchun.yiyundomain.core.rules.AccessLimits> quotas =
+            _ -> cn.chlchun.yiyundomain.core.rules.AccessLimits.MAX;
+    public void quotas(java.util.function.Function<UUID, cn.chlchun.yiyundomain.core.rules.AccessLimits> provider) { quotas = provider; }
+
+    private volatile Set<String> identities = Set.of();
+    public void identities(Set<String> allowed) { identities = Set.copyOf(allowed); }
 
     private final DomainService service;
     private final DomainWriter writer;
@@ -166,6 +174,83 @@ public final class RoleService {
             failures.add(new Failure.InvalidRequest("yiyundomain.failure.no_role"));
         }
         return role;
+    }
+
+    public CompletableFuture<Result<RoleBook, List<Failure>>> authority(Actor actor, long version,
+            java.util.function.UnaryOperator<Authority> operation) {
+        return edit(actor, (book, failures) -> {
+            if (version != book.version()) {
+                failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));
+                return book;
+            }
+            Authority updated;
+            try {
+                updated = operation.apply(book.authority());
+                if (!quotas.apply(book.owner()).accepts(book.authority(), updated, System.currentTimeMillis())) {
+                    failures.add(new Failure.InvalidRequest("yiyundomain.failure.access_limit"));
+                    return book;
+                }
+                var snapshot = writer.snapshot();
+                for (var group : updated.groups()) {
+                    if (book.authority().groups().contains(group)) { continue; }
+                    for (var plot : group.plots()) {
+                        var target = snapshot.domain(plot.id());
+                        if (target == null || !target.owner().equals(book.owner()) || !Authority.Plot.of(target).equals(plot)) {
+                            throw new IllegalArgumentException();
+                        }
+                    }
+                }
+                for (var entry : updated.powers().entrySet()) {
+                    String key = entry.getKey();
+                    if (entry.getValue().equals(book.authority().powers().get(key))) { continue; }
+                    if (key.length() <= RoleId.MAX_LENGTH && book.find(new RoleId(key)) != null) { continue; }
+                    String[] parts = key.split(":", -1);
+                    if (parts.length != 4) { throw new IllegalArgumentException(); }
+                    DomainId id = DomainId.parse(parts[0]);
+                    var domain = snapshot.domain(id);
+                    var member = snapshot.member(id, UUID.fromString(parts[1]));
+                    if (domain == null || !domain.owner().equals(book.owner()) || member == null || !key.equals(Authority.personal(domain, member))
+                            || !service.rules().checkEditable(snapshot, id).isEmpty()) { throw new IllegalArgumentException(); }
+                }
+            }
+            catch (IllegalArgumentException invalid) {
+                failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));
+                return book;
+            }
+            var snapshot = writer.snapshot();
+            var existing = Set.copyOf(book.authority().bindings());
+            for (var binding : updated.bindings()) {
+                boolean added = !existing.contains(binding);
+                var group = binding.group() == null ? null : updated.group(binding.group());
+                if (!added && (group == null || book.authority().groups().contains(group))) { continue; }
+                if (added && (binding.priority() == 2 && !identities.contains(binding.source())
+                        || binding.role() != null && book.find(binding.role()) == null || binding.until() <= System.currentTimeMillis())) {
+                    failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));
+                    return book;
+                }
+                if (added && binding.flag() != null) {
+                    var flags = snapshot.flags();
+                    int index = flags.id(binding.flag());
+                    failures.addAll(DomainService.flagFailures(flags, actor, Set.of(binding.flag()), FlagKind.PRIVILEGE, NONE));
+                    if (!failures.isEmpty()) { return book; }
+                    if (flags.isCategory(index) || flags.spec(index).grant()) {
+                        failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));
+                        return book;
+                    }
+                }
+                var plots = group == null ? Set.of(new Authority.Plot(Objects.requireNonNull(binding.domain()), binding.ownerSince())) : group.plots();
+                for (var plot : plots) {
+                    if (!added && book.authority().group(group.id()).plots().contains(plot)) { continue; }
+                    var target = snapshot.domain(plot.id());
+                    if (target == null || !target.owner().equals(book.owner()) || !Authority.Plot.of(target).equals(plot)
+                            || !service.rules().checkEditable(snapshot, plot.id()).isEmpty()) {
+                        failures.add(new Failure.NoPermission(plot.id(), true));
+                        return book;
+                    }
+                }
+            }
+            return book.withAuthority(updated);
+        });
     }
 
     private CompletableFuture<Result<RoleBook, List<Failure>>> edit(Actor actor, Change change) {

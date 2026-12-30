@@ -14,6 +14,7 @@ import static cn.chlchun.yiyundomain.core.testing.Fixtures.child;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.column;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.top;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -80,11 +81,33 @@ class DomainRulesTest {
                 new RegionPolicy(8, 4, 1, RegionPolicy.Connectivity.UNRESTRICTED, 0));
         assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.region_limit")),
                 quota.checkResize(snapshot, town.id(), split, LimitProfile.UNLIMITED, WORLD_BOUNDS));
-        var detached = town.shape().add("", column(18, 0, 20, 2));
+    }
+
+    @Test
+    void defaultConnectivityAllowsSixteenBlockGapsPerLink() {
+        Domain town = top("town", ALICE, column(0, 0, 15, 15));
+        var snapshot = Fixtures.snapshot(town);
+        var nearby = town.shape().add("", column(32, 0, 47, 15));
+        var distant = town.shape().add("", column(33, 0, 48, 15));
+        assertEquals(List.of(), rules.checkResize(snapshot, town.id(), nearby, LimitProfile.UNLIMITED, WORLD_BOUNDS));
         assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.disconnected")),
-                rules.checkResize(snapshot, town.id(), detached, LimitProfile.UNLIMITED, WORLD_BOUNDS));
+                rules.checkResize(snapshot, town.id(), distant, LimitProfile.UNLIMITED, WORLD_BOUNDS));
+        var chain = nearby.add("", column(64, 0, 79, 15));
+        var proposal = new CreateProposal("town", ALICE, WORLD, chain, null);
+        assertEquals(List.of(), rules.checkCreate(Fixtures.empty(), proposal, LimitProfile.UNLIMITED, WORLD_BOUNDS));
+    }
+
+    @Test
+    void explicitConnectivityModesControlWhichGapsAreAllowed() {
+        var shape = top("town", ALICE, column(0, 0, 15, 15)).shape();
+        var detached = shape.add("", column(18, 0, 20, 2));
+        var strict = new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.CONNECTED, 16);
+        assertTrue(strict.allows(shape.add("", column(16, 0, 20, 2))));
+        assertFalse(strict.allows(detached));
         assertTrue(new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.NEARBY, 2).allows(detached));
-        assertTrue(!new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.NEARBY, 1).allows(detached));
+        assertFalse(new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.NEARBY, 1).allows(detached));
+        var unrestricted = new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.UNRESTRICTED, 0);
+        assertTrue(unrestricted.allows(shape.add("", column(100, 0, 115, 15))));
     }
 
     @Test

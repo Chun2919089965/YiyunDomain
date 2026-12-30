@@ -15,7 +15,8 @@ claim:
 
 # 世界单价统一在 economy.yml 的 worlds 设置，按实际世界名填写，不使用本文件的分组名。
 
-# 这个世界里每位玩家的上限，包括会员。总数、总面积上限仍然有效。
+# 普通覆盖：先看本世界 profiles 的当前档案、父档案，再看 limits；未配置就依次检查
+# default.yml 的 profiles、limits 和 limitations/ 档案继承链。总数、总面积上限仍然有效。
 # 还可设置 size、subdomains 和 members.max-members，写法见 limitations/default.yml。
 # limits:
 #   max-domains: 2
@@ -26,9 +27,18 @@ claim:
 #       max: 64
 #
 # 给某个档案额外指定这个世界的限制。这里的名称和 limitations 里的文件名一致。
-# groups:
+# profiles:
 #   vip:
 #     max-domains: 4
+#
+# 硬上限（可选）：所有档案都不能放宽，和默认世界的 caps 以及上面算出的额度取最小值。
+# 不限制请省略，不接受 -1。仅支持下列项目，不会删除已有领地。
+# caps:
+#   max-domains: 6
+#   size: {x: {max: 128}, y: {max: 256}, z: {max: 128}}
+#   subdomains: {max-depth: 3, max-count: 10}
+#   members: {max-members: 20}
+# 用 /yd admin config explain max-domains 玩家名 世界名 查看生效位置。
 #
 # 荒野里没写的普通行为默认允许，授予型权限默认不授予。权限名见 flags/。
 # wilderness:

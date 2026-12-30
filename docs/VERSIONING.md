@@ -2,7 +2,11 @@
 
 [文档中心](README.md) · [更新记录](../CHANGELOG.md) · [备份与迁移](STORAGE.md#启用与备份) · [附属接入](API.md#开发库变更)
 
-当前源码为 **`1.0.0-beta.8` 测试版**，以 [gradle.properties](../gradle.properties) 的 `version` 为准。构建版本不代表已发布下载，Beta 不等于稳定版。后续编号仅为示例，不代表承诺的发布日期。
+当前源码为 **`1.0.0-beta.9` 测试版**，以 [gradle.properties](../gradle.properties) 的 `version` 为准。构建版本不代表已发布下载，Beta 不等于稳定版。后续编号仅为示例，不代表承诺的发布日期。
+
+**破坏性更新：`1.0.0-beta.9` 与 beta.8 及更早版本不兼容。** 本版重新建立 V1 基线，不提供旧版迁移。请先停服并完整备份，使用全新的插件目录和空数据库；请勿覆盖旧数据、伪造标识或在新旧节点间混用。
+
+测试阶段可能频繁出现破坏性更新，感谢各位服主和玩家的理解与反馈。正式稳定版发布后，我们将保证旧版本有受支持的无损升级路径，必要时提供数据与配置迁移、兼容过渡，不会再要求清库或重新圈地。
 
 ## 服主升级前看什么
 
@@ -22,14 +26,16 @@
 
 ## 兼容性分别管理
 
-| 对象 | `1.0.0-beta.2` 基线 | 变更规则 |
+| 对象 | `1.0.0-beta.9` 新基线 | 变更规则 |
 | --- | --- | --- |
 | 插件与 `yiyundomain-api` | 同一完整版本号，API 级别 1 | Beta 阶段使用目标构建重新编译并验证附属 |
 | 数据库 | 结构 `V1` | 分发后只新增连续迁移脚本，禁止改写旧脚本或复用编号 |
-| 后端与代理配置 | `schema-version: 1` | 各文件独立管理，只在结构变化时调整，说明备份与升级方式 |
-| 领地 JSON | `type: yiyundomain:domains`，`format: 1` | 导入同时校验类型和版本，不能替代整库备份 |
-| 跨服通信 | `yiyundomain:network`，协议 1 | 不兼容的消息或握手变更需升协议号，见[群组服部署](NETWORK.md) |
+| 后端、代理、语言与 GUI 文件 | `schema-version: 1` | 各文件独立管理，只在结构变化时调整，说明备份与升级方式 |
+| 领地 JSON | `type: yiyundomain:beta9/domains`，`format: 1` | 导入同时校验类型和版本，不能替代整库备份 |
+| 跨服通信 | `yiyundomain:beta9/network`，协议 1 | 不兼容的消息或握手变更需升协议号，见[群组服部署](NETWORK.md) |
 | 运行环境 | Paper / Folia `26.1.2+`、Java 25、可选 Velocity 4.x | 单独列出支持范围，不把游戏版本拼进插件版本号 |
+
+当前目录的 `baseline.txt` 和 `YiyunDomainApi.baseline()` 都是 `yiyundomain-beta9`。此前相同数字不表示兼容：数据库以 V1 脚本校验和核验，网络和 JSON 再核对独立格式标识。
 
 附属可用 `YiyunDomain.api().diagnostics().version()` 读取插件版本用于诊断。新构建提供 `apiLevel()` 和 `capabilities()`，接入前请核对[公开 API](API.md)和实际目标构建。
 

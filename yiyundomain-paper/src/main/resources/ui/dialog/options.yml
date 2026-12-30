@@ -1,9 +1,54 @@
 schema-version: 1
 
-# /yd ui preview options dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
-# 标题和候选项来自原表单。buttons.entry.states.selected 用于当前选项。
+# /yd ui preview options dialog · 按钮与表单各自按书写顺序排列。
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", tooltip: [] }
+  next: { icon: "@next", label: "下一页", tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 详情与操作反馈
+  ui.domains.sort: "排序"
+  ui.domains.sort.area: "按面积"
+  ui.domains.sort.inactive: "按主人离线时间"
+  ui.domains.sort.name: "按名称"
+  ui.none: "无"
+  # 交互提示与数值格式
+  ui.blocked: "<reason>"
   ui.choice.selected: "当前选择"
   ui.hint.choose: "点击选择"
-  ui.none: "无"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

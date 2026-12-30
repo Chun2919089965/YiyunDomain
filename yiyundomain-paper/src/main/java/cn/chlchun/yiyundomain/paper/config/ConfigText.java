@@ -45,6 +45,7 @@ final class ConfigText {
     private final List<String> lines;
     private final Map<String, Entry> entries;
     private final List<String> duplicates = new ArrayList<>();
+    private final Map<String, String> origins = new LinkedHashMap<>();
 
     private ConfigText(String text) {
         this.lines = text.lines().toList();
@@ -150,20 +151,27 @@ final class ConfigText {
     /// 一项写在第几行，从 1 开始；没有写时是最接近的上一级，都没有时是 0。
     ///
     /// @param path 用点连接的名称。名称本身也可以带点，例如权限
-    int line(String path) {
-        return line(entries, path, 0);
+    void origin(String path, String written) { origins.put(path, written); }
+
+    int exactLine(String path) {
+        return line(entries, origins.getOrDefault(path, path), 0, true);
     }
 
-    private static int line(Map<String, Entry> entries, String path, int parent) {
+    int line(String path) {
+        return line(entries, origins.getOrDefault(path, path), 0, false);
+    }
+
+    private static int line(Map<String, Entry> entries, String path, int parent, boolean exact) {
         for (Entry entry : entries.values()) {
             String key = entry.key();
             boolean whole = path.equals(key);
             if (whole || path.startsWith(key) && (path.charAt(key.length()) == '.' || path.charAt(key.length()) == '[')) {
-                return whole || entry.children() == null ? entry.line() + 1
-                        : line(entry.children(), path.substring(key.length() + 1), entry.line() + 1);
+                if (whole) { return entry.line() + 1; }
+                if (entry.children() == null) { return exact ? 0 : entry.line() + 1; }
+                return line(entry.children(), path.substring(key.length() + 1), entry.line() + 1, exact);
             }
         }
-        return parent;
+        return exact ? 0 : parent;
     }
 
     // ———————————————————————— 加进新选项 ————————————————————————

@@ -35,6 +35,10 @@ public final class ConfigException extends Exception {
         return line == 0 ? file : file + " 第 " + line + " 行";
     }
 
+    public ConfigException under(String prefix) {
+        return new ConfigException(file, path.isEmpty() ? prefix : prefix + "." + path, reason);
+    }
+
     public String file() {
         return file;
     }

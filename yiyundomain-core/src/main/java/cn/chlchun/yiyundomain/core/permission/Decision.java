@@ -24,7 +24,15 @@ public record Decision(
         @Nullable DomainId domain,
         @Nullable FlagKey decidingFlag,
         @Nullable RoleId role,
-        boolean landlordRestricted) {
+        boolean landlordRestricted,
+        java.util.List<String> sources) {
+
+    public Decision(boolean allowed, Reason reason, @Nullable DomainId domain, @Nullable FlagKey decidingFlag,
+                    @Nullable RoleId role, boolean landlordRestricted) {
+        this(allowed, reason, domain, decidingFlag, role, landlordRestricted, java.util.List.of());
+    }
+
+    public Decision { sources = java.util.List.copyOf(sources); }
 
     /// 权限判定命中的规则来源，可用于向玩家说明授权或拒绝的原因。
     public enum Reason {
@@ -38,7 +46,7 @@ public record Decision(
         OWNER,
         MANAGER,
         MEMBER_OVERRIDE,
-        ROLE_RULE,
+        ROLE_RULE, PERSONAL, TEAM, EXTERNAL,
         GUEST_RULE,
         ENVIRONMENT_RULE,
         WORLD_DEFAULT,

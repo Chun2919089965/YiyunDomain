@@ -1,0 +1,16 @@
+# 附属授权。插件名区分大小写；仅把能力授予信任的插件，修改后 /yd admin reload。
+# share-database 允许插件使用共享存储服务，不等于授权管理领地。
+schema-version: 1
+share-database: true
+
+# 每个插件只列一次，不授权时保留 plugins: {}。示例（替换最后一行）：
+# plugins:
+#   MyDomainRewards:
+#     abilities: [POLICY]
+#   MyDomainAdmin:
+#     abilities: [ADMINISTRATION, TRUSTED_CREATION]
+# TRUSTED_CREATION：免费且不受尺寸限制地创建领地。
+# ADMINISTRATION：跨服过户、恢复及跳过检查等高风险管理操作。
+# POLICY：调整价格、额外额度和临时飞行能力。
+# DELIVERY：管理租约交付锁。不要把无关插件加入列表。
+plugins: {}

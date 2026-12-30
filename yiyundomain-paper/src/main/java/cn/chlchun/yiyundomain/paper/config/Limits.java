@@ -20,6 +20,10 @@ public final class Limits {
     static final KnownKeys WORLD_KEYS = KnownKeys.of("max-domains").with("size", SIZE)
             .with("subdomains", KnownKeys.of("max-count", "max-depth")).with("members", KnownKeys.of("max-members"));
 
+    private static final KnownKeys MAX = KnownKeys.of("max");
+    static final KnownKeys CAPS = KnownKeys.of("max-domains").with("size", KnownKeys.ANY.with("x", MAX).with("y", MAX).with("z", MAX))
+            .with("subdomains", KnownKeys.of("max-count", "max-depth")).with("members", KnownKeys.of("max-members"));
+
     private Limits() {
     }
 
@@ -95,7 +99,12 @@ public final class Limits {
 
     }
 
-    private record Values(List<Layer> layers, Map<String, String> sources, String world) {
+    private record Values(List<Layer> layers, List<Layer> caps, Map<String, String> sources, Map<String, String> paths, String world) {
+        private void remember(String path, Layer value) {
+            sources.put(world + ":" + path, value.file());
+            paths.put(world + ":" + path, ConfigFiles.path(value.node()));
+        }
+
         Layer find(String path) throws ConfigException {
             for (Layer layer : layers) {
                 if (!layer.appliesTo(path)) {
@@ -103,18 +112,51 @@ public final class Limits {
                 }
                 Layer value = layer.child(path);
                 if (!value.node().virtual()) {
-                    sources.put(world + ":" + path, value.file());
+                    remember(path, value);
                     return value;
                 }
             }
             throw new ConfigException(ConfigFiles.LIMITS, path, "缺少选项，请检查上级配置的缩进和类型");
         }
 
+        int capped(String key, int maximum) throws ConfigException {
+            var source = find(key);
+            int amount = source.number(0, false);
+            source.require(amount <= maximum, "不能超过系统安全上限 " + maximum);
+            return amount;
+        }
+
+        cn.chlchun.yiyundomain.core.rules.AccessLimits access() throws ConfigException {
+            return new cn.chlchun.yiyundomain.core.rules.AccessLimits(capped("teams.max", 64), capped("teams.max-members", 256),
+                    capped("domain-groups.max", 64), capped("domain-groups.max-domains", 256), capped("grants.max", 1024),
+                    capped("templates.max", 27), find("grants.allow-teams").as(Boolean.class),
+                    find("grants.allow-identities").as(Boolean.class), find("grants.allow-permanent").as(Boolean.class), 43200);
+        }
+
+        int maximum(String key, int minimum) throws ConfigException {
+            String base = key.equals("max-domains") && layers.stream().noneMatch(layer -> layer.appliesTo(key) && !layer.child(key).node().virtual())
+                    ? "domains.per-world" : key;
+            Layer winner = find(base);
+            int maximum = winner.number(minimum, true);
+            for (Layer cap : caps) {
+                Layer candidate = cap.child(key);
+                if (candidate.node().virtual()) { continue; }
+                int bound = candidate.number(minimum, false);
+                if (bound < maximum) {
+                    maximum = bound;
+                    winner = candidate;
+                }
+            }
+            remember(key, winner);
+            if (key.equals("max-domains")) { remember("domains.per-world", winner); }
+            return maximum;
+        }
+
         LimitProfile.Range axis(String axis) throws ConfigException {
             int min = find("size." + axis + ".min").number(1, false);
             Layer upper = find("size." + axis + ".max");
-            int max = upper.number(1, true);
-            upper.require(max >= min, "最大长度不能小于最小长度 " + min);
+            int max = maximum("size." + axis + ".max", 1);
+            upper.require(max >= min, "档案或世界 caps 的最大长度不能小于最小长度 " + min);
             return new LimitProfile.Range(min, max);
         }
 
@@ -131,13 +173,12 @@ public final class Limits {
             Layer budget = find("domains.max-total-area");
             long area = budget.as(Long.class);
             budget.require(area >= -1, "不能小于 0，不限制请写 -1");
-            boolean local = layers.stream().anyMatch(layer -> layer.appliesTo("max-domains") && !layer.child("max-domains").node().virtual());
             return new LimitProfile(axis("x"), axis("y"), axis("z"), bottom, top,
-                    find("subdomains.max-depth").number(0, true), find("subdomains.max-count").number(0, true),
-                    find("domains.max").number(0, true), find(local ? "max-domains" : "domains.per-world").number(0, true),
+                    maximum("subdomains.max-depth", 0), maximum("subdomains.max-count", 0),
+                    find("domains.max").number(0, true), maximum("max-domains", 0),
                     find("domains.scope").as(LimitProfile.CountScope.class), find("domains.count-subdomains").as(Boolean.class),
                     area == -1 ? Long.MAX_VALUE : area, find("size.min-distance").distance(),
-                    find("members.max-members").number(0, true), find("members.max-roles").number(0, true));
+                    maximum("members.max-members", 0), find("members.max-roles").number(0, true));
         }
     }
 
@@ -202,26 +243,29 @@ public final class Limits {
         Layer priority = own.child("priority");
         int rank = name.equals(DEFAULT) || priority.node().virtual() ? 0 : priority.as(Integer.class);
         Map<String, String> sources = new HashMap<>();
+        Map<String, String> paths = new HashMap<>();
         Map<String, LimitProfile> resolved = new HashMap<>();
         for (var entry : worlds.entrySet()) {
             List<Layer> layers = new ArrayList<>();
-            addWorld(layers, entry.getValue(), name);
+            List<Layer> caps = new ArrayList<>();
+            addWorld(layers, caps, entry.getValue(), ancestry);
             if (!entry.getKey().isEmpty()) {
-                addWorld(layers, worlds.get(""), name);
+                addWorld(layers, caps, worlds.get(""), ancestry);
             }
             layers.addAll(chain);
-            resolved.put(entry.getKey(), new Values(layers, sources, entry.getKey()).profile());
+            resolved.put(entry.getKey(), new Values(layers, caps, sources, paths, entry.getKey()).profile());
         }
-        Values values = new Values(chain, sources, "");
-        return new Tier(name, permissions, ancestry.reversed(), sources, rank, resolved.remove(""), resolved,
+        Values values = new Values(chain, List.of(), sources, paths, "");
+        return new Tier(name, permissions, ancestry.reversed(), sources, paths, rank, resolved.remove(""), resolved, values.access(),
                 new Tier.TeleportRule(values.find("teleport.enabled").as(Boolean.class),
                         values.find("teleport.cooldown").number(0, false), values.find("teleport.warmup").number(0, false)));
     }
 
-    private static void addWorld(List<Layer> layers, WorldConfig.Source world, String name) {
-        ConfigurationNode group = world.groups().get(name);
-        if (group != null) {
-            layers.add(new Layer(world.file(), group));
+    private static void addWorld(List<Layer> layers, List<Layer> caps, WorldConfig.Source world, List<String> ancestry) {
+        caps.add(new Layer(world.file(), world.node().node("caps")));
+        for (String name : ancestry) {
+            ConfigurationNode group = world.groups().get(name);
+            if (group != null) { layers.add(new Layer(world.file(), group)); }
         }
         layers.add(new Layer(world.file(), world.node().node("limits")));
     }

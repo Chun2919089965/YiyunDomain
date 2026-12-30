@@ -1,25 +1,76 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview servers chest
+# /yd ui preview servers chest  ·  /yd ui reload
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
 schema-version: 1
-
+size: 54
+title: "服务器"
 frame: admin
 
-layout:
-  - "+###i###+"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "+b#<v>##+"
+items:
+  all:
+    type: BUTTON
+    slot: 49
+    material: "GRASS_BLOCK"
+    name: "全部领地"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["10-16", "19-25", "28-34", "37-43"]
+    source: servers
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "上一页"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "下一页"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
 
-symbols:
-  "v": all
-
-# /yd ui preview servers chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
-
-# 页面文本。变量按条目提供，支持 MiniMessage。
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.servers.title: "服务器"
+  # 页面状态与提示
   ui.servers.empty: "没有加入群组服"
   ui.servers.online: "在线"
   ui.servers.offline: "<red>离线"
@@ -30,4 +81,46 @@ texts:
   ui.servers.players: "玩家"
   ui.servers.heartbeat: "最后心跳"
   ui.servers.stopped: "已正常停止"
-  ui.servers.all: "全部领地"
+  # 详情与操作反馈
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.card.state: "状态"
+  ui.domains.found: "数量"
+  # 交互提示与数值格式
+  format.ratio: "<value> / <max>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.duplicate_server: "本服的标识和另一台正在运行的服务器相同，已停止接受修改。请管理员检查 storage.yml 的 network.server-id"
+  failure.internal: "出了点问题，请告诉管理员"

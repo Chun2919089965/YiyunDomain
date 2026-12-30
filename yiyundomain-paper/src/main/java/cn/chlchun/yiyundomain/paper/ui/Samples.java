@@ -102,7 +102,11 @@ public final class Samples {
     }
 
     private RoleBook roles(UUID owner, FlagTable flags) {
-        return DomainSnapshot.empty(flags, WorldRules.NONE).roles(owner).with(new MemberRole(role, "Gardener", "minecraft:poppy",
+        var team = new cn.chlchun.yiyundomain.core.model.Authority.Team(UUID.randomUUID(), "Gardeners", Map.of(FRIEND, Long.MAX_VALUE));
+        var group = new cn.chlchun.yiyundomain.core.model.Authority.Estate(UUID.randomUUID(), "Gardens", 1,
+                java.util.Set.of(cn.chlchun.yiyundomain.core.model.Authority.Plot.of(castle)));
+        var authority = cn.chlchun.yiyundomain.core.model.Authority.EMPTY.update(team, false).update(group, false).bind(castle, team.key(), role);
+        return DomainSnapshot.empty(flags, WorldRules.NONE).roles(owner).withAuthority(authority).with(new MemberRole(role, "Gardener", "minecraft:poppy",
                 RuleSet.builder().allow(FlagKey.builtin("farming.harvest")).deny(FlagKey.builtin("combat.pvp")).build())).withVersion(1);
     }
 

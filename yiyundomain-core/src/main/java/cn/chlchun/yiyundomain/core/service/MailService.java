@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.core.service;
 
+import cn.chlchun.yiyundomain.api.Management;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.FlagKind;
@@ -69,10 +70,11 @@ public final class MailService {
                                                                           LimitProfile limits) {
         UUID requester = Objects.requireNonNull(actor.player(), "邀请人必须是玩家");
         return service.at(id, actor, new DomainAction.Invite(id, target, limits), DomainRequest.class, () -> open(actor, id, DomainRequest.Kind.INVITE, requester, target, null, "", (snapshot, domain) -> {
-            List<Failure> failures = new ArrayList<>(DomainService.authorize(snapshot, actor, domain, Role.MANAGER));
+            List<Failure> failures = new ArrayList<>(DomainService.authorize(snapshot, actor, domain, Management.INVITE));
             if (failures.isEmpty()) {
                 failures.addAll(service.rules().checkMember(snapshot, id, target, limits));
                 failures.addAll(notMemberYet(snapshot, domain, target));
+                failures.addAll(service.delegate(snapshot, actor, domain, target, null));
             }
             return failures;
         }, (domain, _) -> Map.of(target, Notice.of("yiyundomain.notice.invite").domain(domain)
@@ -119,7 +121,15 @@ public final class MailService {
 
     private static Map<UUID, Notice> toManagers(DomainSnapshot snapshot, Domain domain, Notice notice) {
         Map<UUID, Notice> notices = new LinkedHashMap<>();
-        People.managers(snapshot, domain).forEach(player -> notices.put(player, notice));
+        for (Domain level = domain; level != null; level = level.settings().inheritMembers() && level.parentId() != null
+                ? snapshot.domain(level.parentId()) : null) {
+            notices.put(level.owner(), notice);
+            for (Member member : snapshot.members(level.id())) {
+                if (cn.chlchun.yiyundomain.core.permission.ManagementAccess.allows(snapshot, domain, member.player(), Management.REQUEST)) {
+                    notices.put(member.player(), notice);
+                }
+            }
+        }
         return notices;
     }
 
@@ -187,6 +197,22 @@ public final class MailService {
             if (record.domain().owner().equals(player)) {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.owner_as_member"));
             }
+            if (request.kind() == DomainRequest.Kind.PERMISSION) {
+                if (role != null || player.equals(actor.player())) { failures.add(new Failure.NoPermission(id, true)); }
+                if (!everyone && member != null && cn.chlchun.yiyundomain.core.permission.ManagementAccess.protectedMember(
+                        snapshot.roles(record.domain().owner()), record.domain(), member)) {
+                    failures.addAll(DomainService.authorize(snapshot, actor, record.domain(), cn.chlchun.yiyundomain.core.permission.Role.OWNER));
+                }
+                failures.addAll(DomainService.authorize(snapshot, actor, record.domain(), everyone ? Management.RULE_GUEST : Management.RULE_MEMBER));
+            } else if (request.target() != null) {
+                if (role != null || everyone) { failures.add(new Failure.NoPermission(id, true)); }
+                Actor inviter = Actor.player(request.requester(), "inviter");
+                failures.addAll(DomainService.authorize(snapshot, inviter, record.domain(), Management.INVITE));
+                failures.addAll(service.delegate(snapshot, inviter, record.domain(), player, null));
+            } else {
+                if (everyone) { failures.add(new Failure.NoPermission(id, true)); }
+                failures.addAll(service.delegate(snapshot, actor, record.domain(), player, role));
+            }
             failures.addAll(DomainService.roleFailures(snapshot, record.domain(), role));
             if (!failures.isEmpty()) {
                 return Result.err(failures);
@@ -252,7 +278,7 @@ public final class MailService {
                 denied = request.target().equals(actor.player()) ? List.of()
                         : List.of(new Failure.NoPermission(request.domain(), false));
             } else {
-                denied = DomainService.authorize(snapshot, actor, record.domain(), Role.MANAGER);
+                denied = DomainService.authorize(snapshot, actor, record.domain(), Management.REQUEST);
             }
             if (!denied.isEmpty()) {
                 return Result.err(denied);

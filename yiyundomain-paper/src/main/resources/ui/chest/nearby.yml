@@ -1,25 +1,94 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview nearby chest
-schema-version: 1
-
-layout:
-  - "+i##h##r+"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "#lllllll#"
-  - "+b#<s>##+"
-
-symbols:
-  "h": here
-  "r": range
-  "s": show
-
 # /yd ui preview nearby chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "这里和附近"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  here:
+    type: BUTTON
+    slot: 4
+    material: "GOLDEN_SHOVEL"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  range:
+    type: BUTTON
+    slot: 7
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  show:
+    type: BUTTON
+    slot: 49
+    material: "GLOWSTONE_DUST"
+    name: "显示边界"
+    lore: ["关闭菜单，在世界里画出周围领地的边界和名字", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 1
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["10-16", "19-25", "28-34", "37-43"]
+    source: nearby
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "上一页"
+    lore: ["<lines>"]
+    actions: { any: "previous" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "下一页"
+    lore: ["<lines>"]
+    actions: { any: "next" }
+  border:
+    type: DECORATION
+    slots: [3, "5-6", 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.nearby.title: "这里和附近"
+  # 页面状态与提示
   ui.nearby.here: "这里：<domain>"
   ui.nearby.found: "附近的领地"
   ui.nearby.empty: "周围 <range> 格内没有别的领地"
@@ -28,10 +97,106 @@ texts:
   ui.nearby.away: "<aqua><direction>边 <distance> 格</aqua>"
   ui.nearby.range: "查找范围"
   ui.nearby.range_now: "<range> 格以内"
-  ui.nearby.show: "显示边界"
-  ui.nearby.show.desc: "关闭菜单，在世界里画出周围领地的边界和名字"
   ui.nearby.at: "坐标"
   ui.nearby.here.wilderness: "这里是荒野"
   ui.nearby.here.wilderness.desc: "还没有人圈，可以从这里创建领地"
   ui.nearby.none: "周围 <range> 格内没有领地"
   ui.nearby.nearest: "最近的领地：<domain>，<where>"
+  # 详情与操作反馈
+  direction.east: "东"
+  direction.north: "北"
+  direction.northeast: "东北"
+  direction.northwest: "西北"
+  direction.south: "南"
+  direction.southeast: "东南"
+  direction.southwest: "西南"
+  direction.west: "西"
+  freeze.admin: "管理员冻结"
+  freeze.inactive: "主人长期不上线"
+  freeze.upkeep: "欠维护费"
+  network.on_site: "要到领地所在的服务器上设置"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  network.travel: "<gray>会先传送过去"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  state.active: "正常"
+  state.archived: "已归档"
+  state.frozen: "冻结"
+  tp.cooldown: "<red>✘</red> 还要等 <seconds> 秒才能传送"
+  tp.crossing: "<yellow>⚠</yellow> 正在前往 <gold><server></gold>…"
+  tp.done: "<green>✔</green> 已传送到 <gold><domain></gold>"
+  tp.failed: "<red>✘</red> 传送没有成功，请再试一次"
+  tp.frozen: "<gold><domain></gold> 已冻结，只有主人可以传送过去"
+  tp.moved: "<red>✘</red> 你移动了，传送已取消"
+  tp.no_arrival: "<red>✘</red> 没有到达 <gold><server></gold>，请稍后再试"
+  tp.no_arrival_refunded: "<red>✘</red> 没有到达 <gold><server></gold>，费用已退还"
+  tp.refunded: "<green>✔</green> 费用已退还"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> 已离线，不能传送过去"
+  tp.unavailable: "<gold><domain></gold> 所在的世界没有加载，暂时去不了"
+  tp.unsafe: "<red>✘</red> <gold><domain></gold> 里没有安全的落脚点，请主人用 /yd settp 设置"
+  tp.warmup: "<yellow>⚠</yellow> <seconds> 秒后传送，请不要移动"
+  ui.card.can: "<green>可以：</green><white><flags></white>"
+  ui.card.cannot: "<red>不可以：</red><white><flags></white>"
+  ui.card.for_rent: "<aqua>正在招租：<price> / <period>"
+  ui.card.for_sale: "<gold>正在出售：<price>"
+  ui.card.from_to: "<from> ～ <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "高度"
+  ui.card.leased: "<aqua>租给了 <player>，<time>到期"
+  ui.card.mine: "<green>你的领地</green>"
+  ui.card.of: "<white><owner></white> 的领地"
+  ui.card.of_role: "<white><owner></white> 的领地 · <aqua>你是<role></aqua>"
+  ui.card.offered: "<gold>等待 <player> 接受转让：<price>"
+  ui.card.owner: "主人"
+  ui.card.parent: "父领地"
+  ui.card.partly: "<yellow>部分可以：</yellow><white><flags></white>"
+  ui.card.place: "位置"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "大小"
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.card.state: "状态"
+  ui.card.unknown_world: "?"
+  ui.need.permission: "服务器没有开放给你"
+  ui.no_choice: "-"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.point: "<x>, <y>, <z>"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.separator: "、"
+  # 交互提示与数值格式
+  format.flat: "<length> × <width>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ 还有 <count> 项"
+  ui.choice.apply: "应用设置"
+  ui.choice.below: "↓ 还有 <count> 项"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "关闭"
+  ui.current: "当前：<value>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
+  ui.hint.options: "Shift+左键 <gray>查看全部</gray>"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

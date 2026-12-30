@@ -19,7 +19,24 @@ import org.jspecify.annotations.Nullable;
 /// @param origin       发起操作的服务器；为空表示就在归属服上发起
 /// @param mode         操作方式，写进历史记录
 public record Actor(@Nullable UUID player, String name, boolean bypassChecks, AdminScope scope, @Nullable ServerId origin,
-                    Mode mode, @Nullable String plugin) {
+                    Mode mode, @Nullable String plugin, java.util.Set<String> exceptions, long validUntil) {
+
+    public Actor(@Nullable UUID player, String name, boolean bypassChecks, AdminScope scope, @Nullable ServerId origin,
+                 Mode mode, @Nullable String plugin) {
+        this(player, name, bypassChecks, scope, origin, mode, plugin, java.util.Set.of(), 0);
+    }
+
+    public Actor limited(java.util.Set<String> categories, long deadline) {
+        return new Actor(player, name, false, scope, origin, mode, plugin, categories, deadline);
+    }
+
+    public boolean manages(cn.chlchun.yiyundomain.core.model.Domain domain) {
+        return skips("management") || !exceptions.isEmpty() && (skips("management@" + domain.id()) || skips("management@" + domain.world()));
+    }
+
+    public boolean skips(String operation) {
+        return bypassChecks || mode == Mode.LOCAL && exceptions.contains(operation) && System.currentTimeMillis() < validUntil;
+    }
 
     /// 修改是怎么执行的。
     public enum Mode {
@@ -34,6 +51,7 @@ public record Actor(@Nullable UUID player, String name, boolean bypassChecks, Ad
     private static final Actor SYSTEM = new Actor(null, "system", true);
 
     public Actor {
+        exceptions = java.util.Set.copyOf(exceptions);
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(scope, "scope");
         Objects.requireNonNull(mode, "mode");
@@ -70,7 +88,7 @@ public record Actor(@Nullable UUID player, String name, boolean bypassChecks, Ad
     }
 
     public Actor withScope(AdminScope scope) {
-        return new Actor(player, name, bypassChecks, scope, origin, mode, plugin);
+        return new Actor(player, name, bypassChecks, scope, origin, mode, plugin, exceptions, validUntil);
     }
 
     /// 从另一台服务器执行时的发起者。

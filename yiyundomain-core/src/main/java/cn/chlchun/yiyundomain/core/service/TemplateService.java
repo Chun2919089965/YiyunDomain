@@ -25,6 +25,8 @@ public final class TemplateService {
     /// 每名玩家最多保存多少个模板。
     public static final int MAX_TEMPLATES = 27;
 
+    private volatile java.util.function.ToIntFunction<UUID> quotas = _ -> MAX_TEMPLATES;
+    public void quotas(java.util.function.ToIntFunction<UUID> provider) { quotas = provider; }
     private final DomainService service;
     private final DomainWriter writer;
 
@@ -44,7 +46,7 @@ public final class TemplateService {
             service.rules().names().validate(name).ifPresent(reason ->
                     failures.add(new Failure.NameInvalid(name, reason)));
             Template existing = find(owner, name);
-            if (existing == null && of(owner).size() >= MAX_TEMPLATES) {
+            if (existing == null && of(owner).size() >= Math.min(MAX_TEMPLATES, quotas.applyAsInt(owner))) {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.template_limit"));
             }
             if (rules.isEmpty()) {

@@ -1,13 +1,13 @@
-# 成员、身份与交易
+# 成员、权限角色与交易
 
 [API 目录](../API.md) · [接入教程](getting-started.md) · [生命周期与线程](extensions.md)
 
-## 成员与身份
+## 成员与权限角色
 
 | 入口 | 主要用途 |
 |---|---|
-| `memberships()` | `list`、`find`、`isMember` 查看成员；`relation` 区分主人、租户、成员、管理者和有效管理身份。`request` / `invite` 返回申请 ID，`resolve` 审批，`manager` / `assign` 变更管理者或身份 |
-| `roles()` | 按主人列出、创建、重命名和删除身份，换图标、设置规则、指定新成员默认身份 |
+| `memberships()` | `list`、`find`、`isMember` 查看成员；`relation` 区分主人、租户、成员、领地管理员和有效管理角色。`request` / `invite` 返回申请 ID，`resolve` 审批，`manager` / `assign` 变更领地管理员或角色 |
+| `roles()` | 按主人列出、创建、重命名和删除角色，换图标、设置规则、指定新成员默认角色 |
 | `limits()` | `resolve` 返回匹配档案、来源、尺寸、层级、数量、面积、成员等限制；`usage` 读取实际用量。非玩家所属线程使用最近同步的档案，可能比刚变更的权限稍晚 |
 | `pricing()` | `rates` 查询计费档案与来源，`quoteUnits` 按格数试算，`quoteCreate`、`quoteResize`、`deleteRefund` 查询实际选区报价。扩缩差价为负表示退款 |
 | `market()` | `sale` 读取挂牌，`sell` 上架，`withdrawSale` 撤销，`buy(actor, expected)` 按确认过的挂牌成交 |
@@ -30,7 +30,7 @@ var beforeDiscount = estimate.quote().original();
 var payable = estimate.quote().total();
 ```
 
-`rates` 使用最近同步的计费档案，离线玩家沿用上次记录，档案不存在时回退到 `default`。`sources` 指向 `economy.yml` 的实际继承来源。单价已应用本服已加载世界的覆盖，尚未乘倍率。`tradeFeeRate()` 是已折扣的卖家费率，`tradeFeeMultiplier()` 才是倍率；`effectiveClaimMultiplier()` 已计算当前活动。未接入经济服务时 `economyAvailable()` 为 `false`，配置值仍可查看，圈地报价为零。
+`rates` 使用最近同步的计费档案，离线玩家沿用上次记录，档案不存在时回退到 `default`。`sources` 指向 `economy.yml` 的实际继承来源。单价已应用本服已加载世界的覆盖，尚未乘倍率。`tradeFeeRate()` 是已折扣的卖家费率，`tradeFeeMultiplier()` 才是倍率；`effectiveClaimMultiplier()` 已计算当前活动。未接入经济服务时 `economyAvailable()` 为 `false`，仍可查看费率。仅 `unavailable.claim: FREE` 会让未接入时的圈地报价归零，默认拒绝需要实际扣款的操作。
 
 `quoteUnits` 只接受正整数，按面积或体积提供计价格数。它包含阶梯、已有顶层领地数量、活动及附属调价，不验证位置、余额或额度，也不扣款。实际选区可能是子领地，请改用 `quoteCreate` 查询。不要用单价自行重算应付金额，也不要把预览视为锁价。
 

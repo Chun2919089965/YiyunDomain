@@ -19,6 +19,9 @@ public record StorageConfig(DatabaseSection database, NetworkConfig network) {
     static StorageConfig load(ConfigFiles files) throws ConfigException {
         String file = ConfigFiles.STORAGE;
         var root = files.load(file);
+        credential(root.node("database"), "password");
+        credential(root.node("network"), "secret");
+        credential(root.node("network", "redis"), "password");
         var database = ConfigFiles.map(file, root.node("database"), DatabaseSection.class);
         Settings.between(file, "database.port", database.port(), 1, 65535);
         Settings.between(file, "database.pool-size", database.poolSize(), 1, 100);
@@ -28,6 +31,18 @@ public record StorageConfig(DatabaseSection database, NetworkConfig network) {
             Settings.require(!database.user().isBlank(), file, "database.user", "数据库用户不能为空");
         }
         return new StorageConfig(database, NetworkConfig.load(root.node("network"), database.type()));
+    }
+
+    private static void credential(org.spongepowered.configurate.ConfigurationNode section, String key) throws ConfigException {
+        var literal = section.node(key);
+        var variable = section.node(key + "-env");
+        Settings.require(literal.rawScalar() != null && variable.rawScalar() != null, ConfigFiles.STORAGE,
+                ConfigFiles.path(literal), "凭据和环境变量名必须为文本");
+        try {
+            literal.raw(cn.chlchun.yiyundomain.network.Credential.resolve(literal.getString(""), variable.getString("")));
+        } catch (IllegalArgumentException invalid) {
+            throw new ConfigException(ConfigFiles.STORAGE, ConfigFiles.path(variable), invalid.getMessage());
+        }
     }
 
     public void requireUnchanged(StorageConfig loaded) throws ConfigException {

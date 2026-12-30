@@ -38,6 +38,7 @@ public final class YiyunDomainPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         YiyunDomainPlatform created = null;
         try {
+            cn.chlchun.yiyundomain.core.Baseline.verify(getDataPath());
             created = YiyunDomainPlatform.create(this, flags);
             created.start(started);
             platform = created;
@@ -54,7 +55,7 @@ public final class YiyunDomainPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void gate(AsyncPlayerPreLoginEvent event) {
         var running = platform;
-        if (running == null || running.settings().main().admin().blockReadOnlyLogin() && running.writer().settlementPaused()) {
+        if (running == null || running.settings().advanced().monitoring().blockReadOnlyLogin() && running.writer().settlementPaused()) {
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
                     Component.text("领地保护未就绪，请稍后重试 / Land protection is unavailable"));
         }

@@ -193,6 +193,15 @@ public final class SnapshotQueries implements DomainQuery, DomainPermissions, Do
     }
 
     @Override
+    public ManagementDecision management(UUID player, DomainId domain, cn.chlchun.yiyundomain.api.Management operation) {
+        DomainSnapshot snapshot = snapshots.get();
+        var target = snapshot.domain(domain);
+        if (target == null) { return new ManagementDecision(false, "missing"); }
+        var result = cn.chlchun.yiyundomain.core.permission.ManagementAccess.explain(snapshot, target, player, operation);
+        return new ManagementDecision(result.allowed(), result.source());
+    }
+
+    @Override
     public boolean check(UUID player, UUID world, int east, int height, int south, FlagKey flag) {
         DomainSnapshot snapshot = snapshots.get();
         return snapshot.checkPrivilege(world, east, height, south, Objects.requireNonNull(player), require(snapshot, flag, FlagKind.PRIVILEGE));
@@ -268,7 +277,7 @@ public final class SnapshotQueries implements DomainQuery, DomainPermissions, Do
 
     private static Decision describe(cn.chlchun.yiyundomain.core.permission.Decision result) {
         return new Decision(result.allowed(), Reason.valueOf(result.reason().name()), Optional.ofNullable(result.domain()),
-                Optional.ofNullable(result.decidingFlag()), Optional.ofNullable(result.role()).map(role -> role.value()), result.landlordRestricted());
+                Optional.ofNullable(result.decidingFlag()), Optional.ofNullable(result.role()).map(role -> role.value()), result.landlordRestricted(), result.sources());
     }
 
     @Override

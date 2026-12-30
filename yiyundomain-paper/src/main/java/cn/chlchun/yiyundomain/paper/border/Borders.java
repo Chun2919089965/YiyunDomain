@@ -512,10 +512,11 @@ public final class Borders {
         BorderCues cues = session.borders();
         DomainSnapshot snapshot = platform.snapshot();
         Location at = cues.position;
+        var visual = platform.settings().borders().holdingTool();
+        if (!visual.enabled() || visual.maxDomains() == 0) { return List.of(); }
         var view = projection(session, BorderConfig.Scene.HOLDING_TOOL);
         Object key = List.of(snapshot.revision(), platform.names().revision(), view.stamp());
         if (cues.surroundings == null || !key.equals(cues.surroundingsBasis)) {
-            BorderConfig.Manual visual = platform.settings().borders().manual();
             Cuboid here = new Cuboid(at.getBlockX(), at.getBlockY(), at.getBlockZ(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
             UUID world = at.getWorld().getUID();
             var retained = new java.util.HashSet<DomainId>();
@@ -538,10 +539,13 @@ public final class Borders {
     private List<Overlay.Element> drawScene(Player player, PlayerSession session, BorderScene scene, BorderCues.Projection view) {
         BorderCues cues = session.borders();
         boolean holding = view.scene() == BorderConfig.Scene.HOLDING_TOOL;
-        Object geometry = List.of(scene.frames, view.stamp(), holding);
+        var config = platform.settings().borders();
+        int distance = holding ? config.holdingTool().viewDistance() : reach();
+        int maxNames = holding ? config.holdingTool().maxNames() : config.manual().maxNames();
+        Object geometry = List.of(scene.frames, view.stamp(), holding, config);
         if (!geometry.equals(cues.geometryBasis)) {
             List<Overlay.Element> shapes = new ArrayList<>();
-            Outline outline = view.outline(shapes, reach());
+            Outline outline = view.outline(shapes, distance);
             var show = platform.settings().borders().regionDivider().showWhen();
             scene.frames.stream().sorted(Comparator.comparingLong(shape -> shape.geometry().volume())).forEach(shape ->
                     shape(outline, shape.geometry(), shape.paint(), holding ? show.holdingTool() : show.manual()));
@@ -558,10 +562,10 @@ public final class Borders {
                 cues.lines = cues.geometry;
             } else {
                 List<Overlay.Element> lines = new ArrayList<>(cues.geometry);
-                Outline outline = view.outline(lines, reach());
+                Outline outline = view.outline(lines, distance);
                 java.util.stream.IntStream.range(0, scene.frames.size()).boxed().sorted(Comparator.comparingDouble(index ->
                         BorderLines.gap(scene.frames.get(index).geometry().nearestHorizontal(view.x(), view.z()), view.x(), view.z())))
-                        .limit(platform.settings().borders().manual().maxNames()).forEach(index -> {
+                        .limit(maxNames).forEach(index -> {
                             BorderScene.Shape shape = scene.frames.get(index);
                             BorderScene.Title title = scene.titles.get(index);
                             Component name = title.display() == null ? Component.text(title.name()) : Texts.playerText(title.display());
@@ -597,7 +601,7 @@ public final class Borders {
     }
 
     private static boolean visibleTo(BorderConfig.Divider divider, Paint paint) {
-        return divider.enabled() && (divider.showOthers() || paint != Paint.OTHER);
+        return divider.enabled() && (divider.showOthers() || paint != Paint.OTHER && paint != Paint.FROZEN);
     }
 
     private void shape(Outline outline, DomainShape geometry, Paint paint, boolean showSeams) {

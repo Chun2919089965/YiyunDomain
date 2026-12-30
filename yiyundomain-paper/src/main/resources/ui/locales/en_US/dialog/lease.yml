@@ -1,25 +1,120 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview lease dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  periods:
+    type: SLIDER
+    label: "Renewal periods"
+    description: "Check the cost and new expiry before confirming"
+    width: 270
+  auto_renew:
+    type: TOGGLE
+    label: "Renew automatically"
+    description: "Charged when a period ends"
+  limited:
+    type: TOGGLE
+    label: "Limit automatic spending"
+    description: "Each automatic renewal reduces this budget. Manual payments do not"
+  budget:
+    type: AMOUNT
+    label: "Remaining auto-renewal budget"
+    description: "Only when limited. Zero prevents automatic charges"
+    width: 270
+  reserve:
+    type: AMOUNT
+    label: "Reserve balance"
+    description: "Minimum balance to leave after automatic payment"
+    width: 270
+
+buttons:
+  renew:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Review renewal"
+    tooltip: ["<about>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  save_limit:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Save renewal settings"
+    tooltip: ["<about>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  add_guest:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Add a guest"
+    tooltip: ["They get the same permissions as you", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  reclaim:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Take back early"
+    tooltip: ["<about>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  quit:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Move out"
+    tooltip: ["Leave right now", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.lease.landlord: "Landlord"
   ui.lease.tenant: "Tenant"
   ui.lease.grace: "<red>The rent is unpaid, the lease ends <time></red>"
   ui.lease.guests: "Guests"
   ui.lease.no_guests: "No guests"
   ui.lease.remove_hint: "Click to remove"
-  ui.lease.renew: "Review renewal"
   ui.lease.renew.desc: "<price> for another <period>"
   ui.lease.renewed: "Renewed"
-  ui.lease.auto_renew: "Renew automatically"
-  ui.lease.auto_renew.desc: "Charged when a period ends"
-  ui.lease.add_guest: "Add a guest"
-  ui.lease.add_guest.desc: "They get the same permissions as you"
-  ui.lease.quit: "Move out"
-  ui.lease.quit.desc: "Leave right now"
   ui.lease.quit.confirm: "Move out of <domain>? You lose access at once"
   ui.lease.left: "You moved out"
-  ui.lease.reclaim: "Take back early"
   ui.lease.reclaim.desc: "Refunds <price> for the remaining time"
   ui.lease.reclaim.confirm: "Make <player> leave and refund <price>?"
   ui.lease.reclaimed: "Taken back"
@@ -28,15 +123,107 @@ texts:
   ui.lease.signed: "Signed (UTC)"
   ui.lease.invoice: "Invoices issued"
   ui.lease.move_out: "Moving out until <time>. No building or renewal"
-  ui.lease.periods: "Renewal periods"
-  ui.lease.periods.desc: "Check the cost and new expiry before confirming"
   ui.lease.renew_confirm: "Renew for <count> periods at <price> total, paid through <until>"
-  ui.lease.limited: "Limit automatic spending"
-  ui.lease.limited.desc: "Each automatic renewal reduces this budget. Manual payments do not"
-  ui.lease.budget: "Remaining auto-renewal budget"
-  ui.lease.budget.desc: "Only when limited. Zero prevents automatic charges"
-  ui.lease.reserve: "Reserve balance"
-  ui.lease.reserve.desc: "Minimum balance to leave after automatic payment"
-  ui.lease.save_limit: "Save renewal settings"
   ui.lease.saved: "Renewal settings saved"
   ui.lease.refund_preview: "Estimated refund: <price>, calculated again at confirmation"
+  # Details and action results
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / Unlimited"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "Confirm"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.main.balance: "Balance"
+  ui.members.expires: "Ends"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.off: "<gray>Off</gray>"
+  ui.offer.per: "<price> / <period>"
+  ui.offer.rent: "Rent"
+  ui.on: "<green>On</green>"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.rent_out.compensation: "Early repossession compensation"
+  ui.rent_out.deposit: "Refundable deposit"
+  ui.rent_out.reclaim: "Allow early repossession"
+  ui.rent_out.stop_at: "Hard deadline"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.auto_renew_not_allowed: "The landlord does not allow automatic renewal"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_arrears: "Nothing is owed"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.not_for_you: "This offer is for another player"
+  failure.not_found: "This domain no longer exists"
+  failure.not_leased: "This domain has no tenant right now"
+  failure.not_listed: "This domain is not for sale or rent"
+  failure.not_tenant: "You are not the tenant of this domain"
+  failure.offer_changed: "The price or terms have just changed, please check again"
+  failure.offer_expired: "This offer expired. Refresh the market"
+  failure.own_domain: "This is your own domain, you cannot buy or rent it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.reclaim_locked: "This contract forbids early repossession"
+  failure.rental_max_periods: "This exceeds the longest allowed lease, choose a shorter one"
+  failure.rental_needs_independent: "A subdomain for rent must have its own permissions"
+  failure.resale_cooldown: "A domain you just bought cannot be resold yet"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.tenant_leaves: "You rent this place, end the lease on the lease page to leave"
+  failure.tenant_member_cap: "You cannot add more guests, remove someone first"
+  failure.trade_conflict: "Withdraw the other listing first. A domain cannot be for sale and for rent at once"
+  failure.trade_disabled: "This kind of trade is disabled on this server"
+  failure.trade_duration: "Check the duration, minimum, contract limit and deadline. Try 30m, 6h, 7d or 2w"

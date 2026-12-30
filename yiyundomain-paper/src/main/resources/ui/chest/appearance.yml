@@ -1,41 +1,212 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview appearance chest
-schema-version: 1
-
-layout:
-  - "+###i###+"
-  - "#.n.t.d.#"
-  - "#.......#"
-  - "#..e.x..#"
-  - "#..g.m..#"
-  - "+b##s###+"
-
-symbols:
-  "n": name
-  "t": display_name
-  "d": description
-  "e": enter_message
-  "x": leave_message
-  "g": icon
-  "m": webmap
-  "s": save
-
 # /yd ui preview appearance chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "<title>"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  name:
+    type: BUTTON
+    slot: 11
+    material: "GRASS_BLOCK"
+    name: "名称"
+    lore: ["用在命令里，不能重复", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  display_name:
+    type: BUTTON
+    slot: 13
+    material: "FEATHER"
+    name: "显示名"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  description:
+    type: BUTTON
+    slot: 15
+    material: "KNOWLEDGE_BOOK"
+    name: "简介"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  enter_message:
+    type: BUTTON
+    slot: 30
+    material: "BELL"
+    name: "进入时的消息"
+    lore: ["可以用 {player} {owner} {domain}", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  leave_message:
+    type: BUTTON
+    slot: 32
+    material: "OAK_DOOR"
+    name: "离开时的消息"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  icon:
+    type: BUTTON
+    slot: 39
+    material: "@icon"
+    name: "图标"
+    lore: ["显示在领地列表里", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  webmap:
+    type: BUTTON
+    slot: 41
+    material: "FILLED_MAP"
+    name: "网页地图"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  save:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "保存"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.appearance.name: "名称"
-  ui.appearance.name.desc: "用在命令里，不能重复"
-  ui.appearance.display_name: "显示名"
+  # 页面状态与提示
   ui.appearance.display_name.desc: "可以带颜色，例如 \\<gold>我的领地"
-  ui.appearance.description: "简介"
-  ui.appearance.enter_message: "进入时的消息"
-  ui.appearance.enter_message.desc: "可以用 {player} {owner} {domain}"
-  ui.appearance.leave_message: "离开时的消息"
-  ui.appearance.icon: "图标"
-  ui.appearance.icon.desc: "显示在领地列表里"
   ui.appearance.preview: "显示效果"
   ui.appearance.info: "留空表示使用默认"
-  ui.appearance.save: "保存"
-  ui.appearance.webmap: "网页地图"
   ui.appearance.title: "名称和外观：<domain>"
+  # 详情与操作反馈
+  axis.x: "东西方向"
+  axis.y: "上下方向"
+  axis.z: "南北方向"
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.cancel: "取消"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "确认"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.limit.unlimited: "无上限"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.saved: "已保存"
+  # 交互提示与数值格式
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.current: "当前：<value>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.hint.type: "点击填写"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.appearance_too_long: "文字太长，写短一点"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.claim_dimension: "领地维度不匹配，平面范围不能调整高度或上下分割"
+  failure.claim_disabled: "该世界禁止圈地或扩大领地"
+  failure.depth: "子领地最多分 <max> 层，不能再往里建了"
+  failure.disconnected: "调整后领地不符合区域连通规则"
+  failure.flat_parent: "请在平面父领地内选择三维子领地的范围"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.height: "高度要在 <min> 到 <max> 之间"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.area_budget: "总面积超出上限（<current>/<max>），收小一点再试"
+  failure.limit.domain_count: "你的领地数量已满（<current>/<max>），删除不用的领地可以腾出名额"
+  failure.limit.domains_in_world: "你在这个世界的领地数量已满（<current>/<max>），换个世界，或者删除这里不用的领地"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.limit.subdomains_per_domain: "这里的子领地已满（<current>/<max>）"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_revision: "退不回去：没有这条记录，或者中间换过主人、搬过世界"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_subdomain: "只有子领地才有这项设置"
+  failure.orphans: "这样会把子领地 <domains> 切到外面，先调整它们"
+  failure.outside_parent: "子领地要完全在 <domain> 里面"
+  failure.overlap: "和 <domains> 重叠了，收小一点或换个位置"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.protected_area: "这里是服务器的保护区（<source>），换个地方圈地"
+  failure.recycle: "仅支持本世界、无子领地、无交易及欠费的正常顶层领地，最多回收 10 块；管理员归档不能自行恢复"
+  failure.region_limit: "区域数量超过服务器限制"
+  failure.region_listed: "请先撤销交易挂牌再调整区域"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.size: "<axis>现在是 <value> 格，要在 <min> 到 <max> 格之间"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.structure_blocked: "无法安全合并或分离：请检查产权、挂牌、租约、成员、传送点、欠费和附属数据"
+  failure.teleport_outside: "传送点要在领地里面，走进去再设置"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.too_close: "离 <domains> 太近，至少要隔 <distance> 格"
+  failure.unsafe_selection: "选区超过服务器的安全上限"
+  failure.world_missing: "它所在的世界现在没有加载"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

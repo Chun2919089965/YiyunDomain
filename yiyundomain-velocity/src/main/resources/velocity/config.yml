@@ -19,6 +19,8 @@ logging:
 # 密钥，第一次启动时随机生成，不要告诉别人
 # 复制到每台子服的 plugins/YiyunDomain/storage.yml 的 network.secret
 secret: '{secret}'
+# 或清空上面的值，在此填启动进程的环境变量名（如 YD_NETWORK_SECRET）。填了但读不到会拒绝启动。
+secret-env: ""
 
 # 服务器之间怎样传消息，和子服的 storage.yml 中的 network.transport 选同一种：
 #   PROXY  由这里转发，不用装别的
@@ -40,6 +42,8 @@ redis:
   tls: false
   username: ''
   password: ''
+  # 或清空上面的值，在此填启动进程的环境变量名（如 YD_REDIS_PASSWORD）。填了但读不到会拒绝启动。
+  password-env: ""
   # 和子服的 storage.yml 中的 network.redis.channel 写一样的
   channel: yiyundomain
 

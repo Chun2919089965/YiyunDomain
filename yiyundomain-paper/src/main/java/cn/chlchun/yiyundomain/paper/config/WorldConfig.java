@@ -13,7 +13,7 @@ record WorldConfig(boolean enabled, @Nullable ClaimMode mode, RuleSet wilderness
 
     record Source(String file, ConfigurationNode node, Map<String, ConfigurationNode> groups) {
         static Source of(String file, ConfigurationNode node) throws ConfigException {
-            return new Source(file, node, Limits.overrides(file, node.node("groups")));
+            return new Source(file, node, Limits.overrides(file, node.node("profiles")));
         }
 
         WorldConfig load(ConfigFiles files, FlagTable flags, @Nullable WorldConfig base) throws ConfigException {
@@ -37,7 +37,7 @@ record WorldConfig(boolean enabled, @Nullable ClaimMode mode, RuleSet wilderness
     static Map<String, Source> sources(ConfigFiles files) throws ConfigException {
         KnownKeys limits = Limits.WORLD_KEYS;
         KnownKeys keys = KnownKeys.of("wilderness", "permissions").with("claim", KnownKeys.of("enabled", "mode"))
-                .with("limits", limits).with("groups", KnownKeys.each(limits));
+                .with("limits", limits).with("profiles", KnownKeys.each(limits)).with("caps", Limits.CAPS);
         Map<String, Source> result = new LinkedHashMap<>();
         ConfigurationNode defaults = files.load(ConfigFiles.WORLDS, keys);
         keys.validateSections(ConfigFiles.WORLDS, defaults);

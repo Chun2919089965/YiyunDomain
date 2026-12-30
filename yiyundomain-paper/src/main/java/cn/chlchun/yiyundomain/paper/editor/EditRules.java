@@ -38,11 +38,12 @@ final class EditRules {
     }
 
     LimitProfile limits(Player player) {
-        return platform.sessions().isBypassing(player.getUniqueId()) ? LimitProfile.UNLIMITED : platform.limits(player);
+        return platform.sessions().actor(player).skips("limit") ? LimitProfile.UNLIMITED : platform.limits(player);
     }
 
     LimitProfile limits(Player player, @Nullable Domain domain) {
-        return platform.editor().resizeActor(player, domain).bypassChecks() ? LimitProfile.UNLIMITED : platform.limits(player);
+        return platform.editor().resizeActor(player, domain).skips("limit") ? LimitProfile.UNLIMITED
+                : domain == null || domain.owner().equals(player.getUniqueId()) ? platform.limits(player) : platform.limits(domain);
     }
 
     @Nullable World world(EditSession session) {
@@ -114,8 +115,8 @@ final class EditRules {
     }
 
     Cuboid around(Player player, World world, Cuboid area) {
-        var tool = platform.settings().advanced().tool();
-        return selecting(player, world, area).around(area, tool.aroundBelow(), tool.aroundAbove());
+        var tool = platform.settings().main().claim().around();
+        return selecting(player, world, area).around(area, tool.below(), tool.above());
     }
 
     /// 圈地时的高度，见 [FaceLimits#column]。绕过限制的管理员也不会圈出只有一格高的地。
@@ -134,7 +135,7 @@ final class EditRules {
         limits.add(proposed -> rules.safe(proposed, domain == null ? 0 : domain.depth()) ? null
                 : new FaceStop.Constraint("yiyundomain", "yiyundomain.failure.unsafe_selection"));
         Treasury treasury = platform.writer().treasury();
-        if (!treasury.available() || platform.editor().resizeActor(player, domain).bypassChecks()
+        if (!treasury.available() || platform.editor().resizeActor(player, domain).skips("economy")
                 || platform.service().prices().isFree()) {
             return limits;
         }
@@ -149,17 +150,22 @@ final class EditRules {
     /// 选区是总价，已有领地是差价（负数为退款）。绕过限制的管理员不收也不退。
     BigDecimal price(Player player, UUID world, @Nullable Domain domain, Cuboid bounds) {
         Actor actor = platform.editor().resizeActor(player, domain);
-        return domain != null ? platform.service().resizePrice(platform.snapshot(), actor, domain, bounds)
-                : actor.bypassChecks() ? BigDecimal.ZERO : platform.service().createPrice(platform.snapshot(), player.getUniqueId(), world, bounds).amount();
+        var snapshot = platform.snapshot();
+        if (domain != null) { return platform.service().resizePrice(snapshot, actor, domain, bounds); }
+        if (actor.skips("economy")) { return BigDecimal.ZERO; }
+        var parent = snapshot.strictlyEnclosing(world, platform.service().selection(snapshot, world, bounds));
+        return platform.service().createPrice(snapshot, parent == null ? player.getUniqueId() : parent.owner(), world, bounds).amount();
     }
 
     /// 现在提交会遇到的问题。
     List<Failure> check(Player player, World world, @Nullable Domain domain, Cuboid bounds) {
         Actor actor = platform.editor().resizeActor(player, domain);
-        return domain != null
-                ? platform.service().checkResize(platform.snapshot(), actor, domain, bounds, limits(player, domain), Editor.height(world))
-                : platform.service().checkCreate(platform.snapshot(), actor, player.getName(), player.getUniqueId(), world.getUID(), bounds,
-                        limits(player), Editor.height(world));
+        var snapshot = platform.snapshot();
+        if (domain != null) { return platform.service().checkResize(snapshot, actor, domain, bounds, limits(player, domain), Editor.height(world)); }
+        var parent = platform.service().rules().safe(bounds, 0)
+                ? snapshot.strictlyEnclosing(world.getUID(), platform.service().selection(snapshot, world.getUID(), bounds)) : null;
+        return platform.service().checkCreate(snapshot, actor, player.getName(), parent == null ? player.getUniqueId() : parent.owner(),
+                world.getUID(), bounds, limits(player, parent), Editor.height(world));
     }
 
     /// 范围本身的问题。名称是创建时才填的，不算。

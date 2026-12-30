@@ -52,6 +52,10 @@ public record Screen(String id, Component title, Icon icon, List<Line> info, Lis
         return new Builder(page, title, icon);
     }
 
+    String variant() {
+        return arguments.get("variant") instanceof net.kyori.adventure.text.TextComponent text ? text.content() : "";
+    }
+
     static boolean requiresSummary(String page) {
         return switch (page) {
             case "confirm", "edit", "create", "offer", "floors", "sell", "rent_out", "lease" -> true;
@@ -136,6 +140,10 @@ public record Screen(String id, Component title, Icon icon, List<Line> info, Lis
             return fact(text("ui.info_line", arg("name", text(key)), arg("value", value)));
         }
 
+        public Builder variant(String name) {
+            return argument("variant", Component.text(name)).argument("is_" + name, Component.text(true));
+        }
+
         public Builder argument(String name, Component value) {
             arguments.put(name, value);
             return this;
@@ -204,10 +212,10 @@ public record Screen(String id, Component title, Icon icon, List<Line> info, Lis
 
         public Item choice(String id, Icon icon, String initial, List<Input.Option> options) {
             Input.Choice choice = new Input.Choice(options);
-            if (!options.isEmpty() && choice.index(page.form().text(id)) < 0) {
-                page.form().set(id, choice.index(initial) >= 0 ? initial : options.getFirst().value());
-            }
-            return field(id, icon, initial, choice);
+            String selected = options.isEmpty() || choice.index(initial) >= 0 ? initial : options.getFirst().value();
+            page.form().init(id, selected);
+            if (!options.isEmpty() && choice.index(page.form().text(id)) < 0) { page.form().set(id, selected); }
+            return field(id, icon, selected, choice);
         }
 
         public <E extends Enum<E>> Item choice(String id, Icon icon, E initial, List<E> options, Function<E, Component> label) {

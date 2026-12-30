@@ -6,6 +6,7 @@
 package cn.chlchun.yiyundomain.paper.admin;
 
 import cn.chlchun.yiyundomain.core.mail.SideEffects;
+import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Preferences;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
@@ -35,7 +36,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 /// 与数据库无关的 JSON 导出和导入，也用于更换数据库。
 public final class JsonTransfer {
 
-    private static final String TYPE = "yiyundomain:domains";
+    private static final String TYPE = "yiyundomain:beta9/domains";
     private static final int FORMAT = 1;
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
@@ -116,8 +116,10 @@ public final class JsonTransfer {
         root.add("domains", records);
         // 部分导出时只带上这些领地的主人的身份，否则成员的权限在别处会丢失。
         JsonArray roles = new JsonArray();
-        Set<UUID> owners = domains.stream().map(record -> record.domain().owner()).collect(Collectors.toSet());
-        platform.snapshot().roleBooks().stream().filter(book -> everything || owners.contains(book.owner()))
+        var included = domains.stream().collect(Collectors.groupingBy(record -> record.domain().owner(),
+                Collectors.mapping(record -> Authority.Plot.of(record.domain()), Collectors.toSet())));
+        platform.snapshot().roleBooks().stream().filter(book -> everything || included.containsKey(book.owner()))
+                .map(book -> everything ? book : book.withAuthority(book.authority().restrictedTo(included.get(book.owner()))))
                 .forEach(book -> roles.add(RecordCodec.encode(book, RoleBook.class)));
         root.add("roles", roles);
         if (everything) {

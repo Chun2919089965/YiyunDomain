@@ -12,17 +12,14 @@ import java.util.List;
 import java.util.Map;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
-/// `advanced/settings.yml`，不常改的设置。`downloads` 在下载依赖之前就要用，由加载器单独读取。
+/// `advanced/system.yml`，不常改的设置。`downloads` 在下载依赖之前就要用，由加载器单独读取。
 @ConfigSerializable
 public record AdvancedConfig(
         LoggingSection logging,
         SafetySection safety,
         ProtectionSection protection,
         FlightSection flight,
-        NamesSection names,
-        ToolSection tool,
-        TextInput textInput,
-        MailSection mail,
+        Monitoring monitoring,
         HistorySection history,
         AddonsSection addons) {
 
@@ -67,7 +64,44 @@ public record AdvancedConfig(
     }
 
     @ConfigSerializable
-    public record ToolSection(int range, int aroundBelow, int aroundAbove) {
+    public record Monitoring(boolean blockReadOnlyLogin, int queueWarning, int slowCommitMillis) { }
+
+    enum Ability { TRUSTED_CREATION, ADMINISTRATION, POLICY, DELIVERY }
+
+    public void requireSameModules(AdvancedConfig next) throws ConfigException {
+        if (!protection.modules().equals(next.protection.modules())) {
+            throw new ConfigException(ConfigFiles.PROTECTION, "protection.modules", "监听模块只能在重启后切换，本次未重载任何设置");
+        }
+    }
+
+    static AdvancedConfig load(ConfigFiles files) throws ConfigException {
+        var system = files.load(ConfigFiles.ADVANCED);
+        var protection = files.load(ConfigFiles.PROTECTION);
+        var addons = files.load(ConfigFiles.ADDONS, KnownKeys.of("share-database")
+                .with("plugins", KnownKeys.each(KnownKeys.of("abilities"))));
+        var abilities = new java.util.EnumMap<Ability, List<String>>(Ability.class);
+        for (var ability : Ability.values()) { abilities.put(ability, new java.util.ArrayList<>()); }
+        var plugins = addons.node("plugins");
+        Settings.require(plugins.isMap(), ConfigFiles.ADDONS, "plugins", "请按插件名分行填写");
+        for (var entry : plugins.childrenMap().entrySet()) {
+            var list = entry.getValue().node("abilities");
+            String name = entry.getKey().toString();
+            Settings.require(!name.isBlank() && list.isList(), ConfigFiles.ADDONS, ConfigFiles.path(list), "请填写插件名及能力列表");
+            for (var item : list.childrenList()) {
+                var ability = ConfigFiles.map(ConfigFiles.ADDONS, item, Ability.class);
+                Settings.require(!abilities.get(ability).contains(name), ConfigFiles.ADDONS, ConfigFiles.path(item), "重复授权");
+                abilities.get(ability).add(name);
+            }
+        }
+        return new AdvancedConfig(ConfigFiles.map(ConfigFiles.ADVANCED, system.node("logging"), LoggingSection.class),
+                ConfigFiles.map(ConfigFiles.ADVANCED, system.node("safety"), SafetySection.class),
+                ConfigFiles.map(ConfigFiles.PROTECTION, protection.node("protection"), ProtectionSection.class),
+                ConfigFiles.map(ConfigFiles.PROTECTION, protection.node("flight"), FlightSection.class),
+                ConfigFiles.map(ConfigFiles.ADVANCED, system.node("monitoring"), Monitoring.class),
+                ConfigFiles.map(ConfigFiles.ADVANCED, system.node("history"), HistorySection.class),
+                new AddonsSection(abilities.get(Ability.TRUSTED_CREATION), ConfigFiles.map(ConfigFiles.ADDONS,
+                        addons.node("share-database"), Boolean.class), abilities.get(Ability.ADMINISTRATION),
+                        abilities.get(Ability.POLICY), abilities.get(Ability.DELIVERY)));
     }
 
     /// 箱子菜单里输入文字的方式。

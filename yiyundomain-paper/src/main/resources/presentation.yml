@@ -12,6 +12,17 @@ defaults:
   fade-in-ticks: 10
   fade-out-ticks: 10
 
+# 可复用的投递样式。消息自身字段 > 所选样式 > 所在模块 > defaults。
+# 只复用同文件里的样式，不引用任何语言文件。示例：
+# styles:
+#   success:
+#     channels: [chat, title]
+#     stay-ticks: 2s
+#     sound: minecraft:entity.player.levelup
+#     volume: 0.6
+# 例如 messages 下写 create.done: { style: success, prefix: false }。
+# 时长可写 800ms、1.5s、20t；纯数字仍按键名单位，标题时长需为整刻。
+styles: {}
 groups: {}
 
 # messages:

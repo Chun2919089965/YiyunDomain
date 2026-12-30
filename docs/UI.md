@@ -2,21 +2,79 @@
 
 [配置指南](CONFIGURATION.md) · [命令](COMMANDS.md) · [内置页面](../yiyundomain-paper/src/main/resources/ui) · [附属接入](api/integration.md)
 
-## 改一个页面
+## 成员与授权
 
-首次启动即生成两套页面，不需要先导出。想把箱子里的「调整范围」改成「修改边界」，打开 `plugins/YiyunDomain/ui/chest/edit.yml`，在已有的 `texts` 中修改相应的键：
+主菜单第二排可直接进入“领地分组”“成员与授权”“玩家团队”。成员与授权页也能进入分组和团队。名称规则、剩余额度和授权影响在操作处展示，不再单设帮助页；聊天命令指南使用 `/yd help`。箱子与对话框共用以下操作：
+
+| 页面 ID | 用途 |
+|---|---|
+| `access` | 授权中心。直接成员和管理权限独立于快速授权。 |
+| `teams` | 维护玩家名单。点击创建后命名，可选初始成员和时长。 |
+| `groups` | 整理领地。可先建空分组；在单块领地的“所属分组”中可多选、确认并一并保存。 |
+| `grant` | 选对象 → 选范围 → 选角色或单项 → 选时限 → 确认。选“全部”不包含未来领地。 |
+| `grants` | 已有授权、按领地查询、撤销前选择受影响的地和玩家。 |
+| `simulation` | 领主查自己的非出租领地；管理员按辖区查询。可按名称或权限键搜索；结果不含管理员绕过。 |
+| `templates` | 内置模板和我的模板；复制不会建立持续关系。 |
+
+## 箱子菜单 V1
+
+beta.9 **不兼容旧布局**。每页一个文件，`items` 中每个节点控制自己的位置、物品、名称、完整 Lore、状态和点击动作。下面是可独立保存为 `ui/chest/help.yml` 的自定义页。主菜单添加 `open:help` 即可进入，使用 `/yd ui preview help chest` 无副作用预览。
 
 ```yaml
-texts:
-  ui.edit.title: "修改边界"
-  ui.edit.title_of: "修改边界 · <domain>"
-  ui.edit.save: "保存新范围"
-  ui.edit.cancel: "放弃修改"
+schema-version: 1
+size: 27
+title: "<dark_aqua>领地帮助"
+items:
+  edges:
+    type: DECORATION
+    slots: ["0-8", "18-26"]
+    material: CYAN_STAINED_GLASS_PANE
+    name: " "
+    lore: []
+    hide-tooltip: true
+  settings:
+    type: CUSTOM
+    slot: 13
+    material: COMPASS
+    name: "<gold><player> 的设置"
+    lore: ["<gray>左键调整显示", "<aqua>右键打开团队"]
+    actions:
+      left: ["sound:minecraft:ui.button.click", "open:preferences"]
+      right: "open:teams"
+      shift-left: "player:yd help"
+      shift-right: "message:<yellow>输入 /yd team 管理团队"
+  return:
+    type: BACK
+    slot: 10
+    material: ARROW
+    name: "<yellow>返回"
+    lore: []
+    actions: { any: back }
 ```
 
-执行 `/yd ui check`，检查通过后执行 `/yd ui reload`，再用 `/yd ui preview edit chest` 查看。`check` 不切换运行中的配置；重载失败沿用旧界面。已打开的箱子会重新绘制，对话框请重新打开。若改的是已选地区的覆盖文件，预览时也要选用该地区。
+- `size` 为 9～54 的 9 的倍数。`slot` 从 0 开始；`slots` 接受数字和闭区间，按书写顺序填充列表。可以改用 `layout` 字符行，每行 9 格，物品用 `symbol: "#"` 选中同字符的所有位置。没有保留字符，空格可以留空。三种定位方式互斥。
+- `BUTTON` 使用同名业务元素，也可用 `source` 指定。多按钮共用一格时须设置不同 `priority`，数字大的优先；不可见的按钮不会挤动其他位置。`visible-when` 使用页面条件。只有显式的 `AUTO` 区域会收纳未定位的扩展元素。移除按钮时若仍保留 AUTO，可用 `hidden` 阻止补位。
+- `LIST` 使用当前页面 ID（如 `members`）或 `entries`，一个页面只允许一组列表。`INFO` 是摘要，`BACK`、`PREVIOUS`、`NEXT` 分别返回、向前、向后。`DECORATION` 是装饰，`CUSTOM` 是自定义按钮。`material: "@icon"` 跟随业务图标，也可直接填原版物品或 `craftengine:命名空间:物品`。
+- 普通 Lore 可以直接写静态文字，或按需组合 `<about>`、`<options>`、`<facts>`、`<hints>`。`lore: []` 清空说明，不会从默认菜单补回。关键确认与费用页必须保留无条件显示的 `INFO`，系统保留真实摘要。配置只能调用当前页面已有的业务动作，不能越权或省略业务确认。
+- `actions` 支持 `any`、`left`、`right`、`shift-left`、`shift-right`。允许 `sound:`、`message:` 以及最后一个终止动作：`action:self`、`action:按钮ID`、`open:页面ID`、`back`、`close`、`refresh`、`previous`、`next`、`player:命令`。每次最多 8 步，玩家命令不加斜杠、不插值、不提权，预览不执行。`action:按钮ID` 只能转发到本页当前可见的 `BUTTON` 的 `source`（默认是物品 ID），被禁用的按钮仍然不可操作。需要领地、成员或实时查询上下文的页面（如 `groups`、`invoices`）请使用原业务按钮进入。
 
-只改箱子不会改变对话框。对话框改 `ui/dialog/edit.yml`，区域列表改 `regions.yml`，主菜单改 `main.yml`。`ui/common.yml` 存放两套界面共用的返回、翻页、操作提示、金额和尺寸格式等。页面可以在自己的 `texts` 里用同名键覆盖公共值，例如 `ui.back: "返回领地"`。确认页的标题、摘要和操作名来自发起操作的页面，也可在 `confirm.yml` 覆盖相应的文本键或按钮模板。
+## 改一个页面
+
+首次启动即生成两套页面，不需要先导出。以主菜单的“玩家团队”为例，修改箱子只需打开 `ui/chest/main.yml`，找到 `items.teams`，修改其中的名称和说明，保留原有槽位和动作：
+
+```yaml
+name: "<aqua>我的建筑队"
+lore:
+  - "邀请好友一起管理建筑项目"
+  - "<facts>"
+  - "<hints>"
+```
+
+对话框则打开 `ui/dialog/main.yml`，修改 `buttons.teams` 下的 `label` 和 `tooltip`。两种界面不共用句子，改主菜单也不会改到团队详情页。动态额度与校验提示在当前文件的 `texts` 中；比如主菜单的 `ui.teams.usage` 只用于主菜单。确认框的操作名和摘要由发起页提供，`confirm.yml` 负责确认框自己的布局、按钮样式和取消文字。`_default.yml` 不是公共词典。
+
+执行 `/yd ui check`，检查通过后执行 `/yd ui reload`，再用 `/yd ui preview main chest` 查看。`check` 不切换运行中的配置；重载失败沿用旧界面。已打开的箱子会重新绘制，对话框请重新打开。若改的是某个地区的页面，预览时也要选用该地区。
+
+在 `config.yml` 里选 `ui.default`。`ui.allow-player-switch: false` 固定使用服务器选择，但保留个人偏好。`ui.text-input` 为箱子菜单选择 `DIALOG`、`ANVIL` 或 `CHAT` 输入。
 
 下面都是**合并到相应文件的片段**，已有 `texts`、`items` 等节点时直接修改其内容，不要再写第二个同名节点。使用 UTF-8、空格缩进，文本建议加引号。布局符号 `#` 和条件开头的 `!`、状态名 `on` 和 `off` 要加引号。
 
@@ -48,6 +106,9 @@ components:
 title: "<gold><title> <gray><page>/<pages>"
 items:
   entry:
+    type: LIST
+    source: regions
+    slots: ["19-25", "28-34"]
     extends: region_card
     lore:
       - when: has_name
@@ -59,40 +120,106 @@ items:
       - when: blocked
         text: "<red><reason>"
   back:
+    type: BACK
+    slot: 46
     material: ARROW
     name: "<yellow><label>"
 ```
 
-箱子 `layout` 为 1～6 行，每行 9 格，`rows` 可省略；填写时要与实际行数一致。`#` 边框，`+` 角落，`.` 空格，`i` 页首信息，`l` 列表，`a` 自动分配，`b` 返回，`<` 和 `>` 翻页。自定义符号在 `symbols` 中绑定元素 ID，多个 ID 依次取首个可用项。列表页请预留 `l` 和翻页键，并给普通操作留够位置。`hidden` 按 ID 隐藏元素，不修改业务权限。
+示例中列表从第二个内容区开始，返回键固定在 46。修改已有节点时同步检查其他槽位是否存在冲突。
 
-### 对话框：同一列表的另一套外观
+## 原生对话框 V1
 
-修改 `ui/dialog/regions.yml`。对话框的 `components` 定义在 `ui/dialog/theme.yml`，与箱子分开。`_default.yml` 提供对话框的默认值，页面可以只改一部分。
+从 `ui/dialog/<页面>.yml` 开始修改。54 个内置页面在中文和英文目录各有完整布局。与箱子共用业务、变量、条件、动作及服务端验证，**不共用排版**。旧的 `first`、`hidden`、`extras`、顶层宽度和仅含 `texts` 的基础页面不兼容。
+
+原生客户端按正文、表单、操作按钮、退出按钮分区，不支持像素定位或在按钮之间插入表单。区内按 YAML 顺序呈现，不适用的业务元素自动略过。移除普通按钮节点即移除入口；删除整个内置页文件再重载则恢复该页。配置升级不会把单个控件补回。
+
+### 自建教程页
+
+在 `ui/dialog/tutorial.yml` 写入以下完整示例。也可以先执行 `/yd ui export tutorial dialog` 创建骨架，再替换内容。导出不覆盖已有文件。相同 ID 的箱子页可以在另一目录单独设计。
 
 ```yaml
-columns: 1
-page-size: 8
+schema-version: 1
+type: CUSTOM
+title: "<gold>领地入门"
+layout: { columns: 2, button-width: 145, body-width: 320, close-with-escape: true }
 body:
-  - info
-  - text: "<gray>共 <entry_count> 个区域"
+  - { type: TEXT, text: "<yellow><player>，先选择一块地，再邀请朋友。" }
+  - { type: ITEM, material: GOLDEN_SHOVEL, width: 24, height: 24, name: "圈地工具", description: "先选两个角" }
 buttons:
+  start:
+    type: CUSTOM
+    label: "<green>创建领地"
+    icon: "@add"
+    tooltip: ["<gray>选择范围并确认价格"]
+    actions: { click: "open:create" }
+  access:
+    type: CUSTOM
+    label: "成员与授权"
+    icon: "@members"
+    tooltip: []
+    actions: { click: "open:access" }
+navigation:
+  back: { label: "返回", width: 160 }
+  close: { label: "关闭", width: 160 }
+```
+
+在 `ui/dialog/main.yml` 的 `buttons` 中加入 `tutorial: { type: CUSTOM, label: "新手教程", actions: { click: "open:tutorial" } }`。跳转目标必须存在且不需要额外业务上下文。自定义页面提供说明、插图和安全导航，不注册新的业务权限或任意表单处理器。
+
+### 正文与按钮
+
+- `layout` 必须存在，可用 `{}` 继承 `_default.yml` 的布局参数。`columns` 为 1～12，`button-width` 为 20～400，`body-width` 为 50～600。`icons-only` 将名称移到提示中，图标不可用时保留文字；`close-with-escape` 不影响底部退出键。
+- `body` 支持 `TEXT`、`ITEM`、`INFO`。插图可设物品、名称、Lore、说明和尺寸。`INFO.lines` 中单独一行 `<info>` 展开业务摘要，`icon: false` 隐藏摘要图标。确认和费用页必须无条件保留真实摘要，确认按钮必须执行原操作。
+- `BUTTON` 使用同名业务按钮，`CUSTOM` 自定名称和动作，`EXTENSIONS` 只收纳附属插件注入的按钮。`actions.click` 使用与箱子相同的动作白名单，不支持模拟右键或控制台命令。回调只接受本窗口实际展示的控件。
+- `icon` 可填 `@icon`（业务图标）、`@members` 等主题键、`minecraft:items/item/arrow`、`craftengine:命名空间:物品` 或空字符串。按钮用平面贴图；展示立体物品请使用正文插图。
+- `tooltip` 省略时继承，`[]` 清空普通提示。单独一行 `<lines>` 展开全部，`<about>`、`<options>`、`<facts>`、`<hints>` 按需分段。禁用原因用 `<reason>`；点击禁用按钮仍会反馈原因。
+- `ui/dialog/theme.yml` 的 `components` 定义共享样式，使用 `extends` 引用，也可在本页写全。禁用状态优先于普通状态，页面显式值覆盖组件，再回退到主题和业务默认。`states` 只改外观，不更换动作。YAML 的 `"on"`、`"off"` 需要加引号。
+- 两种菜单都支持 `visible-when: "!blocked"` 和 `conditions: [is_owner, { permission: "myserver.feature" }]`，条件须全部满足。条件只读变量和玩家权限，不执行脚本，也不能替代实际权限检查。
+
+### 列表和表单
+
+以下是 `ui/dialog/regions.yml` 的局部替换示例。列表只能使用本页 `entries`，每页 1～100 项，按需构造。`templates` 支持完整 ID 或尾随星号的前缀匹配，完整 ID 优先，其余按书写顺序。按钮用 `position: BEFORE_LIST` 或 `AFTER_LIST` 分区；搜索、排序和筛选使用页面已有的业务控件。
+
+```yaml
+list:
+  source: entries
+  page-size: 8
+  empty: ["<gray><label>"]
   entry:
     label: "<gold>#<id> <name>"
     width: 220
     tooltip:
       - "<minimum> → <maximum>"
-      - "<lines>"
+      - { when: "!is_flat", text: "体积：<volume>" }
+      - "<facts>"
     states:
-      blocked: { label: "<red><label>" }
+      blocked: { label: "<red><label>", tooltip: ["<reason>"] }
+    actions: { click: "action:self" }
+navigation:
+  previous: { label: "上一页" }
+  next: { label: "下一页" }
+  back: { label: "返回" }
+  close: { label: "关闭" }
 ```
 
-`first` 指定列表前显示的按钮。表单页可用 `inputs` 调整输入框，例如在 `ui/dialog/create.yml` 添加 `inputs: { name: { label: "领地名", width: 240 } }`。数值范围、实际提交和权限检查仍由插件执行。费用或确认页会保留原摘要，箱子必须保留 `i`，确认页不能在 `hidden` 中隐藏 `confirm`。
+`inputs` 的 ID 必须对应业务字段。支持 `AUTO`、`TEXT`、`MULTILINE`、`NUMBER`、`SLIDER`、`AMOUNT`、`CHOICE` 和 `TOGGLE`。可改 `label`、`description`、`width`、`read-only`，多行框可改 `rows` 和 `height`。原生开关无宽度设置。数值跨度或步长不合适时回退为文本框，金额按十进制校验。`options` 是选项值到显示名称的映射，不改变可提交的选项。单一选项和只读字段显示在正文，不接收客户端改值。
+
+`initial` 仅用于搜索词、圈地半径、授权分钟、附近范围和申请留言。首次展示按业务约束校验，无效则保留业务默认值，重绘不覆盖已填写内容。例：在 `grant.yml` 的 `inputs` 中写 `minutes: { type: NUMBER, label: "授权时长（分钟）", initial: 60, width: 240 }`。
+
+### 分步页面与验收
+
+用 `variants` 定制阶段。`grant` 支持 `who / auto / where / what / flag / when`，`access` 支持 `domain`，`create` 支持 `start / pending / review`，`teams` 支持 `overview / create / members / bindings`，`groups` 支持 `overview / create / edit / membership`，`grants` 支持 `grants / members / inspect / preview`，`templates` 支持 `builtin / mine`。阶段的 `layout` 逐项继承，其余区块省略时继承、写出时整块替换。确认授权仍走独立的 `confirm.yml`。
+
+1. `/yd ui validate` 或 `/yd ui check` 校验磁盘配置，按路径检查警告，不切换运行配置。
+2. `/yd ui reload` 成功后切换整套配置，失败保留上一套。旧 Dialog 下次点击仅重绘，不执行旧动作。
+3. `/yd ui inspect grant dialog` 查看控件、列表和阶段。`/yd ui preview grant dialog when` 使用示例数据预览时限步骤，不执行玩家命令或真实提交。
 
 ## 变量和扩展按钮
 
 | 位置 | 可用数据示例 |
 |---|---|
 | 页面 | `<player>`、`<page>`、`<pages>`、`<info_1>` 起的页首内容，列表额外提供 `<entry_count>`；条件 `has_next`、`has_previous` |
+| 主菜单和授权中心 | `<group_count>`、`<group_limit>`、`<ungrouped_count>`、`<team_count>`、`<team_limit>`、`<team_grants>`（有效团队授权数） |
 | 元素 | `<id>`、`<state>`、`<about_1>`、`<fact_1>`、`<hint_1>`、表单 `<value>`、不可用原因 `<reason>`；条件 `is_entry`、`blocked`、`is_状态名` |
 | 领地卡片 | `<domain>`、`<owner>`、`<world>`、`<server>`、`<size>`、`<area>`、`<volume>`、`<member_count>`、`<region_count>`、`<description>`；条件 `is_owner`、`is_member`、`can_manage`、`has_description` |
 | 区域列表行 | `<id>`、`<name>`、`<minimum>`、`<maximum>`、`<length>`、`<height>`、`<width>`、`<size>`、`<area>`、`<volume>`；条件 `is_flat`、`has_name` |
@@ -100,31 +227,35 @@ buttons:
 
 变量按上下文提供，不要把列表行变量用到窗口标题。行数据优先于同名页面数据。布局模板还可使用 `<addon:magic_level>` 或 `<papi:player_name>`；需注册对应附属变量或安装 PlaceholderAPI。动态字符串作为文本插入，不会再次按 MiniMessage 解析。
 
-例如在箱子主菜单添加一个跳转按钮：
+例如在默认主菜单 `items` 中增加一个跳转按钮：
 
 ```yaml
-extras:
-  extra_settings: "open:preferences"
-items:
-  extra_settings:
-    material: COMPARATOR
-    name: "<aqua><player> 的设置"
+  help:
+    type: CUSTOM
+    slot: 40
+    material: BOOK
+    name: "<aqua>领地帮助"
+    lore: ["<gray>查看团队和菜单设置"]
+    actions: { any: "open:help" }
 ```
 
-按钮 ID 以 `extra_` 开头，每页最多 36 个；对话框用 `buttons.extra_settings.label`。可用动作是 `none`、`refresh` 和 `open:main`、`open:domains`、`open:preferences`、`open:nearby`、`open:inbox`、`open:roles`。不接受任意命令。自定义业务按钮或新页面请用[附属 API](api/integration.md)。
+Dialog 使用 `buttons` 下的 `CUSTOM` 节点添加入口，业务扩展参见[附属 API](api/integration.md)。
 
 ## 多语言与非界面消息
 
-基础界面是中文，内置英语覆盖在 `ui/locales/en_US/`。选用英语时，同名英文键优先于基础页面。其他地区可按相同结构只提供需覆盖的值，例如 `ui/locales/ja_JP/chest/main.yml`：
+基础界面是中文，内置英文在 `ui/locales/en_US/`，箱子与对话框都提供完整的页面文件。其他地区可按相同结构只提供需覆盖的值，例如 `ui/locales/ja_JP/chest/main.yml`：
 
 ```yaml
 schema-version: 1
-texts:
-  ui.main.title: "領地メニュー"
-  ui.main.domains: "自分の領地"
+title: "領地メニュー"
+items:
+  domains:
+    name: "自分の領地"
 ```
 
-同地区的 `common.yml` 覆盖公共文字；地区页面也能覆盖布局。未覆盖部分沿用基础页面。新增地区后执行 `/yd admin reload`，再用 `/yd language ja_JP` 选择，用 `/yd language auto` 恢复跟随客户端。只改已有界面用 `/yd ui reload`。
+地区页面不写 `layout`（箱子也不写 `size`）时按键继承基础页；写出完整布局时以地区页为准，不补回删除的入口。新增地区后执行 `/yd admin reload`，再用 `/yd language ja_JP` 选择，用 `/yd language auto` 恢复跟随客户端。只改已有界面用 `/yd ui reload`。
+
+`presentation.yml` 只调整菜单之外的投递。可在 `styles` 中定义一套位置、声音和时长，再在同文件的 `groups` 或 `messages` 使用 `style`。消息自身设置优先。`1.5s`、`30t` 均为 1.5 秒；不带单位时按键名的毫秒或刻计算。页面 `texts` 直接写文字，不需要引用语言文件。
 
 聊天、命令、通知等放在 `lang/<地区>/` 的同名模块里，例如 `lang/zh_CN/common.yml` 的 `messages.prefix`。`feedback.yml` 中部分 `ui.*` 是发送到界面之外的反馈，不控制菜单。代理端使用其数据目录下的 `lang/zh_CN.yml`、`lang/en_US.yml`，修改后重启代理。
 

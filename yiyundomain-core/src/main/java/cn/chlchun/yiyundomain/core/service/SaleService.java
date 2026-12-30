@@ -325,7 +325,7 @@ public final class SaleService {
                 if (same != null && book[0].find(same.id()) == null) {
                     book[0] = book[0].with(same);
                 }
-                record = record.withMember(member.withRole(same == null ? null : same.id()));
+                record = record.withMember(member.withManager(false).withRole(same == null ? null : same.id()));
             }
             changes.upsert(record);
         }
@@ -338,7 +338,7 @@ public final class SaleService {
     /// 新主人的哪个身份等于 `role`；没有一样的时，返回要加进去的副本。
     private static MemberRole adopt(RoleBook book, MemberRole role) {
         for (MemberRole own : book.roles()) {
-            if (own.name().equals(role.name()) && own.rules().equals(role.rules())) {
+            if (own.name().equals(role.name()) && own.rules().equals(role.rules()) && !book.authority().powers().containsKey(own.id().value())) {
                 return own;
             }
         }

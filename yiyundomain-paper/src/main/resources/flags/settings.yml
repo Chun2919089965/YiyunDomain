@@ -2,7 +2,7 @@
 # enabled：false 时普通行为放行，授予型权限不提供能力，菜单隐藏，保留已有设置。
 # default：领地未另行设置时的行为，allow 允许，deny 禁止。荒野规则写在 worlds/default.yml。
 # admin-only：true 只让管理员修改，已有设置继续生效。
-# force：none 不强制；allow 或 deny 在领地内覆盖个人、身份和领地设置，包含主人。
+# force：none 不强制；allow 或 deny 在领地内覆盖个人、角色和领地设置，包含主人。
 # 管理员主动绕过仍能放行玩家行为。强制规则不改数据库。先开启 enabled 才会生效。
 # material：原版物品，或 CraftEngine 物品，例如 "craftengine:yiyun:flag_chest"。
 # 对话框自动寻找平面贴图；需要单独指定图标、模型或状态时，在条目下加以下选项：

@@ -14,13 +14,16 @@ package cn.chlchun.yiyundomain.api;
 /// 快照查询可跨线程读取；批次和构建器仅供单线程短期使用。异步回调不保证在玩家线程，涉及 Bukkit 对象须遵循其线程约束。
 public interface YiyunDomainApi {
 
+    String BASELINE = "yiyundomain-beta9";
     int API_LEVEL = 1;
+
+    default String baseline() { return BASELINE; }
 
     default int apiLevel() { return API_LEVEL; }
 
     default java.util.Set<String> capabilities() {
         return java.util.Set.of("regions", "structure", "groups", "flight", "flags", "maps", "attachments",
-                "memberships", "market", "rentals", "upkeep", "history", "network", "storage");
+                "permissions", "teams", "memberships", "market", "rentals", "upkeep", "history", "network", "storage");
     }
 
     DomainHistory history();
@@ -53,8 +56,10 @@ public interface YiyunDomainApi {
     /// 合并或分离独立产权，不同于在同一领地内整理区域。
     default DomainStructure structure() { return editor(); }
 
-    /// 管理领地组合。批量修改返回逐地结果，不保证跨领地原子性。
+    /// 管理领地分组。批量修改返回逐地结果，不保证跨领地原子性。
     DomainGroups groups();
+
+    DomainTeams teams();
 
     /// 按命名空间读写随领地转移的扩展数据。
     DomainAttachments attachments();

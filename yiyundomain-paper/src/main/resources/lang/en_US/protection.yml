@@ -11,7 +11,7 @@ messages:
   stop.min_size: "At least <min> blocks <axis>"
   stop.height: "This is the height limit (<y>)"
   stop.area: "You have used all of your area (<max>)"
-  bypass.enabled: "<yellow>⚠</yellow> Bypass enabled: protection and limits do not apply to you"
+  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
   bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply to you again"
   bypass.reminder: "<yellow>⚠</yellow> Bypass mode is on"
   flight.granted: "<green>Temporary flight enabled. Double-tap jump to fly.</green>"

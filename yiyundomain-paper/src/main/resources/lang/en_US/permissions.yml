@@ -2,6 +2,21 @@
 schema-version: 1
 
 messages:
+  team.blank: "Enter a team name first"
+  team.invalid: "1–32 letters, numbers or _ + - without spaces"
+  team.duplicate: "You already have a team named <name>. Choose a different name"
+  team.full: "Team limit reached (<used>/<max>)"
+  team.created: "Team created: <name>"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  reason.personal: "Personal grant"
+  reason.team: "Player team role"
+  reason.external: "Automatic grant"
+  access.saved: "Access settings saved"
+  access.tracing: "Trace started. Use /yd admin trace show"
+  access.help.team: "/yd team create|rename|delete|add|remove|bind|unbind · Check the name, arguments and size. Append confirm to delete"
+  access.help.access: "/yd access grant|grants|list|role|member|delegate|bind|unbind|check · allow / deny / inherit"
+  access.help.bypass: "/yd admin bypass [off|authorized preset or categories] [1-120] [server|world|domain]"
+  access.help.trace: "/yd admin trace player|domain [name] [1-120] / environment [1-120] / show / stop"
   reason.unknown_flag: "unknown permission"
   reason.flag_disabled: "this protection is turned off on the server"
   reason.wilderness: "the wilderness is unrestricted"

@@ -1249,6 +1249,19 @@ class TradeTest {
     // ———————————————————————— 申请与模板 ————————————————————————
 
     @Test
+    void managersCannotApproveTheirOwnPermissionOrBypassMemberLimitsWithJoinOptions() {
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        ok(service.addMember(actor(ALICE), town.id(), CAROL, null, LimitProfile.UNLIMITED));
+        ok(service.setMemberManager(actor(ALICE), town.id(), CAROL, true));
+        DomainRequest own = ok(mail.permission(actor(CAROL), town.id(), BuiltinFlags.CONTAINER));
+        assertFalse(mail.approve(actor(CAROL), own.id(), null, false, LimitProfile.UNLIMITED).join().isOk());
+        ok(mail.approve(actor(ALICE), own.id(), null, false, LimitProfile.UNLIMITED));
+        DomainRequest join = ok(mail.join(actor(BOB), town.id(), ""));
+        assertFalse(mail.approve(actor(CAROL), join.id(), null, true, LimitProfile.UNLIMITED).join().isOk());
+        assertFalse(record(town).members().containsKey(BOB));
+    }
+
+    @Test
     void requestsAreHandledOnceByAnyManager() {
         Domain town = create(ALICE, "town", column(0, 0, 9, 9));
         ok(service.addMember(actor(ALICE), town.id(), CAROL, null, LimitProfile.UNLIMITED));

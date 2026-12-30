@@ -410,7 +410,7 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
         Money amount = new Money(price);
         if (charge == null) {
             UUID payer = commit.history().actor().player();
-            if (amount.isZero() || payer == null || commit.history().actor().bypassChecks()) {
+            if (amount.isZero() || payer == null || commit.history().actor().skips("economy")) {
                 return commit;
             }
             List<Payment> payments = new ArrayList<>(commit.payments());

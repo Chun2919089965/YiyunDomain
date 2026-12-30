@@ -1,16 +1,80 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview admin dialog · Buttons and fields use file order.
+title: "Administration"
+layout:
+  columns: 3
+  button-width: 112
+  body-width: 350
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  all:
+    type: BUTTON
+    icon: "@icon"
+    label: "All domains"
+    tooltip: ["Search by name or owner", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  frozen:
+    type: BUTTON
+    icon: "@icon"
+    label: "Frozen domains"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  archived:
+    type: BUTTON
+    icon: "@icon"
+    label: "Archived domains"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  servers:
+    type: BUTTON
+    icon: "@icon"
+    label: "Servers"
+    tooltip: ["See the state of every server in the network", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  bypass:
+    type: BUTTON
+    icon: "@icon"
+    label: "Bypass mode"
+    tooltip: ["Choose a category, scope and time limit", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  reload:
+    type: BUTTON
+    icon: "@icon"
+    label: "Reload configuration"
+    tooltip: ["The old configuration stays if there is a mistake", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.admin.title: "Administration"
+  # Page states and messages
   ui.admin.total: "Domains in total"
-  ui.admin.all: "All domains"
-  ui.admin.all.desc: "Search by name or owner"
-  ui.admin.frozen: "Frozen domains"
-  ui.admin.archived: "Archived domains"
-  ui.admin.bypass: "Bypass mode"
-  ui.admin.bypass.desc: "Protection and limits do not apply to you"
-  ui.admin.reload: "Reload configuration"
-  ui.admin.reload.desc: "The old configuration stays if there is a mistake"
-  ui.admin.servers: "Servers"
-  ui.admin.servers.desc: "See the state of every server in the network"
+  # Details and action results
+  ui.domains.found: "Found"
+  ui.need.permission: "You don't have access to this"
+  # Interaction and formatting
+  ui.blocked: "<reason>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.internal: "Something went wrong, please tell an admin"

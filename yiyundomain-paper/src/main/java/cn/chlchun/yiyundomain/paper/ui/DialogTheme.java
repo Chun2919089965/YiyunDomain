@@ -15,6 +15,8 @@ import org.spongepowered.configurate.ConfigurationNode;
 record DialogTheme(Theme base, Map<String, DialogLayout.ButtonLook> buttons) {
 
     static DialogTheme load(String file, ConfigurationNode root) throws ConfigException {
-        return new DialogTheme(Theme.load(file, root), Map.copyOf(DialogLayout.buttons(file, root)));
+        var theme = new DialogTheme(Theme.load(file, root), Map.copyOf(DialogLayout.buttons(file, root)));
+        for (var pair : theme.buttons().entrySet()) { DialogContract.icon(file, "buttons." + pair.getKey(), pair.getValue(), theme); }
+        return theme;
     }
 }

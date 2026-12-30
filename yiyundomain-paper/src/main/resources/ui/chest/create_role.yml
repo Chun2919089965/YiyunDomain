@@ -1,28 +1,169 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview create_role chest
-schema-version: 1
-
-layout:
-  - "+###i###+"
-  - "#.......#"
-  - "#..n.k..#"
-  - "#.......#"
-  - "#.......#"
-  - "+b##c###+"
-
-symbols:
-  "n": name
-  "k": base
-  "c": create
-
 # /yd ui preview create_role chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "新建角色"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  name:
+    type: BUTTON
+    slot: 21
+    material: "FEATHER"
+    name: "名称"
+    lore: ["例如：泥瓦匠", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  base:
+    type: BUTTON
+    slot: 23
+    material: "BOOKSHELF"
+    name: "<label>"
+    lore: ["复制它的权限，之后再调整", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  create:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "创建"
+    lore: ["先填写名称", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.create_role.title: "新建身份"
-  ui.create_role.name: "名称"
-  ui.create_role.name.desc: "例如：泥瓦匠"
-  ui.create_role.base: "从哪个身份开始"
-  ui.create_role.base.desc: "复制它的权限，之后再调整"
-  ui.create_role.create: "创建"
-  ui.create_role.create.desc: "先填写名称"
+  # 页面状态与提示
+  ui.create_role.base: "从哪个角色开始"
+  # 详情与操作反馈
+  preset.builder: "建筑工"
+  preset.builder.desc: "朋友能做的都可以，还可以建造"
+  preset.farm: "公共农场"
+  preset.farm.desc: "所有人都能收获、种植、施肥，不能破坏建筑"
+  preset.friend: "朋友"
+  preset.friend.desc: "除了破坏和放置方块，都可以"
+  preset.neighbor: "邻居"
+  preset.neighbor.desc: "开门、用机关、骑乘、交易，不能拿东西"
+  preset.public: "公共区域"
+  preset.public.desc: "所有人都能使用设施，不能建造和拿东西"
+  preset.shop: "商店"
+  preset.shop.desc: "所有人都能进门、和村民交易、打开木桶"
+  preset.storage: "私人仓库"
+  preset.storage.desc: "外人不能进入，也不能使用任何东西"
+  preset.tenant: "租客"
+  preset.tenant.desc: "像住在自己家一样使用整个单位"
+  preset.visitor: "访客"
+  preset.visitor.desc: "没有额外权限，和没加入的人一样"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  subject.environment: "环境"
+  subject.guest: "访客"
+  subject.member: "成员 <name>"
+  subject.role: "角色 <name>"
+  ui.cancel: "取消"
+  ui.confirm: "确认"
+  ui.no_choice: "-"
+  ui.role.empty: "没有设置任何权限，和访客一样"
+  ui.rule.allow: "<green>✔</green> <flag>"
+  ui.rule.change: "<white><flag></white>：<from> → <to>"
+  ui.rule.deny: "<red>✘</red> <flag>"
+  ui.rule.from: "<gray>来自：<source></gray>"
+  ui.rule.guest: "<gray>没有设置，按各领地的访客权限</gray>"
+  ui.rule.inherit: "<gray>·</gray> <flag>"
+  ui.rule.locked: "已锁定：由服务器统一设置"
+  ui.rule.next: "点击切换为"
+  ui.rule.now: "实际生效"
+  ui.rule.own: "<white>单独设置</white>"
+  ui.saved: "已保存"
+  ui.separator: "、"
+  value.allow: "<green>允许</green>"
+  value.deny: "<red>拒绝</red>"
+  value.inherit: "<gray>默认</gray>"
+  value.no: "否"
+  value.yes: "是"
+  # 交互提示与数值格式
+  format.role: "<role><number>"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ 还有 <count> 项"
+  ui.choice.below: "↓ 还有 <count> 项"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "关闭"
+  ui.current: "当前：<value>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
+  ui.hint.options: "Shift+左键 <gray>查看全部</gray>"
+  ui.hint.run: "点击执行"
+  ui.hint.type: "点击填写"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.access_limit: "已超过团队、分组或授权额度，或此档案不允许该授权方式或期限"
+  failure.already_member: "这个人已经是成员了"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.flag_locked: "服务器已锁定这项权限"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.invalid_authority: "团队、角色或授权无效，请刷新后重试"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_role: "没有这个角色，可能已经删除"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_member: "这个人还不是成员，先添加成员"
+  failure.owner_as_member: "主人本来就有全部权限，不用添加"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.role_exists: "已经有同名的角色，换个名称"
+  failure.roles_changed: "你的角色刚刚在别的服务器上改过，请再试一次"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.unknown_flag: "没有这项权限，输入时按 Tab 可以选择"
+  failure.wrong_flag_kind: "这项权限不能用在这里：爆炸、火焰等属于环境，其他的才能给人设置"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

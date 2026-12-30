@@ -1,8 +1,57 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview servers dialog · Buttons and fields use file order.
+title: "Servers"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  all:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "All domains"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.servers.title: "Servers"
+  # Page states and messages
   ui.servers.empty: "Not part of a network"
   ui.servers.online: "Online"
   ui.servers.offline: "<red>Offline"
@@ -13,4 +62,44 @@ texts:
   ui.servers.players: "Players"
   ui.servers.heartbeat: "Last heartbeat"
   ui.servers.stopped: "Stopped normally"
-  ui.servers.all: "All domains"
+  # Details and action results
+  network.on_site: "Can only be set on the server this domain is on"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  network.travel: "<gray>You will be teleported there first"
+  tp.cooldown: "<red>✘</red> You can teleport again in <seconds>s"
+  tp.crossing: "<yellow>⚠</yellow> Going to <gold><server></gold>…"
+  tp.done: "<green>✔</green> Teleported to <gold><domain></gold>"
+  tp.failed: "<red>✘</red> The teleport failed, please try again"
+  tp.frozen: "<gold><domain></gold> is frozen, only its owner can teleport there"
+  tp.moved: "<red>✘</red> You moved, teleport cancelled"
+  tp.no_arrival: "<red>✘</red> Could not reach <gold><server></gold>, please try again later"
+  tp.no_arrival_refunded: "<red>✘</red> Could not reach <gold><server></gold>, you were refunded"
+  tp.refunded: "<green>✔</green> You were refunded"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> is offline, you cannot teleport there"
+  tp.unavailable: "The world of <gold><domain></gold> is not loaded, you can't go there now"
+  tp.unsafe: "<red>✘</red> No safe spot in <gold><domain></gold>, its owner can set one with /yd settp"
+  tp.warmup: "<yellow>⚠</yellow> Teleporting in <seconds>s, do not move"
+  ui.card.state: "State"
+  ui.domains.found: "Found"
+  # Interaction and formatting
+  format.ratio: "<value> / <max>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.duplicate_server: "Another running server uses the same id, so changes are disabled here. Ask an administrator to check network.server-id in storage.yml"
+  failure.internal: "Something went wrong, please tell an admin"

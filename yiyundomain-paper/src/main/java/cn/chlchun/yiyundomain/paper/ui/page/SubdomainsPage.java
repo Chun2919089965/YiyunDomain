@@ -51,7 +51,7 @@ final class SubdomainsPage extends DomainPage {
     private void inherit(View view, DomainRecord record, Role role, Screen.Builder screen, String id, boolean on,
                          DomainSettings flipped) {
         screen.button(id, Icons.INHERIT).desc().state(on).hint(text("ui.hint.toggle"))
-                .blocked(denied(view, record, role, Role.MANAGER)).on((v, _) ->
+                .blocked(denied(view, record, cn.chlchun.yiyundomain.api.Management.SETTINGS)).on((v, _) ->
                         v.run(() -> v.services().domains().setSettings(v.actor(), domain, flipped), _ -> v.refresh()));
     }
 }

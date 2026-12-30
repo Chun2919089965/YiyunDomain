@@ -394,13 +394,13 @@ class DomainServiceTest {
     }
 
     @Test
-    void createPicksDeepestEnclosingParentAndOnlyItsOwnerMayNest() {
+    void createPicksDeepestEnclosingParentAndRequiresChildCreate() {
         Domain town = create(ALICE, "town", column(0, 0, 99, 99));
         Domain farm = create(ALICE, "farm", column(10, 10, 50, 50));
         Domain shed = create(ALICE, "shed", box(12, 60, 12, 20, 70, 20));
         assertEquals(town.id(), farm.parentId());
         assertEquals(farm.id(), shed.parentId());
-        assertEquals(List.of(new Failure.NoPermission(town.id(), true)),
+        assertEquals(List.of(new Failure.NoPermission(town.id(), false)),
                 err(service.create(actor(BOB), "squat", BOB, WORLD, column(60, 60, 70, 70), LIMITS, HEIGHT)));
         assertInstanceOf(Failure.Overlap.class,
                 err(service.create(actor(BOB), "edge", BOB, WORLD, column(90, 0, 120, 20), LIMITS, HEIGHT)).getFirst());
@@ -499,7 +499,9 @@ class DomainServiceTest {
                 err(service.setMemberRole(actor(BOB), town.id(), CAROL, builder)));
         ok(service.setMemberRole(actor(ALICE), town.id(), CAROL, RoleId.VISITOR));
         assertNull(service.snapshot().member(town.id(), CAROL).role());
-        assertFalse(service.snapshot().member(town.id(), CAROL).manager(), "换身份同时撤销管理者");
+        assertTrue(service.snapshot().member(town.id(), CAROL).manager(), "更换游戏身份不能隐式撤销管理权限");
+        ok(service.setMemberManager(actor(ALICE), town.id(), CAROL, false));
+        assertFalse(service.snapshot().member(town.id(), CAROL).manager());
     }
 
     @Test

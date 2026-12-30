@@ -5,12 +5,22 @@ import static cn.chlchun.yiyundomain.paper.config.Settings.between;
 import static cn.chlchun.yiyundomain.paper.config.Settings.require;
 
 import cn.chlchun.yiyundomain.core.model.Preferences;
+import java.util.Map;
 import org.bukkit.Material;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
 @ConfigSerializable
 public record BorderConfig(Profile profile, Automatic automatic, Manual manual, Particles particles, Effects effects,
-                           Network network, Fallback fallback, int signDistance, Divider regionDivider, TerrainOutline terrainOutline) {
+                           Network network, Fallback fallback, int signDistance, Divider regionDivider, TerrainOutline terrainOutline,
+                           HoldingTool holdingTool, Map<String, Style> styles) {
+    public BorderConfig { styles = Map.copyOf(styles); }
+
+    @ConfigSerializable
+    public record HoldingTool(boolean enabled, int viewDistance, int maxDomains, boolean showNames, int maxNames) { }
+
+    @ConfigSerializable
+    public record Style(Material material, double width, String color, String head, String tail) { }
+
     public enum Profile { QUALITY, BALANCED, LOW, CUSTOM }
 
     @ConfigSerializable
@@ -81,14 +91,20 @@ public record BorderConfig(Profile profile, Automatic automatic, Manual manual, 
     public record FallbackParticles(int viewDistance, int maxPoints) {}
 
     static BorderConfig load(ConfigFiles files) throws ConfigException {
-        BorderConfig config = ConfigFiles.map(BORDERS, files.load(BORDERS), BorderConfig.class);
+        var root = files.load(BORDERS);
+        for (String scene : java.util.List.of("automatic", "manual")) {
+            var time = root.node(scene, "duration");
+            boolean automatic = scene.equals("automatic");
+            time.raw(Durations.read(BORDERS, time, 1000, automatic ? 0 : 1, automatic ? 60 : 600));
+        }
+        BorderConfig config = ConfigFiles.map(BORDERS, root, BorderConfig.class);
         config.validate();
         return config.preset();
     }
 
     private BorderConfig preset() {
         return new BorderConfig(profile, automatic, manual, style(profile, particles), effects, network, fallback, signDistance,
-                regionDivider, terrainOutline);
+                regionDivider, terrainOutline, holdingTool, styles);
     }
 
     public static Particles style(Profile profile, Particles particles) {
@@ -100,7 +116,21 @@ public record BorderConfig(Profile profile, Automatic automatic, Manual manual, 
         };
     }
 
+    private static boolean validColor(String value) { return value != null && value.matches("#[0-9a-fA-F]{6}"); }
+
     private void validate() throws ConfigException {
+        between(BORDERS, "holding-tool.view-distance", holdingTool.viewDistance, 0, 256);
+        between(BORDERS, "holding-tool.max-domains", holdingTool.maxDomains, 0, 64);
+        between(BORDERS, "holding-tool.max-names", holdingTool.maxNames, 0, 64);
+        for (var paint : cn.chlchun.yiyundomain.paper.border.Paint.values()) {
+            String key = paint.name().toLowerCase(java.util.Locale.ROOT);
+            String path = "styles." + key;
+            var style = styles.get(key);
+            require(style != null, BORDERS, path, "缺少边界样式");
+            require(style.material != null && style.material.isBlock() && !style.material.isAir(), BORDERS, path + ".material", "请使用可显示的方块材质");
+            require(style.width >= 0.01 && style.width <= 0.12, BORDERS, path + ".width", "要在 0.01 到 0.12 之间");
+            require(validColor(style.color) && validColor(style.head) && validColor(style.tail), BORDERS, path, "color、head 和 tail 均需要 #RRGGBB 颜色");
+        }
         require(terrainOutline != null && terrainOutline.showWhen != null, BORDERS, "terrain-outline", "请检查地形描边及其显示时机");
         require(regionDivider != null && regionDivider.showWhen != null, BORDERS, "region-divider", "请检查区域分界线及其显示时机");
         require(regionDivider.material != null && regionDivider.material.isBlock() && !regionDivider.material.isAir(),

@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
-final class DraftExitPage extends Page {
+final class DraftExitPage extends Page.Prompt {
     private final Component detail;
     private final Component saveLabel;
     private final @Nullable Consumer<View> save;
@@ -29,11 +29,11 @@ final class DraftExitPage extends Page {
 
     @Override
     public Screen render(View view) {
-        var screen = Screen.of(this, text("ui.draft_exit.title"), Icons.EDIT).info(detail);
-        screen.button("save", Icons.SAVE).label(saveLabel).primary().blocked(save == null ? text("ui.draft_exit.unavailable") : null)
+        var screen = Screen.of(this, text("ui.draft_exit.title"), Icons.EDIT).info(supplied(detail));
+        screen.button("save", Icons.SAVE).label(supplied(saveLabel)).primary().blocked(save == null ? text("ui.draft_exit.unavailable") : null)
                 .on((next, _) -> { if (save != null) { save.accept(next); } });
         screen.button("keep", Icons.LEAVE).desc().on((next, _) -> next.keepDraft());
-        screen.button("discard", Icons.DELETE).danger().on((next, _) -> confirmDiscard(next, warning, discard));
+        screen.button("discard", Icons.DELETE).danger().on((next, _) -> confirmDiscard(next, supplied(warning), discard));
         screen.button("continue", Icons.EDIT).on((next, _) -> next.back());
         return screen.build();
     }

@@ -33,7 +33,14 @@ public record PricePolicy(
         List<Tier> tiers,
         BigDecimal perDomain,
         BigDecimal subdomainRate,
-        Refunds refunds) {
+        Refunds refunds, BigDecimal flatPrice) {
+
+    public PricePolicy(ClaimModes modes, BigDecimal unitPrice, Map<UUID, BigDecimal> worldPrices, List<Tier> tiers,
+                       BigDecimal perDomain, BigDecimal subdomainRate, Refunds refunds) {
+        this(modes, unitPrice, worldPrices, tiers, perDomain, subdomainRate, refunds, unitPrice);
+    }
+
+    public BigDecimal unit(UUID world, boolean flat) { return worldPrices.getOrDefault(world, flat ? flatPrice : unitPrice); }
 
     /// 退款占实际花费的多少，0 到 1。按实际花的钱算：免费时圈的地不会因为后来定了价格就能换钱，涨价之后删掉也赚不到。
     ///
@@ -67,6 +74,7 @@ public record PricePolicy(
         worldPrices = Map.copyOf(worldPrices);
         tiers = List.copyOf(tiers);
         nonNegative(unitPrice);
+        nonNegative(flatPrice);
         worldPrices.values().forEach(PricePolicy::nonNegative);
         nonNegative(perDomain);
         nonNegative(subdomainRate);
@@ -89,7 +97,7 @@ public record PricePolicy(
 
     /// 哪里都不收钱。
     public boolean isFree() {
-        return unitPrice.signum() == 0 && worldPrices.values().stream().allMatch(price -> price.signum() == 0);
+        return flatPrice.signum() == 0 && unitPrice.signum() == 0 && worldPrices.values().stream().allMatch(price -> price.signum() == 0);
     }
 
     /// 一块领地的基础价格，不含"第 N 块更贵"的部分。
@@ -98,13 +106,17 @@ public record PricePolicy(
     }
 
     public Money base(UUID world, DomainShape shape, boolean subdomain) {
-        return base(world, modes.of(world).measure(shape), subdomain);
+        return base(world, modes.of(world).measure(shape), subdomain, shape.flat() || modes.of(world) == ClaimMode.FLAT);
     }
 
     /// 已按世界模式换算的计价格数。按格数试算和实际选区共用阶梯计价及舍入规则。
     public Money base(UUID world, long remaining, boolean subdomain) {
+        return base(world, remaining, subdomain, modes.of(world) == ClaimMode.FLAT);
+    }
+
+    private Money base(UUID world, long remaining, boolean subdomain, boolean flat) {
         if (remaining < 0) { throw new IllegalArgumentException("计价格数不能为负数"); }
-        BigDecimal unit = worldPrices.getOrDefault(world, unitPrice);
+        BigDecimal unit = unit(world, flat);
         if (unit.signum() == 0) {
             return Money.ZERO;
         }

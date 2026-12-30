@@ -5,6 +5,7 @@ messages:
   name.empty: "Please enter a name"
   name.too_long: "That name is too long, try a shorter one"
   name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
   failure.name_taken: "The name <name> is taken, try another one"
   failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
   failure.height: "The height must be between <min> and <max>"

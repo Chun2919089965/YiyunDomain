@@ -52,7 +52,7 @@ icons:
   frozen: BLUE_ICE
   archived: BARREL
   server: BEACON
-  # 成员、身份、预设
+  # 成员、角色、预设
   roles: NAME_TAG
   manager: GOLDEN_HELMET
   preset: BOOKSHELF
@@ -94,8 +94,14 @@ icons:
 # buttons:
 #   back:
 #     icon: "minecraft:items/item/arrow"
-components: {}
-buttons:
+components:
+  primary:
+    label: "<green><label>"
+    tooltip: ["<lines>"]
+  danger:
+    label: "<red><label>"
+    tooltip: ["<lines>"]
+buttons: {}
 
 # 写在名称前面的标记，不只靠颜色区分状态
 marks:

@@ -102,7 +102,7 @@ public final class Teleports {
         boolean remote = platform.network().isRemote(domain);
         boolean cancellable = DomainTeleportingEvent.getHandlerList().getRegisteredListeners().length > 0;
         UUID operation = remote || cancellable || platform.extensions().events().observesTeleports() ? UuidV7.next() : null;
-        boolean bypass = remote ? Permissions.administers(platform, player, domain) : platform.sessions().isBypassing(player.getUniqueId());
+        boolean bypass = remote ? Permissions.administers(platform, player, domain) : platform.sessions().skips(player.getUniqueId(), "movement", domain.world(), domain);
         var snapshot = platform.snapshot();
         Domain current = snapshot.domain(domain.id());
         Component denial = current == null || current.version() != domain.version() ? text("failure.not_found")
@@ -125,7 +125,7 @@ public final class Teleports {
             result(operation, player, domain, TeleportResult.DENIED);
             return false;
         }
-        Money cost = bypass || !platform.economyAvailable() ? Money.ZERO
+        Money cost = (remote ? bypass : platform.sessions().actor(player).skips("economy")) || !platform.economyAvailable() && !platform.settings().economy().denyUnpaidTeleport() ? Money.ZERO
                 : platform.settings().economy().resolver().profile(tier).teleportCost();
         List<Failure> funds = platform.service().checkFunds(player.getUniqueId(), cost);
         if (!funds.isEmpty()) {
@@ -188,7 +188,7 @@ public final class Teleports {
         Domain current = snapshot.domain(original.id());
         if (current == null || current.version() != original.version() || !current.server().equals(original.server())) { return false; }
         if (bypass && !(crossing ? Permissions.administers(platform, player, current)
-                : platform.sessions().isBypassing(player.getUniqueId()))) { return false; }
+                : platform.sessions().skips(player.getUniqueId(), "movement", current.world(), current))) { return false; }
         return denial(snapshot, player, bypass, current) == null;
     }
 
@@ -196,10 +196,11 @@ public final class Teleports {
         if (platform.sessions().of(player).teleport() != ticket || !stillAllowed(player, domain, bypass, platform.network().isRemote(domain))) {
             return false;
         }
-        if (bypass) { return true; }
+        if (bypass && platform.network().isRemote(domain)) { return true; }
+        if (platform.sessions().actor(player).skips("economy")) { return cost.isZero(); }
         Tier tier = platform.tier(player);
-        Money current = platform.economyAvailable() ? platform.settings().economy().resolver().profile(tier).teleportCost() : Money.ZERO;
-        return tier.teleport().enabled() && current.equals(cost);
+        Money current = platform.economyAvailable() || platform.settings().economy().denyUnpaidTeleport() ? platform.settings().economy().resolver().profile(tier).teleportCost() : Money.ZERO;
+        return (bypass || tier.teleport().enabled()) && current.equals(cost);
     }
 
     private void depart(Player player, Domain domain, Ticket.Action action, boolean bypass, Money cost, @Nullable UUID operation, int ticket) {

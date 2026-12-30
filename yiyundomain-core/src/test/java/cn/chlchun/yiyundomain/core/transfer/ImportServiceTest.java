@@ -135,7 +135,9 @@ class ImportServiceTest {
     @Test
     void honorsSafetySettingsWithoutSplittingOrClippingClaims() {
         ForeignData data = new ForeignData(List.of(ROOT), List.of(), List.of());
-        assertEquals("connectivity=CONNECTED", imports(RegionPolicy.DEFAULT).preview(data, NOW).issues().getFirst().detail());
+        assertEquals(1, imports(RegionPolicy.DEFAULT).preview(data, NOW).domains());
+        var strict = new RegionPolicy(8, 4, 64, RegionPolicy.Connectivity.CONNECTED, 16);
+        assertEquals("connectivity=CONNECTED", imports(strict).preview(data, NOW).issues().getFirst().detail());
         var single = new RegionPolicy(1, 1, 10, RegionPolicy.Connectivity.UNRESTRICTED, 0);
         assertEquals("max-regions=1", imports(single).preview(data, NOW).issues().getFirst().detail());
         var capped = new RegionPolicy(2, 1, 1, RegionPolicy.Connectivity.UNRESTRICTED, 0);

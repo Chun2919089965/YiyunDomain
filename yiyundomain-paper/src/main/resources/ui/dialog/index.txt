@@ -1,6 +1,9 @@
 _default
 simulation
 main
+access
+grant
+grants
 options
 domains
 nearby
@@ -47,3 +50,6 @@ admin_domain
 servers
 history
 confirm
+teams
+management
+bypass

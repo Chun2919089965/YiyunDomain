@@ -109,6 +109,14 @@ public interface View {
     /// 是否处于绕过模式。
     boolean isBypassing();
 
+    default cn.chlchun.yiyundomain.paper.session.AccessSettings accessSettings() {
+        return cn.chlchun.yiyundomain.paper.session.AccessSettings.DEFAULT;
+    }
+
+    default cn.chlchun.yiyundomain.paper.config.RoleDefaults roleDefaults() { return cn.chlchun.yiyundomain.paper.config.RoleDefaults.BUILTIN; }
+    default cn.chlchun.yiyundomain.core.rules.AccessLimits accessLimits() { return cn.chlchun.yiyundomain.core.rules.AccessLimits.MAX; }
+    default boolean allowUiSwitch() { return true; }
+
     Preferences preferences();
 
     default BorderConfig.TerrainOutline terrainOutline() { return BorderConfig.TerrainOutline.DEFAULT; }
@@ -189,8 +197,17 @@ public interface View {
     default Actor resizeActor(Domain domain) { return actor(); }
 
     /// 在领地中的身份。绕过模式下、或者远程管理其他服的领地时视为主人。
+    default boolean manages(Domain domain) {
+        return java.util.Arrays.stream(cn.chlchun.yiyundomain.api.Management.values()).anyMatch(operation -> can(domain, operation));
+    }
+
+    default boolean can(Domain domain, cn.chlchun.yiyundomain.api.Management operation) {
+        return (isRemote(domain) ? administers(domain) : actor().manages(domain))
+                || cn.chlchun.yiyundomain.core.permission.ManagementAccess.allows(snapshot(), domain, player(), operation);
+    }
+
     default Role role(Domain domain) {
-        return (isRemote(domain) ? administers(domain) : isBypassing()) ? Role.OWNER : Role.of(snapshot(), domain, player());
+        return (isRemote(domain) ? administers(domain) : actor().bypassChecks()) ? Role.OWNER : Role.of(snapshot(), domain, player());
     }
 
     // ———————————————————————— 导航 ————————————————————————

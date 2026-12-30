@@ -11,7 +11,6 @@ import cn.chlchun.yiyundomain.core.flag.FlagOverride;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.core.model.Preferences;
 import cn.chlchun.yiyundomain.core.model.ServerId;
-import cn.chlchun.yiyundomain.core.permission.Presets;
 import cn.chlchun.yiyundomain.core.permission.WorldRules;
 import cn.chlchun.yiyundomain.core.rules.NamePolicy;
 import cn.chlchun.yiyundomain.paper.ui.FlagMenus;
@@ -25,7 +24,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -48,6 +46,7 @@ public record Settings(
         FlagMenus flagMenus,
         WorldConfig standard,
         Map<String, WorldConfig> worlds,
+        RoleDefaults roles,
         Interactions interactions) {
 
     public Settings {
@@ -103,7 +102,7 @@ public record Settings(
     /// @param worldId   世界名对应的 UID；还没有加载时返回 `null`
     /// @param tierOf 玩家最近一次匹配的档案，离线玩家也按该档案计费
     public Policies policies(Function<String, @Nullable UUID> worldId, Function<UUID, Tier> tierOf) {
-        return economy.policies(main, advanced.mail(), standard, worlds, worldId, tierOf);
+        return economy.policies(main, roles.newcomer(), standard, worlds, worldId, tierOf);
     }
 
     /// 控制台和没有对应翻译的场合使用的语言。
@@ -124,15 +123,15 @@ public record Settings(
         MainConfig main = ConfigFiles.map(ConfigFiles.MAIN, files.load(ConfigFiles.MAIN), MainConfig.class);
         validate(main);
         DateTimeFormatter placeholderDate = main.placeholders().formatter();
-        AdvancedConfig advanced = ConfigFiles.map(ConfigFiles.ADVANCED, files.load(ConfigFiles.ADVANCED), AdvancedConfig.class);
+        AdvancedConfig advanced = AdvancedConfig.load(files);
         validate(advanced);
         BorderConfig borders = BorderConfig.load(files);
         MapConfig maps = MapConfig.load(files);
         NamePolicy names;
         try {
-            names = new NamePolicy(Pattern.compile(advanced.names().pattern()), advanced.names().maxLength());
+            names = new NamePolicy(Pattern.compile(main.claim().names().pattern()), main.claim().names().maxLength());
         } catch (PatternSyntaxException e) {
-            throw new ConfigException(ConfigFiles.ADVANCED, "names.pattern", "不是正确的正则表达式（" + e.getDescription() + "）");
+            throw new ConfigException(ConfigFiles.MAIN, "claim.names.pattern", "不是正确的正则表达式（" + e.getDescription() + "）");
         }
         StorageConfig storage = StorageConfig.load(files);
         Map<String, WorldConfig.Source> sections = WorldConfig.sources(files);
@@ -151,20 +150,23 @@ public record Settings(
         for (var section : sections.entrySet()) {
             worlds.put(section.getKey(), section.getValue().load(files, flags, standard));
         }
-        return new Settings(main, placeholderDate, advanced, BackupPolicy.load(files), borders, maps, storage, names, new TierIndex(tiers), economy, flags, menus, standard, worlds,
+        return new Settings(main, placeholderDate, advanced, BackupPolicy.load(files), borders, maps, storage, names, new TierIndex(tiers), economy, flags, menus, standard, worlds, RoleDefaults.load(files, flags),
                 Interactions.load(ConfigFiles.INTERACTIONS, interactions, flags));
     }
 
     private static void validate(MainConfig main) throws ConfigException {
         String file = ConfigFiles.MAIN;
         main.updates().validate(file, "updates.");
-        between(file, "admin.queue-warning", main.admin().queueWarning(), 1, 1024);
-        between(file, "admin.slow-commit-millis", main.admin().slowCommitMillis(), 1, 60000);
-        require(ItemSource.parse(main.claim().tool()) != null, file, "claim.tool", "没有这种物品: " + main.claim().tool());
+        require(ItemSource.parse(main.claim().tool().material()) != null, file, "claim.tool.material", "没有这种物品: " + main.claim().tool().material());
+        require(main.greetings().style() != MainConfig.GreetingStyle.DEFAULT, file, "greetings.style", "请选择 TITLE、ACTION_BAR 或 NONE");
         require(main.ui().standard() != Preferences.Ui.AUTO, file, "ui.default", "只能写 DIALOG 或 CHEST");
-        String role = main.members().defaultRole();
-        require(Presets.ROLES.stream().anyMatch(stock -> stock.id().equals(role)), file, "members.default-role", "没有这种身份: " + role
-                + "，只能写 " + Presets.ROLES.stream().map(Presets.Preset::id).collect(Collectors.joining("、")));
+        between(file, "claim.names.max-length", main.claim().names().maxLength(), 1, 64);
+        between(file, "claim.tool.range", main.claim().tool().range(), 1, 200);
+        between(file, "claim.around.below", main.claim().around().below(), 0, 384);
+        between(file, "claim.around.above", main.claim().around().above(), 0, 384);
+        require(main.mail().requestDays() >= 1, file, "mail.request-days", "至少是 1");
+        require(main.mail().retentionDays() >= 1, file, "mail.retention-days", "至少是 1");
+        require(main.mail().deniedCooldownHours() >= 0, file, "mail.denied-cooldown-hours", "不能是负数");
         require(main.inactive().days() >= 1, file, "inactive.days", "至少是 1");
         require(main.inactive().graceDays() >= 1, file, "inactive.grace-days", "至少是 1");
     }
@@ -177,18 +179,15 @@ public record Settings(
         between(file, "safety.max-owner-regions", advanced.safety().maxOwnerRegions(), 1, 1_000_000);
         between(file, "safety.max-gap", advanced.safety().maxGap(), 0, 65536);
         between(file, "safety.max-nesting-depth", advanced.safety().maxNestingDepth(), 1, 256);
+        between(file, "monitoring.queue-warning", advanced.monitoring().queueWarning(), 1, 1024);
+        between(file, "monitoring.slow-commit-millis", advanced.monitoring().slowCommitMillis(), 1, 60000);
+        file = ConfigFiles.PROTECTION;
         between(file, "flight.verify-interval", advanced.flight().verifyInterval(), 2, 200);
         between(file, "flight.safety.max-duration-seconds", advanced.flight().safety().maxDurationSeconds(), 1, 120);
         require(advanced.flight().externalFlightPermissions().stream().noneMatch(String::isBlank), file,
                 "flight.external-flight-permissions", "权限节点不能为空");
         require(advanced.protection().denyMessageSeconds() >= 0, file, "protection.deny-message-seconds", "不能是负数");
-        between(file, "names.max-length", advanced.names().maxLength(), 1, 64);
-        between(file, "tool.range", advanced.tool().range(), 1, 200);
-        between(file, "tool.around-below", advanced.tool().aroundBelow(), 0, 384);
-        between(file, "tool.around-above", advanced.tool().aroundAbove(), 0, 384);
-        require(advanced.mail().requestDays() >= 1, file, "mail.request-days", "至少是 1");
-        require(advanced.mail().retentionDays() >= 1, file, "mail.retention-days", "至少是 1");
-        require(advanced.mail().deniedCooldownHours() >= 0, file, "mail.denied-cooldown-hours", "不能是负数");
+        file = ConfigFiles.ADVANCED;
         require(advanced.history().retentionDays() >= 0, file, "history.retention-days", "不能是负数");
     }
 

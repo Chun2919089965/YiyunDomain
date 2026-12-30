@@ -63,12 +63,12 @@ final class RentOutPage extends DomainPage {
         if (!record.domain().settings().isIndependent()) {
             screen.info(text("ui.rent_out.independent"));
         }
-        screen.amount("price", Icons.SALE, now != null ? now.price() : new Money(policy.minPrice().amount().max(BigDecimal.valueOf(100))),
-                policy.maxPrice(), 10);
+        screen.amount("price", Icons.SALE, now != null ? now.price() : new Money(policy.minimumRent().amount().max(BigDecimal.valueOf(100)).min(policy.maximumRent().amount())),
+                policy.maximumRent(), 10);
         LeasePlan plan = now == null ? LeasePlan.DEFAULT : now.plan();
-        screen.amount("deposit", Icons.SALE, plan.deposit(), policy.maxPrice(), 10).desc()
+        screen.amount("deposit", Icons.SALE, plan.deposit(), policy.maximumDeposit(), 10).desc()
                 .line("ui.rent_out.deposit_state", text(policy.depositsEnabled() ? "ui.on" : "ui.off"));
-        screen.amount("compensation", Icons.SALE, plan.compensation(), policy.maxPrice(), 10).desc();
+        screen.amount("compensation", Icons.SALE, plan.compensation(), policy.maximumRent(), 10).desc();
         screen.toggle("reclaim", Icons.REMOVE, plan.reclaimAllowed()).desc();
         screen.input("period", Icons.TIME, TradeTime.format(now == null ? Duration.ofDays(7) : now.period()), 10).desc();
         screen.number("minimum", Icons.LIMIT, plan.minimum(), 1, 100000, 1).desc();

@@ -347,10 +347,10 @@ public final class DomainCommands {
                     if (call.sender() instanceof Player player) {
                         call.platform().ui().open(player, new MainPage());
                     } else {
-                        help(call);
+                        HelpMenu.show(call, HelpMenu.Section.START);
                     }
                 }))
-                .then(literal("help").executes(run((call, _) -> help(call))))
+                .then(help())
                 .then(literal("language").executes(runPlayer((call, player) -> language(call, player, "")))
                         .then(argument("language", StringArgumentType.word()).suggests(suggest((platform, _) -> platform.messages().languages()))
                                 .executes(runPlayerContext((call, player, context) -> language(call, player, string(context, "language"))))))
@@ -374,7 +374,7 @@ public final class DomainCommands {
                                 list(call, target);
                             }
                         }))))
-                .then(teleport()).then(setTeleport()).then(member()).then(admin());
+                .then(teleport()).then(setTeleport()).then(member()).then(accessCommand("team")).then(accessCommand("access")).then(admin());
         new MenuCommands(this).addTo(root);
         new CommunityCommands(this).addTo(root);
         return root.build();
@@ -389,16 +389,13 @@ public final class DomainCommands {
         call.send("ops.language", arg("current", sessions.of(player).preferences().language()), arg("available", String.join(", ", languages)));
     }
 
-    private static void help(Call call) {
-        call.send("help.header");
-        List<String> topics = List.of("menu", "claim", "create", "resize", "region", "group", "info", "list", "tp", "member", "delete", "inbox", "ui");
-        topics.forEach(topic -> call.messages().line(call.sender(), text("help." + topic, arg("wand", call.platform().wand().name(call.sender() instanceof Player player ? player : null)))));
-        if (call.sender().hasPermission(Permissions.WAND)) {
-            call.messages().line(call.sender(), text("help.wand"));
+    private LiteralArgumentBuilder<CommandSourceStack> help() {
+        var root = literal("help").executes(run((call, _) -> HelpMenu.show(call, HelpMenu.Section.START)));
+        for (var section : HelpMenu.Section.values()) {
+            root.then(literal(section.id()).requires(source -> HelpMenu.forSender(source.getSender()).visible(section))
+                    .executes(run((call, _) -> HelpMenu.show(call, section))));
         }
-        if (Permissions.isAdmin(call.sender())) {
-            call.messages().line(call.sender(), text("help.admin"));
-        }
+        return root;
     }
 
     // ———————————————————————— 圈地 ————————————————————————
@@ -683,7 +680,9 @@ public final class DomainCommands {
 
     /// 身份不够时说明原因。
     static boolean allowed(Call call, Player player, Domain domain, Role required) {
-        if (call.platform().sessions().isBypassing(player.getUniqueId())
+        if (call.actor().bypassChecks() || required == Role.MANAGER && (call.actor().manages(domain)
+                || java.util.Arrays.stream(cn.chlchun.yiyundomain.api.Management.values()).anyMatch(power ->
+                        cn.chlchun.yiyundomain.core.permission.ManagementAccess.allows(call.snapshot(), domain, player.getUniqueId(), power)))
                 || Role.of(call.snapshot(), domain, player.getUniqueId()).atLeast(required)) {
             return true;
         }
@@ -741,22 +740,39 @@ public final class DomainCommands {
 
     // ———————————————————————— 管理员 ————————————————————————
 
+    private LiteralArgumentBuilder<CommandSourceStack> accessCommand(String name) {
+        return literal(name).executes(runPlayer((call, player) -> AccessCommands.execute(call, player, name, name.equals("access") ? "menu" : "list")))
+                .then(argument("options", StringArgumentType.greedyString()).executes(runPlayerContext((call, player, context) ->
+                        AccessCommands.execute(call, player, name, string(context, "options")))));
+    }
+
     private LiteralArgumentBuilder<CommandSourceStack> admin() {
         // 只能远程管理其他服的人也能进入，但下面直接列出的都是本服的操作。
         AdminCommands advanced = new AdminCommands(this);
         LiteralArgumentBuilder<CommandSourceStack> admin = literal("admin")
-                .requires(source -> Permissions.isAdmin(source.getSender()))
-                .then(literal("bypass").requires(permission(Permissions.ADMIN_BYPASS)).executes(runPlayer((call, player) -> {
-                    boolean enabled = call.platform().sessions().toggleBypass(player, "bypass");
-                    call.send(enabled ? "bypass.enabled" : "bypass.disabled");
-                })))
-                .then(literal("reload").requires(permission(Permissions.ADMIN)).executes(run((call, _) -> reload(call))))
+                .then(accessCommand("trace").requires(permission(Permissions.ADMIN)))
+                .then(literal("reload").requires(permission(Permissions.ADMIN)).executes(run((call, _) -> reload(call)))
+                        .then(literal("preview").executes(run((call, _) -> OperationsCommands.previewReload(call)))))
                 .then(mapCommands())
                 .then(literal("debug").requires(permission(Permissions.ADMIN)).executes(run((call, _) -> AdminCommands.debug(call))))
                 .then(FlagCommands.root(this).requires(permission(Permissions.ADMIN)))
                 .then(ImportCommands.root(this).requires(permission(Permissions.ADMIN)).then(advanced.importJson()));
         advanced.addTo(admin);
-        return admin;
+        var root = literal("admin").requires(source -> Permissions.isAdmin(source.getSender()) || Permissions.canBypass(source.getSender()));
+        for (var child : admin.getArguments()) {
+            var guarded = child.createBuilder().requires(source -> Permissions.isAdmin(source.getSender()) && child.canUse(source));
+            child.getChildren().forEach(guarded::then);
+            root.then(guarded);
+        }
+        return root.then(accessCommand("bypass").requires(source -> Permissions.canBypass(source.getSender()))
+                .executes(runPlayer((call, player) -> {
+                    if (!player.hasPermission(Permissions.ADMIN_BYPASS)) {
+                        call.platform().ui().open(player, cn.chlchun.yiyundomain.paper.ui.page.Pages.of("bypass"));
+                        return;
+                    }
+                    boolean enabled = call.platform().sessions().toggleBypass(player, "bypass");
+                    call.send(enabled ? "bypass.enabled" : "bypass.disabled");
+                })));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> mapCommands() {

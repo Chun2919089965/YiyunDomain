@@ -53,7 +53,9 @@ public final class RegionsPage extends Page implements Page.Editing {
         }
         if (record != null) {
             DomainPage.describe(view, record, screen);
-            Component blocked = DomainPage.denied(view, record, view.resizeActor(current).bypassChecks() ? Role.OWNER : view.role(current), Role.OWNER);
+            Component blocked = !current.isTopLevel() && view.can(current, cn.chlchun.yiyundomain.api.Management.CHILD_EDIT)
+                    ? DomainPage.uneditable(view, record) : DomainPage.denied(view, record,
+                    view.resizeActor(current).bypassChecks() ? Role.OWNER : view.role(current), Role.OWNER);
             if (blocked != null) {
                 if (tracked != null) { stop(screen); }
                 return screen.info(blocked).build();

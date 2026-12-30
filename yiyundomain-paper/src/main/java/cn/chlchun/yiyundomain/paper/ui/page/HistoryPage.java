@@ -47,6 +47,10 @@ public final class HistoryPage extends DomainPage {
     ///
     /// @param replace 取代当前页，用于重新读取
     static void open(View view, DomainId domain, boolean replace) {
+        var target = view.snapshot().domain(domain);
+        if (target == null || !view.administers(target) && !view.can(target, cn.chlchun.yiyundomain.api.Management.HISTORY)) {
+            view.fail(text("ui.need.manager")); return;
+        }
         view.act((platform, player) -> platform.schedulers().io("读取历史记录", () -> {
             List<HistoryStore.Line> lines = platform.history().lines(domain, LIMIT);
             platform.schedulers().entity(player, () -> {
@@ -67,6 +71,9 @@ public final class HistoryPage extends DomainPage {
 
     @Override
     protected void fill(View view, DomainRecord record, Role role, Screen.Builder screen) {
+        if (!view.administers(record.domain()) && !view.can(record.domain(), cn.chlchun.yiyundomain.api.Management.HISTORY)) {
+            screen.info(text("ui.need.manager")); return;
+        }
         screen.list(text("ui.history.empty"));
         boolean admin = view.administers(record.domain()) && record.domain().state().isInWorld();
         int index = 0;

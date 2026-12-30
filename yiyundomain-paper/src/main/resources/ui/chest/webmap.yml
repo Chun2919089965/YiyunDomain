@@ -1,42 +1,198 @@
-schema-version: 1
-layout:
-  - "+###i###+"
-  - "#...n...#"
-  - "#.f.t.o.#"
-  - "#.......#"
-  - "#h.u.d.m#"
-  - "+b#r#s##+"
-symbols:
-  "n": label
-  "f": fill
-  "t": stroke
-  "o": opacity
-  "h": hidden
-  "u": hide_owner
-  "d": hide_description
-  "m": hide_members
-  "r": reset
-  "s": save
-
 # /yd ui preview webmap chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
+schema-version: 1
+size: 54
+title: "<title>"
+frame: default
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+items:
+  label:
+    type: BUTTON
+    slot: 13
+    material: "FEATHER"
+    name: "地图标注"
+    lore: ["纯文本；留空跟随领地显示名", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  fill:
+    type: BUTTON
+    slot: 20
+    material: "PAINTING"
+    name: "填充颜色"
+    lore: ["例如 #55AAFF，留空使用默认颜色", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  stroke:
+    type: BUTTON
+    slot: 22
+    material: "GLOWSTONE_DUST"
+    name: "边框颜色"
+    lore: ["例如 #3388FF，留空使用默认颜色", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  opacity:
+    type: BUTTON
+    slot: 24
+    material: "LADDER"
+    name: "填充不透明度"
+    lore: ["0 到 100，-1 跟随图层默认值", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  hidden:
+    type: BUTTON
+    slot: 37
+    material: "FILLED_MAP"
+    name: "隐藏整块领地"
+    lore: ["子领地和公开挂牌也会从地图移除", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  hide_owner:
+    type: BUTTON
+    slot: 39
+    material: "GOLDEN_HELMET"
+    name: "隐藏领主名字"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  hide_description:
+    type: BUTTON
+    slot: 41
+    material: "KNOWLEDGE_BOOK"
+    name: "隐藏简介"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  hide_members:
+    type: BUTTON
+    slot: 43
+    material: "TOTEM_OF_UNDYING"
+    name: "隐藏成员数量"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  reset:
+    type: BUTTON
+    slot: 48
+    material: "BUCKET"
+    name: "恢复默认样式"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  save:
+    type: BUTTON
+    slot: 50
+    material: "WRITABLE_BOOK"
+    name: "保存地图设置"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    material: "CYAN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 页面状态与提示
   ui.webmap.title: "网页地图：<domain>"
-  ui.webmap.label: "地图标注"
-  ui.webmap.label.desc: "纯文本；留空跟随领地显示名"
-  ui.webmap.fill: "填充颜色"
-  ui.webmap.fill.desc: "例如 #55AAFF，留空使用默认颜色"
-  ui.webmap.stroke: "边框颜色"
-  ui.webmap.stroke.desc: "例如 #3388FF，留空使用默认颜色"
-  ui.webmap.opacity: "填充不透明度"
-  ui.webmap.opacity.desc: "0 到 100，-1 跟随图层默认值"
-  ui.webmap.hidden: "隐藏整块领地"
-  ui.webmap.hidden.desc: "子领地和公开挂牌也会从地图移除"
-  ui.webmap.hide_owner: "隐藏领主名字"
-  ui.webmap.hide_description: "隐藏简介"
-  ui.webmap.hide_members: "隐藏成员数量"
-  ui.webmap.reset: "恢复默认样式"
-  ui.webmap.save: "保存地图设置"
   ui.webmap.invalid: "颜色格式应为 #RRGGBB，或留空"
+  # 详情与操作反馈
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.cancel: "取消"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "确认"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.off: "<gray>关闭</gray>"
+  ui.on: "<green>开启</green>"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.saved: "已保存"
+  # 交互提示与数值格式
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.current: "当前：<value>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.adjust: "左键增加，右键减少，按住 Shift 乘以 10"
+  ui.hint.run: "点击执行"
+  ui.hint.toggle: "点击切换"
+  ui.hint.type: "点击填写"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field>需要在 0 到 <max> 之间，最多两位小数"
+  ui.input.not_a_number: "<field>需要填写数字"
+  ui.input.range: "<field>必须在 <min> 到 <max> 之间"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.not_found: "这块领地已经不存在了"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"

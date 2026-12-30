@@ -19,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.chlchun.yiyundomain.api.Management;
+import cn.chlchun.yiyundomain.api.flag.TriState;
+import cn.chlchun.yiyundomain.core.model.Authority;
+import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.flag.FlagOverride;
@@ -92,11 +96,75 @@ class PermissionTest {
     }
 
     @Test
-    void managersHaveFullAccess() {
+    void temporaryTeamConflictAndExternalRolesFollowTheSameDecisionPath() {
+        Domain town = top("town", ALICE, column(0, 0, 99, 99));
+        var allowed = new MemberRole(new RoleId("allow"), "Builder", "stone", RuleSet.builder().allow(BuiltinFlags.BUILD).build());
+        var blocked = new MemberRole(new RoleId("deny"), "Restricted", "stone", RuleSet.builder().deny(BuiltinFlags.BUILD_PLACE).build());
+        var builders = new Authority.Team(UUID.randomUUID(), "builders", Map.of(BOB, Long.MAX_VALUE, CAROL, 1L));
+        var restricted = new Authority.Team(UUID.randomUUID(), "restricted", Map.of(BOB, Long.MAX_VALUE));
+        var grants = Authority.EMPTY.update(builders, false).update(restricted, false).bind(town, builders.key(), allowed.id())
+                .bind(town, restricted.key(), blocked.id()).bind(town, "permission:test", allowed.id());
+        var book = new RoleBook(ALICE, 1, null, List.of(allowed, blocked), grants);
+        var snapshot = Fixtures.snapshot(town).apply(ChangeSet.builder().roles(book).build());
+        assertPrivilege(snapshot, 1, 1, BOB, place, false, Reason.TEAM);
+        assertPrivilege(snapshot, 1, 1, BOB, build, false, Reason.TEAM);
+        assertPrivilege(snapshot, 1, 1, CAROL, place, false, Reason.FLAG_DEFAULT);
+        snapshot.flags().identities().publish(CAROL, Map.of("permission:test", true));
+        assertPrivilege(snapshot, 1, 1, CAROL, build, true, Reason.EXTERNAL);
+        snapshot.flags().identities().remove(CAROL);
+        assertPrivilege(snapshot, 1, 1, CAROL, place, false, Reason.FLAG_DEFAULT);
+        var changed = grants.update(restricted, true).update(new Authority.Team(UUID.randomUUID(), "restricted", restricted.members()), false);
+        var updated = snapshot.apply(ChangeSet.builder().roles(book.withAuthority(changed).withVersion(2)).build());
+        assertPrivilege(updated, 1, 1, BOB, build, true, Reason.TEAM);
+        var direct = Member.of(town.id(), BOB, NOW).withRole(blocked.id());
+        var directSnapshot = updated.apply(ChangeSet.upsert(DomainRecord.of(town).withMember(direct)));
+        assertPrivilege(directSnapshot, 1, 1, BOB, place, false, Reason.ROLE_RULE);
+        assertPrivilege(directSnapshot, 1, 1, BOB, flags.requireId(BuiltinFlags.BUILD_BREAK), true, Reason.TEAM);
+    }
+
+    @Test
+    void personalSingleFlagExpiresAndPreviewExplainsSuppressedSourcesWithoutMutation() {
+        var town = top("town", ALICE, column(0, 0, 99, 99));
+        var role = new MemberRole(new RoleId("blocked"), "Restricted", "stone", RuleSet.builder().deny(BuiltinFlags.BUILD).build());
+        var team = new Authority.Team(UUID.randomUUID(), "crew", Map.of(BOB, Long.MAX_VALUE));
+        var grant = Authority.Binding.at(town, "player:" + BOB, null, BuiltinFlags.BUILD_PLACE, Long.MAX_VALUE);
+        var expired = Authority.Binding.at(town, "player:" + CAROL, null, BuiltinFlags.BUILD_PLACE, 1);
+        var rights = Authority.EMPTY.update(team, false).bind(town, team.key(), role.id()).grant(List.of(grant, expired));
+        var book = new RoleBook(ALICE, 1, null, List.of(role), rights);
+        var snapshot = Fixtures.snapshot(town).apply(ChangeSet.builder().roles(book).build());
+        var evaluator = new PermissionEvaluator(snapshot.flags());
+        var report = evaluator.inspection(snapshot, town, snapshot.worldRules(town.world()), BOB, null).apply(BuiltinFlags.BUILD_PLACE);
+        assertEquals(List.of(Reason.PERSONAL, Reason.TEAM, Reason.FLAG_DEFAULT), report.steps().stream().map(step -> step.decision().reason()).toList());
+        var revoked = evaluator.inspection(snapshot, town, snapshot.worldRules(town.world()), BOB, grant).apply(BuiltinFlags.BUILD_PLACE);
+        assertFalse(revoked.result().allowed());
+        assertEquals(Reason.TEAM, revoked.result().reason());
+        assertPrivilege(snapshot, 1, 1, CAROL, place, false, Reason.FLAG_DEFAULT);
+        assertPrivilege(snapshot, 1, 1, BOB, place, true, Reason.PERSONAL);
+        assertFalse(ManagementAccess.allows(snapshot, town, BOB, Management.INVITE));
+    }
+
+    @Test
+    void personalManagementDenyWinsAndRemovingTheLastDelegateStaysRevoked() {
+        Domain town = top("town", ALICE, column(0, 0, 99, 99));
+        var member = Member.of(town.id(), BOB, NOW).withRole(new RoleId("friend"));
+        var snapshot = Fixtures.snapshot(DomainRecord.of(town).withMember(member));
+        var book = snapshot.roles(ALICE);
+        var settings = Authority.EMPTY.power("friend", Management.INVITE, TriState.ALLOW)
+                .power(Authority.personal(town, member), Management.INVITE, TriState.DENY);
+        var updated = snapshot.apply(ChangeSet.builder().roles(book.withAuthority(settings)).build());
+        assertFalse(ManagementAccess.allows(updated, town, BOB, Management.INVITE));
+        assertTrue(ManagementAccess.explain(updated, town, BOB, Management.INVITE).source().startsWith("member:"));
+        assertFalse(ManagementAccess.delegable(book.withAuthority(settings), member.role()));
+        for (String key : Authority.EMPTY.delegable()) { settings = settings.delegate(new RoleId(key), false); }
+        assertFalse(ManagementAccess.delegable(book.withAuthority(settings), new RoleId("builder")));
+    }
+
+    @Test
+    void managementNeverGrantsContainerAccess() {
         Domain town = top("town", ALICE, column(0, 0, 99, 99));
         DomainSnapshot s = Fixtures.snapshot(DomainRecord.of(town)
                 .withMember(Member.of(town.id(), BOB, NOW).withManager(true)));
-        assertPrivilege(s, 1, 1, BOB, chest, true, Reason.MANAGER);
+        assertPrivilege(s, 1, 1, BOB, chest, false, Reason.FLAG_DEFAULT);
     }
 
     @Test
@@ -137,7 +205,7 @@ class PermissionTest {
         DomainSnapshot s = Fixtures.snapshot(
                 DomainRecord.of(town).withMember(Member.of(town.id(), BOB, NOW).withManager(true)),
                 DomainRecord.of(vault));
-        assertPrivilege(s, 15, 15, BOB, chest, true, Reason.MANAGER);
+        assertPrivilege(s, 15, 15, BOB, chest, false, Reason.FLAG_DEFAULT);
         assertPrivilege(s, 15, 15, DAVE, chest, false, Reason.FLAG_DEFAULT);
     }
 

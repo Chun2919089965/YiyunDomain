@@ -1,42 +1,370 @@
 schema-version: 1
 
-# /yd ui preview create dialog  ·  /yd ui reload
-# buttons.<按钮 ID>.label / tooltip 可替换名称、提示。entry 代表列表中的每一项。
+# /yd ui preview create dialog · 按钮与表单各自按书写顺序排列。
+title: "创建领地"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
 
-# 页面文本。变量按条目提供，支持 MiniMessage。
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  radius:
+    type: SLIDER
+    label: "半径"
+    description: "从你脚下往四周各多少格"
+    width: 270
+  name:
+    type: TEXT
+    label: "名称"
+    description: "以后可以改"
+    width: 270
+  use:
+    type: CHOICE
+    label: "用途"
+    description: "决定访客一开始能做什么"
+    width: 270
+    options: {}
+  bottom:
+    type: NUMBER
+    label: "三维子领地下界 Y（含）"
+    description: "<about>"
+    width: 270
+  top:
+    type: NUMBER
+    label: "三维子领地上界 Y（含）"
+    description: "<about>"
+    width: 270
+
+buttons:
+  around:
+    type: BUTTON
+    icon: "@icon"
+    label: "圈这块地"
+    tooltip: ["从脚下向上、向下预留高度，下一步可调整范围并确认价格和名称", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  wand:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["左键第一个角，右键第二个角，潜行 + 右键确认", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  create:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["用上面的名称和用途创建", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  add:
+    type: BUTTON
+    icon: "@icon"
+    label: "继续添加区域"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  cut:
+    type: BUTTON
+    icon: "@icon"
+    label: "切除一块区域"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  regions:
+    type: BUTTON
+    icon: "@icon"
+    label: "管理区域草稿"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  undo:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  redo:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  adjust:
+    type: BUTTON
+    icon: "@icon"
+    label: "调整范围"
+    tooltip: ["推拉各个面，或填写坐标", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clip:
+    type: BUTTON
+    icon: "@icon"
+    label: "裁掉父领地以外的部分（可撤销）"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extend:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  bounded:
+    type: BUTTON
+    icon: "@icon"
+    label: "按填写的高度改为三维子领地"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  unbounded:
+    type: BUTTON
+    icon: "@icon"
+    label: "改为平面子领地（高度不限）"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  resume:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  apply:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  discard:
+    type: BUTTON
+    icon: "@icon"
+    label: "重新选"
+    tooltip: ["确认后放弃整份创建草稿", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  stop:
+    type: BUTTON
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+
+variants:
+  start:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  review:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  pending:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.create.add: "继续添加区域"
+  # 页面状态与提示
   ui.create.cuboid: "三维圈地 · 最多 <limit> 个区域"
   ui.create.flat: "平面圈地 · 高度不限 · 最多 <limit> 个区域"
-  ui.create.bottom: "三维子领地下界 Y（含）"
-  ui.create.top: "三维子领地上界 Y（含）"
-  ui.create.bounded: "按填写的高度改为三维子领地"
-  ui.create.unbounded: "改为平面子领地（高度不限）"
-  ui.create.cut: "切除一块区域"
-  ui.create.regions: "管理区域草稿"
-  ui.create.clip: "裁掉父领地以外的部分（可撤销）"
   ui.create.extend: "改为扩展「<domain>」"
   ui.create.subtract: "改为从「<domain>」切除此范围"
-  ui.create.title: "创建领地"
   ui.create.start: "选好大小，以你为中心圈一块地"
-  ui.create.radius: "半径"
-  ui.create.radius.desc: "从你脚下往四周各多少格"
-  ui.create.around: "圈这块地"
-  ui.create.around.desc: "从脚下向上、向下预留高度，下一步可调整范围并确认价格和名称"
   ui.create.around.flat: "按水平范围圈地，高度不限。下一步确认价格和名称，不会马上创建"
   ui.create.wand: "用<wand>自己选"
-  ui.create.wand.desc: "左键第一个角，右键第二个角，潜行 + 右键确认"
   ui.create.price: "价格"
   ui.create.problem: "<red>现在不能创建：<reason></red>"
-  ui.create.name: "名称"
-  ui.create.name.desc: "以后可以改"
-  ui.create.use: "用途"
-  ui.create.use.desc: "决定访客一开始能做什么"
   ui.create.use.none: "自己住（访客不能使用）"
   ui.create.create: "创建"
-  ui.create.create.desc: "用上面的名称和用途创建"
-  ui.create.adjust: "调整范围"
-  ui.create.adjust.desc: "推拉各个面，或填写坐标"
-  ui.create.discard: "重新选"
-  ui.create.discard.desc: "确认后放弃整份创建草稿"
   ui.create.done: "领地已创建，现在可以添加成员或设置权限"
+  # 详情与操作反馈
+  axis.x: "东西方向"
+  axis.y: "上下方向"
+  axis.z: "南北方向"
+  edit.cancelled: "已取消，领地没有改变"
+  edit.committed: "<green>✔</green> <gold><domain></gold> 调整好了：<size>"
+  edit.no_face: "<red>✘</red> 没有对准，把准星放到领地的一个面上再试"
+  edit.none: "还没有选地，也没有在调整领地。拿着<wand>，左键、右键各点一个角开始"
+  edit.rebased: "<green>✔</green> 已换成最新的边界，可以继续调整"
+  edit.redo_empty: "没有可以重做的操作"
+  edit.resumed: "接着上次没有提交的调整：<gold><domain>"
+  edit.stale: "<yellow>⚠</yellow> <gold><domain></gold> 刚刚被改过，现在是 <current>，你调整到了 <draft>"
+  edit.started: "正在调整 <gold><domain></gold>，确认之后才会生效"
+  edit.unchanged: "范围没有变化"
+  edit.undo: "已撤销一步"
+  edit.undo_back: "已撤销一步，再按一次<aqua>潜行 + Q</aqua> 返回菜单"
+  edit.undo_empty: "没有可以撤销的了"
+  face.down: "底面"
+  face.east: "东面"
+  face.north: "北面"
+  face.south: "南面"
+  face.up: "顶面"
+  face.west: "西面"
+  network.on_site: "要到领地所在的服务器上设置"
+  preset.builder: "建筑工"
+  preset.builder.desc: "朋友能做的都可以，还可以建造"
+  preset.farm: "公共农场"
+  preset.farm.desc: "所有人都能收获、种植、施肥，不能破坏建筑"
+  preset.friend: "朋友"
+  preset.friend.desc: "除了破坏和放置方块，都可以"
+  preset.neighbor: "邻居"
+  preset.neighbor.desc: "开门、用机关、骑乘、交易，不能拿东西"
+  preset.public: "公共区域"
+  preset.public.desc: "所有人都能使用设施，不能建造和拿东西"
+  preset.shop: "商店"
+  preset.shop.desc: "所有人都能进门、和村民交易、打开木桶"
+  preset.storage: "私人仓库"
+  preset.storage.desc: "外人不能进入，也不能使用任何东西"
+  preset.tenant: "租客"
+  preset.tenant.desc: "像住在自己家一样使用整个单位"
+  preset.visitor: "访客"
+  preset.visitor.desc: "没有额外权限，和没加入的人一样"
+  refund.done: "，退还 <green><money></green>"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  stop.area: "总面积已经用完（<max>）"
+  stop.balance: "余额不够：扩到这里要 <price>，现有 <balance>"
+  stop.child: "子领地 <domain> 在这里，不能再收了"
+  stop.height: "已经到高度的尽头了（<y>）"
+  stop.max_size: "<axis>最多 <max> 格"
+  stop.min_size: "<axis>最少 <min> 格"
+  stop.neighbor: "碰到 <domain> 的边界了"
+  stop.neighbor_distance: "要和 <domain> 隔开 <distance> 格"
+  stop.parent: "碰到父领地 <domain> 的边界了"
+  ui.bar: "<filled><remaining> <white><used> / <max>"
+  ui.bar_unlimited: "<used> / 无上限"
+  ui.card.from_to: "<from> ～ <to>"
+  ui.card.height: "高度"
+  ui.card.owner: "主人"
+  ui.card.parent: "父领地"
+  ui.card.size: "大小"
+  ui.card.size_area: "<size>，面积 <count>，高度不限"
+  ui.card.size_volume: "<size>，体积 <count>"
+  ui.draft_exit.all: "确认放弃整份草稿？所有未保存的区域和选区都会丢失，无法撤销"
+  ui.draft_exit.create: "尚未创建领地。请返回创建页核对名称、用途和费用，再确认创建"
+  ui.draft_exit.discard: "放弃变更"
+  ui.draft_exit.save: "保存并退出"
+  ui.edit.before: "原来"
+  ui.edit.confirm: "确认调整"
+  ui.edit.now: "现在"
+  ui.edit.save: "保存修改"
+  ui.free: "免费"
+  ui.limit.unlimited: "无上限"
+  ui.main.balance: "余额"
+  ui.main.count: "领地"
+  ui.nearby.inside: "<yellow>你就在里面</yellow>"
+  ui.nearby.nearest: "最近的领地：<domain>，<where>"
+  ui.no_choice: "-"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  ui.regions.busy: "请回到原世界，先完成或放弃当前编辑。潜行 + 右键继续编辑"
+  ui.regions.change: "<label>: <summary>"
+  ui.regions.cost: "费用差额（负数为退款）：<price>"
+  ui.regions.done: "返回创建确认"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.invalid: "区域不能重叠、全部移除或产生无效切分"
+  ui.regions.redo: "重做上一步"
+  ui.regions.selection: "请先在领地所在世界用圈地工具选取两个角"
+  ui.regions.staged: "调整只写入创建草稿，创建领地时统一结算"
+  ui.regions.stale: "领地已变化，请重新加载"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.regions.undo: "撤销上一步"
+  ui.role.empty: "没有设置任何权限，和访客一样"
+  ui.saved: "已保存"
+  ui.subdomains.create: "创建子领地"
+  # 交互提示与数值格式
+  format.area: "<value> m²"
+  format.decrease: "-<value>"
+  format.flat: "<length> × <width>"
+  format.increase: "+<value>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.promotion: "<name> · <rate>"
+  format.ratio: "<value> / <max>"
+  format.role: "<role><number>"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "点击打开"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field>需要在 0 到 <max> 之间，最多两位小数"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.not_a_number: "<field>需要填写数字"
+  ui.input.range: "<field>必须在 <min> 到 <max> 之间"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.appearance_too_long: "文字太长，写短一点"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.claim_dimension: "领地维度不匹配，平面范围不能调整高度或上下分割"
+  failure.claim_disabled: "该世界禁止圈地或扩大领地"
+  failure.delivery_pending: "租赁交付尚未完成，不能重新挂牌或调整区域"
+  failure.depth: "子领地最多分 <max> 层，不能再往里建了"
+  failure.disconnected: "调整后领地不符合区域连通规则"
+  failure.economy: "服务器没有可用的经济插件，请告诉管理员"
+  failure.flat_parent: "请在平面父领地内选择三维子领地的范围"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.funds: "钱不够：需要 <required>，你有 <balance>"
+  failure.height: "高度要在 <min> 到 <max> 之间"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.limit.area_budget: "总面积超出上限（<current>/<max>），收小一点再试"
+  failure.limit.domain_count: "你的领地数量已满（<current>/<max>），删除不用的领地可以腾出名额"
+  failure.limit.domains_in_world: "你在这个世界的领地数量已满（<current>/<max>），换个世界，或者删除这里不用的领地"
+  failure.limit.members_per_domain: "成员已满（<current>/<max>），先移出不需要的人"
+  failure.limit.roles: "角色已达上限（<current>/<max>），先删掉不用的"
+  failure.limit.subdomains_per_domain: "这里的子领地已满（<current>/<max>）"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.name_taken: "<name> 这个名称已经有人用了，换一个试试"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_revision: "退不回去：没有这条记录，或者中间换过主人、搬过世界"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_subdomain: "只有子领地才有这项设置"
+  failure.orphans: "这样会把子领地 <domains> 切到外面，先调整它们"
+  failure.outside_parent: "子领地要完全在 <domain> 里面"
+  failure.overlap: "和 <domains> 重叠了，收小一点或换个位置"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.price_changed: "价格已变动，请重新确认"
+  failure.price_range: "价格超出了服务器允许的范围"
+  failure.protected_area: "这里是服务器的保护区（<source>），换个地方圈地"
+  failure.recycle: "仅支持本世界、无子领地、无交易及欠费的正常顶层领地，最多回收 10 块；管理员归档不能自行恢复"
+  failure.region_limit: "区域数量超过服务器限制"
+  failure.region_listed: "请先撤销交易挂牌再调整区域"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.size: "<axis>现在是 <value> 格，要在 <min> 到 <max> 格之间"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.structure_blocked: "无法安全合并或分离：请检查产权、挂牌、租约、成员、传送点、欠费和附属数据"
+  failure.teleport_outside: "传送点要在领地里面，走进去再设置"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.too_close: "离 <domains> 太近，至少要隔 <distance> 格"
+  failure.unsafe_selection: "选区超过服务器的安全上限"
+  failure.world_missing: "它所在的世界现在没有加载"
+  name.empty: "还没有填写名称"
+  name.invalid_characters: "名称只能用文字、数字、下划线和短横线"
+  name.too_long: "名称太长了，换个短一点的"

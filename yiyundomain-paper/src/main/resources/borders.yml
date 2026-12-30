@@ -18,7 +18,15 @@ automatic:
   # 同时检查附近的领地数量，1 到 24。
   max-domains: 4
 
-# 主动查看。距离、数量、名字设置也用于圈地工具。
+# 手持圈地工具时，单独控制周围领地的实线和名称。关闭不影响选区和冲突反馈。
+holding-tool:
+  enabled: true
+  view-distance: 96
+  max-domains: 24
+  show-names: true
+  max-names: 8
+
+# 主动查看。duration 可填整数秒或带单位的时间，如 30s、2m。
 manual:
   # 显示距离，0 到 256 格。
   view-distance: 96
@@ -31,6 +39,18 @@ manual:
   max-names: 8
   # 关闭后仅保留实线和标签。
   show-particles: true
+
+# 边界配色：材质必须是可见方块；线宽为 0.01～0.12 格。颜色用引号包住。
+# color 是主体颜色，head、tail 分别是流动光点的头尾颜色。
+# 从上到下：圈地草稿、自己、已加入、其他人、冲突、范围上限、冻结领地。
+styles:
+  draft:   {material: WHITE_CONCRETE,      width: 0.12, color: "#FFFFFF", head: "#FFFFFF", tail: "#BFE8FF"}
+  own:     {material: EMERALD_BLOCK,       width: 0.08, color: "#62F5B4", head: "#F0FFF8", tail: "#2FC4E8"}
+  joined:  {material: LIGHT_BLUE_CONCRETE, width: 0.08, color: "#5CC4FF", head: "#F2FAFF", tail: "#B08CFF"}
+  other:   {material: ORANGE_CONCRETE,     width: 0.08, color: "#FFC247", head: "#FFFAEA", tail: "#FF7352"}
+  blocked: {material: RED_CONCRETE,        width: 0.12, color: "#FF4545", head: "#FFE9E4", tail: "#FF4F9A"}
+  limit:   {material: YELLOW_CONCRETE,     width: 0.08, color: "#FFD030", head: "#FFFBE0", tail: "#FFB020"}
+  frozen:  {material: GRAY_CONCRETE,       width: 0.08, color: "#B7C8E0", head: "#F2FAFF", tail: "#93A7D6"}
 
 # 同一领地内共面的区域只显示一条分界线，不影响实际保护范围。
 region-divider:

@@ -121,11 +121,11 @@ class OutlineTest {
     void compactOnlyJoinsIdenticalAbuttingThinSegments() {
         List<Overlay.Element> pieces = new ArrayList<>();
         for (int start : List.of(0, 1, 2, 4, 5, 6)) {
-            pieces.add(new Overlay.Box(start, 0, 0, 1, 0.1, 0.1, Paint.OWN.material, start == 5 ? 2 : 1));
+            pieces.add(new Overlay.Box(start, 0, 0, 1, 0.1, 0.1, Paint.OWN.material(), start == 5 ? 2 : 1));
         }
-        pieces.add(new Overlay.Box(7, 0, 0, 1, 0.1, 0.12, Paint.OWN.material, 1));
-        pieces.add(new Overlay.Box(8, 0, 0, 1, 0.1, 0.12, Paint.OTHER.material, 1));
-        pieces.add(new Overlay.Box(9, 0, 0, 1, 0.1, 0.12, Paint.OTHER.material, -1));
+        pieces.add(new Overlay.Box(7, 0, 0, 1, 0.1, 0.12, Paint.OWN.material(), 1));
+        pieces.add(new Overlay.Box(8, 0, 0, 1, 0.1, 0.12, Paint.OTHER.material(), 1));
+        pieces.add(new Overlay.Box(9, 0, 0, 1, 0.1, 0.12, Paint.OTHER.material(), -1));
         assertEquals(7, Outline.compact(pieces).size());
         assertEquals(3, boxes(pieces).getFirst().sizeX());
         assertEquals(4, boxes(pieces).get(1).x());
@@ -302,7 +302,7 @@ class OutlineTest {
         new Outline(out, FLAT, 0, 0, 64, 96).domain(new Cuboid(60, -64, 0, 91, 319, 31), Paint.OTHER, LOOP);
         List<Overlay.Box> boxes = boxes(out);
         assertEquals(8, boxes.size(), "四条边，和接上它们的四个转角");
-        assertTrue(boxes.stream().allMatch(box -> Math.min(box.sizeX(), box.sizeZ()) > 3 * Paint.OTHER.width));
+        assertTrue(boxes.stream().allMatch(box -> Math.min(box.sizeX(), box.sizeZ()) > 3 * Paint.OTHER.width()));
         assertTrue(boxes.stream().allMatch(box -> box.sizeY() < 0.5), boxes.toString());
         assertNoOverlaps(out);
 

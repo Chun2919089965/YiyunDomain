@@ -1,11 +1,145 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview create_role dialog · Buttons and fields use file order.
+title: "New role"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  name:
+    type: TEXT
+    label: "Name"
+    description: "For example: mason"
+    width: 270
+  base:
+    type: CHOICE
+    label: "Start from"
+    description: "Copies its permissions, adjust them afterwards"
+    width: 270
+    options: {}
+
+buttons:
+  create:
+    type: BUTTON
+    icon: "@icon"
+    label: "Create"
+    tooltip: ["Fill in the name first", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.create_role.title: "New role"
-  ui.create_role.name: "Name"
-  ui.create_role.name.desc: "For example: mason"
-  ui.create_role.base: "Start from"
-  ui.create_role.base.desc: "Copies its permissions, adjust them afterwards"
-  ui.create_role.create: "Create"
-  ui.create_role.create.desc: "Fill in the name first"
+  # Details and action results
+  preset.builder: "Builder"
+  preset.builder.desc: "Everything a friend can do, plus building"
+  preset.farm: "Public farm"
+  preset.farm.desc: "Anyone can harvest, plant and fertilize, but not build"
+  preset.friend: "Friend"
+  preset.friend.desc: "Everything except placing and breaking blocks"
+  preset.neighbor: "Neighbor"
+  preset.neighbor.desc: "Doors, redstone, riding and trading, but no containers"
+  preset.public: "Public area"
+  preset.public.desc: "Anyone can use the facilities, but not build or open containers"
+  preset.shop: "Shop"
+  preset.shop.desc: "Anyone can enter, trade with villagers and open barrels"
+  preset.storage: "Private storage"
+  preset.storage.desc: "Outsiders cannot enter or use anything"
+  preset.tenant: "Tenant"
+  preset.tenant.desc: "Can use the whole unit like their own home"
+  preset.visitor: "Visitor"
+  preset.visitor.desc: "No extra permissions, same as people who have not joined"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  subject.environment: "environment"
+  subject.guest: "guests"
+  subject.member: "member <name>"
+  subject.role: "role <name>"
+  ui.no_choice: "-"
+  ui.role.empty: "Nothing is set, same as visitors"
+  ui.rule.allow: "<green>✔</green> <flag>"
+  ui.rule.change: "<white><flag></white>: <from> → <to>"
+  ui.rule.deny: "<red>✘</red> <flag>"
+  ui.rule.from: "<gray>From: <source></gray>"
+  ui.rule.guest: "<gray>Not set, follows the guest permissions of each domain</gray>"
+  ui.rule.inherit: "<gray>·</gray> <flag>"
+  ui.rule.locked: "Locked by the server"
+  ui.rule.next: "Click to set"
+  ui.rule.now: "Effective"
+  ui.rule.own: "<white>Set here</white>"
+  ui.saved: "Saved"
+  ui.separator: ", "
+  value.allow: "<green>allow</green>"
+  value.deny: "<red>deny</red>"
+  value.inherit: "<gray>default</gray>"
+  value.no: "no"
+  value.yes: "yes"
+  # Interaction and formatting
+  format.role: "<role><number>"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_found: "This domain no longer exists"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

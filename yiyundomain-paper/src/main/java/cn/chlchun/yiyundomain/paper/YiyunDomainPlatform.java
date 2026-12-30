@@ -153,6 +153,12 @@ public final class YiyunDomainPlatform implements Listener {
     private final cn.chlchun.yiyundomain.paper.map.MapService maps;
     private final cn.chlchun.yiyundomain.paper.map.MapPlugins mapPlugins;
     private volatile Settings settings;
+    private volatile cn.chlchun.yiyundomain.paper.session.AccessSettings access;
+    private volatile cn.chlchun.yiyundomain.paper.config.ConfigSnapshot configuration;
+    public cn.chlchun.yiyundomain.paper.config.ConfigSnapshot configuration() { return configuration; }
+    public void refreshTexts(ConfigFiles files, String prefix) { configuration = configuration.refresh(files.snapshot(), prefix); }
+
+    public cn.chlchun.yiyundomain.paper.session.AccessSettings access() { return access; }
     /// 启动时写坏了、改用副本的文件。重新加载成功之后为空。
     private volatile List<ConfigException> broken = List.of();
     private volatile List<String> warnings = List.of();
@@ -176,7 +182,7 @@ public final class YiyunDomainPlatform implements Listener {
         JdbcDomainStore.Initial initial = store.initial();
         DomainSnapshot loaded = DomainSnapshot.empty(settings.flags(), settings.defaultRules(), node == null ? null : settings.server())
                 .apply(ChangeSet.builder().all(ChangeSet.upsertAll(initial.domains())).roles(initial.roles()).build())
-                .reconfigure(settings.flags(), settings.defaultRules(), worldRules(settings));
+                .reconfigure(settings.flags(), settings.defaultRules(), worldRules(settings), settings.roles().stock());
         Mailbox mailbox = new Mailbox();
         mailbox.apply(initial.mail());
         this.treasury = new VaultTreasury(plugin.getSLF4JLogger());
@@ -187,9 +193,9 @@ public final class YiyunDomainPlatform implements Listener {
         writer.addListener((DomainWriter.CommitListener) (before, after, commit) -> {
             var historyEntry = commit.history();
             var actor = historyEntry.actor();
-            if (actor.bypassChecks() && !actor.isSystem()) {
+            if ((actor.bypassChecks() || !actor.exceptions().isEmpty()) && !actor.isSystem()) {
                 journal.record(actor.player() == null ? actor.name() : actor.player().toString(),
-                        historyEntry.action() + "." + actor.mode(), historyEntry.operationId() + "/" + historyEntry.domain());
+                        historyEntry.action() + "." + actor.mode(), historyEntry.operationId() + "/" + historyEntry.domain() + "/" + actor.exceptions());
             }
         });
         this.extensions = new Extensions(this);
@@ -240,6 +246,7 @@ public final class YiyunDomainPlatform implements Listener {
                 .forEach(flags::register);
         List<ConfigException> broken = new ArrayList<>();
         Settings settings = loadAtStartup(files, flags, broken);
+        var access = cn.chlchun.yiyundomain.paper.session.AccessSettings.load(files);
         if (!changes.isEmpty() && settings.advanced().logging().startup() == StartupBanner.Mode.DETAILED) {
             plugin.getSLF4JLogger().info("配置变更：\n  {}", String.join("\n  ", changes));
         }
@@ -262,6 +269,10 @@ public final class YiyunDomainPlatform implements Listener {
         Database database = Database.open(settings.storage().database().connection(plugin.getDataPath()));
         try {
             YiyunDomainPlatform platform = new YiyunDomainPlatform(plugin, settings, messages, ui, database, nms);
+            platform.access = access;
+            cn.chlchun.yiyundomain.paper.border.Paint.configure(settings.borders());
+            platform.configuration = files.snapshot();
+            platform.services().roles().identities(access.identities());
             saveCopy(plugin, files);
             if (!broken.isEmpty()) {
                 plugin.getSLF4JLogger().error("""
@@ -396,7 +407,7 @@ public final class YiyunDomainPlatform implements Listener {
     /// 每分钟一次的定时处理：到期的成员、租约、挂牌、申请，维护费和不活跃领地。
     /// 上一轮还没有处理完时跳过，例如很多领地的维护费同时到期。
     private void sweep() {
-        var thresholds = settings.main().admin();
+        var thresholds = settings.advanced().monitoring();
         int queued = writer.queueLength();
         long millis = writer.lastCommit().toMillis();
         boolean warning = queued >= thresholds.queueWarning() || millis >= thresholds.slowCommitMillis();
@@ -414,7 +425,11 @@ public final class YiyunDomainPlatform implements Listener {
             }
         });
         if (settings.storage().database().type() == Dialect.SQLITE && settings.backup().enabled()) {
-            schedulers.io("定时备份", () -> backups.scheduled(settings.backup(), java.time.LocalDateTime.now()));
+            var policy = settings.backup();
+            schedulers.io("定时备份", () -> {
+                String created = backups.scheduled(policy, java.time.LocalDateTime.now(policy.zone()));
+                if (policy.notifySuccess() && !created.isEmpty()) { plugin.getSLF4JLogger().info("SQLite 自动备份完成：{}", created); }
+            });
         }
         if (writer.settlementPaused()) { return; }
         if (!sweeping.isDone()) {
@@ -508,12 +523,20 @@ public final class YiyunDomainPlatform implements Listener {
         });
     }
 
+    public cn.chlchun.yiyundomain.core.rules.AccessLimits accessLimits(UUID owner) {
+        var policy = access;
+        return settings.tier(sessions.tier(owner)).access().restrict(policy.permanent(), policy.grantMinutes());
+    }
+
     private void applyPolicies() {
         Settings current = settings;
         service.policies(current.policies(name -> {
             World world = Bukkit.getWorld(name);
             return world == null ? null : world.getUID();
         }, owner -> current.tier(sessions.tier(owner))));
+        services.roles().quotas(this::accessLimits);
+        services.templates().quotas(owner -> accessLimits(owner).templates());
+        services.rentals().defaultTenant(current.roles().tenant().rules());
         service.notifyOwners(settings.main().admin().notifyOwner());
         service.allowMapHide(settings.maps().display().allowHide());
     }
@@ -583,6 +606,8 @@ public final class YiyunDomainPlatform implements Listener {
             throw new ConfigException("flags/", "custom", "增删自定义权限或改变其种类需要重启服务器");
         }
         settings.storage().requireUnchanged(loaded.storage());
+        settings.advanced().requireSameModules(loaded.advanced());
+        var loadedAccess = cn.chlchun.yiyundomain.paper.session.AccessSettings.load(files);
         UiConfig loadedUi = UiConfig.load(files);
         var language = Messages.prepare(loaded.language(), files, null);
         saveCopy(plugin, files);
@@ -590,9 +615,13 @@ public final class YiyunDomainPlatform implements Listener {
         reportWarnings(plugin, files.warnings());
         warnings = files.warnings();
         return writer.reconfigure(snapshot -> {
-            DomainSnapshot updated = snapshot.reconfigure(loaded.flags(), loaded.defaultRules(), worldRules(loaded));
+            DomainSnapshot updated = snapshot.reconfigure(loaded.flags(), loaded.defaultRules(), worldRules(loaded), loaded.roles().stock());
             service.rules(rules(loaded));
+            cn.chlchun.yiyundomain.paper.border.Paint.configure(loaded.borders());
             settings = loaded;
+            access = loadedAccess;
+            configuration = files.snapshot();
+            services.roles().identities(loadedAccess.identities());
             applyPolicies();
             messages.apply(language);
             ui.config(loadedUi);
@@ -646,7 +675,7 @@ public final class YiyunDomainPlatform implements Listener {
         service.rules(rules(settings));
         applyPolicies();
         network.registerWorlds();
-        writer.reconfigure(snapshot -> snapshot.reconfigure(settings.flags(), settings.defaultRules(), worldRules(settings)))
+        writer.reconfigure(snapshot -> snapshot.reconfigure(settings.flags(), settings.defaultRules(), worldRules(settings), settings.roles().stock()))
                 .thenAccept(applied -> { if (applied) { maps.reset(); flight.refreshAll(); } });
     }
 
@@ -679,6 +708,7 @@ public final class YiyunDomainPlatform implements Listener {
     public void reloadUi() throws ConfigException {
         ConfigFiles files = new ConfigFiles(plugin.getDataPath(), plugin.getClass().getClassLoader());
         ui.config(UiConfig.load(files));
+        refreshTexts(files, "ui/");
         reportWarnings(plugin, files.warnings());
         warnings = files.warnings();
     }

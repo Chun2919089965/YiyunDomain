@@ -1,0 +1,43 @@
+# 不常改的设置。改完执行 /yd admin reload 生效；标着【重启】的，要重启服务器才生效。
+schema-version: 1
+
+# 启动日志【重启】。STANDARD 方块标识和摘要，MINIMAL 单行，DETAILED 追加诊断信息。
+# 字体不支持方块时关闭 ascii；颜色由控制台渲染。所有模式都保留警告和错误。
+logging:
+  startup: STANDARD
+  ascii: true
+  colors: true
+
+# 即使档案填了 -1 或管理员绕过，也要遵守。数值过大可能导致服务器卡顿。
+safety:
+  # 一块选区最多覆盖的区块数（按实际跨过的区块计算）。
+  max-claim-chunks: 65536
+  max-regions: 8
+  max-child-regions: 4
+  max-owner-regions: 64
+  # 同一领地内的区域：NEARBY 允许短距离分离，CONNECTED 必须有方块面相接，UNRESTRICTED 不限制同世界区域间距。
+  connectivity: NEARBY
+  # 仅 NEARBY 生效。按最近方块的 X、Y、Z 距离之和减 1 计算，可通过其他区域逐段连接。
+  max-gap: 16
+  # 子领地最多嵌套几层（顶层为 0）。
+  max-nesting-depth: 64
+
+# 插件第一次启动时要下载几个依赖，从这些地址依次尝试【重启】
+# 国内服务器下载慢时，把第二行挪到第一行
+downloads:
+  repositories:
+    - https://repo1.maven.org/maven2/
+    - https://maven.aliyun.com/repository/public/
+
+# 写入异常时暂停新登录；不会踢出已经在线的玩家。修改后可重载。
+monitoring:
+  block-read-only-login: false
+  # 每分钟检查一次。待写入数量达到此数值时告警，范围 1～1024。
+  queue-warning: 512
+  # 上次提交耗时达到此毫秒数时告警，范围 1～60000。
+  slow-commit-millis: 1000
+
+# 领地的修改记录，管理员可以用它把领地恢复到某次修改之前
+history:
+  # 保留多少天，0 表示一直保留
+  retention-days: 180

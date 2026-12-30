@@ -1,27 +1,278 @@
+# /yd ui preview admin_domain chest  ·  /yd ui reload
+# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
+size: 54
+title: "<title>"
+frame: admin
 
-# English page text.
+items:
+  freeze:
+    type: BUTTON
+    slot: 11
+    priority: 3
+    material: "BLUE_ICE"
+    name: "Freeze"
+    lore: ["Protection stays, nobody can use it", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  unfreeze:
+    type: BUTTON
+    slot: 11
+    priority: 2
+    material: "BLUE_ICE"
+    name: "Unfreeze"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  restore:
+    type: BUTTON
+    slot: 11
+    priority: 1
+    material: "GRASS_BLOCK"
+    name: "Restore"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  assign:
+    type: BUTTON
+    slot: 13
+    material: "ENDER_EYE"
+    name: "Transfer"
+    lore: ["Give it to another player at once", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  history:
+    type: BUTTON
+    slot: 15
+    material: "RECOVERY_COMPASS"
+    name: "History"
+    lore: ["Who changed what and when", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  upkeep_exempt:
+    type: BUTTON
+    slot: 30
+    material: "CLOCK"
+    name: "No upkeep"
+    lore: ["This domain is never charged", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  inactive_exempt:
+    type: BUTTON
+    slot: 32
+    material: "RECOVERY_COMPASS"
+    name: "Keep when inactive"
+    lore: ["Stays even if the owner is away for long", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  archive:
+    type: BUTTON
+    slot: 51
+    priority: 2
+    material: "BARREL"
+    name: "Archive"
+    lore: ["Removes the protection but keeps the data, can be restored", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  purge:
+    type: BUTTON
+    slot: 51
+    priority: 1
+    material: "LAVA_BUCKET"
+    name: "Purge"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.admin_domain.id: "ID"
-  ui.admin_domain.freeze: "Freeze"
-  ui.admin_domain.freeze.desc: "Protection stays, nobody can use it"
-  ui.admin_domain.assign: "Transfer"
-  ui.admin_domain.assign.desc: "Give it to another player at once"
   ui.admin_domain.assign.confirm: "Give <domain> to <player>? The current members are removed"
-  ui.admin_domain.archive: "Archive"
-  ui.admin_domain.archive.desc: "Removes the protection but keeps the data, can be restored"
-  ui.admin_domain.restore: "Restore"
   ui.admin_domain.restore.desc: "Put it back in its old place"
-  ui.admin_domain.purge: "Purge"
   ui.admin_domain.purge.desc: "Deletes all data for good"
-  ui.admin_domain.upkeep_exempt: "No upkeep"
-  ui.admin_domain.upkeep_exempt.desc: "This domain is never charged"
-  ui.admin_domain.inactive_exempt: "Keep when inactive"
-  ui.admin_domain.inactive_exempt.desc: "Stays even if the owner is away for long"
   ui.admin_domain.title: "Administer: <domain>"
-  ui.admin_domain.history: "History"
-  ui.admin_domain.history.desc: "Who changed what and when"
-  ui.admin_domain.unfreeze: "Unfreeze"
   ui.admin_domain.unfreeze.admin: "Lifts the admin freeze"
   ui.admin_domain.unfreeze.upkeep: "Waives the unpaid upkeep of <price>"
   ui.admin_domain.unfreeze.inactive: "Restarts counting how long the owner is away"
+  # Details and action results
+  admin.purge_confirm: "<red>⚠</red> Permanently purge <gold><domain></gold>? This cannot be undone"
+  axis.x: "east–west"
+  axis.y: "vertically"
+  axis.z: "north–south"
+  freeze.admin: "by an administrator"
+  freeze.inactive: "owner inactive"
+  freeze.upkeep: "unpaid upkeep"
+  network.on_site: "Can only be set on the server this domain is on"
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  network.travel: "<gray>You will be teleported there first"
+  refund.done: ", <green><money></green> refunded"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  state.active: "active"
+  state.archived: "archived"
+  state.frozen: "frozen"
+  tp.cooldown: "<red>✘</red> You can teleport again in <seconds>s"
+  tp.crossing: "<yellow>⚠</yellow> Going to <gold><server></gold>…"
+  tp.done: "<green>✔</green> Teleported to <gold><domain></gold>"
+  tp.failed: "<red>✘</red> The teleport failed, please try again"
+  tp.frozen: "<gold><domain></gold> is frozen, only its owner can teleport there"
+  tp.moved: "<red>✘</red> You moved, teleport cancelled"
+  tp.no_arrival: "<red>✘</red> Could not reach <gold><server></gold>, please try again later"
+  tp.no_arrival_refunded: "<red>✘</red> Could not reach <gold><server></gold>, you were refunded"
+  tp.refunded: "<green>✔</green> You were refunded"
+  tp.server_offline: "<red>✘</red> <gold><server></gold> is offline, you cannot teleport there"
+  tp.unavailable: "The world of <gold><domain></gold> is not loaded, you can't go there now"
+  tp.unsafe: "<red>✘</red> No safe spot in <gold><domain></gold>, its owner can set one with /yd settp"
+  tp.warmup: "<yellow>⚠</yellow> Teleporting in <seconds>s, do not move"
+  ui.card.can: "<green>Can: </green><white><flags></white>"
+  ui.card.cannot: "<red>Cannot: </red><white><flags></white>"
+  ui.card.for_rent: "<aqua>For rent: <price> / <period>"
+  ui.card.for_sale: "<gold>For sale: <price>"
+  ui.card.from_to: "<from> to <to>"
+  ui.card.frozen: "<state> · <reasons>"
+  ui.card.height: "Height"
+  ui.card.leased: "<aqua>Leased to <player>, ends <time>"
+  ui.card.mine: "<green>Your domain</green>"
+  ui.card.of: "Domain of <white><owner></white>"
+  ui.card.of_role: "Domain of <white><owner></white> · <aqua>you are <role></aqua>"
+  ui.card.offered: "<gold>Offered to <player>: <price>"
+  ui.card.owner: "Owner"
+  ui.card.parent: "Parent"
+  ui.card.partly: "<yellow>Partly: </yellow><white><flags></white>"
+  ui.card.place: "Location"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.size: "Size"
+  ui.card.size_area: "<size>, area <count>, unlimited height"
+  ui.card.size_place: "<size> · <place>"
+  ui.card.size_volume: "<size>, volume <count>"
+  ui.card.state: "State"
+  ui.card.unknown_world: "?"
+  ui.free: "Free"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.limit.unlimited: "Unlimited"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.price.discount: "Original <original>, saved <saved>, total <total> (<rate>)"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  ui.separator: ", "
+  # Interaction and formatting
+  format.flat: "<length> × <width>"
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Click to do this"
+  ui.hint.toggle: "Click to toggle"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.appearance_too_long: "The text is too long, please shorten it"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.claim_dimension: "Incompatible dimensions. Flat claims cannot be resized or split vertically"
+  failure.claim_disabled: "Claiming or expanding is disabled in this world"
+  failure.delivery_pending: "Rental delivery is pending; listing and geometry changes are blocked"
+  failure.depth: "Subdomains can only go <max> levels deep"
+  failure.disconnected: "The new regions do not meet the connectivity policy"
+  failure.economy: "No economy plugin is available, please tell an administrator"
+  failure.flat_parent: "Select a 3D child inside a flat parent"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.funds: "Not enough money: you need <required> and have <balance>"
+  failure.height: "The height must be between <min> and <max>"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.area_budget: "Your total area would be too large (<current>/<max>), make it smaller"
+  failure.limit.domain_count: "You have reached your domain limit (<current>/<max>), delete one you don't need"
+  failure.limit.domains_in_world: "You have no domain slots left in this world (<current>/<max>). Claim in another world, or delete one you no longer use here"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.limit.subdomains_per_domain: "This domain can't have more subdomains (<current>/<max>)"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_revision: "Not possible: no such record, or the owner or world changed since"
+  failure.not_found: "This domain no longer exists"
+  failure.not_subdomain: "Only subdomains have this setting"
+  failure.orphans: "This would cut off the subdomains <domains>, adjust them first"
+  failure.outside_parent: "A subdomain must be completely inside <domain>"
+  failure.overlap: "This overlaps <domains>, make it smaller or move it"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.price_changed: "The price changed. Please confirm again"
+  failure.price_range: "The price is outside the range allowed on this server"
+  failure.protected_area: "This is a protected area (<source>), please choose another place"
+  failure.recycle: "Only healthy top-level claims in this world without children, trades or debt qualify. Limit: 10. Staff archives cannot be self-restored"
+  failure.region_limit: "Region limit exceeded"
+  failure.region_listed: "Withdraw the listing before editing regions"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.size: "The area is <value> blocks <axis>, it must be <min> to <max>"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
+  failure.teleport_outside: "The teleport point must be inside the domain, step inside first"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.too_close: "Too close to <domains>, leave at least <distance> blocks"
+  failure.unsafe_selection: "Selection exceeds the server safety limit"
+  failure.world_missing: "Its world is not loaded right now"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

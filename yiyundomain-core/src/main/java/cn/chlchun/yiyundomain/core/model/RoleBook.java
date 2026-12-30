@@ -19,9 +19,18 @@ import org.jspecify.annotations.Nullable;
 /// @param version  每次修改加 1；0 表示没有保存过
 /// @param newcomer 新成员的身份；`null` 表示按服务器的设置，[RoleId#VISITOR] 表示没有身份
 /// @param roles    按显示顺序
-public record RoleBook(UUID owner, long version, @Nullable RoleId newcomer, List<MemberRole> roles) {
+public record RoleBook(UUID owner, long version, @Nullable RoleId newcomer, List<MemberRole> roles, Authority authority) {
+
+    public RoleBook(UUID owner, long version, @Nullable RoleId newcomer, List<MemberRole> roles) {
+        this(owner, version, newcomer, roles, Authority.EMPTY);
+    }
+
+    public RoleBook withAuthority(Authority changed) {
+        return new RoleBook(owner, version, newcomer, roles, changed);
+    }
 
     public RoleBook {
+        Objects.requireNonNull(authority, "authority");
         Objects.requireNonNull(owner, "owner");
         roles = List.copyOf(roles);
         Set<RoleId> ids = new HashSet<>();
@@ -73,20 +82,20 @@ public record RoleBook(UUID owner, long version, @Nullable RoleId newcomer, List
 
     /// 删除一个身份。它是新成员的身份时，新成员改为没有身份。
     public RoleBook without(RoleId id) {
-        RoleBook rest = withRoles(roles.stream().filter(role -> !role.id().equals(id)).toList());
+        RoleBook rest = withRoles(roles.stream().filter(role -> !role.id().equals(id)).toList()).withAuthority(authority.without(id));
         return id.equals(newcomer) ? rest.withNewcomer(RoleId.VISITOR) : rest;
     }
 
     public RoleBook withRoles(List<MemberRole> roles) {
-        return new RoleBook(owner, version, newcomer, roles);
+        return new RoleBook(owner, version, newcomer, roles, authority);
     }
 
     public RoleBook withNewcomer(@Nullable RoleId newcomer) {
-        return new RoleBook(owner, version, newcomer, roles);
+        return new RoleBook(owner, version, newcomer, roles, authority);
     }
 
     public RoleBook withVersion(long version) {
-        return new RoleBook(owner, version, newcomer, roles);
+        return new RoleBook(owner, version, newcomer, roles, authority);
     }
 
     /// 改写每个身份的权限；没有变化时返回自己。
@@ -100,6 +109,6 @@ public record RoleBook(UUID owner, long version, @Nullable RoleId newcomer, List
 
     /// 只比较内容，不看版本。
     public boolean sameContent(RoleBook other) {
-        return Objects.equals(newcomer, other.newcomer) && roles.equals(other.roles);
+        return Objects.equals(newcomer, other.newcomer) && roles.equals(other.roles) && authority.equals(other.authority);
     }
 }

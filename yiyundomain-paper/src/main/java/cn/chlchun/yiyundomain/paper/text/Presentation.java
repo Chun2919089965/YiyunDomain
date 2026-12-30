@@ -31,7 +31,7 @@ final class Presentation {
                 int stay, Title.Times times, @Nullable Sound sound) { }
 
     private static final String FILE = "presentation.yml";
-    private static final KnownKeys RULE = KnownKeys.of("enabled", "channel", "channels", "prefix", "cooldown-ms",
+    private static final KnownKeys RULE = KnownKeys.of("style", "enabled", "channel", "channels", "prefix", "cooldown-ms",
             "stay-ticks", "fade-in-ticks", "fade-out-ticks", "sound", "volume", "pitch");
     private final Rule defaults;
     private final Map<String, Rule> groups = new HashMap<>();
@@ -40,7 +40,7 @@ final class Presentation {
 
     static Presentation load(ConfigFiles files) throws ConfigException {
         return new Presentation(files.load(FILE, KnownKeys.of().with("defaults", RULE)
-                .with("groups", KnownKeys.each(RULE)).with("messages", KnownKeys.each(RULE))));
+                .with("styles", KnownKeys.each(RULE)).with("groups", KnownKeys.each(RULE)).with("messages", KnownKeys.each(RULE))));
     }
 
     Presentation(ConfigurationNode root) throws ConfigException {
@@ -48,17 +48,35 @@ final class Presentation {
             if (!root.node(section).isMap()) { throw new ConfigException(FILE, section, "必须是映射"); }
         }
         var base = root.node("defaults");
+        var styles = root.node("styles");
+        if (!styles.virtual() && !styles.isMap()) { throw new ConfigException(FILE, "styles", "须按样式名分行填写"); }
+        for (var style : styles.childrenMap().values()) {
+            if (!style.node("style").virtual()) { throw new ConfigException(FILE, ConfigFiles.path(style), "样式不能嵌套引用"); }
+            var sample = style.copy();
+            inherit(sample, base);
+            parse(sample);
+        }
+        applyStyle(base, styles);
         defaults = parse(base);
         for (var entry : root.node("groups").childrenMap().entrySet()) {
+            applyStyle(entry.getValue(), styles);
             inherit(entry.getValue(), base);
             groups.put(entry.getKey().toString(), parse(entry.getValue()));
         }
         for (var entry : root.node("messages").childrenMap().entrySet()) {
             String key = entry.getKey().toString();
             var parent = root.node("groups", group(key));
+            applyStyle(entry.getValue(), styles);
             inherit(entry.getValue(), parent.virtual() ? base : parent);
             messages.put(key, parse(entry.getValue()));
         }
+    }
+
+    private static void applyStyle(ConfigurationNode node, ConfigurationNode styles) throws ConfigException {
+        if (node.node("style").virtual()) { return; }
+        var style = styles.node(node.node("style").getString(""));
+        if (!style.isMap()) { throw new ConfigException(FILE, ConfigFiles.path(node.node("style")), "没有此投递样式"); }
+        inherit(node, style);
     }
 
     private static String group(String key) {
@@ -75,9 +93,7 @@ final class Presentation {
     }
 
     private static int integer(ConfigurationNode node, String key, int low, int high) throws ConfigException {
-        int value = node.node(key).getInt(-1);
-        if (value < low || value > high) { throw new ConfigException(FILE, ConfigFiles.path(node.node(key)), "应为 " + low + "～" + high); }
-        return value;
+        return cn.chlchun.yiyundomain.paper.config.Durations.read(FILE, node.node(key), key.endsWith("ticks") ? 50 : 1, low, high);
     }
 
     private static Rule parse(ConfigurationNode node) throws ConfigException {

@@ -1,80 +1,323 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview rent_out chest
+# /yd ui preview rent_out chest  ·  /yd ui reload
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
 schema-version: 1
-
+size: 54
+title: "<title>"
 frame: trade
 
-layout:
-  - "+###i###+"
-  - "#.p.d.x.#"
-  - "#zhfeko.#"
-  - "#.t.g.u.#"
-  - "#j.v.r.s#"
-  - "+b##c#w#+"
+items:
+  price:
+    type: BUTTON
+    slot: 11
+    material: "GOLD_INGOT"
+    name: "每期租金"
+    lore: ["<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  period:
+    type: BUTTON
+    slot: 13
+    material: "RECOVERY_COMPASS"
+    name: "每期时长"
+    lore: ["例如 30m、6h、7d、2w；受服务器最低时长限制", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  max_periods:
+    type: BUTTON
+    slot: 15
+    material: "IRON_BARS"
+    name: "最多几期"
+    lore: ["续租后剩余的已付时间也不能超过此上限", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  minimum:
+    type: BUTTON
+    slot: 19
+    material: "IRON_BARS"
+    name: "最低起租期数"
+    lore: ["只限制首次签约，不限制之后每次续租", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  contract_cap:
+    type: BUTTON
+    slot: 20
+    material: "IRON_BARS"
+    name: "合约总期数上限"
+    lore: ["从签约日计算，0 表示不限制", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  stop_at:
+    type: BUTTON
+    slot: 21
+    material: "RECOVERY_COMPASS"
+    name: "合约最晚截止"
+    lore: ["留空不限。带时区，例如 2027-06-01T12:00:00+08:00；仅售完整周期", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  lifetime:
+    type: BUTTON
+    slot: 22
+    material: "RECOVERY_COMPASS"
+    name: "挂牌有效期"
+    lore: ["例如 12h、7d；0 表示永久，不影响已签租约", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  renewable:
+    type: BUTTON
+    slot: 23
+    material: "SUGAR"
+    name: "允许续租"
+    lore: ["关闭后为一次性定期合约，手动和自动续租均不可用", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  target:
+    type: BUTTON
+    slot: 24
+    material: "@icon"
+    name: "指定租户"
+    lore: ["再次点击取消指定。定向出租不会自动重新挂牌", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  permissions:
+    type: BUTTON
+    slot: 29
+    material: "BOOKSHELF"
+    name: "<label>"
+    lore: ["可以用自己的模板", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  guests:
+    type: BUTTON
+    slot: 31
+    material: "TOTEM_OF_UNDYING"
+    name: "可邀请的朋友"
+    lore: ["租客最多带几个人一起住", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  auto_renew:
+    type: BUTTON
+    slot: 33
+    material: "SUGAR"
+    name: "允许自动续租"
+    lore: ["到期时自动扣租金", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  deposit:
+    type: BUTTON
+    slot: 37
+    material: "GOLD_INGOT"
+    name: "可退押金"
+    lore: ["由服内系统代管，退租时全额返还，不付给出租人；0 不收", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  compensation:
+    type: BUTTON
+    slot: 39
+    material: "GOLD_INGOT"
+    name: "提前收回赔偿"
+    lore: ["房东提前收回时在退还剩余租金之外另付给租户", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  relist:
+    type: BUTTON
+    slot: 41
+    material: "BUCKET"
+    name: "退租后重新挂牌"
+    lore: ["租约结束后自动回到市场", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  reclaim:
+    type: BUTTON
+    slot: 43
+    material: "RED_DYE"
+    name: "允许房东提前收回"
+    lore: ["关闭后仅租客可以提前退租；不限制管理员强制处理", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  list:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  withdraw:
+    type: BUTTON
+    slot: 51
+    material: "RED_DYE"
+    name: "停止出租"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    material: "GREEN_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "LIME_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
 
-symbols:
-  "p": price
-  "d": period
-  "z": minimum
-  "h": contract_cap
-  "f": stop_at
-  "e": lifetime
-  "k": renewable
-  "o": target
-  "x": max_periods
-  "t": permissions
-  "g": guests
-  "u": auto_renew
-  "r": relist
-  "j": deposit
-  "v": compensation
-  "s": reclaim
-  "c": list
-  "w": withdraw
-
-# /yd ui preview rent_out chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
-
-# 页面文本。变量按条目提供，支持 MiniMessage。
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  # 页面状态与提示
   ui.rent_out.info: "租户按约定权限使用领地。签约后不能单方面修改条款"
   ui.rent_out.independent: "<yellow>出租后，这块子领地的权限不再跟随父领地</yellow>"
-  ui.rent_out.price: "每期租金"
   ui.rent_out.days: "每期天数"
   ui.rent_out.days.desc: "付一次租金可以住多久"
-  ui.rent_out.max_periods: "最多几期"
-  ui.rent_out.max_periods.desc: "续租后剩余的已付时间也不能超过此上限"
   ui.rent_out.permissions: "租客权限"
-  ui.rent_out.permissions.desc: "可以用自己的模板"
-  ui.rent_out.guests: "可邀请的朋友"
-  ui.rent_out.guests.desc: "租客最多带几个人一起住"
-  ui.rent_out.auto_renew: "允许自动续租"
-  ui.rent_out.auto_renew.desc: "到期时自动扣租金"
-  ui.rent_out.relist: "退租后重新挂牌"
-  ui.rent_out.relist.desc: "租约结束后自动回到市场"
   ui.rent_out.list: "挂牌出租"
   ui.rent_out.update: "更新条件"
   ui.rent_out.done: "已挂到租赁市场"
-  ui.rent_out.withdraw: "停止出租"
   ui.rent_out.withdrawn: "已停止出租"
   ui.rent_out.title: "出租：<domain>"
-  ui.rent_out.period: "每期时长"
-  ui.rent_out.period.desc: "例如 30m、6h、7d、2w；受服务器最低时长限制"
-  ui.rent_out.minimum: "最低起租期数"
-  ui.rent_out.minimum.desc: "只限制首次签约，不限制之后每次续租"
-  ui.rent_out.contract_cap: "合约总期数上限"
-  ui.rent_out.contract_cap.desc: "从签约日计算，0 表示不限制"
-  ui.rent_out.stop_at: "合约最晚截止"
-  ui.rent_out.stop_at.desc: "留空不限。带时区，例如 2027-06-01T12:00:00+08:00；仅售完整周期"
-  ui.rent_out.lifetime: "挂牌有效期"
-  ui.rent_out.lifetime.desc: "例如 12h、7d；0 表示永久，不影响已签租约"
-  ui.rent_out.renewable: "允许续租"
-  ui.rent_out.renewable.desc: "关闭后为一次性定期合约，手动和自动续租均不可用"
-  ui.rent_out.target: "指定租户"
-  ui.rent_out.target.desc: "再次点击取消指定。定向出租不会自动重新挂牌"
-  ui.rent_out.reclaim: "允许房东提前收回"
-  ui.rent_out.reclaim.desc: "关闭后仅租客可以提前退租；不限制管理员强制处理"
-  ui.rent_out.deposit: "可退押金"
   ui.rent_out.deposit_state: "服务器允许押金"
-  ui.rent_out.deposit.desc: "由服内系统代管，退租时全额返还，不付给出租人；0 不收"
-  ui.rent_out.compensation: "提前收回赔偿"
-  ui.rent_out.compensation.desc: "房东提前收回时在退还剩余租金之外另付给租户"
+  # 详情与操作反馈
+  network.remote.offline: "<red><server> 已离线，暂时只能查看"
+  network.remote.online: "<aqua>远程：<server>（在线）"
+  network.remote.steward: "<yellow>代管：<server>（离线），修改在它启动后生效"
+  preset.tenant: "租客"
+  refund.done: "，退还 <green><money></green>"
+  role.guest: "访客"
+  role.manager: "领地管理员"
+  role.member: "成员"
+  role.owner: "主人"
+  ui.cancel: "取消"
+  ui.card.for_rent: "<aqua>正在招租：<price> / <period>"
+  ui.card.for_sale: "<gold>正在出售：<price>"
+  ui.card.leased: "<aqua>租给了 <player>，<time>到期"
+  ui.card.offered: "<gold>等待 <player> 接受转让：<price>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.confirm: "确认"
+  ui.free: "免费"
+  ui.gone.text: "这块领地已经被删除了"
+  ui.gone.title: "领地不存在"
+  ui.need.manager: "只有主人和领地管理员可以操作"
+  ui.need.owner: "只有主人可以操作"
+  ui.need.permission: "服务器没有开放给你"
+  ui.no_choice: "-"
+  ui.off: "<gray>关闭</gray>"
+  ui.on: "<green>开启</green>"
+  ui.price.discount: "原价 <original>，优惠 <saved>，实付 <total>（<rate>）"
+  ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
+  ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
+  ui.saved: "已保存"
+  ui.sell.anyone: "所有人"
+  ui.sell.buyer_now: "现在"
+  ui.separator: "、"
+  # 交互提示与数值格式
+  format.money: "<formatted>"
+  format.percent: "<value>%"
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time>前"
+  time.days: "<days> 天"
+  time.days_hours: "<days> 天 <hours> 小时"
+  time.hours: "<hours> 小时"
+  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
+  time.later: "<time>后"
+  time.minutes: "<minutes> 分钟"
+  time.now: "刚刚"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ 还有 <count> 项"
+  ui.choice.below: "↓ 还有 <count> 项"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "关闭"
+  ui.current: "当前：<value>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.adjust: "左键增加，右键减少，按住 Shift 乘以 10"
+  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
+  ui.hint.options: "Shift+左键 <gray>查看全部</gray>"
+  ui.hint.run: "点击执行"
+  ui.hint.toggle: "点击切换"
+  ui.hint.type: "点击填写"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field>需要在 0 到 <max> 之间，最多两位小数"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.not_a_number: "<field>需要填写数字"
+  ui.input.range: "<field>必须在 <min> 到 <max> 之间"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.auto_renew_not_allowed: "出租人没有开放自动续租"
+  failure.busy: "服务器正忙，过几秒再试"
+  failure.cancelled: "被其他插件取消了"
+  failure.delivery_pending: "租赁交付尚未完成，不能重新挂牌或调整区域"
+  failure.economy: "服务器没有可用的经济插件，请告诉管理员"
+  failure.frozen_by_parent: "它是随上级领地一起冻结的，先解冻上级领地"
+  failure.funds: "钱不够：需要 <required>，你有 <balance>"
+  failure.internal: "出了点问题，请告诉管理员"
+  failure.leased: "<domain> 正在出租，租约结束后才能这样做"
+  failure.manager_only: "只有 <domain> 的主人和领地管理员能这样做"
+  failure.no_arrears: "没有欠费"
+  failure.no_response: "<server> 没有回应，修改可能没有生效，请稍后查看"
+  failure.no_template: "没有这个模板，可能已经删除"
+  failure.not_for_you: "这是给另一名玩家的"
+  failure.not_found: "这块领地已经不存在了"
+  failure.not_leased: "这块领地现在没有租客"
+  failure.not_listed: "这块领地没有在出售或出租"
+  failure.not_tenant: "你不是这块领地的租客"
+  failure.offer_changed: "价格或条件刚刚变了，请重新确认"
+  failure.offer_expired: "交易期限已过，请刷新市场"
+  failure.own_domain: "这是你自己的领地，不能买也不能租"
+  failure.owner_only: "只有 <domain> 的主人能这样做"
+  failure.price_changed: "价格已变动，请重新确认"
+  failure.price_range: "价格超出了服务器允许的范围"
+  failure.reclaim_locked: "合约不允许出租人提前收回"
+  failure.rental_max_periods: "超过了最长租期，选短一点"
+  failure.rental_needs_independent: "出租的子领地必须单独设置权限"
+  failure.resale_cooldown: "刚买下的领地要过一段时间才能再次出售"
+  failure.separator: "；"
+  failure.server_offline: "<server> 已离线，暂时不能修改它的领地"
+  failure.stale: "刚刚有人改过这块领地，看一下最新的内容再试"
+  failure.state.active: "<domain> 现在是正常状态，不需要这样做"
+  failure.state.archived: "<domain> 已经归档，请联系管理员恢复"
+  failure.state.frozen: "<domain> 被冻结了，解冻之后才能修改"
+  failure.storage: "没有保存成功，什么都没有改变，请告诉管理员"
+  failure.temporary_local: "只能在本服授予 1 至 43200 分钟的临时权限"
+  failure.tenant_leaves: "你是这里的租客，要离开请在租约页退租"
+  failure.tenant_member_cap: "可邀请的朋友已满，先移出不需要的人"
+  failure.trade_conflict: "请先撤销另一种挂牌，不能同时出售和出租"
+  failure.trade_disabled: "服务器没有开放这项交易"
+  failure.trade_duration: "请检查租期、最低起租、合约上限及截止时间。时长示例：30m、6h、7d、2w"

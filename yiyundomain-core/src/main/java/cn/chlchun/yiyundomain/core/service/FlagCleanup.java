@@ -57,11 +57,13 @@ public final class FlagCleanup {
     }
 
     private void count(RuleSet values) {
-        for (FlagKey key : values.values().keySet()) {
-            if (unused(key)) {
-                flags.merge(key, new Usage(1, 0), (old, _) -> new Usage(old.rules() + 1, old.requests()));
-                rules++;
-            }
+        values.values().keySet().forEach(this::count);
+    }
+
+    private void count(FlagKey key) {
+        if (unused(key)) {
+            flags.merge(key, new Usage(1, 0), (old, _) -> new Usage(old.rules() + 1, old.requests()));
+            rules++;
         }
     }
 
@@ -84,6 +86,9 @@ public final class FlagCleanup {
         for (RoleBook book : snapshot.roleBooks()) {
             int before = scan.rules;
             book.roles().forEach(role -> scan.count(role.rules()));
+            for (var binding : book.authority().bindings()) {
+                if (binding.flag() != null) { scan.count(binding.flag()); }
+            }
             if (scan.rules != before) { roles.put(book.owner(), book); }
         }
         for (Template template : mailbox.templates()) {
@@ -115,7 +120,8 @@ public final class FlagCleanup {
             SideEffects.Builder effects = SideEffects.builder();
             preview.domains().values().forEach(record -> changes.upsert(DomainService.touch(
                     record.mapRules(rules -> without(rules, keys)), now)));
-            preview.roles().values().forEach(book -> changes.roles(book.mapRules(rules -> without(rules, keys))));
+            preview.roles().values().forEach(book -> changes.roles(book.mapRules(rules -> without(rules, keys))
+                    .withAuthority(book.authority().withoutFlags(keys))));
             preview.templates().values().forEach(template -> effects.template(new Template(template.id(), template.owner(),
                     template.name(), without(template.rules(), keys))));
             preview.requests().values().forEach(request -> effects.request(request.resolved(DomainRequest.Status.EXPIRED, null, now)));

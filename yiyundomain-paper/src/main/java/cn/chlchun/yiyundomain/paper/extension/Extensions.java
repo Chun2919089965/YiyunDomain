@@ -298,7 +298,7 @@ public final class Extensions implements PaperApi, Listener, DomainAttachments, 
 
     void add(Screen.Builder screen, DomainUi.Button button, @Nullable DomainId domain, java.util.function.BooleanSupplier active) {
         Screen.Builder.Item item = screen.button(button.namespace() + "_" + button.id(), Icon.of(button.icon()))
-                .label(Component.translatable(button.label()));
+                .label(Component.translatable(button.label())).argument("is_extension", true);
         button.lines().forEach(line -> item.about(Component.translatable(line)));
         item.on((view, _) -> guard("按钮", () -> {
             if (!active.getAsBoolean()) { return false; }
@@ -387,6 +387,9 @@ public final class Extensions implements PaperApi, Listener, DomainAttachments, 
 
     @Override
     public DomainGroups groups() { return new Groups(platform); }
+
+    @Override
+    public cn.chlchun.yiyundomain.api.DomainTeams teams() { return new Teams(platform); }
 
     @Override
     public DomainEditor editor() {

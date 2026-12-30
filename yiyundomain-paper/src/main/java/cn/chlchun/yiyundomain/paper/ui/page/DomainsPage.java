@@ -82,6 +82,10 @@ public final class DomainsPage extends Page {
                 option -> text("ui.domains.sort." + option.name().toLowerCase(Locale.ROOT)));
         DomainSearch.Order order = DomainSearch.Order.valueOf(form().text("sort"));
         boolean admin = filter.isAdmin();
+        if (!admin) {
+            screen.button("groups", Icons.MAP).desc().line(RosterSummary.usage("groups",
+                    view.snapshot().roles(view.player()).authority().groups().size(), view.accessLimits().groups())).opens(GroupsPage::new);
+        }
         DomainSearch.Directory directory = view.directory();
         List<DomainRecord> scope = filter == Filter.LET ? view.snapshot().activeOwnedRecords(view.player()).stream()
                 .filter(record -> record.rental() != null).toList()
@@ -149,7 +153,7 @@ public final class DomainsPage extends Page {
         boolean active = domain.state().isInWorld();
         return switch (filter) {
             case OWNED -> domain.owner().equals(player) && active;
-            case MANAGED -> active && Role.of(view.snapshot(), domain, player) == Role.MANAGER;
+            case MANAGED -> active && !view.role(domain).atLeast(Role.OWNER) && view.manages(domain);
             case MEMBER -> active && record.resident(player) != null;
             case LET -> active && record.rental() != null && domain.owner().equals(player);
             case RENTED -> record.rental() != null && player.equals(record.rental().tenant());

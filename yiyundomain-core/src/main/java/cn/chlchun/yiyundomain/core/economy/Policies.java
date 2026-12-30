@@ -24,7 +24,17 @@ public record Policies(
         Function<UUID, BigDecimal> discounts,
         Function<UUID, BigDecimal> claims,
         Function<UUID, BigDecimal> fees,
-        Promotion promotion) {
+        Promotion promotion, boolean denyUnpaid, @Nullable Campaigns campaigns) {
+
+    @FunctionalInterface
+    public interface Campaigns {
+        Promotion select(UUID player, UUID world, int owned, Instant now);
+    }
+
+    public Policies(PricePolicy price, TradePolicy trade, UpkeepPolicy upkeep, InactivityPolicy inactivity, MailPolicy mail,
+                    Function<UUID, BigDecimal> discounts, Function<UUID, BigDecimal> claims, Function<UUID, BigDecimal> fees, Promotion promotion) {
+        this(price, trade, upkeep, inactivity, mail, discounts, claims, fees, promotion, false, null);
+    }
 
     public Policies(PricePolicy price, TradePolicy trade, UpkeepPolicy upkeep, InactivityPolicy inactivity,
                     MailPolicy mail, Function<UUID, BigDecimal> discounts) {

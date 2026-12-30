@@ -2,7 +2,15 @@
 
 [文档中心](README.md) · [第一个插件](api/getting-started.md) · [可编译示例](examples) · [接口源码](../yiyundomain-api/src/main/java/cn/chlchun/yiyundomain/api) · [MIT](../yiyundomain-api/LICENSE)
 
-适用于 `1.0.0-beta.8`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
+适用于 `1.0.0-beta.9`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
+
+**破坏性更新**：请针对本版重新编译。除 API 级别 1 外，还应核对 `baseline()` 为 `yiyundomain-beta9`。使用 `permissions().management(player, domain, Management.INVITE)` 查询管理判定和来源，游戏行为仍使用 `check` / `decision`；它们不附加管理员临时旁路，查询也不能代替提交时的校验。
+
+`teams().ownedBy(owner)` 读取版本、团队及绑定快照。`create`、`rename`、`member`、`bind`、`bindGroup`、`remove` 接受玩家 `DomainActor` 和快照版本。并发冲突后重新读取并核对，不要盲目重试。`member` 的期限为 Unix 毫秒，`Long.MAX_VALUE` 永久，0 移出。
+
+`bind` 针对单块领地；`bindGroup(actor, version, groupId, source, role, expiryMillis)` 跟随领地分组。来源为 `team:<UUID>`、`player:<UUID>` 或白名单条件；传 `null` 角色仅解除此范围的角色授权。快照中 `domain` 与 `group` 二选一，`role` 与 `flag` 二选一。`groups().apply` 仍是一次性操作；分组变化与授权共用角色版本。`permissions().decision(...).sources()` 供受信诊断使用，不应向玩家公开原始条件和标识。
+
+动态身份提供者实现 `cn.chlchun.yiyundomain.api.paper.IdentityProvider`，向 Bukkit 服务管理器注册。命名空间和主题需要在后端 `access.yml` 的 `identities` 中明确允许。插件在玩家区域线程取样，`includes` 只能读取已就绪的本地数据，不能阻塞、访问数据库或联网。卸载附属时注销服务。
 
 ## 引入 API
 
@@ -27,7 +35,7 @@ AddonContext scope = api.attach(this);
 | <a name="图鉴与业务事件"></a><a name="提交事件和历史"></a><a name="首次成功圈地"></a>做成就、积分或审计 | [提交事件与历史](api/events.md) · [本人圈地](api/events.md#首次成功圈地) | 实时事件不重放，奖励自行去重 |
 | 开发收藏、推荐、玩家引导或网站 | [附属接入指南](api/addons.md) · [玩家数据示例](examples/PlayerBookmarks.java) | 保存稳定 ID，公开展示时重新检查隐私 |
 | <a name="网页地图与公开数据"></a>适配其他网页地图 | [公开地图 API](api/maps.md) · [索引示例](examples/PublicMapIndex.java) | 不可用普通查询补回隐私字段 |
-| <a name="成员身份和交易"></a><a name="交易与合约快照"></a>管理成员、身份、租约与账单 | [成员与交易](api/trading.md) | 使用玩家确认过的报价和挂牌 |
+| <a name="成员身份和交易"></a><a name="交易与合约快照"></a>管理成员、权限角色、租约与账单 | [成员与交易](api/trading.md) | 使用玩家确认过的报价和挂牌 |
 | <a name="附属授权与生命周期"></a>绑定扩展、调价、管理交付锁 | [授权与生命周期](api/extensions.md) | 特殊操作需要服主显式授权 |
 | <a name="类型化附加数据"></a>存储领地等级等自定义数据 | [类型化附加数据](api/extensions.md#类型化附加数据) | 数据跟随领地，不跟随原领主 |
 | <a name="玩家交互和图形"></a>打开界面、绘制图形、监听传送 | [玩家交互](api/integration.md) | 请求受理不代表传送成功 |

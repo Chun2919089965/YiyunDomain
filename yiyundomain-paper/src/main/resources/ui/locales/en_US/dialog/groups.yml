@@ -1,24 +1,243 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview groups dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  name:
+    type: TEXT
+    label: "Group name"
+    description: "1–64 characters, no control characters or blank names"
+    width: 270
+  member:
+    type: TEXT
+    label: "Player name"
+    width: 270
+
+buttons:
+  create:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Create group"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  submit:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Create group"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  apply:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Save membership"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  save:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Save group"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  grant:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Ongoing grant"
+    tooltip: ["Link a player, team or condition to this group", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  invite:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Add members once"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  templates:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Apply guest template once"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  delete:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Delete group"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  remove:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Remove members once"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      selected: { label: "<green>✓ <label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
+  next: { icon: "@next", label: "Next page", tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+variants:
+  create:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  membership:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  overview:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  edit:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
+  ui.groups.joining: "<green>+ <name></green> · <count> ongoing grants"
+  ui.groups.leaving: "<red>− <name></red> · <count> ongoing grants"
+  ui.groups.more: "And <count> other groups"
   ui.groups.title: "Domain groups"
-  ui.groups.name: "Group name"
-  ui.groups.empty: "No groups or domains"
+  ui.groups.empty: "No groups yet. Choose Create group to start"
   ui.groups.count: "Linked domains: <count>"
-  ui.groups.create: "Create group"
-  ui.groups.save: "Save group"
-  ui.groups.delete: "Delete group"
-  ui.groups.keep: "Unlink only. Domains will not be deleted"
-  ui.groups.hint: "Click to toggle. Batch actions use saved links"
+  ui.groups.keep: "Removes this group’s grants, not domains or completed batch edits"
+  ui.groups.hint: "Click to include or exclude a domain without changing ownership. Batch edits run once"
   ui.groups.inside: "Included · click to unlink"
   ui.groups.outside: "Not included · click to link"
-  ui.groups.member: "Player name"
-  ui.groups.invite: "Add member to group domains"
-  ui.groups.remove: "Remove member from group domains"
-  ui.groups.templates: "Apply guest template"
-  ui.groups.batch: "Confirm batch"
+  ui.groups.batch: "Confirm one-time batch edit"
   ui.groups.preview: "Try <count> of <total> domains. Successful edits are not rolled back"
   ui.groups.result: "Updated <count> of <total> domains"
-  ui.groups.error: "Check the group name, ownership and limits, then reload"
+  ui.groups.error: "Groups, domains or limits changed. Go back and reopen this page"
   ui.groups.target: "<action>: <player>"
+  ui.groups.live: "<count> ongoing grants follow changes to this group"
+  ui.groups.unsaved: "Save your changes first"
+  ui.groups.delta: "Add <added>, remove <removed>. Only this group’s grants change"
+  ui.groups.usage: "Groups <aqua><used>/<max></aqua> · <remaining> available"
+  ui.groups.ungrouped: "Ungrouped domains: <count>"
+  ui.groups.intro: "Batch edits run once. Ongoing grants follow changes to the group"
+  ui.groups.full: "Domain group limit reached (<used>/<max>)"
+  ui.groups.optional: "Selecting domains is optional. You can change them later"
+  ui.groups.blank: "Enter a group name first"
+  ui.groups.duplicate: "You already have a group named <name>. Choose a different name"
+  ui.groups.capacity: "This group allows up to <max> domains"
+  ui.groups.selected: "Selected domains <count>/<max>"
+  ui.groups.created: "Group created: <name>"
+  ui.groups.membership_hint: "Select multiple groups. Access follows membership, not ownership"
+  ui.groups.membership_delta: "Join <added> groups · leave <removed> groups"
+  ui.groups.no_change: "Select groups to join or leave first"
+  ui.groups.no_domains: "No domains available. You can still save an empty group"
+  # Details and action results
+  command.no_player: "<red>✘</red> Nobody called <gold><name></gold> has played here"
+  ui.domain.groups: "Group membership"
+  ui.gone.text: "This domain has been deleted"
+  ui.grant.follow: "Ongoing: follows changes to the domain group"
+  ui.grant.locked: "Remove leased, frozen or archived domains from the group first"
+  ui.grants.auto: "Automatic · <name> (variable audience)"
+  ui.grants.expired: "Expired · inactive"
+  ui.grants.player: "Player · <name> (1 player)"
+  ui.grants.role: "Role · <role>"
+  ui.grants.team: "Team · <name> (<count> players)"
+  ui.grants.until: "Expires: <time>"
+  ui.management.change: "<from> → <to>"
+  ui.need.owner: "Only the owner can do this"
+  ui.saved: "Saved"
+  ui.simulation.player: "Choose a player"
+  ui.teams.full: "Team limit reached (<used>/<max>)"
+  ui.teams.permanent: "Permanent"
+  ui.templates.empty: "No templates yet"
+  # Interaction and formatting
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.access_limit: "Team, group, grant or duration exceeds your profile limits"
+  failure.already_member: "That player is already a member"
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.flag_locked: "This permission is locked by the server"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.invalid_authority: "Invalid or stale team, identity or binding"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.limit.members_per_domain: "This domain can't have more members (<current>/<max>), remove someone first"
+  failure.limit.roles: "You can't have more roles (<current>/<max>), delete one first"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.name_taken: "The name <name> is taken, try another one"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.no_role: "There is no such role, it may have been deleted"
+  failure.not_found: "This domain no longer exists"
+  failure.not_member: "That player is not a member yet, add them first"
+  failure.owner_as_member: "The owner already has every permission"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.role_exists: "A role with this name exists, choose another name"
+  failure.roles_changed: "Your roles were just changed on another server, please try again"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"
+  failure.unknown_flag: "There is no such permission, press Tab while typing to pick one"
+  failure.wrong_flag_kind: "This can't be used here: explosions, fire and the like belong to the environment, everything else to people"
+  name.empty: "Please enter a name"
+  name.invalid_characters: "Names can only use letters, digits, underscores and hyphens"
+  name.too_long: "That name is too long, try a shorter one"

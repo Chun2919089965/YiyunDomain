@@ -1,21 +1,147 @@
 schema-version: 1
 
-# English page text.
+# /yd ui preview webmap dialog · Buttons and fields use file order.
+title: "<title>"
+layout:
+  columns: 2
+  button-width: 150
+  body-width: 320
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  label:
+    type: TEXT
+    label: "Map label"
+    description: "Plain text; leave blank to use the domain display name"
+    width: 270
+  fill:
+    type: TEXT
+    label: "Fill color"
+    description: "Example: #55AAFF, or leave blank for the layer default"
+    width: 270
+  stroke:
+    type: TEXT
+    label: "Border color"
+    description: "Example: #3388FF, or leave blank for the layer default"
+    width: 270
+  opacity:
+    type: SLIDER
+    label: "Fill opacity"
+    description: "0 to 100; -1 uses the layer default"
+    width: 270
+  hidden:
+    type: TOGGLE
+    label: "Hide domain"
+    description: "Also removes subdomains and public offers from the map"
+  hide_owner:
+    type: TOGGLE
+    label: "Hide owner name"
+    description: "<about>"
+  hide_description:
+    type: TOGGLE
+    label: "Hide description"
+    description: "<about>"
+  hide_members:
+    type: TOGGLE
+    label: "Hide member count"
+    description: "<about>"
+
+buttons:
+  save:
+    type: BUTTON
+    icon: "@icon"
+    label: "Save map settings"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  reset:
+    type: BUTTON
+    icon: "@icon"
+    label: "Reset style"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+navigation:
+  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+
+# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  # Page states and messages
   ui.webmap.title: "Web map: <domain>"
-  ui.webmap.label: "Map label"
-  ui.webmap.label.desc: "Plain text; leave blank to use the domain display name"
-  ui.webmap.fill: "Fill color"
-  ui.webmap.fill.desc: "Example: #55AAFF, or leave blank for the layer default"
-  ui.webmap.stroke: "Border color"
-  ui.webmap.stroke.desc: "Example: #3388FF, or leave blank for the layer default"
-  ui.webmap.opacity: "Fill opacity"
-  ui.webmap.opacity.desc: "0 to 100; -1 uses the layer default"
-  ui.webmap.hidden: "Hide domain"
-  ui.webmap.hidden.desc: "Also removes subdomains and public offers from the map"
-  ui.webmap.hide_owner: "Hide owner name"
-  ui.webmap.hide_description: "Hide description"
-  ui.webmap.hide_members: "Hide member count"
-  ui.webmap.reset: "Reset style"
-  ui.webmap.save: "Save map settings"
   ui.webmap.invalid: "Use #RRGGBB for colors or leave them blank"
+  # Details and action results
+  network.remote.offline: "<red><server> is offline, view only for now"
+  network.remote.online: "<aqua>Remote: <server> (online)"
+  network.remote.steward: "<yellow>Steward: <server> is offline, changes apply when it starts"
+  role.guest: "guest"
+  role.manager: "manager"
+  role.member: "member"
+  role.owner: "owner"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.gone.text: "This domain has been deleted"
+  ui.gone.title: "Domain not found"
+  ui.need.manager: "Only the owner and managers can do this"
+  ui.need.owner: "Only the owner can do this"
+  ui.need.permission: "You don't have access to this"
+  ui.off: "<gray>Off</gray>"
+  ui.on: "<green>On</green>"
+  ui.regions.flat: "<count> regions · area <area> · unlimited Y"
+  ui.regions.summary: "<count> regions · area <area> · volume <volume>"
+  ui.saved: "Saved"
+  # Interaction and formatting
+  format.size: "<length> × <height> × <width>"
+  time.ago: "<time> ago"
+  time.days: "<days>d"
+  time.days_hours: "<days>d <hours>h"
+  time.hours: "<hours>h"
+  time.hours_minutes: "<hours>h <minutes>m"
+  time.later: "in <time>"
+  time.minutes: "<minutes>m"
+  time.now: "just now"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.click: "Click to open"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  # Validation and failures
+  failure.busy: "The server is busy, try again in a few seconds"
+  failure.cancelled: "Cancelled by another plugin"
+  failure.frozen_by_parent: "It is frozen together with its parent, unfreeze the parent first"
+  failure.internal: "Something went wrong, please tell an admin"
+  failure.leased: "<domain> is rented out, wait until the lease ends"
+  failure.manager_only: "Only the owner and managers of <domain> can do this"
+  failure.no_response: "<server> did not answer. The change may not have been made, please check again later"
+  failure.not_found: "This domain no longer exists"
+  failure.owner_only: "Only the owner of <domain> can do this"
+  failure.separator: "; "
+  failure.server_offline: "<server> is offline, its domains cannot be changed for now"
+  failure.stale: "Someone just changed this domain, check it and try again"
+  failure.state.active: "<domain> is active, there is no need for this"
+  failure.state.archived: "<domain> is archived, ask an admin to restore it"
+  failure.state.frozen: "<domain> is frozen and can't be changed until it is unfrozen"
+  failure.storage: "Saving failed and nothing was changed, please tell an admin"
+  failure.temporary_local: "Temporary access is local only, for 1 to 43200 minutes"

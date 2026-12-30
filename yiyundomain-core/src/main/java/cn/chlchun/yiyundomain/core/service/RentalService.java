@@ -89,11 +89,6 @@ public final class RentalService {
             if (terms.isLeased()) {
                 failures.add(new Failure.Leased(id));
             }
-            if (!validAmount(terms.price()) || terms.price().compareTo(policy.maxPrice()) > 0
-                    || terms.plan().deposit().compareTo(policy.maxPrice()) > 0 || terms.plan().compensation().compareTo(policy.maxPrice()) > 0
-                    || !validAmount(terms.price().times(terms.maxPeriods()).plus(terms.plan().deposit()).plus(terms.plan().compensation()))) {
-                failures.add(new Failure.InvalidRequest("yiyundomain.failure.price_range"));
-            }
             return failures;
         }, (record, now) -> DomainService.touch(record.withDomain(record.domain()
                 .amend(editor -> editor.settings(DomainSettings.INDEPENDENT))).withRental(publish(terms, now)), now)));
@@ -109,6 +104,15 @@ public final class RentalService {
     }
 
     private List<Failure> checkTrade(Rental terms, TradePolicy policy) {
+        if (terms.period().compareTo(policy.maximumPeriod()) > 0 || terms.period().compareTo(policy.minimumPeriod()) < 0) {
+            return List.of(new Failure.InvalidRequest("yiyundomain.failure.trade_duration"));
+        }
+        if (!validAmount(terms.price()) || terms.price().compareTo(policy.maximumRent()) > 0
+                || !terms.price().isZero() && terms.price().compareTo(policy.minimumRent()) < 0
+                || terms.plan().deposit().compareTo(policy.maximumDeposit()) > 0 || terms.plan().compensation().compareTo(policy.maximumRent()) > 0
+                || !validAmount(terms.price().times(terms.maxPeriods()).plus(terms.plan().deposit()).plus(terms.plan().compensation()))) {
+            return List.of(new Failure.InvalidRequest("yiyundomain.failure.price_range"));
+        }
         if (!terms.plan().deposit().isZero() && !policy.depositsEnabled() || terms.price().isZero() && !policy.freeRental()) {
             return List.of(new Failure.InvalidRequest("yiyundomain.failure.trade_disabled"));
         }
@@ -271,9 +275,12 @@ public final class RentalService {
         return amount.isZero() ? List.of() : List.of(Payment.transfer("rent", tenant, owner, amount, Money.ZERO));
     }
 
+    private volatile RuleSet defaultTenant = Presets.TENANT.rules();
+    public void defaultTenant(RuleSet rules) { defaultTenant = rules; }
+
     private @Nullable RuleSet presetRules(Rental rental, UUID owner) {
         if (rental.tenantPreset() == null) {
-            return Presets.TENANT.rules();
+            return defaultTenant;
         }
         Template template = writer.mailbox().template(rental.tenantPreset());
         return template != null && template.owner().equals(owner) ? template.rules() : null;

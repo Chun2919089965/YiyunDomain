@@ -43,13 +43,17 @@ public final class PlayerSession {
     private final Map<String, Long> cooldowns = new HashMap<>();
     /// 保护检查可能在其他区域的线程上读取它（例如这名玩家射出的箭命中远处）。
     final BypassState bypass = new BypassState();
-    private volatile @Nullable Denial lastDenial;
+    private final java.util.Deque<Denial> denials = new java.util.ArrayDeque<>();
 
     public record Denial(long time, String world, int east, int height, int south, String domain, String key,
                          String reason, boolean observed, String action) {}
 
-    public void lastDenial(Denial denial) { lastDenial = denial; }
-    public @Nullable Denial lastDenial() { return lastDenial; }
+    public synchronized void lastDenial(Denial denial) {
+        if (denials.size() == 16) { denials.removeLast(); }
+        denials.addFirst(denial);
+    }
+    public synchronized List<Denial> denials() { return List.copyOf(denials); }
+    public synchronized @Nullable Denial lastDenial() { return denials.peekFirst(); }
     private @Nullable DomainId currentDomain;
     /// 数据库里的草稿读回来之前下线，不能用空内容覆盖它们。
     private boolean draftsLoaded;

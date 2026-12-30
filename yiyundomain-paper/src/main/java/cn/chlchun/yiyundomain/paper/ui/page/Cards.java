@@ -93,7 +93,7 @@ final class Cards {
         values.put("is_owner", Component.text(domain.owner().equals(view.player())));
         values.put("is_member", Component.text(record.members().containsKey(view.player())));
         values.put("is_admin", Component.text(view.administers(domain)));
-        values.put("can_manage", Component.text(view.role(domain).atLeast(Role.MANAGER)));
+        values.put("can_manage", Component.text(view.manages(domain)));
         values.put("is_subdomain", Component.text(domain.parentId() != null));
         values.put("is_remote", Component.text(view.isRemote(domain)));
         values.put("role", role(view.role(domain)));

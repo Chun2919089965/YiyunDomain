@@ -45,6 +45,8 @@ public final class Guard {
     private final LongAdder checks = new LongAdder();
     private final LongAdder denials = new LongAdder();
     /// 上次读取统计时的次数和时刻，用于计算速率。
+    private final AccessTrace trace = new AccessTrace();
+    public AccessTrace trace() { return trace; }
     private long sampledChecks;
     private long sampledAt = System.nanoTime();
 
@@ -125,19 +127,21 @@ public final class Guard {
     public boolean deniesFlight(Player player, int flag) {
         Location at = player.getLocation();
         UUID id = player.getUniqueId();
-        return !allows(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag)
-                && enforce(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
+        var snapshot = platform.snapshot();
+        return !allows(snapshot, id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag)
+                && enforce(snapshot, id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
     }
 
     boolean deniesCollision(Player player, Location at, int flag) {
         UUID id = player.getUniqueId();
-        if (allows(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag)) { return false; }
+        var snapshot = platform.snapshot();
+        if (allows(snapshot, id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag)) { return false; }
         PlayerSession session = platform.sessions().find(id);
         if (session != null && Bukkit.isOwnedByCurrentRegion(player) && !session.tryUse("collision-denial", 1000)) {
             denials.increment();
             return !platform.settings().advanced().protection().observeOnly();
         }
-        return enforce(id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
+        return enforce(snapshot, id, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
     }
 
     public boolean denies(UUID player, Block block, int flag) {
@@ -154,40 +158,37 @@ public final class Guard {
         int east = at.getBlockX();
         int height = at.getBlockY();
         int south = at.getBlockZ();
-        if (allows(player, world, east, height, south, flag)) { return false; }
-        if (!enforce(player, world, east, height, south, flag, PvpDenial.NONE, action + " → " + target.getType().name())) { return false; }
-        notify(player, world, east, height, south, flag);
-        return true;
+        var snapshot = platform.snapshot();
+        if (allows(snapshot, player, world, east, height, south, flag)) { return false; }
+        return enforce(snapshot, player, world, east, height, south, flag, PvpDenial.NONE, action + " → " + target.getType().name(), true);
     }
 
     private boolean denies(UUID player, World world, int x, int y, int z, int flag) {
-        if (allows(player, world, x, y, z, flag)) {
+        var snapshot = platform.snapshot();
+        if (allows(snapshot, player, world, x, y, z, flag)) {
             return false;
         }
-        return denied(player, world, x, y, z, flag);
+        return denied(snapshot, player, world, x, y, z, flag);
     }
 
     boolean deniesCombat(UUID attacker, UUID victim, @Nullable Location origin, Location target, int flag) {
-        if (platform.sessions().isBypassing(attacker)) {
-            return false;
-        }
         DomainSnapshot snapshot = platform.snapshot();
         var mode = platform.settings().advanced().protection().pvpMode();
         Location at = target;
         checks.increment();
-        PvpDenial denial = snapshot.pvpAt(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), attacker, victim, mode, flag);
+        PvpDenial denial = combatAt(snapshot, attacker, at, flag, snapshot.pvpAt(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), attacker, victim, mode, flag));
         if (denial == PvpDenial.NONE && origin != null && origin.getWorld() != null) {
             at = origin;
             checks.increment();
-            denial = snapshot.pvpAt(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), attacker, victim, mode, flag);
+            denial = combatAt(snapshot, attacker, at, flag, snapshot.pvpAt(at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), attacker, victim, mode, flag));
         }
         if (denial == PvpDenial.NONE) {
             return false;
         }
         if (denial == PvpDenial.ATTACKER) {
-            return denied(attacker, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
+            return denied(snapshot, attacker, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag);
         }
-        if (!enforce(attacker, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag, denial)) {
+        if (!enforce(snapshot, attacker, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag, denial)) {
             return false;
         }
         Player player = Bukkit.getPlayer(attacker);
@@ -202,53 +203,63 @@ public final class Guard {
         return true;
     }
 
+    private PvpDenial combatAt(DomainSnapshot snapshot, UUID attacker, Location at, int flag, PvpDenial denial) {
+        return permitted(snapshot, attacker, at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), flag, denial == PvpDenial.NONE)
+                ? PvpDenial.NONE : denial;
+    }
+
     boolean deniesEntry(DomainSnapshot snapshot, Player player, Location from, Location to, Domain target, int flag) {
         return deniesEntry(snapshot, player.getUniqueId(), from, to, target, flag);
     }
 
     boolean deniesEntry(DomainSnapshot snapshot, UUID id, Location from, Location to, Domain target, int flag) {
         checks.increment();
-        return !snapshot.allowsEntry(target, from.getWorld().getUID(), from.getBlockX(), from.getBlockY(), from.getBlockZ(), id, flag)
-                && !platform.sessions().isBypassing(id) && denied(id, to.getWorld(), to.getBlockX(), to.getBlockY(), to.getBlockZ(), flag);
+        boolean allowed = snapshot.allowsEntry(target, from.getWorld().getUID(), from.getBlockX(), from.getBlockY(), from.getBlockZ(), id, flag);
+        return !permitted(snapshot, id, to.getWorld(), to.getBlockX(), to.getBlockY(), to.getBlockZ(), flag, allowed)
+                && denied(snapshot, id, to.getWorld(), to.getBlockX(), to.getBlockY(), to.getBlockZ(), flag);
     }
 
-    private boolean denied(UUID player, World world, int x, int y, int z, int flag) {
-        if (!enforce(player, world, x, y, z, flag)) {
-            return false;
-        }
-        notify(player, world, x, y, z, flag);
-        return true;
+    private boolean denied(DomainSnapshot snapshot, UUID player, World world, int x, int y, int z, int flag) {
+        return enforce(snapshot, player, world, x, y, z, flag, PvpDenial.NONE, "", true);
     }
 
     /// 只判定，不提示也不受"仅观察"影响。
     boolean allows(UUID player, World world, int x, int y, int z, int flag) {
-        checks.increment();
-        return platform.snapshot().checkPrivilege(world.getUID(), x, y, z, player, flag)
-                || platform.sessions().isBypassing(player);
+        return allows(platform.snapshot(), player, world, x, y, z, flag);
     }
 
-    private void notify(UUID id, World world, int x, int y, int z, int flag) {
+    private boolean allows(DomainSnapshot snapshot, UUID player, World world, int x, int y, int z, int flag) {
+        checks.increment();
+        boolean allowed = snapshot.checkPrivilege(world.getUID(), x, y, z, player, flag);
+        return permitted(snapshot, player, world, x, y, z, flag, allowed);
+    }
+
+    private boolean permitted(DomainSnapshot snapshot, UUID player, World world, int x, int y, int z, int flag, boolean allowed) {
+        boolean bypass = !allowed && platform.sessions().bypass(player, snapshot, world.getUID(), x, y, z, flag);
+        if (allowed || bypass) { trace.record(snapshot, player, world.getUID(), x, y, z, flag, bypass ? "BYPASS" : "ALLOW"); }
+        return allowed || bypass;
+    }
+
+    private void notify(DomainSnapshot snapshot, UUID id, World world, int x, int y, int z, int flag, Decision decision) {
         Player player = Bukkit.getPlayer(id);
         if (player == null) {
             return;
         }
         // 玩家可能在另一个区域：提示和冷却都要在玩家自己的线程上处理。
         if (Bukkit.isOwnedByCurrentRegion(player)) {
-            showDenial(player, world, x, y, z, flag);
+            showDenial(snapshot, player, world, x, y, z, flag, decision);
         } else {
-            platform.schedulers().entity(player, () -> showDenial(player, world, x, y, z, flag));
+            platform.schedulers().entity(player, () -> showDenial(snapshot, player, world, x, y, z, flag, decision));
         }
     }
 
-    private void showDenial(Player player, World world, int x, int y, int z, int flag) {
+    private void showDenial(DomainSnapshot snapshot, Player player, World world, int x, int y, int z, int flag, Decision decision) {
         PlayerSession session = platform.sessions().find(player.getUniqueId());
-        DomainSnapshot snapshot = platform.snapshot();
         FlagKey key = snapshot.flags().key(flag);
         if (session == null || !session.tryUse("denied:" + key,
                 Math.round(platform.settings().advanced().protection().denyMessageSeconds() * 1000))) {
             return;
         }
-        Decision decision = snapshot.explainPrivilege(world.getUID(), x, y, z, player.getUniqueId(), key);
         Domain at = snapshot.at(world.getUID(), x, y, z);
         if (platform.settings().main().admin().logDenials() && session.tryUse("audit:denied", 1000)) {
             platform.journal().record(player.getUniqueId().toString(), "denied." + key.asString(), at == null ? "wilderness" : at.id().toString());
@@ -278,8 +289,11 @@ public final class Guard {
 
     private boolean deniesEnvironment(World world, int x, int y, int z, int flag) {
         checks.increment();
-        return !platform.snapshot().checkEnvironment(world.getUID(), x, y, z, flag)
-                && enforce(null, world, x, y, z, flag);
+        var snapshot = platform.snapshot();
+        boolean allowed = snapshot.checkEnvironment(world.getUID(), x, y, z, flag);
+        if (allowed) { trace.record(snapshot, null, world.getUID(), x, y, z, flag, "ALLOW"); }
+        return !allowed
+                && enforce(snapshot, null, world, x, y, z, flag);
     }
 
     /// 统一的跨边界规则：同一块领地内、同主且未出租的父到子放行，否则看目标位置的环境 flag。
@@ -309,28 +323,29 @@ public final class Guard {
             if (world != to.getWorld()) {
                 checks.increment();
                 return !snapshot.checkEnvironment(to.getWorld().getUID(), to.getX(), to.getY(), to.getZ(), crossing)
-                        && enforce(null, to.getWorld(), to.getX(), to.getY(), to.getZ(), crossing);
+                        && enforce(snapshot, null, to.getWorld(), to.getX(), to.getY(), to.getZ(), crossing);
             }
             int flag = query.select(to.getX(), to.getY(), to.getZ()) ? crossing : inside;
             if (flag < 0) {
                 return false;
             }
             checks.increment();
-            return !query.environment(flag) && enforce(null, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
+            return !query.environment(flag) && enforce(snapshot, null, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
         }
 
         boolean denies(Block to, UUID player, int flag) {
             if (world != to.getWorld()) {
                 checks.increment();
-                return !snapshot.checkPrivilege(to.getWorld().getUID(), to.getX(), to.getY(), to.getZ(), player, flag)
-                        && !platform.sessions().isBypassing(player) && denied(player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
+                boolean allowed = snapshot.checkPrivilege(to.getWorld().getUID(), to.getX(), to.getY(), to.getZ(), player, flag);
+                return !permitted(snapshot, player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag, allowed)
+                        && denied(snapshot, player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
             }
             if (!query.select(to.getX(), to.getY(), to.getZ())) {
                 return false;
             }
             checks.increment();
-            return !query.privilege(player, flag) && !platform.sessions().isBypassing(player)
-                    && denied(player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
+            return !permitted(snapshot, player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag, query.privilege(player, flag))
+                    && denied(snapshot, player, to.getWorld(), to.getX(), to.getY(), to.getZ(), flag);
         }
     }
 
@@ -363,12 +378,12 @@ public final class Guard {
             }
             checks.increment();
             if (!snapshot.checkEnvironment(world.getUID(), x, block.getY(), z, flag)
-                    && enforce(null, world, x, block.getY(), z, flag)) {
+                    && enforce(snapshot, null, world, x, block.getY(), z, flag)) {
                 return true;
             }
             checks.increment();
             return !snapshot.checkEnvironment(world.getUID(), x, block.getY(), z, result)
-                    && enforce(null, world, x, block.getY(), z, result);
+                    && enforce(snapshot, null, world, x, block.getY(), z, result);
         });
     }
 
@@ -379,25 +394,28 @@ public final class Guard {
     }
 
     /// "仅观察"模式只记录，不拦截。
-    private boolean enforce(@Nullable UUID player, World world, int x, int y, int z, int flag) {
-        return enforce(player, world, x, y, z, flag, PvpDenial.NONE);
+    private boolean enforce(DomainSnapshot snapshot, @Nullable UUID player, World world, int x, int y, int z, int flag) {
+        return enforce(snapshot, player, world, x, y, z, flag, PvpDenial.NONE);
     }
 
-    private boolean enforce(@Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp) {
-        return enforce(player, world, east, height, south, flag, pvp, "");
+    private boolean enforce(DomainSnapshot snapshot, @Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp) {
+        return enforce(snapshot, player, world, east, height, south, flag, pvp, "", false);
     }
 
-    private boolean enforce(@Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp, String action) {
+    private boolean enforce(DomainSnapshot snapshot, @Nullable UUID player, World world, int east, int height, int south, int flag, PvpDenial pvp, String action, boolean message) {
         denials.increment();
+        trace.record(snapshot, player, world.getUID(), east, height, south, flag, pvp == PvpDenial.NONE ? "DENY" : "PVP_" + pvp);
         boolean observe = platform.settings().advanced().protection().observeOnly();
         PlayerSession session = player == null ? null : platform.sessions().find(player);
         if (session != null) {
-            DomainSnapshot snapshot = platform.snapshot();
             FlagKey key = snapshot.flags().key(flag);
             Domain domain = snapshot.at(world.getUID(), east, height, south);
-            String reason = pvp == PvpDenial.NONE
-                    ? snapshot.explainPrivilege(world.getUID(), east, height, south, player, key).reason().name()
-                    : "PVP_" + pvp.name();
+            String reason;
+            if (pvp == PvpDenial.NONE) {
+                var decision = snapshot.explainPrivilege(world.getUID(), east, height, south, player, key);
+                if (message && !observe) { notify(snapshot, player, world, east, height, south, flag, decision); }
+                reason = decision.reason().name() + (decision.sources().isEmpty() ? "" : " · " + String.join("; ", decision.sources()));
+            } else { reason = "PVP_" + pvp.name(); }
             session.lastDenial(new PlayerSession.Denial(System.currentTimeMillis(), world.getName(), east, height, south,
                     domain == null ? "-" : domain.name(), key.asString(), reason, observe, action));
         }
@@ -406,7 +424,7 @@ public final class Guard {
         }
         String who = player == null ? "环境" : "玩家 " + platform.names().name(player);
         platform.plugin().getSLF4JLogger().info("[仅观察] 本应拦截: {} {} @ {} {} {} {}{}", who,
-                platform.snapshot().flags().key(flag), world.getName(), east, height, south, action.isEmpty() ? "" : " · " + action);
+                snapshot.flags().key(flag), world.getName(), east, height, south, action.isEmpty() ? "" : " · " + action);
         return false;
     }
 }

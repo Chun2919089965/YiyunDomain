@@ -5,10 +5,26 @@
  */
 package cn.chlchun.yiyundomain.paper.ui;
 
+import java.util.Locale;
+import java.util.function.UnaryOperator;
+import net.kyori.adventure.text.Component;
+
 /// 一个页面。对象里只保存浏览状态（翻到第几页、筛选、填写中的内容），数据每次从 [View] 读取。
 ///
 /// 在玩家所在的线程上使用。
 public abstract class Page {
+
+    public abstract static class Prompt extends Page {
+        private UnaryOperator<Component> source = UnaryOperator.identity();
+
+        final void prepare(Page origin, UiTexts texts, Locale locale) {
+            source = origin instanceof Prompt prompt ? prompt.source : component -> texts.renderer().render(component, locale);
+        }
+
+        protected final Component supplied(Component value) {
+            return source.apply(value);
+        }
+    }
 
     public interface Editing {
         boolean interceptBack(View view, boolean closing);

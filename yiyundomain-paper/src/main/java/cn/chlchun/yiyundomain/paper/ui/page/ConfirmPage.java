@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 
 /// 确认危险操作。
-public final class ConfirmPage extends Page {
+public final class ConfirmPage extends Page.Prompt {
 
     private final Component title;
     private final List<Component> lines;
@@ -36,9 +36,9 @@ public final class ConfirmPage extends Page {
 
     @Override
     public Screen render(View view) {
-        Screen.Builder screen = Screen.of(this, title, Icons.HELP);
-        lines.forEach(screen::info);
-        screen.button("confirm", Icons.CONFIRM).label(label).danger().on((v, _) -> action.accept(v));
+        Screen.Builder screen = Screen.of(this, supplied(title), Icons.HELP);
+        lines.stream().map(this::supplied).forEach(screen::info);
+        screen.button("confirm", Icons.CONFIRM).label(supplied(label)).danger().on((v, _) -> action.accept(v));
         screen.button("cancel", Icons.RESET).label(text("ui.cancel")).on((v, _) -> v.back());
         return screen.build();
     }

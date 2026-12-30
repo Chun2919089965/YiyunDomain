@@ -36,7 +36,7 @@ import org.bukkit.inventory.MenuType;
 import org.bukkit.inventory.view.AnvilView;
 import org.jspecify.annotations.Nullable;
 
-/// 箱子菜单里输入文字：原生输入框、铁砧或聊天栏（见 `advanced/settings.yml` 的 `text-input`）。
+/// 箱子菜单里输入文字：原生输入框、铁砧或聊天栏（见 `config.yml` 的 `ui.text-input`）。
 ///
 /// 每名玩家同时只有一个输入。回调在玩家线程上执行；取消时传入 `null`。
 final class Prompts {
@@ -66,7 +66,7 @@ final class Prompts {
     }
 
     void ask(Player player, Paint paint, Prompt prompt) {
-        AdvancedConfig.TextInput style = platform.settings().advanced().textInput();
+        AdvancedConfig.TextInput style = platform.settings().main().ui().textInput();
         player.closeInventory();
         open.put(player.getUniqueId(), prompt);
         switch (style) {
@@ -147,7 +147,7 @@ final class Prompts {
 
     /// @return 这条聊天消息是不是输入内容
     boolean chat(Player player, String message) {
-        if (!isOpen(player.getUniqueId()) || platform.settings().advanced().textInput() != AdvancedConfig.TextInput.CHAT) {
+        if (!isOpen(player.getUniqueId()) || platform.settings().main().ui().textInput() != AdvancedConfig.TextInput.CHAT) {
             return false;
         }
         platform.schedulers().entity(player, () -> finish(player, message.equalsIgnoreCase(CANCEL) ? null : message));

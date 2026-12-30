@@ -1,38 +1,108 @@
-# 各项的含义见 _default.yml。预览：/yd ui preview admin chest
+# /yd ui preview admin chest  ·  /yd ui reload
+# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
+# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
 schema-version: 1
-
+size: 54
+title: "管理员"
 frame: admin
 
-layout:
-  - "+###i###+"
-  - "#.x.f.r.#"
-  - "#.......#"
-  - "#.s.y.o.#"
-  - "#aaaaaaa#"
-  - "+b######+"
+items:
+  all:
+    type: BUTTON
+    slot: 11
+    material: "GRASS_BLOCK"
+    name: "所有领地"
+    lore: ["按名称或主人搜索", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  frozen:
+    type: BUTTON
+    slot: 13
+    material: "BLUE_ICE"
+    name: "冻结的领地"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  archived:
+    type: BUTTON
+    slot: 15
+    material: "BARREL"
+    name: "归档的领地"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  servers:
+    type: BUTTON
+    slot: 29
+    material: "BEACON"
+    name: "服务器"
+    lore: ["查看群组里各台服务器的状态", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  bypass:
+    type: BUTTON
+    slot: 31
+    material: "BLAZE_ROD"
+    name: "绕过模式"
+    lore: ["设置分类、范围和有效时间", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  reload:
+    type: BUTTON
+    slot: 33
+    material: "SUGAR"
+    name: "重新加载配置"
+    lore: ["有错误时继续使用旧配置", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: []
+    actions: { any: "back" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
 
-symbols:
-  "x": all
-  "f": frozen
-  "r": archived
-  "s": servers
-  "y": bypass
-  "o": reload
-
-# /yd ui preview admin chest  ·  /yd ui reload
-# items.<按钮 ID>.name / lore 可完整替换名称、说明。entry 代表列表中的每一项。
-
-# 页面文本。变量按条目提供，支持 MiniMessage。
+# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
-  ui.admin.title: "管理员"
+  # 页面状态与提示
   ui.admin.total: "全服领地"
-  ui.admin.all: "所有领地"
-  ui.admin.all.desc: "按名称或主人搜索"
-  ui.admin.frozen: "冻结的领地"
-  ui.admin.archived: "归档的领地"
-  ui.admin.bypass: "绕过模式"
-  ui.admin.bypass.desc: "保护和限额对你无效"
-  ui.admin.reload: "重新加载配置"
-  ui.admin.reload.desc: "有错误时继续使用旧配置"
-  ui.admin.servers: "服务器"
-  ui.admin.servers.desc: "查看群组里各台服务器的状态"
+  # 详情与操作反馈
+  ui.domains.found: "数量"
+  ui.need.permission: "服务器没有开放给你"
+  # 交互提示与数值格式
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.click: "点击打开"
+  ui.hint.run: "点击执行"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  # 校验与失败原因
+  failure.internal: "出了点问题，请告诉管理员"

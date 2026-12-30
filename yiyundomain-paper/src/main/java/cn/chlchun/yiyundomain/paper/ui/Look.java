@@ -38,7 +38,7 @@ record Look(
 
     /// 一个物品可以写哪些选项。
     static final KnownKeys KEYS = KnownKeys.of("material", "item-model", "custom-model-data", "tooltip-style", "hide-tooltip", "glint",
-            "amount", "head", "name", "lore", "sound", "states", "extends");
+            "amount", "head", "name", "lore", "sound", "states", "extends", "type", "slot", "slots", "symbol", "priority", "source", "actions", "visible-when", "conditions");
 
     static final Look NONE = new Look(null, null, List.of(), List.of(), List.of(), null, null, null, null, null, null,
             null, null, Map.of());
@@ -84,6 +84,7 @@ record Look(
 
     static @Nullable ItemSource item(String file, ConfigurationNode node) throws ConfigException {
         String material = node.getString();
+        if ("@icon".equals(material)) { return null; }
         ItemSource item = material == null ? null : ItemSource.parse(material);
         if (material != null && item == null) {
             throw new ConfigException(file, ConfigFiles.path(node), "没有这种物品: " + material);

@@ -58,6 +58,15 @@ final class OperationsCommands {
         language.then(literal("export").then(argument("locale", StringArgumentType.word()).executes(commands.run((call, context) ->
                 exportLanguage(call, string(context, "locale"))))));
         admin.then(language);
+        admin.then(literal("interaction").requires(DomainCommands.permission(Permissions.ADMIN))
+                .then(literal("inspect").then(argument("query", StringArgumentType.greedyString()).executes(commands.run((call, context) -> {
+                    var settings = call.platform().settings();
+                    var protection = settings.advanced().protection();
+                    if (!protection.isEnabled("interaction") || protection.observeOnly()) {
+                        lines(call, List.of("注意：交互保护已关闭或仅观察，映射不代表实际拦截。"));
+                    }
+                    lines(call, settings.interactions().inspect(string(context, "query").strip(), settings.flags()));
+                })))));
         admin.then(literal("audit").executes(commands.run((call, _) -> audit(call, "")))
                 .then(argument("query", StringArgumentType.greedyString()).executes(commands.run((call, context) -> audit(call, string(context, "query"))))));
         var update = literal("update").requires(DomainCommands.permission(Permissions.ADMIN));
@@ -108,6 +117,8 @@ final class OperationsCommands {
                         .then(argument("backup", StringArgumentType.word())
                                 .executes(commands.run((call, context) -> config(call, "preview", string(context, "backup"))))
                                 .then(literal("confirm").executes(commands.run((call, context) -> config(call, "confirm", string(context, "backup")))))))
+                .then(literal("explain").then(argument("query", StringArgumentType.greedyString()).executes(commands.run(
+                        (call, context) -> explain(call, string(context, "query"))))))
                 .then(literal("check").executes(commands.run((call, _) -> config(call, "check"))))
                 .then(literal("diff").executes(commands.run((call, _) -> config(call, "diff"))))
                 .then(literal("upgrade")
@@ -138,7 +149,7 @@ final class OperationsCommands {
         run(call, "lang." + operation, () -> {
             var files = new ConfigFiles(platform.plugin().getDataPath(), platform.plugin().getClass().getClassLoader());
             var loaded = Messages.prepare(platform.settings().language(), files, null);
-            if (operation.equals("reload")) { call.messages().apply(loaded); }
+            if (operation.equals("reload")) { call.messages().apply(loaded); platform.refreshTexts(files, "lang/"); }
             List<String> results = new ArrayList<>(files.warnings());
             if (operation.equals("diff")) {
                 var standard = loaded.catalogs().get(Locale.US);
@@ -252,7 +263,9 @@ final class OperationsCommands {
         call.send("ops.simulate", arg("flag", key.asString()), arg("result", text(decision.allowed() ? "value.allow" : "value.deny")),
                 arg("reason", Texts.reason(snapshot, decision)), arg("role", Objects.toString(decision.role(), "-")),
                 arg("domain", Objects.toString(decision.domain(), "-")),
-                arg("bypass", text(!environment && call.platform().sessions().isBypassing(target) ? "value.yes" : "value.no")));
+                arg("bypass", text(!environment && call.platform().sessions().bypass(target, snapshot, world,
+                        position.getBlockX(), position.getBlockY(), position.getBlockZ(), snapshot.flags().id(key), false) ? "value.yes" : "value.no")));
+        decision.sources().forEach(source -> player.sendMessage(net.kyori.adventure.text.Component.text(source)));
     }
 
     @FunctionalInterface
@@ -281,6 +294,23 @@ final class OperationsCommands {
                 });
             }
         });
+    }
+
+    static void previewReload(Call call) {
+        var platform = call.platform();
+        run(call, "config.reload.preview", () -> {
+            var files = new ConfigFiles(platform.plugin().getDataPath(), platform.plugin().getClass().getClassLoader());
+            var rows = files.preview(platform.settings(), platform.configuration(), platform.snapshot(), platform.sessions()::tier);
+            return () -> lines(call, rows);
+        });
+    }
+
+    private static void explain(Call call, String query) {
+        String[] args = query.strip().split("\\s+", 3);
+        var owner = args.length > 1 ? call.target(args[1]) : null;
+        if (owner == null && args.length > 1) { return; }
+        lines(call, call.platform().configuration().explain(args[0], owner == null ? null : call.platform().tier(owner),
+                args.length > 2 ? args[2] : ""));
     }
 
     private void config(Call call, String operation) {
@@ -356,7 +386,9 @@ final class OperationsCommands {
     }
 
     private static void lines(Call call, List<String> rows) {
-        rows.stream().limit(50).forEach(row -> call.messages().line(call.sender(), Component.text(row)));
+        int limit = call.sender() instanceof ConsoleCommandSender ? Integer.MAX_VALUE : 50;
+        rows.stream().limit(limit).forEach(row -> call.messages().line(call.sender(), Component.text(row)));
+        if (rows.size() > limit) { call.messages().line(call.sender(), Component.text("另有 " + (rows.size() - limit) + " 项，请在控制台查看完整结果。")); }
     }
 
     private static void diagnose(Call call, String mode) {
