@@ -35,6 +35,12 @@ buttons:
     label: "Here and nearby"
     tooltip: ["Whose land is under your feet and around you", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  expand:
+    type: BUTTON
+    icon: "@icon"
+    label: "More tools"
+    tooltip: ["Teams, domain groups and access", "<hints>"]
+    actions: { click: "action:self" }
   groups:
     type: BUTTON
     icon: "@icon"
@@ -96,6 +102,7 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.main.start: "New here? Choose Create, or use <wand> to left- and right-click opposite corners. Sneak and right-click to confirm"
   # Page states and messages
   ui.main.count: "Domains"
   ui.main.area: "Total area"

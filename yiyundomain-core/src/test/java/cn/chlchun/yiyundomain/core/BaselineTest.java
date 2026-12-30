@@ -22,6 +22,9 @@ class BaselineTest {
         Files.writeString(legacy.resolve("config.yml"), "schema-version: 1");
         assertThrows(IOException.class, () -> Baseline.verify(legacy));
         assertFalse(Files.exists(legacy.resolve("baseline.txt")));
+        Files.writeString(legacy.resolve("baseline.txt"), "yiyundomain-beta9");
+        assertThrows(IOException.class, () -> Baseline.verify(legacy));
+        assertEquals("yiyundomain-beta9", Files.readString(legacy.resolve("baseline.txt")));
         Files.writeString(legacy.resolve("baseline.txt"), "unknown");
         assertThrows(IOException.class, () -> Baseline.verify(legacy));
         assertEquals("unknown", Files.readString(legacy.resolve("baseline.txt")));

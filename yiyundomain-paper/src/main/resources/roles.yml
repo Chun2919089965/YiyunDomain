@@ -1,9 +1,9 @@
 # 初始角色、租客和区域模板。/yd admin config check 检查，/yd admin reload 应用。
 # 改动只影响尚未保存个人角色册的领主、主动恢复默认、以后套用的模板及新租约。
 # 角色是持续引用；区域模板只复制一次。修改或移除 ID 前请核对已使用它的领地。
-# visitor 表示无身份，不可重新定义。以下三项可删除、改名或新增，最多 64 项。
+# visitor 表示无身份，不可重新定义。以下角色可删除、改名或新增，最多 64 项。
 schema-version: 1
-default-role: builder
+default-role: construction
 
 # 每项可写 name、icon、order、extends、permissions。内置 ID 不写 name 使用玩家语言。
 # 新 ID 使用小写英文、数字、下划线、减号，必须写 name；order 越小越靠前。
@@ -31,6 +31,37 @@ roles:
       entity: allow
       vehicle: allow
       movement: allow
+  construction:
+    name: 纯建筑工
+    icon: STONE_BRICKS
+    order: 21
+    permissions:
+      build.place: allow
+      build.break: allow
+      container: deny
+  farmhand:
+    name: 农场助手
+    icon: WHEAT
+    order: 22
+    permissions:
+      farming.harvest: allow
+      farming.plant: allow
+      farming.bonemeal: allow
+      interact.fence_gate: allow
+  stockkeeper:
+    name: 仓库保管员
+    icon: CHEST
+    order: 23
+    permissions:
+      container.chest: allow
+      container.barrel: allow
+  customer:
+    name: 商店顾客
+    icon: EMERALD
+    order: 24
+    permissions:
+      entity.trade: allow
+      interact.door: allow
   builder:
     icon: BRICKS
     order: 30

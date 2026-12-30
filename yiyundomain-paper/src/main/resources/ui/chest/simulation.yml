@@ -5,7 +5,6 @@ schema-version: 1
 size: 54
 title: "权限查询（不含管理员绕过）"
 frame: rules
-hidden: [search]
 
 items:
   owner:
@@ -74,22 +73,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 47
     material: "ARROW"
     name: "上一页"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 51
     material: "ARROW"
     name: "下一页"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: [1, 3, 5, 7, 9, "17-18", "26-27", "35-36", 44, 52]
@@ -107,6 +106,9 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
+  ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
   # 页面状态与提示
   ui.simulation.order: "从高到低：强制规则、产权与租约、个人例外、直接角色、个人授权、团队、自动授权、访客、世界、默认。同层冲突拒绝优先"
   ui.simulation.preview: "预览撤销这条授权后的结果，尚未保存"
@@ -259,14 +261,14 @@ texts:
   ui.close: "关闭"
   ui.current: "当前：<value>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.click: "点击打开"
-  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
-  ui.hint.rule_reset: "Shift+左键 <gray>恢复默认</gray>"
-  ui.hint.run: "点击执行"
-  ui.hint.search: "左键 <gray>输入关键词</gray>"
-  ui.hint.search_clear: "右键 <gray>清除搜索</gray>"
-  ui.hint.search_edit: "左键 <gray>修改关键词</gray>"
-  ui.hint.type: "点击填写"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.hint.rule_reset: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>恢复默认</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.hint.search: "左键 ▸ <gray>输入关键词</gray>"
+  ui.hint.search_clear: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>清除搜索</gray>"
+  ui.hint.search_edit: "左键 ▸ <gray>修改关键词</gray>"
+  ui.hint.type: "左键 ▸ <gray>输入内容</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.too_long: "<field>最多 <max> 个字"
   ui.page: "第 <page> 页，共 <pages> 页"

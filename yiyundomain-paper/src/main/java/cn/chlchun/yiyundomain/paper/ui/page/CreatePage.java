@@ -48,7 +48,7 @@ public final class CreatePage extends Page implements Page.Editing {
     @Override
     public Screen render(View view) {
         View.Draft draft = view.draft();
-        Screen.Builder screen = Screen.of(this, text("ui.create.title"), Icons.CREATE);
+        Screen.Builder screen = Screen.of(this, text("ui.create.title"), view.wandIcon());
         RegionDraft work = view.regions();
         if (work != null && work.domain() != null) {
             screen.info(text("ui.regions.busy"));
@@ -92,7 +92,7 @@ public final class CreatePage extends Page implements Page.Editing {
                 if (platform.editor().around(player, radius)) { v.refresh(); }
             });
         });
-        screen.button("wand", Icons.WAND).label(text("ui.create.wand", arg("wand", view.wand()))).desc().on((v, _) -> v.leave());
+        screen.button("wand", view.wandIcon()).label(text("ui.create.wand", arg("wand", view.wand()))).desc().on((v, _) -> v.leave());
     }
 
     static void discount(View view, Screen.Builder screen, DomainService.Quote quote) {
@@ -125,6 +125,8 @@ public final class CreatePage extends Page implements Page.Editing {
                 .argument("is_flat", Component.text(shape.flat())).argument("has_cost", Component.text(!price.isZero()))
                 .argument("price", price.isZero() ? text("ui.free") : view.money(price));
         screen.info(RegionsPage.summary(shape));
+        String visibility = "ui.create.map." + view.mapVisibility(world, parent != null);
+        if (view.hasText(id(), visibility)) { screen.info(text(visibility)); }
         var policy = domains.rules().regionPolicy();
         screen.info(text(shape.flat() ? "ui.create.flat" : "ui.create.cuboid",
                 arg("limit", lock.id() == null ? policy.perDomain() : policy.perChild())));

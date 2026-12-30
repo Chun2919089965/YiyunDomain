@@ -80,6 +80,7 @@ class PagesTest {
 
     /// 示例数据里看不到的按钮：定向转让只有指定的买家能拒绝，归档的领地才能恢复和清除。
     private static final Map<String, Set<String>> UNSEEN = Map.ofEntries(
+            Map.entry("admin", Set.of("newer", "older")),
             Map.entry("offer", Set.of("decline")), Map.entry("admin_domain", Set.of("unfreeze", "restore", "purge")),
             Map.entry("child", Set.of("selection")), Map.entry("domain", Set.of("upkeep")),
             Map.entry("create", Set.of("bottom", "bounded", "clip", "extend", "top", "unbounded")),
@@ -94,6 +95,7 @@ class PagesTest {
     private static FakeView owner;
     private static DomainWriter writer;
     private static final Map<String, List<Screen>> SCREENS = new LinkedHashMap<>();
+    private static final Map<String, List<Screen>> DIALOG_SCREENS = new LinkedHashMap<>();
 
     @BeforeAll
     static void render() throws Exception {
@@ -115,131 +117,135 @@ class PagesTest {
         owner.translations = menus.texts(true, "_default", Locale.US);
         owner.config = config;
         for (Pages.Entry entry : Pages.all()) {
-            List<Screen> screens = new ArrayList<>();
-            for (UUID player : List.of(viewer, Samples.OWNER, Samples.FRIEND, Samples.TENANT, new UUID(7, 7))) {
-                for (boolean admin : new boolean[] {false, true}) {
-                    for (BigDecimal balance : new BigDecimal[] {null, BigDecimal.TEN}) {
-                        for (EditSession session : new EditSession[] {null, samples.draft(entry.id())}) {
-                            FakeView view = new FakeView(player, samples, admin, balance, services);
-                            view.translations = menus.texts(true, entry.id(), Locale.US);
-                            view.config = config;
-                            view.draft = session == null ? null : new View.Draft(session, null, List.of(new Failure.HeightOutOfRange(0, 0, 0, 9)));
-                            Page page = entry.factory().apply(samples.subject(entry.id()));
-                            screens.add(page.render(view));
-                            // 同一页在出售、出租、已租出的领地上内容不同。
-                            Pages.Subject subject = samples.subject(entry.id());
-                            for (DomainRecord record : samples.snapshot().records()) {
-                                screens.add(entry.factory().apply(new Pages.Subject(record.domain().id(), subject.player(), subject.role(),
-                                        subject.request())).render(view));
-                            }
-                            if (entry.id().equals("domains")) {
-                                // 管理员的列表多出服务器和世界两个选项。
-                                screens.add(new DomainsPage(DomainsPage.Filter.ALL).render(view));
-                            }
-                            page.form().set("query", "chest");
-                            screens.add(page.render(view));
+            SCREENS.put(entry.id(), renderSamples(entry, viewer, samples, services, config, false));
+            DIALOG_SCREENS.put(entry.id(), renderSamples(entry, viewer, samples, services, config, true));
+        }
+    }
+
+    private static List<Screen> renderSamples(Pages.Entry entry, UUID viewer, Samples samples, Services services,
+                                              MainConfig config, boolean dialog) {
+        List<Screen> screens = new ArrayList<>();
+        for (UUID player : List.of(viewer, Samples.OWNER, Samples.FRIEND, Samples.TENANT, new UUID(7, 7))) {
+            for (boolean admin : new boolean[] {false, true}) {
+                for (BigDecimal balance : new BigDecimal[] {null, BigDecimal.TEN}) {
+                    for (EditSession session : new EditSession[] {null, samples.draft(entry.id())}) {
+                        FakeView view = new FakeView(player, samples, admin, balance, services) {
+                            @Override public boolean dialog() { return dialog; }
+                        };
+                        view.translations = menus.texts(!dialog, entry.id(), Locale.US);
+                        view.config = config;
+                        view.draft = session == null ? null : new View.Draft(session, null, List.of(new Failure.HeightOutOfRange(0, 0, 0, 9)));
+                        Page page = entry.factory().apply(samples.subject(entry.id()));
+                        screens.add(page.render(view));
+                        // 同一页在出售、出租、已租出的领地上内容不同。
+                        Pages.Subject subject = samples.subject(entry.id());
+                        for (DomainRecord record : samples.snapshot().records()) {
+                            screens.add(entry.factory().apply(new Pages.Subject(record.domain().id(), subject.player(), subject.role(),
+                                    subject.request())).render(view));
                         }
+                        if (entry.id().equals("domains")) {
+                            // 管理员的列表多出服务器和世界两个选项。
+                            screens.add(new DomainsPage(DomainsPage.Filter.ALL).render(view));
+                        }
+                        page.form().set("query", "chest");
+                        screens.add(page.render(view));
                     }
                 }
             }
-            if (entry.id().equals("access")) {
-                var navigation = new Navigation(false);
-                press(Pages.of("main").render(navigation), "access", Click.LEFT, navigation);
-                screens.add(navigation.opened.render(navigation));
-            }
-            if (entry.id().equals("grant")) {
-                for (boolean dialog : List.of(false, true)) {
-                    var navigation = new Navigation(dialog);
-                    var authority = navigation.snapshot().roles(navigation.player()).authority();
-                    var first = Pages.of("grant").render(navigation);
-                    press(first, "team_" + authority.teams().getFirst().id(), Click.LEFT, navigation);
-                    var where = navigation.opened.render(navigation);
-                    screens.add(where);
-                    press(where, "group_" + authority.groups().getFirst().id(), Click.LEFT, navigation);
-                    var what = navigation.opened.render(navigation);
-                    screens.add(what);
-                    press(what, "role_builder", Click.LEFT, navigation);
-                    var when = navigation.opened.render(navigation);
-                    screens.add(when);
-                    press(when, "time_60", Click.LEFT, navigation);
-                    assertEquals("confirm", navigation.opened.id());
-                    assertEquals(0, navigation.submissions);
-                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
-                    assertEquals(1, navigation.submissions);
-                }
-            }
-            if (entry.id().equals("simulation")) {
-                for (boolean dialog : List.of(false, true)) {
-                    var navigation = new Navigation(dialog);
-                    var domain = samples.subject("domain").domain();
-                    press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
-                    press(navigation.opened.render(navigation), "domain_" + domain, Click.LEFT, navigation);
-                    var players = navigation.opened.render(navigation);
-                    press(players, "player_" + navigation.player(), Click.LEFT, navigation);
-                    assertEquals("simulation", navigation.opened.id());
-                    var preview = navigation.opened.render(navigation);
-                    screens.add(preview);
-                    press(preview, "revoke", Click.LEFT, navigation);
-                    assertEquals(0, navigation.submissions);
-                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
-                    assertEquals(1, navigation.submissions);
-                    var stranger = new FakeView(Samples.FRIEND, samples, false, null, services);
-                    assertTrue(Pages.of("simulation", domain).render(stranger).entries() == null);
-                }
-            }
-            if (entry.id().equals("grants")) {
-                var navigation = new Navigation(false);
-                press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
-                var preview = navigation.opened.render(navigation);
-                screens.add(preview);
-                press(preview, "revoke", Click.LEFT, navigation);
-                assertEquals("confirm", navigation.opened.id());
-                assertEquals(0, navigation.submissions);
-            }
-            if (entry.id().equals("groups") || entry.id().equals("teams")) {
-                for (boolean dialog : List.of(false, true)) {
-                    var navigation = new Navigation(dialog);
-                    press(Pages.of("main").render(navigation), entry.id(), Click.LEFT, navigation);
-                    var overview = navigation.opened.render(navigation);
-                    assertNull(overview.find("name"));
-                    press(overview, "create", Click.LEFT, navigation);
-                    screens.add(navigation.opened.render(navigation));
-                    if (entry.id().equals("groups")) {
-                        press(Pages.of("domain", samples.subject("domain").domain()).render(navigation), "groups", Click.LEFT, navigation);
-                        screens.add(navigation.opened.render(navigation));
-                    }
-                }
-            }
+        }
+        extraScreens(entry, screens, samples, dialog);
+        return screens;
+    }
+
+    private static void extraScreens(Pages.Entry entry, List<Screen> screens, Samples samples, boolean dialog) {
+        if (entry.id().equals("access")) {
+            var navigation = new Navigation(dialog);
+            press(Pages.of("main").render(navigation), "access", Click.LEFT, navigation);
+            screens.add(navigation.opened.render(navigation));
+        }
+        if (entry.id().equals("grant")) {
+            var navigation = new Navigation(dialog);
+            var authority = navigation.snapshot().roles(navigation.player()).authority();
+            var first = Pages.of("grant").render(navigation);
+            press(first, "team_" + authority.teams().getFirst().id(), Click.LEFT, navigation);
+            var where = navigation.opened.render(navigation);
+            screens.add(where);
+            press(where, "group_" + authority.groups().getFirst().id(), Click.LEFT, navigation);
+            var what = navigation.opened.render(navigation);
+            screens.add(what);
+            press(what, "role_builder", Click.LEFT, navigation);
+            var when = navigation.opened.render(navigation);
+            screens.add(when);
+            press(when, "time_60", Click.LEFT, navigation);
+            assertEquals("confirm", navigation.opened.id());
+            assertEquals(0, navigation.submissions);
+            press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+            assertEquals(1, navigation.submissions);
+        }
+        if (entry.id().equals("simulation")) {
+            var navigation = new Navigation(dialog);
+            var domain = samples.subject("domain").domain();
+            press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
+            press(navigation.opened.render(navigation), "domain_" + domain, Click.LEFT, navigation);
+            var players = navigation.opened.render(navigation);
+            press(players, "player_" + navigation.player(), Click.LEFT, navigation);
+            assertEquals("simulation", navigation.opened.id());
+            var preview = navigation.opened.render(navigation);
+            screens.add(preview);
+            press(preview, "revoke", Click.LEFT, navigation);
+            assertEquals(0, navigation.submissions);
+            press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+            assertEquals(1, navigation.submissions);
+            var stranger = new FakeView(Samples.FRIEND, samples, false, null, owner.services);
+            assertTrue(Pages.of("simulation", domain).render(stranger).entries() == null);
+        }
+        if (entry.id().equals("grants")) {
+            var navigation = new Navigation(dialog);
+            press(Pages.of("grants").render(navigation), "grant_0", Click.LEFT, navigation);
+            var preview = navigation.opened.render(navigation);
+            screens.add(preview);
+            press(preview, "revoke", Click.LEFT, navigation);
+            assertEquals("confirm", navigation.opened.id());
+            assertEquals(0, navigation.submissions);
+        }
+        if (entry.id().equals("groups") || entry.id().equals("teams")) {
+            var navigation = new Navigation(dialog);
+            press(Pages.of("main").render(navigation), entry.id(), Click.LEFT, navigation);
+            var overview = navigation.opened.render(navigation);
+            assertNull(overview.find("name"));
+            press(overview, "create", Click.LEFT, navigation);
+            screens.add(navigation.opened.render(navigation));
             if (entry.id().equals("groups")) {
-                var navigation = new Navigation(false);
-                var estate = navigation.snapshot().roles(navigation.player()).authority().groups().getFirst();
-                press(Pages.of("groups").render(navigation), "group_" + estate.id(), Click.LEFT, navigation);
+                press(Pages.of("domain", samples.subject("domain").domain()).render(navigation), "groups", Click.LEFT, navigation);
                 screens.add(navigation.opened.render(navigation));
             }
-            if (entry.id().equals("teams")) {
-                for (boolean dialog : List.of(false, true)) {
-                    var navigation = new Navigation(dialog);
-                    var main = Pages.of("teams").render(navigation);
-                    var team = navigation.snapshot().roles(navigation.player()).authority().teams().getFirst();
-                    press(main, "team_" + team.id(), Click.LEFT, navigation);
-                    var details = navigation.opened.render(navigation);
-                    screens.add(details);
-                    press(details, "bindings", Click.LEFT, navigation);
-                    var bindings = navigation.opened.render(navigation);
-                    screens.add(bindings);
-                    press(bindings, "domain_" + samples.subject("domain").domain(), Click.LEFT, navigation);
-                    assertEquals("confirm", navigation.opened.id());
-                    assertEquals(0, navigation.submissions);
-                    press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
-                    assertEquals(1, navigation.submissions);
-                }
-            }
-            if (entry.id().equals("regions")) {
-                var navigation = new Navigation(false);
-                navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()), null);
-                screens.add(new RegionsPage(null).render(navigation));
-            }
-            SCREENS.put(entry.id(), screens);
+        }
+        if (entry.id().equals("groups")) {
+            var navigation = new Navigation(dialog);
+            var estate = navigation.snapshot().roles(navigation.player()).authority().groups().getFirst();
+            press(Pages.of("groups").render(navigation), "group_" + estate.id(), Click.LEFT, navigation);
+            screens.add(navigation.opened.render(navigation));
+        }
+        if (entry.id().equals("teams")) {
+            var navigation = new Navigation(dialog);
+            var main = Pages.of("teams").render(navigation);
+            var team = navigation.snapshot().roles(navigation.player()).authority().teams().getFirst();
+            press(main, "team_" + team.id(), Click.LEFT, navigation);
+            var details = navigation.opened.render(navigation);
+            screens.add(details);
+            press(details, "bindings", Click.LEFT, navigation);
+            var bindings = navigation.opened.render(navigation);
+            screens.add(bindings);
+            press(bindings, "domain_" + samples.subject("domain").domain(), Click.LEFT, navigation);
+            assertEquals("confirm", navigation.opened.id());
+            assertEquals(0, navigation.submissions);
+            press(navigation.opened.render(navigation), "confirm", Click.LEFT, navigation);
+            assertEquals(1, navigation.submissions);
+        }
+        if (entry.id().equals("regions")) {
+            var navigation = new Navigation(dialog);
+            navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()), null);
+            screens.add(new RegionsPage(null).render(navigation));
         }
     }
 
@@ -285,16 +291,16 @@ class PagesTest {
     @Test
     void everyTextIsTranslatedAndFilledIn() {
         Set<String> broken = new TreeSet<>();
-        SCREENS.forEach((id, screens) -> screens.forEach(screen -> texts(screen).forEach(text -> {
-            for (Locale locale : List.of(Locale.US, Locale.SIMPLIFIED_CHINESE)) {
-                for (boolean chest : List.of(true, false)) {
+        for (boolean chest : List.of(true, false)) {
+            (chest ? SCREENS : DIALOG_SCREENS).forEach((id, screens) -> screens.forEach(screen -> texts(screen).forEach(text -> {
+                for (Locale locale : List.of(Locale.US, Locale.SIMPLIFIED_CHINESE)) {
                     String plain = PlainTextComponentSerializer.plainText().serialize(menus.texts(chest, id, locale).renderer().render(text, locale));
                     if (LEFTOVER.matcher(plain).find() && !plain.contains("<gold>")) {
-                        broken.add(id + ": " + plain);
+                        broken.add((chest ? "chest/" : "dialog/") + id + ": " + plain);
                     }
                 }
-            }
-        })));
+            })));
+        }
         assertEquals(Set.of(), broken);
     }
 
@@ -337,6 +343,29 @@ class PagesTest {
     private static void press(Screen screen, String id, Click click, View view) {
         Element.Button button = (Element.Button) Objects.requireNonNull(screen.find(id));
         Objects.requireNonNull(button.action()).run(view, click);
+    }
+
+    @Test
+    void starterMenuCanExpandAndOlderLayoutsNeverLoseTheAccessEntry() {
+        for (boolean supported : List.of(true, false)) {
+            var newcomer = new FakeView(new UUID(7, 7), owner.samples, false, null, owner.services) {
+                @Override public boolean hasButton(String page, String action) { return supported || !action.equals("expand"); }
+            };
+            newcomer.translations = menus.texts(true, "main", Locale.US);
+            newcomer.config = owner.config;
+            var page = Pages.of("main");
+            var initial = page.render(newcomer);
+            assertNotNull(initial.find("create"));
+            if (supported) {
+                assertNull(initial.find("access"));
+                press(initial, "expand", Click.LEFT, newcomer);
+            }
+            var full = page.render(newcomer);
+            assertNull(full.find("expand"));
+            assertNotNull(full.find("access"));
+            assertNotNull(full.find("teams"));
+            assertNotNull(full.find("groups"));
+        }
     }
 
     @Test
@@ -558,6 +587,32 @@ class PagesTest {
     }
 
     @Test
+    void chestShortcutsOpenTheIntendedPageWithoutSubmittingChanges() {
+        var navigation = new Navigation(false);
+        Screen main = Pages.of("main").render(navigation);
+        for (String id : List.of("groups", "teams")) {
+            press(main, id, Click.RIGHT, navigation);
+            assertEquals("create", navigation.opened.render(navigation).variant());
+        }
+        press(main, "access", Click.RIGHT, navigation);
+        assertEquals("grant", navigation.opened.id());
+        press(main, "domains", Click.RIGHT, navigation);
+        navigation.opened.render(navigation);
+        assertEquals("MEMBER", navigation.opened.form().text("filter"));
+        var id = owner.samples.subject("domain").domain();
+        Screen domain = Pages.of("domain", id).render(navigation);
+        assertTrue(domain.find("border") != null && domain.find("regions") != null && domain.find("subdomains") != null);
+        press(domain, "members", Click.RIGHT, navigation);
+        assertEquals("players", navigation.opened.id());
+        press(domain, "members", Click.LEFT, navigation);
+        Screen members = navigation.opened.render(navigation);
+        assertEquals("members", members.id());
+        press(members, members.entries().getFirst().id(), Click.RIGHT, navigation);
+        assertEquals("rules", navigation.opened.id());
+        assertEquals(0, navigation.submissions);
+    }
+
+    @Test
     void permissionsOfferBothRoutesInChestAndDialog() {
         var domain = owner.samples.subject("domain").domain();
         for (boolean dialog : List.of(false, true)) {
@@ -627,7 +682,7 @@ class PagesTest {
         Screen screen = builder.build();
         for (Locale locale : List.of(Locale.US, Locale.SIMPLIFIED_CHINESE)) {
             Paint paint = new Paint(config.theme(true), locale, CustomItems.NONE, config.texts(true, page.id(), locale), Map.of());
-            ChestRenderer renderer = new ChestRenderer(paint, config.chestTheme(), config.chest(page.id()), screen, page.form(), null, false, true);
+            ChestRenderer renderer = new ChestRenderer(paint, config.chestTheme(), config.chest(page.id()), screen, page.form(), null, false, true, false);
             var sort = renderer.presentation(screen.find("sort"));
             var plain = PlainTextComponentSerializer.plainText();
             String label = plain.serialize(paint.translate(sort.label()));
@@ -714,7 +769,7 @@ class PagesTest {
     void bothDialogLocalesCoverEveryPageAndAllRenderedFieldsAndButtons() throws ConfigException {
         assertEquals(SCREENS.keySet(), index("dialog").stream().filter(page -> !page.equals("_default")).collect(Collectors.toSet()));
         for (var locale : List.of(Locale.ROOT, Locale.US)) {
-            SCREENS.forEach((id, screens) -> screens.forEach(screen -> {
+            DIALOG_SCREENS.forEach((id, screens) -> screens.forEach(screen -> {
                 var layout = menus.dialog(locale).layout(id).variant(screen.variant());
                 var arranged = DialogArrangement.arrange(layout, screen, 0, screen.arguments(), _ -> true);
                 for (var element : screen.elements()) {

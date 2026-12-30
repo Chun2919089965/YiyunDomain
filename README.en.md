@@ -4,7 +4,7 @@
 
 <h1 align="center">YiyunDomain · 逸云领地</h1>
 
-> **Breaking change: 1.0.0-beta.9 starts a new V1 baseline.** Earlier beta.9 previews, Beta.8 and earlier installations, databases, menus, network messages and exports are incompatible. There is no migration from those builds. Stop every node, back up everything and start with a fresh plugin directory and empty database. Do not overwrite the originals or mix versions.
+> **`1.0.0-beta.9` rebuild:** The previous release with this version was withdrawn. The `yiyundomain-v1` baseline requires an empty database and a new data directory. Stop and back up all nodes first. Do not import old JSON, edit markers or mix builds.
 >
 > Breaking changes may be frequent during testing. Thank you for your patience and feedback. After the first stable release we will maintain a supported, lossless upgrade path with data and configuration migrations and compatibility transitions. Upgrades will not require a database reset or reclaiming land.
 
@@ -16,7 +16,6 @@ Management permissions are independent of gameplay. Use `/yd access` to grant ac
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.9/YiyunDomain-1.0.0-beta.9.jar"><img src="https://img.shields.io/badge/Download_Beta-1.0.0--beta.9-126b74?style=for-the-badge&amp;logo=github" alt="Download 1.0.0-beta.9 universal JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 

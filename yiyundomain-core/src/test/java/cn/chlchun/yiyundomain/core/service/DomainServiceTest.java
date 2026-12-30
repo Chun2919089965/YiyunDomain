@@ -134,6 +134,14 @@ class DomainServiceTest {
         assertFalse(ok(service.mapAppearance(actor(ALICE), reveal)).appearance().map().hidden());
     }
 
+    @Test void mapPublicationRequiresTheActualOwnersConsentEvenWithAdminBypass() {
+        Domain home = create(ALICE, "town", column(0, 0, 9, 9));
+        var look = new Appearance.MapLook("", "", "", -1, false, false, false, false, ALICE);
+        var publish = new DomainAction.MapAppearance(home.id(), home.version(), look);
+        assertInstanceOf(Failure.NoPermission.class, err(service.mapAppearance(actor(BOB).withBypass(), publish)).getFirst());
+        assertEquals(look, ok(service.mapAppearance(actor(ALICE), publish)).appearance().map());
+    }
+
     private static <T> T ok(CompletableFuture<Result<T, List<Failure>>> future) {
         Result<T, List<Failure>> result = future.join();
         assertTrue(result.isOk(), result::toString);

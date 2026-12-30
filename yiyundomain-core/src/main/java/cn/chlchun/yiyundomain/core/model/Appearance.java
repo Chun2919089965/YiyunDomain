@@ -16,7 +16,11 @@ public record Appearance(
         MapLook map) {
 
     public record MapLook(String label, String fill, String stroke, int opacity, boolean hidden, boolean hideOwner,
-                          boolean hideDescription, boolean hideMembers) {
+                          boolean hideDescription, boolean hideMembers, java.util.@Nullable UUID publishedBy) {
+        public MapLook(String label, String fill, String stroke, int opacity, boolean hidden, boolean hideOwner,
+                       boolean hideDescription, boolean hideMembers) {
+            this(label, fill, stroke, opacity, hidden, hideOwner, hideDescription, hideMembers, null);
+        }
         public static final MapLook DEFAULT = new MapLook("", "", "", -1, false, false, false, false);
 
         public MapLook {

@@ -4,6 +4,14 @@
 
 查询位置用 `api.domains().at(worldId, east, height, south)`。结果为最深层领地，荒野返回空。判断能否操作则调用 `permissions()`：荒野也可能有保护规则。
 
+## 保护快照
+
+`api.protection().snapshot(domainId)` 返回 `Optional<DomainProtection.Snapshot>`，只覆盖本服参与空间索引的领地。远端、归档或不存在的领地返回空，不能将空值解释为安全或放行。它按领地 ID 读取同一份编译结果，不靠选取任意坐标，避免误查嵌套的子领地。
+
+- `domain()`、`version()` 标识本次查询对象。`guest()` 与 `environment()` 是按叶子 Flag 分开的不可变允许值，`disabled()` 标识被禁用的 Flag。不是某个成员、管理员或附属的有效权限。
+- `api.protection().status()` 单独返回本服是否 `observeOnly()` 以及显式关闭的 `disabledModules()`。它是配置状态，不表示其他插件一定安装或所有事件一定生效。运行状态和权限快照不是同一次原子读取。
+- 这些调用不负责评分。规则、父领地和配置变动也会影响结果，不能只按领地版本永久缓存。按需查询，不要每次玩家移动都遍历全部 Flag；实际行为请用 `check` 或 `decision`。见[示例](../examples/ProtectionHooks.java)。
+
 ## 快照查询与权限
 
 `domain.isFlat()` 是该领地的实际维度，不要用当前世界模式或 Y 范围推断。`domain.contains(x, y, z)` 判断真实覆盖；`domain.containsXZ(x, z)` 仅查水平投影（含三维区域），两者都保留空洞。`api.spatial().flatAt(worldId, x, z)` 返回该列最深的平面领地，跳过楼层，不是指定高度的权限查询。按实际位置判权仍需提供 Y。普通有限查询框可以与平面领地相交，但不能完整包含它；要查询整列请传 `DomainShape.flat(x, z, x, z)`。

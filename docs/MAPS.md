@@ -42,6 +42,16 @@ region-divider:
 
 ## 图层和隐私
 
+`maps.yml` 的 `privacy.mode` 在公开查询、订阅和内置适配器之前统一执行。用 `/yd admin map reload` 应用，并核对旧标记已移除。第三方缓存需要订阅重置通知并清理旧数据。
+
+| 模式 | 发布行为 |
+| --- | --- |
+| `PUBLIC`（默认） | 沿用各项显示开关、世界限制和玩家隐藏设置。 |
+| `NORMAL` | 仍可显示轮廓、名称与公开挂牌，额外移除领主、描述和成员数。 |
+| `PRIVATE` | 默认不发布。现任领主需在网页地图页关闭隐藏并保存；父级也必须允许发布。可重新隐藏，不受 `display.allow-hide` 限制。转让清除原授权，转回也要重新同意。 |
+
+从 `PRIVATE` 切回较宽松模式会改用该模式的公开规则。地图隐藏只限制公开投影，不会隐藏游戏内边界或取消市场挂牌。
+
 `privacy.worlds.<世界UUID>` 和 `privacy.frozen` 可以进一步关闭 `publish`、`owner`、`description`、`member-count`、`market`。例如将冻结领地的 `owner` 设为 `false` 隐藏领主名。任何一层关闭后都不能用另一层的 `true` 重新公开，Java API 和内置地图使用相同的过滤结果。
 
 - 图层为 `domain`、`subdomain`、`frozen`、`sale`、`rent`、`label`。基础图层三选一，公开挂牌和标注叠加显示。支持标题、默认折叠 `hidden`、优先级、填充色、边框色、两种不透明度及边宽。颜色写成带引号的 `"#RRGGBB"`，不透明度 0～1，边宽 0～32。**折叠图层不是隐藏数据。**

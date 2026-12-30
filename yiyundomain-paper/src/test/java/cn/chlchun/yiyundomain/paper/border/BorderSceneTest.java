@@ -23,6 +23,25 @@ import org.junit.jupiter.api.Test;
 
 class BorderSceneTest {
     @Test
+    void onlyLivePublicSalesChangeGuestColors() {
+        Domain town = top("town", ALICE, column(0, 0, 63, 63));
+        Domain room = Fixtures.child("room", town, column(1, 1, 3, 3));
+        var snapshot = Fixtures.snapshot(town, room);
+        assertEquals(Paint.CHILD, Paint.of(snapshot, room, ALICE));
+        assertEquals(Paint.OTHER, Paint.of(snapshot, room, BOB));
+        var price = cn.chlchun.yiyundomain.core.model.Money.of("100");
+        var record = DomainRecord.of(town);
+        var open = record.withSale(new cn.chlchun.yiyundomain.core.model.SaleListing(town.id(), price, null, false, NOW, null));
+        var direct = record.withSale(new cn.chlchun.yiyundomain.core.model.SaleListing(town.id(), price, BOB, false, NOW, null));
+        var expired = record.withSale(new cn.chlchun.yiyundomain.core.model.SaleListing(town.id(), price, null, false,
+                java.time.Instant.EPOCH, java.time.Instant.EPOCH.plusSeconds(1)));
+        assertEquals(Paint.SALE, Paint.of(Fixtures.snapshot(open), town, BOB));
+        assertEquals(Paint.OWN, Paint.of(Fixtures.snapshot(open), town, ALICE));
+        assertEquals(Paint.OTHER, Paint.of(Fixtures.snapshot(direct), town, BOB));
+        assertEquals(Paint.OTHER, Paint.of(Fixtures.snapshot(expired), town, BOB));
+    }
+
+    @Test
     void onlyVisibleChangesInvalidateGeometryAndRenameOnlyInvalidatesLabels() {
         Domain town = top("town", ALICE, column(0, 0, 63, 63));
         Domain other = top("other", BOB, column(256, 256, 300, 300));

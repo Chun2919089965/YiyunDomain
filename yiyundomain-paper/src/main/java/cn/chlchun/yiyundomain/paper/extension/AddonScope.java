@@ -191,6 +191,10 @@ final class AddonScope implements AddonContext, DomainDelivery {
         return bind(platform.extensions().events().onSelectionChange(listener));
     }
 
+    @Override public Registration onPresence(Consumer<Presence> listener) {
+        return bind(platform.extensions().events().onPresence(listener));
+    }
+
     @Override public Registration onDomainChange(Consumer<PlayerChange<DomainId>> listener) {
         return bind(platform.extensions().events().onDomainChange(listener));
     }

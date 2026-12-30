@@ -43,6 +43,11 @@ public record AdvancedConfig(
         public boolean isEnabled(String module) {
             return modules.getOrDefault(module, true);
         }
+
+        public java.util.Set<String> disabledModules() {
+            return modules.entrySet().stream().filter(entry -> !entry.getValue()).map(Map.Entry::getKey)
+                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+        }
     }
 
     @ConfigSerializable
@@ -77,6 +82,13 @@ public record AdvancedConfig(
     static AdvancedConfig load(ConfigFiles files) throws ConfigException {
         var system = files.load(ConfigFiles.ADVANCED);
         var protection = files.load(ConfigFiles.PROTECTION);
+        var switches = protection.node("protection", "modules");
+        Settings.require(switches.isMap(), ConfigFiles.PROTECTION, "protection.modules", "请按模块填写开关");
+        for (var option : switches.childrenMap().values()) {
+            Settings.require(option.rawScalar() instanceof Boolean, ConfigFiles.PROTECTION, ConfigFiles.path(option), "必须填写 true 或 false");
+        }
+        Settings.require(protection.node("protection", "observe-only").rawScalar() instanceof Boolean,
+                ConfigFiles.PROTECTION, "protection.observe-only", "必须填写 true 或 false");
         var addons = files.load(ConfigFiles.ADDONS, KnownKeys.of("share-database")
                 .with("plugins", KnownKeys.each(KnownKeys.of("abilities"))));
         var abilities = new java.util.EnumMap<Ability, List<String>>(Ability.class);
@@ -112,12 +124,12 @@ public record AdvancedConfig(
     }
 
     @ConfigSerializable
-    public record MailSection(int requestDays, int deniedCooldownHours, int retentionDays) {
+    public record MailSection(int requestDays, int deniedCooldownHours, int retentionDays, int unreadRetentionDays) {
     }
 
     /// @param retentionDays 修改记录保留多少天；0 表示一直保留
     @ConfigSerializable
-    public record HistorySection(int retentionDays) {
+    public record HistorySection(int retentionDays, int paymentDays, int contractDays, int batchSize) {
     }
 
     /// @param trustedPlugins 创建领地时可以免费、不受尺寸限制的插件

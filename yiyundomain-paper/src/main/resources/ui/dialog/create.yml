@@ -171,6 +171,10 @@ variants:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.create.map.off: "<gray>公开地图：当前设置不发布此类领地。</gray>"
+  ui.create.map.private: "<green>公开地图：默认隐藏，可在外观中主动公开。</green>"
+  ui.create.map.owner: "<yellow>公开地图可能展示位置和领主名；可在外观中隐藏名字。</yellow>"
+  ui.create.map.outline: "<yellow>公开地图可能展示位置与名称，不展示领主名。</yellow>"
   # 页面状态与提示
   ui.create.cuboid: "三维圈地 · 最多 <limit> 个区域"
   ui.create.flat: "平面圈地 · 高度不限 · 最多 <limit> 个区域"

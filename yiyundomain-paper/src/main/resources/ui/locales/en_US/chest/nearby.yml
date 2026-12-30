@@ -54,22 +54,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "Previous page"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "Next page"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: [3, "5-6", 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
@@ -87,6 +87,14 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.card.area: "Footprint"
+  ui.card.regions: "Regions"
+  ui.card.members: "Members"
+  ui.shortcut.details: "Left ▸ <gray>View details</gray>"
+  ui.shortcut.border: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Show border</gray>"
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
+  ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
   # Page states and messages
   ui.nearby.here: "Here: <domain>"
   ui.nearby.found: "Domains nearby"
@@ -153,7 +161,7 @@ texts:
   ui.card.owner: "Owner"
   ui.card.parent: "Parent"
   ui.card.partly: "<yellow>Partly: </yellow><white><flags></white>"
-  ui.card.place: "Location"
+  ui.card.place: "Direction"
   ui.card.position: "<world>  <x>, <z>"
   ui.card.remote_position: "<server> · <position>"
   ui.card.size: "Size"
@@ -188,10 +196,10 @@ texts:
   ui.close: "Close"
   ui.current: "Now: <value>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.click: "Click to open"
-  ui.hint.cycle: "Left <gray>Next</gray>  Right <gray>Previous</gray>"
-  ui.hint.options: "Shift+Left-click <gray>Show all</gray>"
-  ui.hint.run: "Click to do this"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.hint.cycle: "Left ▸ <gray>Next</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>All options</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "Please choose an available option for <field>"
   ui.page: "Page <page> of <pages>"

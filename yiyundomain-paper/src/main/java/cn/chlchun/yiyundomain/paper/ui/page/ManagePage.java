@@ -10,6 +10,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainState;
+import cn.chlchun.yiyundomain.core.economy.UpkeepPolicy;
 import cn.chlchun.yiyundomain.core.mail.DomainRequest;
 import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.Domain;
@@ -66,7 +67,9 @@ public final class ManagePage extends DomainPage {
             screen.button("members", Icons.MEMBERS).desc()
                     .line("ui.members.count", Bars.of(record.members().size(), view.limits(current).maxMembersPerDomain()))
                     .line("ui.roles.newcomer", Roles.name(view.services().domains().newcomer(snapshot, current.owner())))
-                    .opens(() -> new MembersPage(domain));
+                    .opens(() -> new MembersPage(domain))
+                    .shortcut(view, "members", MembersPage.addDenied(view, record) == null ? "add" : null,
+                            (next, _) -> MembersPage.add(next, domain));
             Component guests = text("ui.domain.guest_count", arg("count", Cards.customCount(view, current.guestRules())));
             Component environment = text("ui.domain.environment_count", arg("count", Cards.customCount(view, current.envRules())));
             if (view.dialog()) {
@@ -114,14 +117,34 @@ public final class ManagePage extends DomainPage {
                         } else {
                             v.close();
                         }
-                    }));
+                    })).shortcut(view, "resize", role.atLeast(Role.OWNER) ? "regions" : null,
+                            (next, _) -> next.open(new RegionsPage(domain)));
         }
         trade(view, record, role, tenant, screen);
-        if (manager && record.upkeep() != null && record.upkeep().inArrears() && view.services().domains().policies().upkeep().enabled()) {
-            screen.button("upkeep", Icons.UPKEEP).desc().state("warning").opens(() -> new UpkeepPage(domain));
-        }
         if (manager) {
-            screen.button("more", Icons.MORE).desc().opens(() -> new MorePage(domain));
+            if (!view.dialog()) {
+                border(view, current, screen);
+                screen.button("subdomains", Icons.SUBDOMAIN)
+                        .line("ui.subdomains.count", Bars.of(snapshot.children(domain).size(), view.limits(current).maxSubdomainsPerDomain()))
+                        .opens(() -> new SubdomainsPage(domain))
+                        .shortcut(view, "children", ChildPage.blocked(view, record, role) == null ? "child" : null,
+                                (next, _) -> next.open(new ChildPage(domain)));
+                if (role.atLeast(Role.OWNER)) {
+                    screen.button("regions", Icons.MAP).line("ui.domain.region_count", Component.text(current.shape().regions().size()))
+                            .opens(() -> new RegionsPage(domain));
+                    if (rental == null || !rental.isLeased()) { MorePage.trade(view, record, role, screen); }
+                }
+            }
+            boolean arrears = record.upkeep() != null && record.upkeep().inArrears();
+            if (view.services().domains().policies().upkeep().enabled()
+                    && (arrears || !view.dialog() && UpkeepPolicy.isLiable(snapshot, current))) {
+                var upkeep = screen.button("upkeep", Icons.UPKEEP).desc().state(arrears ? "warning" : "");
+                if (arrears && !view.dialog()) { upkeep.line(text("ui.domain.overdue")); }
+                upkeep.opens(() -> new UpkeepPage(domain));
+            }
+            screen.button("more", Icons.MORE).desc().opens(() -> new MorePage(domain))
+                    .shortcut(view, "more", view.can(current, cn.chlchun.yiyundomain.api.Management.HISTORY) ? "history" : null,
+                            (next, _) -> HistoryPage.open(next, domain, false));
         }
         if (view.administers(current)) {
             screen.button("admin", Icons.ADMIN).desc().opens(() -> new AdminDomainPage(domain));
@@ -153,7 +176,8 @@ public final class ManagePage extends DomainPage {
         Rental rental = record.rental();
         boolean owner = role.atLeast(Role.OWNER);
         if (rental != null && rental.isLeased() && (tenant || owner)) {
-            screen.button("lease", Icons.RENT).desc().opens(() -> new LeasePage(domain));
+            screen.button("lease", Icons.RENT).desc().opens(() -> new LeasePage(domain))
+                    .shortcut(view, "lease", "invoices", (next, _) -> InvoicesPage.open(next, List.of(), false));
             return;
         }
         boolean offered = record.offeredTo(view.player(), view.now());
@@ -169,15 +193,17 @@ public final class ManagePage extends DomainPage {
         if (remote) {
             border.line(text("network.travel")).blocked(view.has(Permissions.TELEPORT) ? null : text("ui.need.permission"));
         }
-        border.on((v, _) -> {
-            v.close();
-            v.act((platform, player) -> {
-                if (remote) {
-                    platform.teleports().start(player, current, Ticket.Action.BORDER);
-                } else {
-                    platform.editor().inspect(player, current);
-                }
-            });
+        border.on((next, _) -> showBorder(next, current));
+    }
+
+    static void showBorder(View view, Domain current) {
+        view.act((platform, player) -> {
+            view.close();
+            if (view.isRemote(current)) {
+                platform.teleports().start(player, current, Ticket.Action.BORDER);
+            } else {
+                platform.editor().inspect(player, current);
+            }
         });
     }
 

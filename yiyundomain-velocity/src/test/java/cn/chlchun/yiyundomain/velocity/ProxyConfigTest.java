@@ -95,6 +95,18 @@ class ProxyConfigTest {
     }
 
     @Test
+    void readOnlyAccessRequiresAnExplicitBooleanOptIn() throws IOException {
+        var file = directory.resolve("config.yml");
+        var existing = "schema-version: 1\nsecret: '" + "x".repeat(64) + "'\nguarded-servers: [Town]\n";
+        Files.writeString(file, existing);
+        assertFalse(ProxyConfig.load(directory).allowReadOnly());
+        Files.writeString(file, existing + "guard-allow-read-only: true\n");
+        assertTrue(ProxyConfig.load(directory).allowReadOnly());
+        Files.writeString(file, existing + "guard-allow-read-only: 1\n");
+        assertThrows(IOException.class, () -> ProxyConfig.load(directory));
+    }
+
+    @Test
     void mistakesAreExplained() throws IOException {
         ProxyConfig.load(directory);
         Path file = directory.resolve("config.yml");

@@ -20,6 +20,8 @@ public interface NetworkHandler {
         return CompletableFuture.failedStage(new IllegalStateException("附属频道未注册"));
     }
 
+    default Message.Health health() { return Message.Health.UNKNOWN; }
+
     /// 本服的在线人数。
     default int players() {
         return 0;

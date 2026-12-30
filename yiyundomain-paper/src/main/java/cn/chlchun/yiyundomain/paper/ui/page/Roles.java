@@ -94,6 +94,26 @@ public final class Roles {
                 .anyMatch(member -> role.id().equals(member.role()))).toList();
     }
 
+    public static List<String> sensitive(RoleBook book, @Nullable MemberRole role, boolean management) {
+        if (role == null) { return List.of(); }
+        var labels = new java.util.LinkedHashSet<String>();
+        for (var rule : role.rules().values().entrySet()) {
+            if (rule.getValue() == cn.chlchun.yiyundomain.api.flag.TriState.ALLOW) { labels.addAll(sensitive(rule.getKey())); }
+        }
+        if (management && book.authority().powers().getOrDefault(role.id().value(), java.util.Map.of()).containsValue(true)) {
+            labels.add("risk.manage");
+        }
+        return labels.stream().sorted().toList();
+    }
+
+    static List<String> sensitive(cn.chlchun.yiyundomain.api.flag.FlagKey flag) {
+        if (!flag.namespace().equals(cn.chlchun.yiyundomain.api.flag.FlagKey.BUILTIN_NAMESPACE)) { return List.of(); }
+        String path = flag.path();
+        if (path.equals("build") || path.equals("build.break")) { return List.of("risk.break"); }
+        if (path.equals("container") || path.startsWith("container.")) { return List.of("risk.container"); }
+        return List.of();
+    }
+
     static Component preset(View view, Presets.Preset preset) {
         String name = view.roleDefaults().names().get(preset.id());
         return name == null ? text("preset." + preset.id()) : Component.text(name);

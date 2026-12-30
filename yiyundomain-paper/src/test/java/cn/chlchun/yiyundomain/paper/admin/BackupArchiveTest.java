@@ -14,6 +14,18 @@ import org.junit.jupiter.api.io.TempDir;
 
 class BackupArchiveTest {
     @Test
+    void newestBackupWithinADayIsNotChosenByRandomUuid(@TempDir Path root) throws Exception {
+        Path folder = Files.createDirectories(root.resolve("backups"));
+        Path first = Files.createFile(folder.resolve("manual-2026-12-29-ffffffff-ffff-ffff-ffff-ffffffffffff.zip"));
+        Path last = Files.createFile(folder.resolve("daily-2026-12-29-00000000-0000-0000-0000-000000000000.zip"));
+        Files.setLastModifiedTime(first, java.nio.file.attribute.FileTime.fromMillis(10000));
+        Files.setLastModifiedTime(last, java.nio.file.attribute.FileTime.fromMillis(20000));
+        try (var database = Database.open(DatabaseSettings.sqlite(root.resolve("data.db")))) {
+            assertEquals(last.getFileName().toString(), new BackupArchive(root, database, "test").list().getFirst());
+        }
+    }
+
+    @Test
     void invalidArchivePathsAndOversizedSettingsLeaveNoStagingDirectory(@TempDir Path root) throws Exception {
         Path directory = Files.createDirectories(root.resolve("backups"));
         try (var database = Database.open(DatabaseSettings.sqlite(root.resolve("data.db")))) {

@@ -49,11 +49,18 @@ public final class BackupArchive {
     public List<String> list() throws IOException {
         if (Files.isSymbolicLink(directory)) { throw new IOException("备份路径不能是链接"); }
         if (Files.notExists(directory)) { return List.of(); }
+        record Archive(String name, String day, java.nio.file.attribute.FileTime modified) { }
+        var archives = new java.util.ArrayList<Archive>();
         try (var files = Files.list(directory)) {
-            return files.filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
-                    .map(file -> file.getFileName().toString()).filter(name -> name.matches(NAME))
-                    .sorted(Comparator.comparing((String name) -> name.substring(name.indexOf('-') + 1)).reversed()).toList();
+            for (var file : files.toList()) {
+                var name = file.getFileName().toString();
+                if (!name.matches(NAME) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) { continue; }
+                int start = name.indexOf('-') + 1;
+                archives.add(new Archive(name, name.substring(start, start + 10), Files.getLastModifiedTime(file, LinkOption.NOFOLLOW_LINKS)));
+            }
         }
+        return archives.stream().sorted(Comparator.comparing(Archive::day).thenComparing(Archive::modified)
+                .thenComparing(Archive::name).reversed()).map(Archive::name).toList();
     }
 
     public synchronized String scheduled(BackupPolicy policy, LocalDateTime now) throws IOException, StoreException {

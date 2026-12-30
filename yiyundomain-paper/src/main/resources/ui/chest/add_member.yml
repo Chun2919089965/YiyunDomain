@@ -54,8 +54,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
@@ -73,6 +73,10 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  risk.break: "<yellow>注意：角色允许破坏方块。</yellow>"
+  risk.container: "<yellow>注意：角色允许使用部分或全部容器。</yellow>"
+  risk.manage: "<red>注意：该角色还被授予了管理能力。</red>"
   # 页面状态与提示
   ui.add_member.title: "添加 <player>"
   ui.add_member.domain: "领地"
@@ -165,9 +169,9 @@ texts:
   ui.close: "关闭"
   ui.current: "当前：<value>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
-  ui.hint.options: "Shift+左键 <gray>查看全部</gray>"
-  ui.hint.run: "点击执行"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>查看全部</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "请为<field>选择可用选项"
   ui.preview.not_applied: "预览模式，操作不会生效"

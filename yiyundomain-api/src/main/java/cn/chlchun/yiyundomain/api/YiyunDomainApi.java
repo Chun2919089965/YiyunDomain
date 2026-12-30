@@ -14,7 +14,7 @@ package cn.chlchun.yiyundomain.api;
 /// 快照查询可跨线程读取；批次和构建器仅供单线程短期使用。异步回调不保证在玩家线程，涉及 Bukkit 对象须遵循其线程约束。
 public interface YiyunDomainApi {
 
-    String BASELINE = "yiyundomain-beta9";
+    String BASELINE = "yiyundomain-v1";
     int API_LEVEL = 1;
 
     default String baseline() { return BASELINE; }
@@ -23,8 +23,18 @@ public interface YiyunDomainApi {
 
     default java.util.Set<String> capabilities() {
         return java.util.Set.of("regions", "structure", "groups", "flight", "flags", "maps", "attachments",
-                "permissions", "teams", "memberships", "market", "rentals", "upkeep", "history", "network", "storage");
+                "permissions", "teams", "memberships", "market", "rentals", "upkeep", "history", "network", "storage",
+                "presence", "protection");
     }
+
+    @FunctionalInterface
+    interface Presence {
+        Registration onPresence(java.util.function.Consumer<DomainOperations.Presence> listener);
+    }
+
+    default Presence presence() { return events()::onPresence; }
+
+    default DomainProtection protection() { throw new UnsupportedOperationException(); }
 
     DomainHistory history();
 

@@ -15,6 +15,8 @@ import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.query.DomainSearch;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.network.Peer;
+import cn.chlchun.yiyundomain.paper.Permissions;
+import cn.chlchun.yiyundomain.paper.text.Texts;
 import cn.chlchun.yiyundomain.paper.ui.Icon;
 import cn.chlchun.yiyundomain.paper.ui.Input;
 import cn.chlchun.yiyundomain.paper.ui.Page;
@@ -125,10 +127,34 @@ public final class DomainsPage extends Page {
             found = List.of();
         }
         screen.info("ui.domains.found", Component.text(found.size()));
-        screen.rows(found, (row, record) -> Cards.domain(view, row, record).opens(() -> new ManagePage(record.domain().id())));
+        screen.rows(found, (row, record) -> {
+            Domain domain = record.domain();
+            boolean canTravel = view.has(Permissions.TELEPORT) && (domain.state() == DomainState.ACTIVE
+                    || domain.state() == DomainState.FROZEN && view.role(domain).atLeast(Role.OWNER));
+            Cards.domain(view, row, record).opens(() -> new ManagePage(domain.id()))
+                    .shortcut(view, view.manages(domain) ? "manage" : "details", canTravel ? "travel" : null,
+                            (next, _) -> travel(next, domain));
+        });
         screen.search(view, Icons.SEARCH, 64);
         screen.button("search", Icons.SEARCH).on((v, _) -> changed(v, "query"));
         return screen.build();
+    }
+
+    private static void travel(View view, Domain domain) {
+        view.act((platform, player) -> {
+            var cost = platform.teleports().cost(player, domain);
+            if (cost.isZero() && !view.isRemote(domain)) {
+                view.close();
+                platform.teleports().start(player, domain);
+                return;
+            }
+            view.open(new ConfirmPage(text("ui.domains.travel"), List.of(Texts.domain(domain), Cards.place(view, domain),
+                    text("ui.domains.cost", arg("cost", view.money(cost)))), text("ui.domains.travel"), confirmed -> {
+                if (!platform.teleports().cost(player, domain).equals(cost)) { confirmed.back(); return; }
+                confirmed.close();
+                platform.teleports().start(player, domain);
+            }));
+        });
     }
 
     private <T> @Nullable T select(Screen.Builder screen, String id, Icon icon, List<T> options,

@@ -27,6 +27,47 @@ import org.junit.jupiter.api.io.TempDir;
 class MapServiceTest {
     @TempDir Path directory;
 
+    private MapConfig privacy(MapConfig.Visibility mode) throws Exception {
+        var base = MapConfig.load(new ConfigFiles(directory, getClass().getClassLoader()));
+        return new MapConfig(base.enabled(), base.adapters(), base.scope(), base.mappings(), base.display(),
+                new MapConfig.Privacy(base.privacy().worlds(), base.privacy().frozen(), mode), base.layers(), base.templates(),
+                base.intervalMs(), base.batchSize(), base.queueCapacity(), base.regionDivider());
+    }
+
+    @Test void privacyReloadRemovesPersonalFieldsAndUnpublishedClaims() throws Exception {
+        var home = top("home", ALICE, column(0, 0, 9, 9)).amend(edit -> edit.appearance(new Appearance(null, "secret", null, null)));
+        var source = snapshot(home);
+        try (var maps = new MapService(() -> source, ignored -> "alice", privacy(MapConfig.Visibility.PUBLIC), (id, error) -> fail(error))) {
+            assertEquals("alice", maps.find(home.id()).toCompletableFuture().get().orElseThrow().owner().orElseThrow());
+            maps.configure(privacy(MapConfig.Visibility.NORMAL));
+            var feature = maps.find(home.id()).toCompletableFuture().get().orElseThrow();
+            assertTrue(feature.owner().isEmpty());
+            assertTrue(feature.description().isEmpty());
+            assertTrue(feature.memberCount().isEmpty());
+            assertFalse(feature.popup().contains("alice"));
+            assertFalse(feature.popup().contains("secret"));
+            maps.configure(privacy(MapConfig.Visibility.PRIVATE));
+            assertTrue(maps.snapshot().toCompletableFuture().get().features().isEmpty());
+            assertTrue(maps.find(home.id()).toCompletableFuture().get().isEmpty());
+        }
+    }
+
+    @Test void privateModeRequiresCurrentOwnerConsentForEveryAncestor() throws Exception {
+        var projection = new MapProjection(privacy(MapConfig.Visibility.PRIVATE), ignored -> "alice");
+        var consent = new Appearance.MapLook("", "", "", -1, false, false, false, false, ALICE);
+        var home = top("home", ALICE, column(0, 0, 9, 9));
+        var published = home.amend(edit -> edit.appearance(Appearance.EMPTY.withMap(consent)));
+        var flat = child("flat", home, column(1, 1, 3, 3)).amend(edit -> edit.appearance(Appearance.EMPTY.withMap(consent)));
+        assertNull(projection.project(snapshot(home, flat), DomainRecord.of(flat), null, NOW));
+        assertNotNull(projection.project(snapshot(published, flat), DomainRecord.of(flat), null, NOW));
+        var transferred = published.withOwner(BOB, NOW);
+        assertNull(transferred.appearance().map().publishedBy());
+        var returned = transferred.withOwner(ALICE, NOW.plusSeconds(1));
+        assertNull(projection.project(snapshot(returned), DomainRecord.of(returned), null, NOW));
+        var mismatched = transferred.amend(edit -> edit.appearance(Appearance.EMPTY.withMap(consent)));
+        assertNull(projection.project(snapshot(mismatched), DomainRecord.of(mismatched), null, NOW));
+    }
+
     @Test void publicQueriesNeverRevealHiddenClaims() throws Exception {
         var config = MapConfig.load(new ConfigFiles(directory, getClass().getClassLoader()));
         var visible = top("home", ALICE, column(0, 0, 9, 9));

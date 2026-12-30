@@ -1190,6 +1190,22 @@ class TradeTest {
     }
 
     @Test
+    void oneListingCanOnlySettleOnceAcrossConcurrentBuyersAndRetries() {
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        ok(sales.list(actor(ALICE), town.id(), Money.of("100"), null, true));
+        SaleListing quote = record(town).sale();
+        var attempts = java.util.stream.IntStream.range(0, 16).mapToObj(index ->
+                sales.buy(actor(index % 2 == 0 ? BOB : CAROL), town.id(), quote, LimitProfile.UNLIMITED)).toList();
+        assertEquals(1, attempts.stream().filter(attempt -> attempt.join().isOk()).count());
+        assertNull(record(town).sale());
+        UUID winner = now(town).owner();
+        assertTrue(winner.equals(BOB) || winner.equals(CAROL));
+        assertEquals(0, bank.balance(winner).compareTo(new BigDecimal("900")));
+        assertEquals(0, bank.balance(winner.equals(BOB) ? CAROL : BOB).compareTo(new BigDecimal("1000")));
+        assertEquals(0, bank.balance(ALICE).compareTo(new BigDecimal("1090")));
+    }
+
+    @Test
     void purchasesCheckLimitsPriceAndStorage() {
         Domain town = create(ALICE, "town", column(0, 0, 9, 9));
         ok(sales.list(actor(ALICE), town.id(), Money.of("100"), null, true));
@@ -1297,6 +1313,21 @@ class TradeTest {
         mail.sweep(clock.now).join();
         assertEquals(DomainRequest.Status.EXPIRED, mailbox.request(again.id()).status());
         assertEquals("request_expired", letters(DAVE).getFirst());
+    }
+
+    @Test
+    void expiringUnreadNoticesKeepsPendingInvitations() {
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        var invite = ok(mail.invite(actor(ALICE), town.id(), BOB, LimitProfile.UNLIMITED));
+        mail.send(List.of(BOB), cn.chlchun.yiyundomain.core.mail.Notice.of("yiyundomain.notice.request_expired")).join();
+        after(Duration.ofDays(2));
+        mail.sweep(clock.now).join();
+        assertEquals(2, mailbox.inbox(BOB).size());
+        var retention = new MailPolicy(Duration.ofDays(7), Duration.ofHours(12), Duration.ofDays(30), Duration.ofDays(1), RoleId.VISITOR);
+        service.policies(new Policies(PricePolicy.FREE, TRADE, UpkeepPolicy.DISABLED, InactivityPolicy.DISABLED, retention, _ -> BigDecimal.ONE));
+        mail.sweep(clock.now).join();
+        assertEquals(1, mailbox.inbox(BOB).size());
+        assertEquals(invite.id(), mailbox.inbox(BOB).getFirst().request());
     }
 
     @Test

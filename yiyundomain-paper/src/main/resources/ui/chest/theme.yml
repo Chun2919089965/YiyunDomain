@@ -133,7 +133,7 @@ lore:
   option: "   "
   chosen: "<#7DD3FC> ▸ "
   max-visible: 8
-  hint: "<#6B7486>» "
+  hint: ""
   blocked: "<#FF8A80>✘ "
   # 各段之间空一行
   sections: true
@@ -171,6 +171,8 @@ states:
     material: RED_DYE
   inherit:
     material: GRAY_DYE
+  locked:
+    material: BLACK_DYE
   # on 和 off 要加引号，否则 YAML 会当成 true 和 false
   "on":
     material: LIME_DYE

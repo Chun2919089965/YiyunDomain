@@ -145,6 +145,8 @@ public final class YiyunDomainPlatform implements Listener {
     private final cn.chlchun.yiyundomain.paper.admin.BackupArchive backups;
     private final cn.chlchun.yiyundomain.paper.admin.OperationsJournal journal;
     private volatile boolean overloaded;
+    private volatile boolean ready;
+    private volatile boolean backupFailed;
     private final ReleaseCheck updates;
     private final AtomicBoolean updateQueued = new AtomicBoolean();
     private final PluginMetrics metrics;
@@ -395,6 +397,7 @@ public final class YiyunDomainPlatform implements Listener {
         if (craftEngineReady) { hooks.add("CraftEngine"); }
         hooks.addAll(mapPlugins.installed());
         StartupLog.report(this, hooks, !broken.isEmpty(), Duration.ofNanos(System.nanoTime() - started).toMillis());
+        ready = true;
     }
 
     private void checkSettlement(Instant cutoff) throws StoreException {
@@ -427,7 +430,14 @@ public final class YiyunDomainPlatform implements Listener {
         if (settings.storage().database().type() == Dialect.SQLITE && settings.backup().enabled()) {
             var policy = settings.backup();
             schedulers.io("定时备份", () -> {
-                String created = backups.scheduled(policy, java.time.LocalDateTime.now(policy.zone()));
+                String created;
+                try {
+                    created = backups.scheduled(policy, java.time.LocalDateTime.now(policy.zone()));
+                    if (!created.isEmpty()) { backupFailed = false; }
+                } catch (IOException | StoreException | RuntimeException error) {
+                    backupFailed = true;
+                    throw error;
+                }
                 if (policy.notifySuccess() && !created.isEmpty()) { plugin.getSLF4JLogger().info("SQLite 自动备份完成：{}", created); }
             });
         }
@@ -487,10 +497,16 @@ public final class YiyunDomainPlatform implements Listener {
 
     /// 删除过期的历史记录。群组里的服务器共用一张表，谁先删都一样。
     private void purgeHistory() {
-        int days = settings.advanced().history().retentionDays();
-        if (days > 0) {
-            schedulers.io("清理历史记录", () -> history.purge(Instant.now().minus(Duration.ofDays(days))));
+        var retention = settings.advanced().history();
+        if (retention.retentionDays() > 0 || retention.paymentDays() > 0 || retention.contractDays() > 0) {
+            Instant now = Instant.now();
+            schedulers.io("清理历史记录", () -> history.purge(cutoff(now, retention.retentionDays()),
+                    cutoff(now, retention.paymentDays()), cutoff(now, retention.contractDays()), retention.batchSize()));
         }
+    }
+
+    private static @Nullable Instant cutoff(Instant now, int days) {
+        return days == 0 ? null : now.minus(Duration.ofDays(days));
     }
 
     /// 经济插件可能比本插件晚注册服务。
@@ -538,7 +554,8 @@ public final class YiyunDomainPlatform implements Listener {
         services.templates().quotas(owner -> accessLimits(owner).templates());
         services.rentals().defaultTenant(current.roles().tenant().rules());
         service.notifyOwners(settings.main().admin().notifyOwner());
-        service.allowMapHide(settings.maps().display().allowHide());
+        service.allowMapHide(settings.maps().display().allowHide()
+                || settings.maps().privacy().mode() == cn.chlchun.yiyundomain.paper.config.MapConfig.Visibility.PRIVATE);
     }
 
     /// 玩家的限额档案。没有启用的维度见 [Tier]。
@@ -572,13 +589,14 @@ public final class YiyunDomainPlatform implements Listener {
     }
 
     void stop() {
+        ready = false;
         metrics.close();
         flight.stop();
         ui.closeAll();
         placeholders.forEach(Runnable::run);
+        sessions.closeAll();
         extensions.stop();
         maps.close();
-        sessions.closeAll();
         try {
             if (!writer.stop(SHUTDOWN_TIMEOUT)) {
                 plugin.getSLF4JLogger().error("写队列没有在限定时间内排空，剩余 {} 个修改可能丢失", writer.queueLength());
@@ -794,11 +812,15 @@ public final class YiyunDomainPlatform implements Listener {
     public cn.chlchun.yiyundomain.paper.admin.OperationsJournal journal() { return journal; }
 
 
+    public boolean ready() { return ready; }
+    public boolean backupFailed() { return backupFailed; }
+    public int fallbackCount() { return broken.size(); }
+
     public String health() {
-        if (writer.settlementPaused()) { return "READ_ONLY"; }
         if (settings.advanced().protection().observeOnly()) { return "OBSERVE_ONLY"; }
+        if (writer.settlementPaused()) { return "READ_ONLY"; }
         var node = network.node();
-        return overloaded || !broken.isEmpty() || node != null && !node.isConnected() ? "DEGRADED" : "RUNNING";
+        return overloaded || backupFailed || !broken.isEmpty() || node != null && !node.isConnected() ? "DEGRADED" : "RUNNING";
     }
 
     public void beforeBulkWrite() throws IOException, StoreException {

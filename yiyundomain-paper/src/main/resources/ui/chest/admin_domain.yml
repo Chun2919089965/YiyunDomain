@@ -104,8 +104,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
@@ -123,6 +123,7 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.admin_domain.id: "编号"
   ui.admin_domain.assign.confirm: "把 <domain> 转给 <player>？原来的成员会被移出"
@@ -218,8 +219,8 @@ texts:
   ui.back: "返回"
   ui.blocked: "<reason>"
   ui.close: "关闭"
-  ui.hint.run: "点击执行"
-  ui.hint.toggle: "点击切换"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.hint.toggle: "左键 ▸ <gray>切换状态</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "预览模式，操作不会生效"
   # 校验与失败原因

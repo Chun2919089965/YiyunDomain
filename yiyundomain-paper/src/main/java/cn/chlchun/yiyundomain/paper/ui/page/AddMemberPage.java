@@ -82,7 +82,10 @@ final class AddMemberPage extends DomainPage {
         if (chosen.equals(Roles.MANAGER)) {
             screen.info(text("ui.member.manager.desc"));
         } else {
-            Roles.describe(view, book.find(new RoleId(chosen)), screen);
+            var selected = book.find(new RoleId(chosen));
+            Roles.describe(view, selected, screen);
+            Roles.sensitive(book, selected, true).stream().filter(key -> view.hasText(id(), key))
+                    .forEach(key -> screen.info(text(key)));
         }
         Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ADD);
         screen.button("add", Icons.CONFIRM).desc().primary().blocked(denied).on((v, _) -> {

@@ -149,9 +149,15 @@ final class Cards {
     static Screen.Builder.Item domain(View view, Screen.Builder screen, DomainRecord record, Component where) {
         Domain domain = record.domain();
         Screen.Builder.Item item = screen.entry("domain_" + domain.id(), Icons.of(domain), Texts.domain(domain))
-                .arguments(variables(view, record)).argument("place", where)
-                .line(whose(view, domain))
-                .line(text("ui.card.size_place", arg("size", Texts.footprint(domain.shape())), arg("place", where)));
+                .arguments(variables(view, record)).argument("place", where);
+        if (view.dialog()) {
+            item.line(whose(view, domain)).line(text("ui.card.size_place", arg("size", Texts.footprint(domain.shape())), arg("place", where)));
+        } else {
+            if (!domain.owner().equals(view.player())) { item.line(whose(view, domain)); }
+            item.line("ui.card.place", where).line("ui.card.area", Component.text(domain.shape().footprintArea()));
+            if (domain.shape().regions().size() > 1) { item.line("ui.card.regions", Component.text(domain.shape().regions().size())); }
+            if (domain.owner().equals(view.player())) { item.line("ui.card.members", Component.text(record.members().size())); }
+        }
         if (domain.state() != DomainState.ACTIVE) {
             item.line("ui.card.state", state(domain));
         }

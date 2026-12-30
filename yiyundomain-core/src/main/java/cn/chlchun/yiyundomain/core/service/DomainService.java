@@ -101,6 +101,11 @@ public final class DomainService {
             if (!allowMapHide && request.look().hidden() && !domain.appearance().map().hidden()) {
                 failures.add(new Failure.NoPermission(id, true));
             }
+            var publisher = request.look().publishedBy();
+            if (publisher != null && (!domain.owner().equals(publisher) || request.look().hidden()
+                    || !publisher.equals(domain.appearance().map().publishedBy()) && !publisher.equals(actor.player()))) {
+                failures.add(new Failure.NoPermission(id, true));
+            }
             return failures;
         }, (record, now) -> {
             var current = record.domain();

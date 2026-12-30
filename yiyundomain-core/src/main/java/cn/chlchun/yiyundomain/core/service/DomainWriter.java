@@ -386,9 +386,17 @@ public final class DomainWriter {
 
     /// 重新加载收件箱、申请、模板和额度。
     public CompletableFuture<Boolean> refreshMail() {
+        return refreshMail(null);
+    }
+
+    public CompletableFuture<Boolean> refreshMail(SideEffects.@Nullable Scope scope) {
         return enqueue(() -> {
             try {
-                mailbox.replace(store.loadMail());
+                if (scope == null) {
+                    mailbox.replace(store.loadMail());
+                } else {
+                    mailbox.replace(scope, store.loadMail(scope));
+                }
                 return true;
             } catch (DomainStore.StoreException e) {
                 logger.log(System.Logger.Level.ERROR, "从数据库重新读取收件箱失败", e);

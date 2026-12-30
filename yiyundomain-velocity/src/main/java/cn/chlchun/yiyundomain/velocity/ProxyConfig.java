@@ -31,7 +31,8 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 /// @param redis 使用 Redis 时的连接；中转时为空
 /// @param tls   中转连接是否加密
 record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransport.@Nullable Options redis, boolean tls, Locale language,
-                   Duration offlineAfter, java.util.Set<String> guardedServers, StartupBanner.Mode startup, boolean ascii, boolean colors) {
+                   Duration offlineAfter, java.util.Set<String> guardedServers, boolean allowReadOnly,
+                   StartupBanner.Mode startup, boolean ascii, boolean colors) {
 
     /// 读取配置；第一次启动时生成，并写入随机密钥。
     static ProxyConfig load(Path directory) throws IOException {
@@ -101,6 +102,10 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
         }
         boolean relayed = transport.equals("PROXY");
         var guard = root.node("guarded-servers");
+        var allowReadOnly = root.node("guard-allow-read-only");
+        if (!allowReadOnly.virtual() && !(allowReadOnly.rawScalar() instanceof Boolean)) {
+            throw new IOException("guard-allow-read-only 必须为 true 或 false");
+        }
         if (!guard.virtual() && !guard.isList()) { throw new IOException("guarded-servers 必须为列表"); }
         var servers = new java.util.HashSet<String>();
         for (var value : guard.childrenList()) {
@@ -118,6 +123,7 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
                 proxy.node("tls").getBoolean(),
                 root.node("language").getString("zh_CN").startsWith("zh") ? Locale.SIMPLIFIED_CHINESE : Locale.US,
                 Duration.ofSeconds(Math.clamp(root.node("offline-seconds").getInt(45), 5, 3600)), java.util.Set.copyOf(servers),
+                allowReadOnly.getBoolean(false),
                 logging.node("startup").get(StartupBanner.Mode.class, StartupBanner.Mode.STANDARD),
                 logging.node("ascii").get(Boolean.class, true), logging.node("colors").get(Boolean.class, true));
     }

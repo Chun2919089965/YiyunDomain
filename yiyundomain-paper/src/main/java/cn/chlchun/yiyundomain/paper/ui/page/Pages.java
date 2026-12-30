@@ -104,7 +104,7 @@ public final class Pages {
         domain("rent_out", s -> new RentOutPage(s.domain()));
         domain("offer", s -> new OfferPage(s.domain()));
         page("market", _ -> new MarketPage(true));
-        page("invoices", _ -> new InvoicesPage(List.of(), 0));
+        page("invoices", _ -> new InvoicesPage(List.of(), List.of()));
         domain("lease", s -> new LeasePage(s.domain()));
         domain("upkeep", s -> new UpkeepPage(s.domain()));
         domain("join", s -> new JoinPage(s.domain()));

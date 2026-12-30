@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 /// 与数据库无关的 JSON 导出和导入，也用于更换数据库。
 public final class JsonTransfer {
 
-    private static final String TYPE = "yiyundomain:beta9/domains";
+    private static final String TYPE = "yiyundomain:v1/domains";
     private static final int FORMAT = 1;
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 

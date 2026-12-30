@@ -63,6 +63,14 @@ public interface View {
 
     default boolean allowMapHide() { return true; }
     default boolean allowMapColors() { return true; }
+    default boolean privateMap() { return false; }
+    default String mapVisibility(UUID world, boolean child) { return "off"; }
+    default Icon wandIcon() { return Icon.of("GOLDEN_HOE"); }
+    default boolean hasButton(String page, String action) { return true; }
+    default boolean hasText(String page, String key) { return true; }
+    record AdminHealth(String state, boolean network, boolean sqlite, boolean backupFailed, int warnings, int fallback,
+                       int queue, long commitMillis, List<String> disabled, int offline) { }
+    default @Nullable AdminHealth adminHealth() { return null; }
 
     /// 能不能使用管理页面。
     boolean isAdmin();

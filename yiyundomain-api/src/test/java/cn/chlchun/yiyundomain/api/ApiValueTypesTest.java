@@ -37,8 +37,12 @@ class ApiValueTypesTest {
                     return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method);
                 });
         assertEquals(1, api.apiLevel());
-        assertEquals("yiyundomain-beta9", api.baseline());
+        assertEquals("yiyundomain-v1", api.baseline());
         assertEquals(YiyunDomainApi.API_LEVEL, api.apiLevel());
+        assertTrue(api.capabilities().containsAll(List.of("protection", "presence")));
+        assertTrue(YiyunDomainApi.class.getMethod("protection").isDefault());
+        assertTrue(YiyunDomainApi.class.getMethod("presence").isDefault());
+        assertTrue(DomainOperations.class.getMethod("onPresence", java.util.function.Consumer.class).isDefault());
         assertTrue(api.capabilities().containsAll(List.of("regions", "structure", "groups", "flight", "flags", "maps", "attachments",
                 "permissions", "teams", "memberships", "market", "rentals", "upkeep", "history", "network", "storage")));
         assertThrows(UnsupportedOperationException.class, () -> api.capabilities().clear());

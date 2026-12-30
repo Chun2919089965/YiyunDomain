@@ -640,10 +640,31 @@ final class AdminCommands {
         return literal("database")
                 .executes(commands.run((call, _) -> diagnose(call, 0, false)))
                 .then(literal("status").executes(commands.run((call, _) -> diagnose(call, 0, false))))
+                .then(literal("analyze").executes(commands.run((call, _) -> analyze(call))))
                 .then(literal("check").executes(commands.run((call, _) -> diagnose(call, 0, true))))
                 .then(literal("payments").executes(commands.run((call, _) -> diagnose(call, 1, false)))
                         .then(argument("page", IntegerArgumentType.integer(1, Integer.MAX_VALUE / 10))
                                 .executes(commands.run((call, context) -> diagnose(call, IntegerArgumentType.getInteger(context, "page"), false)))));
+    }
+
+    private static void analyze(Call call) {
+        if (!requireNetworkAdmin(call)) { return; }
+        YiyunDomainPlatform platform = call.platform();
+        platform.schedulers().io("数据库容量分析", () -> {
+            try {
+                var stats = new StorageDiagnostics(platform.database()).analyze();
+                respond(call, () -> {
+                    call.send("admin.database.analyze", arg("domains", stats.domains()), arg("regions", stats.regions()),
+                            arg("members", stats.members()), arg("bindings", stats.bindings()));
+                    call.line("admin.database.records", arg("history", stats.history()), arg("bytes", stats.payloadBytes()),
+                            arg("payments", stats.payments()), arg("invoices", stats.invoices()));
+                    call.line("admin.database.queues", arg("unread", stats.unread()), arg("requests", stats.requests()), arg("outbox", stats.outbox()));
+                });
+            } catch (StoreException failure) {
+                respond(call, () -> call.send("failure.storage"));
+                throw failure;
+            }
+        });
     }
 
     static void diagnose(Call call, int page, boolean check) {
@@ -669,7 +690,7 @@ final class AdminCommands {
                 } else if (check) {
                     var result = database.check();
                     respond(call, () -> call.send("admin.database.check", arg("hierarchy", result.hierarchyErrors()),
-                            arg("listings", result.invalidListings()), arg("cursors", result.cursorErrors()),
+                            arg("listings", result.invalidListings()), arg("grants", result.invalidGrants()), arg("cursors", result.cursorErrors()),
                             arg("keys", result.foreignKeyErrors() < 0 ? "-" : result.foreignKeyErrors())));
                 } else {
                     var status = database.status();

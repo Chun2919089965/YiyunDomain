@@ -58,8 +58,11 @@ class ConfigFilesTest {
         var files = files();
         var flags = PermissionsConfig.resolve(files, Fixtures::builtinFlags).flags();
         var defaults = RoleDefaults.load(files, flags);
-        assertEquals("builder", defaults.newcomer().value());
-        assertEquals(3, defaults.stock().size());
+        assertEquals("construction", defaults.newcomer().value());
+        assertEquals(7, defaults.stock().size());
+        var construction = defaults.stock().stream().filter(role -> role.id().equals(defaults.newcomer())).findFirst().orElseThrow();
+        assertEquals(cn.chlchun.yiyundomain.api.flag.TriState.DENY, construction.rules().get(BuiltinFlags.CONTAINER_CHEST));
+        assertEquals(cn.chlchun.yiyundomain.api.flag.TriState.ALLOW, construction.rules().get(BuiltinFlags.BUILD_PLACE));
         assertTrue(defaults.stock().getLast().rules().values().containsKey(BuiltinFlags.BUILD_PLACE));
         assertFalse(defaults.stock().getLast().rules().values().containsKey(BuiltinFlags.GRANT_FLIGHT));
         String template = text("roles.yml");
@@ -126,6 +129,8 @@ class ConfigFilesTest {
         var next = files();
         write(ConfigFiles.PROTECTION, "protection:\n  modules: {interaction: false}\n");
         var disabled = AdvancedConfig.load(next);
+        assertEquals(java.util.Set.of("interaction"), disabled.protection().disabledModules());
+        assertTrue(settings.protection().disabledModules().isEmpty());
         assertThrows(ConfigException.class, () -> settings.requireSameModules(disabled));
         var changes = active.snapshot().changes(next.snapshot(), false, false).toString();
         assertTrue(changes.contains("可能放宽保护"));
@@ -187,6 +192,26 @@ class ConfigFilesTest {
         assertThrows(ConfigException.class, () -> MapConfig.load(files()));
         write("maps.yml", "enabled: true\n");
         assertTrue(MapConfig.load(files()).enabled());
+    }
+
+    @Test void misspelledOrAmbiguousPrivacyOptionsNeverFallBackToPublishing() throws Exception {
+        for (String invalid : List.of("", "privacy: {mdoe: PRIVATE}", "privcy: {mode: PRIVATE}",
+                "privacy: {mode: SECRET}", "privacy:\n  mode: PRIVATE\n  mode: PUBLIC", "display: {owenr: false}")) {
+            write("maps.yml", invalid + "\n");
+            var startup = files();
+            var problem = assertThrows(ConfigException.class, () -> MapConfig.load(startup), invalid);
+            assertTrue(startup.fallBack(problem));
+            assertFalse(MapConfig.load(startup).enabled());
+        }
+        write("maps.yml", "privacy: {mode: PRIVATE}\n");
+        assertEquals(MapConfig.Visibility.PRIVATE, MapConfig.load(files()).privacy().mode());
+    }
+
+    @Test void protectionSwitchesMustBeExplicitBooleansAndKnownModules() throws Exception {
+        for (String invalid : List.of("modules: {buidling: false}", "modules: {interaction: 0}", "observe-only: 'true'")) {
+            write(ConfigFiles.PROTECTION, "protection:\n  " + invalid + "\n");
+            assertThrows(ConfigException.class, () -> AdvancedConfig.load(files()), invalid);
+        }
     }
 
     private void write(String name, String text) throws IOException {

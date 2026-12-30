@@ -80,6 +80,7 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.webmap.private: "Private mode: turn off hiding and save to publish. Parent and world limits still apply"
   # Page states and messages
   ui.webmap.title: "Web map: <domain>"
   ui.webmap.invalid: "Use #RRGGBB for colors or leave them blank"

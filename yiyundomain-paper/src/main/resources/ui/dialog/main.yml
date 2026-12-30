@@ -35,6 +35,12 @@ buttons:
     label: "这里和附近"
     tooltip: ["脚下和周围都是谁的地", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  expand:
+    type: BUTTON
+    icon: "@icon"
+    label: "更多功能"
+    tooltip: ["玩家团队、领地分组和成员授权", "<hints>"]
+    actions: { click: "action:self" }
   groups:
     type: BUTTON
     icon: "@icon"
@@ -96,6 +102,7 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.main.start: "第一次圈地？点击创建，或用<wand>左、右键各选一个角，潜行 + 右键确认"
   # 页面状态与提示
   ui.main.count: "领地"
   ui.main.area: "总面积"

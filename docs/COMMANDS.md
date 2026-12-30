@@ -52,6 +52,8 @@
 
 ## 管理与诊断
 
+从 `/yd` 的管理员入口可查看队列、上次提交耗时、备份失败、配置回退和关闭的保护模块。健康检查异步核对存储、未加载世界和传送点；资金对账按三条一页查看待处理流水，同时汇总未结束合约及押金。单服需要管理权限，联网时需要网络管理权限。SQLite 的近期 ZIP 检查还要求管理权限，只验证、不恢复。资金审核仍须在控制台核对外部凭证，界面不会自动退款。
+
 | 操作 | 命令 |
 |---|---|
 | 领取圈地工具 | `/yd wand` |
@@ -87,7 +89,7 @@
 | 查询玩家在指定世界的实际额度和来源 | `/yd admin limits <玩家> [世界]` |
 | [核对经济配置](CONFIGURATION.md#经济配置)（只检查不应用）、查询当前费率和来源 | `/yd admin economy check`、`/yd admin economy info <玩家> [世界]` |
 | 试算新建顶层领地，输入正整数格数，不检查选区、余额或额度，不扣款 | `/yd admin economy calculate <玩家> <世界> <格数>` |
-| 查看数据库状态、检查关联数据 | `/yd admin database status`、`/yd admin database check` |
+| 查看数据库状态、规模与关联异常 | `/yd admin database status`、`/yd admin database analyze`、`/yd admin database check` |
 | 分页查看未结算流水（只读） | `/yd admin database payments [页码]` |
 | 导出、导入、备份 | `/yd admin export …`、`/yd admin import json <文件>`、`/yd admin backup` |
 | [清理失效附属权限](STORAGE.md#清理失效附属权限) | `/yd admin flag unused [页码]` 查看，`/yd admin flag clean <命名空间> [页码]` 预览，同一管理员在 10 分钟内用 `/yd admin flag clean <命名空间> confirm` 确认。群组服只读。 |

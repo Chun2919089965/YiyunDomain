@@ -39,7 +39,7 @@ items:
     type: BUTTON
     slot: 24
     priority: 2
-    material: "BLAZE_ROD"
+    material: "@icon"
     name: "<label>"
     lore: ["Left-click one corner, right-click the other, sneak + right-click to confirm", "<options>", "<facts>", "<hints>"]
     states:
@@ -196,8 +196,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
@@ -215,6 +215,11 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.create.map.off: "<gray>Public map: this domain type is not published.</gray>"
+  ui.create.map.private: "<green>Hidden by default. Publish under Appearance if desired.</green>"
+  ui.create.map.owner: "<yellow>The public map may show location and owner. Hide the owner under Appearance.</yellow>"
+  ui.create.map.outline: "<yellow>The public map may show the location and name, not the owner.</yellow>"
   # Page states and messages
   ui.create.cuboid: "3D mode · up to <limit> regions"
   ui.create.flat: "Flat mode · unlimited height · up to <limit> regions"
@@ -354,12 +359,12 @@ texts:
   ui.close: "Close"
   ui.current: "Now: <value>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
-  ui.hint.click: "Click to open"
-  ui.hint.cycle: "Left <gray>Next</gray>  Right <gray>Previous</gray>"
-  ui.hint.options: "Shift+Left-click <gray>Show all</gray>"
-  ui.hint.run: "Click to do this"
-  ui.hint.type: "Click to type"
+  ui.hint.adjust: "Left ▸ <gray>+</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>−</gray>  <#C4B5FD>Shift ×10</#C4B5FD>"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.hint.cycle: "Left ▸ <gray>Next</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>All options</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.hint.type: "Left ▸ <gray>Enter a value</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
   ui.input.invalid_choice: "Please choose an available option for <field>"

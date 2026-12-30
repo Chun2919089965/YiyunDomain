@@ -18,6 +18,7 @@ import cn.chlchun.yiyundomain.api.DomainInbox;
 import cn.chlchun.yiyundomain.api.DomainMemberships;
 import cn.chlchun.yiyundomain.api.DomainNetwork;
 import cn.chlchun.yiyundomain.api.DomainPlanner;
+import cn.chlchun.yiyundomain.api.DomainProtection;
 import cn.chlchun.yiyundomain.api.DomainQuery;
 import cn.chlchun.yiyundomain.api.DomainStorage;
 import cn.chlchun.yiyundomain.api.DomainUi;
@@ -202,6 +203,17 @@ public final class Extensions implements PaperApi, Listener, DomainAttachments, 
 
     @Override
     public cn.chlchun.yiyundomain.api.map.DomainMaps maps() { return platform.maps(); }
+
+    private final DomainProtection protection = new DomainProtection() {
+        @Override public java.util.Optional<Snapshot> snapshot(DomainId domain) { return queries.protection(domain); }
+
+        @Override public Status status() {
+            var settings = platform.settings().advanced().protection();
+            return new Status(settings.observeOnly(), settings.disabledModules());
+        }
+    };
+
+    @Override public DomainProtection protection() { return protection; }
 
     @Override
     public DomainDiagnostics diagnostics() {

@@ -9,26 +9,26 @@ frame: default
 items:
   teleport:
     type: BUTTON
-    slot: 20
+    slot: 11
     material: "ENDER_PEARL"
     name: "传送过去"
-    lore: ["传送到领地的传送点", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   members:
     type: BUTTON
-    slot: 22
+    slot: 20
     priority: 2
     material: "TOTEM_OF_UNDYING"
-    name: "成员"
-    lore: ["添加朋友，调整每个人能做什么", "<facts>", "<hints>"]
+    name: "成员管理"
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   join:
     type: BUTTON
-    slot: 22
+    slot: 20
     priority: 1
     material: "LIME_DYE"
     name: "申请加入"
@@ -38,17 +38,17 @@ items:
     actions: { any: "action:self" }
   permissions:
     type: BUTTON
-    slot: 24
+    slot: 22
     priority: 2
     material: "IRON_DOOR"
     name: "<label>"
-    lore: ["管理访客行为与领地环境保护", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   ask:
     type: BUTTON
-    slot: 24
+    slot: 22
     priority: 1
     material: "IRON_DOOR"
     name: "申请权限"
@@ -58,46 +58,47 @@ items:
     actions: { any: "action:self" }
   resize:
     type: BUTTON
-    slot: 30
+    slot: 15
     priority: 2
     material: "PISTON"
     name: "调整范围"
-    lore: ["推拉六个面，确认之前不会生效", "<facts>", "<hints>"]
+    lore: ["确认后才应用新范围", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   border:
     type: BUTTON
-    slot: 11
+    slot: 13
     priority: 1
     material: "GLOWSTONE_DUST"
     name: "显示边界"
-    lore: ["关闭菜单，在世界里显示边界和名字", "<facts>", "<hints>"]
+    lore: ["在世界中查看边界", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   groups:
     type: BUTTON
-    slot: 31
+    slot: 24
+    priority: 2
     material: "CHEST"
     name: "所属分组"
-    lore: ["选择这块领地所属的分组，保存前可核对授权变化", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   more:
     type: BUTTON
-    slot: 32
+    slot: 33
     priority: 2
     material: "NETHER_STAR"
-    name: "更多"
-    lore: ["名称和外观、传送点、子领地、买卖出租、删除", "<facts>", "<hints>"]
+    name: "更多设置"
+    lore: ["外观、传送点与变更历史", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   leave:
     type: BUTTON
-    slot: 32
+    slot: 24
     priority: 1
     material: "OAK_DOOR"
     name: "退出领地"
@@ -107,7 +108,8 @@ items:
     actions: { any: "action:self" }
   offer:
     type: BUTTON
-    slot: 38
+    slot: 39
+    priority: 2
     material: "@icon"
     name: "查看报价"
     lore: ["查看价格和条件", "<facts>", "<hints>"]
@@ -117,8 +119,9 @@ items:
   lease:
     type: BUTTON
     slot: 40
+    priority: 2
     material: "EMERALD"
-    name: "租约"
+    name: "租约管理"
     lore: ["到期时间、续租、收回", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
@@ -141,6 +144,44 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  subdomains:
+    type: BUTTON
+    slot: 29
+    material: "OAK_FENCE"
+    name: "子领地"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  regions:
+    type: BUTTON
+    slot: 31
+    material: "MAP"
+    name: "区域管理"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  sell:
+    type: BUTTON
+    slot: 38
+    priority: 1
+    material: "GOLD_INGOT"
+    name: "出售或转让"
+    lore: ["公开出售，或只卖给、送给某个人", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  rent_out:
+    type: BUTTON
+    slot: 40
+    priority: 1
+    material: "EMERALD"
+    name: "出租"
+    lore: ["设置租金和租期，挂到租赁市场", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
   info:
     type: INFO
     slot: 4
@@ -152,8 +193,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   outline:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
@@ -171,14 +212,35 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.domain.teleport.desc: "前往领地传送点"
+  ui.domain.members.desc: "查看成员与角色"
+  ui.domain.permissions.desc: "访客和环境规则"
+  ui.domain.groups.desc: "选择所属分组"
+  ui.domain.region_count: "区域数量"
+  ui.members.add: "添加成员"
+  ui.subdomains.count: "子领地"
+  ui.more.sell.rented: "正在出租，先停止出租"
+  ui.more.rent_out.for_sale: "正在出售，先撤下挂牌"
+  ui.shortcut.members: "左键 ▸ <gray>管理成员</gray>"
+  ui.shortcut.add: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>添加成员</gray>"
+  ui.shortcut.resize: "左键 ▸ <gray>调整范围</gray>"
+  ui.shortcut.regions: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>区域管理</gray>"
+  ui.shortcut.children: "左键 ▸ <gray>查看子领地</gray>"
+  ui.shortcut.child: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>创建子领地</gray>"
+  ui.shortcut.more: "左键 ▸ <gray>更多设置</gray>"
+  ui.shortcut.history: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>变更历史</gray>"
+  ui.shortcut.lease: "左键 ▸ <gray>查看租约</gray>"
+  ui.shortcut.invoices: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>合约账单</gray>"
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
-  ui.domain.guest_count: "访客权限 <gray>·</gray> 已自定义 <white><count></white> 项"
-  ui.domain.environment_count: "环境权限 <gray>·</gray> 已自定义 <white><count></white> 项"
+  ui.domain.guest_count: "访客规则  <white><count> 项自定义</white>"
+  ui.domain.environment_count: "环境规则  <white><count> 项自定义</white>"
   ui.domain.border.shown: "正在显示 <domain> 的边界"
   ui.domain.border.far: "<gold><domain></gold> 离你太远，走到 <range> 格以内再看"
   ui.domain.permissions: "权限管理"
   ui.domain.join.pending: "申请已发出，等待处理"
-  ui.domain.upkeep.desc: "<red>已经欠费，点击补缴</red>"
+  ui.domain.upkeep.desc: "查看扣费计划与欠款"
+  ui.domain.overdue: "<red>维护费已逾期，请及时补缴</red>"
   ui.domain.leave.confirm: "退出 <domain>？以后要主人重新添加你"
   ui.domain.title: "<domain>"
   ui.domain.teleport_set: "<domain> 的传送点设在这里了"
@@ -268,7 +330,7 @@ texts:
   ui.regions.flat: "<count> 个区域 · 占地 <area> · Y 不限"
   ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
   ui.role.empty: "没有设置任何权限，和访客一样"
-  ui.roles.newcomer: "新成员的角色"
+  ui.roles.newcomer: "默认角色"
   ui.rules.environment: "爆炸、火焰、生物等在这里能不能起作用"
   ui.rules.guest: "没有加入领地的人能做什么"
   ui.rules.to_environment: "环境权限"
@@ -292,10 +354,10 @@ texts:
   ui.back: "返回"
   ui.blocked: "<reason>"
   ui.close: "关闭"
-  ui.hint.click: "点击打开"
-  ui.hint.environment: "右键 <gray>管理环境权限</gray>"
-  ui.hint.guest: "左键 <gray>管理访客权限</gray>"
-  ui.hint.run: "点击执行"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.hint.environment: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>环境权限</gray>"
+  ui.hint.guest: "左键 ▸ <gray>访客权限</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "预览模式，操作不会生效"
   # 校验与失败原因

@@ -62,12 +62,31 @@ public final class Mailbox {
     ///
     /// 逐个玩家替换，读取方不会看到清空后的中间状态。
     public void replace(SideEffects all) {
-        Mailbox loaded = new Mailbox();
-        loaded.apply(all);
+        Mailbox loaded = loaded(all);
         sync(inbox, loaded.inbox);
         sync(requests, loaded.requests);
         sync(templates, loaded.templates);
         sync(quotas, loaded.quotas);
+    }
+
+    private static Mailbox loaded(SideEffects snapshot) {
+        Mailbox loaded = new Mailbox();
+        snapshot.inbox().forEach(entry -> loaded.inbox.computeIfAbsent(entry.player(), _ -> new ArrayList<>()).add(entry));
+        loaded.inbox.replaceAll((_, entries) -> entries.stream().sorted(Comparator.comparing(InboxEntry::createdAt)
+                .thenComparing(InboxEntry::id).reversed()).toList());
+        snapshot.templates().forEach(entry -> loaded.templates.computeIfAbsent(entry.owner(), _ -> new ArrayList<>()).add(entry));
+        loaded.templates.replaceAll((_, entries) -> entries.stream().sorted(Comparator.comparing(Template::name)).toList());
+        snapshot.requests().forEach(request -> loaded.requests.put(request.id(), request));
+        snapshot.quotas().forEach(quota -> loaded.quotas.put(quota.player(), quota));
+        return loaded;
+    }
+
+    public void replace(SideEffects.Scope scope, SideEffects snapshot) {
+        Mailbox loaded = loaded(snapshot);
+        scope.players().forEach(player -> inbox.compute(player, (_, _) -> loaded.inbox.get(player)));
+        scope.requests().forEach(id -> requests.compute(id, (_, _) -> loaded.requests.get(id)));
+        scope.owners().forEach(owner -> templates.compute(owner, (_, _) -> loaded.templates.get(owner)));
+        scope.quotas().forEach(player -> quotas.compute(player, (_, _) -> loaded.quotas.get(player)));
     }
 
     private static <K, V> void sync(Map<K, V> target, Map<K, V> source) {

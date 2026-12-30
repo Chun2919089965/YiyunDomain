@@ -44,7 +44,7 @@ public final class GroupsPage extends Page {
         return new GroupsPage(null, null, created, true);
     }
 
-    private static GroupsPage create() {
+    static GroupsPage create() {
         return create(null, (next, estate) -> next.replace(new GroupsPage(estate.describe(next.player()))));
     }
 

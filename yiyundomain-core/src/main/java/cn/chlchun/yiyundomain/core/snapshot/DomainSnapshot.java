@@ -10,6 +10,7 @@ import cn.chlchun.yiyundomain.api.flag.PvpMode;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.api.domain.DomainState;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.core.flag.Bits;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
@@ -90,7 +91,7 @@ public final class DomainSnapshot implements DomainGraph {
     private final Population population;
     private final int[] freeSlots;
 
-    private record Population(int local, int network, CowMap<UUID, Integer> joined) {
+    private record Population(int local, int network, int frozen, CowMap<UUID, Integer> joined) {
     }
 
     /// 快照中的一项。`slot` 为 -1 表示不在空间索引中（已归档，或者属于其他服务器）；只有在索引中的项有 `access`。
@@ -159,7 +160,7 @@ public final class DomainSnapshot implements DomainGraph {
         long[] wilderness = new AccessCompiler(flags).wilderness(defaultWorldRules);
         return new DomainSnapshot(0, server, flags, defaultWorldRules, wilderness, Map.of(), Map.of(), CowMap.empty(),
                 CowMap.empty(), CowMap.empty(), CowMap.empty(), CowMap.empty(), new Entry[16], 0, new int[0], stock(flags), 0, CowMap.empty(),
-                new Population(0, 0, CowMap.empty()));
+                new Population(0, 0, 0, CowMap.empty()));
     }
 
     private static List<MemberRole> stock(FlagTable flags) {
@@ -281,6 +282,8 @@ public final class DomainSnapshot implements DomainGraph {
         return population.network();
     }
 
+    public int frozenCount() { return population.frozen(); }
+
     public int joinedCount(UUID player) {
         return Objects.requireNonNullElse(population.joined().get(player), 0);
     }
@@ -288,6 +291,8 @@ public final class DomainSnapshot implements DomainGraph {
     public Optional<Domain> find(DomainId id) {
         return Optional.ofNullable(domain(id));
     }
+
+    @Nullable Entry indexed(DomainId id) { return entries.get(id); }
 
     public @Nullable DomainRecord record(DomainId id) {
         Entry entry = entries.get(id);
@@ -794,6 +799,7 @@ public final class DomainSnapshot implements DomainGraph {
         private int localCount;
         private int localInWorld;
         private int networkInWorld;
+        private int frozen;
         private final CowMap.Editor<UUID, Integer> joined;
         private @Nullable Entry[] slots;
         private int slotCount;
@@ -813,6 +819,7 @@ public final class DomainSnapshot implements DomainGraph {
             this.localCount = base.localCount;
             this.localInWorld = base.population.local();
             this.networkInWorld = base.population.network();
+            this.frozen = base.population.frozen();
             this.joined = base.population.joined().edit();
             for (int slot : base.freeSlots) {
                 free.push(slot);
@@ -975,10 +982,11 @@ public final class DomainSnapshot implements DomainGraph {
             int[] freeSlots = free.isEmpty() && base.freeSlots.length == 0 ? base.freeSlots : free.stream().mapToInt(Integer::intValue).toArray();
             return new DomainSnapshot(base.version + 1, base.server, base.flags, base.defaultWorldRules, base.defaultWilderness,
                     worldRules, worlds, entries.build(), names.build(), owned.build(), tenancies.build(), roles.build(), slots, slotCount, freeSlots,
-                    base.stockRoles, localCount, listings.build(), new Population(localInWorld, networkInWorld, joined.build()));
+                    base.stockRoles, localCount, listings.build(), new Population(localInWorld, networkInWorld, frozen, joined.build()));
         }
 
         private void count(DomainRecord record, int delta) {
+            if (record.domain().state() == DomainState.FROZEN) { frozen += delta; }
             if (record.domain().state().isInWorld()) {
                 networkInWorld += delta;
                 if (base.isLocal(record.domain())) { localInWorld += delta; }

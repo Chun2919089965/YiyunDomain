@@ -8,7 +8,7 @@ frame: default
 items:
   appearance:
     type: BUTTON
-    slot: 10
+    slot: 20
     material: "PAINTING"
     name: "Name and appearance"
     lore: ["Name, description, greetings, icon", "<facts>", "<hints>"]
@@ -17,70 +17,16 @@ items:
     actions: { any: "action:self" }
   set_teleport:
     type: BUTTON
-    slot: 12
+    slot: 22
     material: "LODESTONE"
     name: "Set teleport point"
     lore: ["Use the place where you are standing", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
-  subdomains:
-    type: BUTTON
-    slot: 14
-    material: "OAK_FENCE"
-    name: "Subdomains"
-    lore: ["Areas inside this domain with their own settings", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  border:
-    type: BUTTON
-    slot: 16
-    material: "@icon"
-    name: "Show border"
-    lore: ["Close the menu and show the border and name in the world", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  regions:
-    type: BUTTON
-    slot: 22
-    material: "GLOWSTONE_DUST"
-    name: "Manage regions"
-    lore: ["Add, resize, split or cut regions", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  sell:
-    type: BUTTON
-    slot: 29
-    material: "GOLD_INGOT"
-    name: "Sell or give away"
-    lore: ["Sell to anyone, or to one player only", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  rent_out:
-    type: BUTTON
-    slot: 31
-    material: "EMERALD"
-    name: "Rent out"
-    lore: ["Set the rent and period, and list it on the market", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  upkeep:
-    type: BUTTON
-    slot: 33
-    material: "CLOCK"
-    name: "Upkeep"
-    lore: ["When it is due next, and paying what is owed", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
   history:
     type: BUTTON
-    slot: 40
+    slot: 24
     material: "RECOVERY_COMPASS"
     name: "Change history"
     lore: ["Review changes; rollback remains admin only", "<facts>", "<hints>"]
@@ -116,8 +62,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   outline:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
@@ -135,6 +81,7 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   # Page states and messages
   ui.more.title: "More: <domain>"
   ui.more.sell.rented: "It is for rent, stop renting it out first"
@@ -237,8 +184,8 @@ texts:
   ui.back: "Back"
   ui.blocked: "<reason>"
   ui.close: "Close"
-  ui.hint.click: "Click to open"
-  ui.hint.run: "Click to do this"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "Preview only, nothing is changed"
   # Validation and failures

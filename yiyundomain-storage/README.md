@@ -6,7 +6,7 @@
 
 ## 数据库 V1
 
-每个方言使用完整的 `V1__domain_storage.sql`。39 张业务表包含 `payment_review` 和 `addon_player_data`，另有 7 个视图。`StorageBaseline` 校验迁移历史、脚本校验和及结构，Flyway 负责初始化与后续增量升级。首次公开测试前的数据库不兼容，操作前请阅读[升级与恢复](../docs/UPGRADE.md)。
+每个方言使用完整的 `V1__domain_storage.sql`。42 张业务表包含 `payment_review` 和 `addon_player_data`，不创建或依赖数据库视图。人工排查可使用[只读 SQL 示例](../docs/examples/storage-queries.sql)。`StorageBaseline` 校验迁移历史、脚本校验和及结构，Flyway 负责初始化与后续增量升级。已撤回的同名发行包及更早版本的数据库不兼容，操作前请阅读[升级与恢复](../docs/UPGRADE.md)。
 
 - `JdbcDomainStore.initial()` 一致读取快照，`FlagDictionary` 只在事务成功后发布新 ID。
 - `PaymentLedger` 保存扣款意图与结算结果；`HistoryStore` 分开读取列表元数据和回退正文。

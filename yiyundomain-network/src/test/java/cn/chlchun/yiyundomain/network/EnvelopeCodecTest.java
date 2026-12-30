@@ -52,10 +52,10 @@ class EnvelopeCodecTest {
         codec.validateForPublish(current);
         assertEquals(envelope, codec.decodeStored(current, OTHER));
         String json = current.payload().substring(64);
-        String marker = "\"format\":\"yiyundomain:beta9/network\",";
+        String marker = "\"format\":\"yiyundomain:v1/network\",";
         assertTrue(json.contains(marker));
-        String previous = json.replace("yiyundomain:beta9/network", "yiyundomain");
-        for (String invalid : java.util.List.of(json.replace(marker, ""), json.replace("yiyundomain:beta9/network", "yiyundomain:network"), previous, previous.replace("\"v\":1", "\"v\":2"),
+        String previous = json.replace("yiyundomain:v1/network", "yiyundomain");
+        for (String invalid : java.util.List.of(json.replace(marker, ""), json.replace("yiyundomain:v1/network", "yiyundomain:beta9/network"), json.replace("yiyundomain:v1/network", "yiyundomain:network"), previous, previous.replace("\"v\":1", "\"v\":2"),
                 json.replace("\"v\":1", "\"v\":2"), json.replace("\"v\":1", "\"v\":1.5"), json.replace("\"v\":1", "\"v\":\"1\""))) {
             var message = new OutboxMessage(envelope.id(), SERVER, codec.sign(invalid) + invalid, NOW);
             assertThrows(RejectedException.class, () -> codec.decode(message.payload(), OTHER));

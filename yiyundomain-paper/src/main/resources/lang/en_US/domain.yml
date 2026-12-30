@@ -2,6 +2,9 @@
 schema-version: 1
 
 messages:
+  risk.break: "<yellow>This role allows breaking blocks.</yellow>"
+  risk.container: "<yellow>This role allows access to some or all containers.</yellow>"
+  risk.manage: "<red>This role also grants management powers.</red>"
   create.no_selection: "Select an area first: hold a <wand>, left-click and right-click two corners, or use /yd select around \\<radius>"
   create.done: "<green>✔</green> Created domain <gold><domain></gold> (<size>)"
   info.wilderness: "This is wilderness"

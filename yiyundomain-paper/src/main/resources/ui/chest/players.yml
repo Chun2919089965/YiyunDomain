@@ -38,22 +38,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "上一页"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "下一页"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
@@ -71,6 +71,9 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
+  ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
   # 页面状态与提示
   ui.players.query: "玩家名"
   ui.players.search: "搜索"
@@ -91,12 +94,12 @@ texts:
   ui.close: "关闭"
   ui.current: "当前：<value>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.choose: "点击选择"
-  ui.hint.run: "点击执行"
-  ui.hint.search: "左键 <gray>输入关键词</gray>"
-  ui.hint.search_clear: "右键 <gray>清除搜索</gray>"
-  ui.hint.search_edit: "左键 <gray>修改关键词</gray>"
-  ui.hint.type: "点击填写"
+  ui.hint.choose: "左键 ▸ <gray>选择</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.hint.search: "左键 ▸ <gray>输入关键词</gray>"
+  ui.hint.search_clear: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>清除搜索</gray>"
+  ui.hint.search_edit: "左键 ▸ <gray>修改关键词</gray>"
+  ui.hint.type: "左键 ▸ <gray>输入内容</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.too_long: "<field>最多 <max> 个字"
   ui.page: "第 <page> 页，共 <pages> 页"

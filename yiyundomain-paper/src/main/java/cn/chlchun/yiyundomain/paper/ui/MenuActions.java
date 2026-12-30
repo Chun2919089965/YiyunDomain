@@ -26,7 +26,8 @@ final class MenuActions {
             for (int index = 0; index < steps.size(); index++) {
                 String step = steps.get(index);
                 boolean effect = step.matches("message:.+") || step.startsWith("sound:") && net.kyori.adventure.key.Key.parseable(step.substring(6));
-                if (step.length() > 512 || !effect && (index != steps.size() - 1 || !step.matches(
+                boolean jump = !dialog && Set.of("home", "first", "last").contains(step);
+                if (step.length() > 512 || !effect && (index != steps.size() - 1 || !jump && !step.matches(
                         "back|close|refresh|previous|next|open:[a-z0-9_.-]+|action:[a-z0-9_.-]+|player:[^/\\s].*"))) {
                     throw new ConfigException(file, ConfigFiles.path(value), "无效动作或终止动作不在最后: " + step);
                 }

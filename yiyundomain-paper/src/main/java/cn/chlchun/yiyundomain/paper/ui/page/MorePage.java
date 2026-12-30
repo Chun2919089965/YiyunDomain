@@ -57,31 +57,34 @@ final class MorePage extends DomainPage {
                     new Position(at.x() + 0.5, at.y(), at.z() + 0.5, at.yaw(), 0)),
                     changed -> v.notice(text("ui.domain.teleport_set", arg("domain", Texts.domain(changed)))));
         });
-        screen.button("subdomains", Icons.SUBDOMAIN).desc()
-                .line("ui.subdomains.count", Bars.of(snapshot.children(domain).size(), view.limits(current).maxSubdomainsPerDomain()))
-                .opens(() -> new SubdomainsPage(domain));
+        if (view.dialog()) {
+            screen.button("subdomains", Icons.SUBDOMAIN).desc()
+                    .line("ui.subdomains.count", Bars.of(snapshot.children(domain).size(), view.limits(current).maxSubdomainsPerDomain()))
+                    .opens(() -> new SubdomainsPage(domain));
+            ManagePage.border(view, current, screen);
+            if (role.atLeast(Role.OWNER)) {
+                screen.button("regions", Icons.BORDER).desc().opens(() -> new RegionsPage(domain));
+                if (rental == null || !rental.isLeased()) { trade(view, record, role, screen); }
+            }
+            if (view.services().domains().policies().upkeep().enabled() && UpkeepPolicy.isLiable(snapshot, current)) {
+                boolean arrears = record.upkeep() != null && record.upkeep().inArrears();
+                screen.button("upkeep", Icons.UPKEEP).desc().state(arrears ? "warning" : "").opens(() -> new UpkeepPage(domain));
+            }
+        }
         screen.button("history", Icons.TIME).desc().blocked(view.can(current, cn.chlchun.yiyundomain.api.Management.HISTORY)
                 ? null : text("ui.need.manager")).on((next, _) -> HistoryPage.open(next, domain, false));
-        ManagePage.border(view, current, screen);
-        if (role.atLeast(Role.OWNER) && (rental == null || !rental.isLeased())) {
-            trade(view, record, role, screen);
-        }
-        if (view.services().domains().policies().upkeep().enabled() && UpkeepPolicy.isLiable(snapshot, current)) {
-            boolean arrears = record.upkeep() != null && record.upkeep().inArrears();
-            screen.button("upkeep", Icons.UPKEEP).desc().state(arrears ? "warning" : "").opens(() -> new UpkeepPage(domain));
-        }
         if (record.resident(view.player()) != null && !(rental != null && view.player().equals(rental.tenant()))) {
             ManagePage.leave(view, current, screen);
         }
         if (role.atLeast(Role.OWNER)) {
-            screen.button("regions", Icons.BORDER).desc().opens(() -> new RegionsPage(domain));
             screen.button("delete", Icons.DELETE).desc().danger().blocked(rental != null && rental.isLeased()
                     ? text("failure.leased", arg("domain", Texts.domain(current))) : null).on((v, _) -> v.open(delete(v, current)));
         }
     }
 
-    private void trade(View view, DomainRecord record, Role role, Screen.Builder screen) {
+    static void trade(View view, DomainRecord record, Role role, Screen.Builder screen) {
         Domain current = record.domain();
+        var domain = current.id();
         Rental rental = record.rental();
         Component denied = denied(view, record, role, Role.OWNER);
         Component status = Cards.trade(view, record);

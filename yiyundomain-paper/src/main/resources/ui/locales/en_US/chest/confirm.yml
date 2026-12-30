@@ -73,7 +73,7 @@ texts:
   ui.saved: "Saved"
   # Interaction and formatting
   ui.blocked: "<reason>"
-  ui.hint.run: "Click to do this"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "Preview only, nothing is changed"
   # Validation and failures

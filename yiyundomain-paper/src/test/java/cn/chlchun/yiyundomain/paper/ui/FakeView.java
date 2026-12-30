@@ -94,6 +94,11 @@ class FakeView implements View {
     }
 
     @Override
+    public AdminHealth adminHealth() {
+        return new AdminHealth("RUNNING", false, true, false, 0, 0, 0, 0, java.util.List.of(), 0);
+    }
+
+    @Override
     public boolean isAdmin() {
         return admin;
     }

@@ -27,9 +27,11 @@ final class RosterSummary {
                 .argument("team_count", Component.text(teams)).argument("team_limit", Component.text(limits.teams()))
                 .argument("ungrouped_count", Component.text(ungrouped)).argument("team_grants", Component.text(grants));
         screen.button("groups", Icons.MAP).desc().line(usage("groups", groups, limits.groups()))
-                .line(text("ui.groups.ungrouped", arg("count", ungrouped))).opens(GroupsPage::new);
+                .line(text("ui.groups.ungrouped", arg("count", ungrouped))).opens(GroupsPage::new)
+                .shortcut(view, "groups", groups < limits.groups() ? "create_group" : null, (next, _) -> next.open(GroupsPage.create()));
         screen.button("teams", Icons.MEMBERS).desc().line(usage("teams", teams, limits.teams()))
-                .line(text("ui.teams.grants", arg("count", grants))).opens(TeamsPage::new);
+                .line(text("ui.teams.grants", arg("count", grants))).opens(TeamsPage::new)
+                .shortcut(view, "teams", teams < limits.teams() ? "create_team" : null, (next, _) -> next.open(TeamsPage.create()));
     }
 
     static Component usage(String page, int used, int limit) {

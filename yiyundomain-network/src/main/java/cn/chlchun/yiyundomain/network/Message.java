@@ -108,10 +108,19 @@ public sealed interface Message {
     record TicketClosed(UUID ticket, UUID player, @Nullable String reason) implements Message {
     }
 
+    enum Health { STARTING, RUNNING, DEGRADED, READ_ONLY, OBSERVE_ONLY, UNKNOWN }
+
     /// 定期通过总线发送，也写在数据库里。
     ///
     /// @param stopping 正在正常停止
-    record Heartbeat(UUID instance, String displayName, int protocol, int players, boolean stopping) implements Message {
+    record Heartbeat(UUID instance, String displayName, int protocol, int players, boolean stopping, Health health) implements Message {
+        public Heartbeat {
+            if (health == null) { health = Health.UNKNOWN; }
+        }
+
+        public Heartbeat(UUID instance, String displayName, int protocol, int players, boolean stopping) {
+            this(instance, displayName, protocol, players, stopping, Health.UNKNOWN);
+        }
     }
 
     /// 代理请求全网领地目录。

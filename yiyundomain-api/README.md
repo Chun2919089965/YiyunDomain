@@ -15,5 +15,6 @@ JDK 25。在根目录执行 `./gradlew :yiyundomain-api:build :yiyundomain-api:p
 - 不依赖本体的任何其他模块，也不复制 GPLv3 部分的代码（ArchUnit 规则 `apiDependsOnNothingElseOfTheProject`）。
 - `paper` 包包含 Bukkit 事件和服务入口，仅在 Paper / Folia 端使用。其余接口不依赖平台类；Velocity 代理不提供子服的 Bukkit 服务。
 - 用 `YiyunDomain.api()` 获取服务，或在 `onEnable` 中用 `YiyunDomain.paper().attach(this)` 绑定插件，自动清理注册的资源。自定义 Flag 在 `onLoad` 注册。
-- `advanced/settings.yml` 中的 `addons.trusted-plugins`、`addons.administrators`、`addons.policy-providers` 分别授权特殊创建选项、管理身份和价格/额度提供者。订阅业务事件和只读审计查询不需要这些权限。
+- 在 `advanced/addons.yml` 的 `plugins.<插件名>.abilities` 中按需授权 `TRUSTED_CREATION`、`ADMINISTRATION`、`POLICY` 或 `DELIVERY`。只读查询和事件订阅无需这些权限。
+- 通过 `scope.onPresence` 订阅领地内会话开始、区域切换和结束；通过 `api.protection().snapshot(id)` 读取同一快照的访客及环境规则，`api.protection().status()` 查询仅观察和关闭的模块。见[能力探测示例](../docs/examples/ProtectionHooks.java)。记录存储和评分策略由附属管理。
 - 内容：`domain`（DomainId、Cuboid、Face、DomainState、FreezeReason、DomainView）、`flag`（FlagKey、FlagSpec、TriState）、`result`（Result、Failure）。

@@ -253,7 +253,7 @@ public final class ConfigFiles {
             throw new ConfigException(name, "schema-version", "重复的版本号").at(lines);
         }
         ConfigurationNode node = parse(name, text);
-        if ((name.equals(MAIN) || name.equals(ECONOMY)) && node.childrenMap().isEmpty()) {
+        if ((name.equals(MAIN) || name.equals(ECONOMY) || name.equals(MAPS) || name.equals(PROTECTION)) && node.childrenMap().isEmpty()) {
             throw new ConfigException(name, "", "配置为空，请检查文件内容").at(lines);
         }
         if (!node.isMap() && node.raw() != null) {
@@ -269,7 +269,7 @@ public final class ConfigFiles {
         indexedText = text;
         indexedLines = lines;
         for (String duplicate : lines.duplicates()) {
-            if (menuPage(name) || name.equals(STORAGE) || name.equals(INTERACTIONS) || name.equals(PROTECTION) || name.equals(ECONOMY) || name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.startsWith("flags/") || isPresentation(name)
+            if (menuPage(name) || name.equals(STORAGE) || name.equals(INTERACTIONS) || name.equals(PROTECTION) || name.equals(MAPS) || name.equals(ECONOMY) || name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.startsWith("flags/") || isPresentation(name)
                     || name.equals(MAIN) && (duplicate.equals("updates") || duplicate.startsWith("updates.")
                     || duplicate.equals("placeholders") || duplicate.startsWith("placeholders.")
                     || duplicate.equals("bstats") || duplicate.startsWith("bstats."))) {
@@ -277,10 +277,10 @@ public final class ConfigFiles {
             }
         }
         lines.duplicates().forEach(path -> warn(name, lines.line(path), path + " 写了两次，只有后面的有效"));
-        if (name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS)) {
+        if (name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.equals(MAPS) || name.equals(PROTECTION)) {
             var unknownPaths = new ArrayList<String>();
             keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> unknownPaths.add(path(unknown)));
-            if (!unknownPaths.isEmpty()) { throw new ConfigException(name, unknownPaths.getFirst(), "未知的授权选项，请核对名称与缩进").at(lines); }
+            if (!unknownPaths.isEmpty()) { throw new ConfigException(name, unknownPaths.getFirst(), "未知的配置项，请核对名称与缩进").at(lines); }
         }
         keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> warn(name, lines.line(path(unknown)),
                 "没有 " + path(unknown) + " 这个选项，已经忽略" + (hint.isEmpty() ? "" : "。" + hint)));

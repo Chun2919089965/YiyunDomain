@@ -26,7 +26,7 @@ public final class EnvelopeCodec {
 
     /// 消息格式的版本。改动不兼容时加一，版本不同的服务器互不通信。
     public static final int PROTOCOL = 1;
-    static final String FORMAT = "yiyundomain:beta9/network";
+    static final String FORMAT = "yiyundomain:v1/network";
 
     /// 密钥的最小长度。
     public static final int MIN_SECRET = 16;

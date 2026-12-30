@@ -170,6 +170,11 @@ public final class Ui implements Listener {
         this.prompts = new Prompts(platform);
     }
 
+    public boolean showing(Player player, Page page) {
+        Window window = windows.get(player.getUniqueId());
+        return window != null && !window.closing && window.stack.peek() == page;
+    }
+
     public UiConfig config() {
         return config;
     }
@@ -313,7 +318,7 @@ public final class Ui implements Listener {
         page.index(arrangement.page());
         paint = paint.page(screen, arrangement.page(), arrangement.pages());
         ChestRenderer renderer = new ChestRenderer(paint, snapshot.chestTheme(), layout, screen, page.form(), window.notice, window.failed,
-                window.stack.size() == 1);
+                window.stack.size() == 1, canGoHome(window));
         Component title = renderer.title(arrangement);
         Inventory inventory = window.inventory;
         int size = arrangement.slots().size();
@@ -518,6 +523,15 @@ public final class Ui implements Listener {
         String value = parts.length == 2 ? parts[1] : "";
         switch (parts[0]) {
             case "back" -> back(window, false);
+            case "home" -> {
+                if (!canGoHome(window)) { back(window, false); return; }
+                window.stack.clear();
+                window.stack.push(Pages.of("main"));
+                window.sound("back");
+                show(window);
+            }
+            case "first" -> turn(window, -window.arrangement.page());
+            case "last" -> turn(window, window.arrangement.pages() - 1 - window.arrangement.page());
             case "close" -> window.view.close();
             case "refresh" -> show(window);
             case "previous" -> turn(window, -1);
@@ -566,6 +580,11 @@ public final class Ui implements Listener {
         if (event.getView().getTopInventory().getHolder(false) instanceof Window) {
             event.setCancelled(true);
         }
+    }
+
+    private static boolean canGoHome(Window window) {
+        return window.stack.size() > 1 && !(window.view instanceof PreviewView)
+                && window.stack.stream().noneMatch(page -> page instanceof Page.Editing || page instanceof Page.Prompt);
     }
 
     private void back(Window window, boolean closing) {

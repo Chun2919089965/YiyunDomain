@@ -337,7 +337,13 @@ final class EditorView {
         }
         outline.lengths(draft, original, frame);
         platform.borders().names(player, neighbors, outline);
-        return status(player, session.editor(), view, world, edited, problems, flat);
+        Component line = status(player, session.editor(), view, world, edited, problems, flat, parent == null, snapshot);
+        if (overlaps.size() == 1) {
+            Cuboid common = overlaps.getFirst();
+            line = line.append(text(flat ? "wand.status.overlap_area" : "wand.status.overlap_volume",
+                    arg("count", flat ? common.area() : common.volume())));
+        }
+        return line;
     }
 
     private void limit(Player player, EditSession session, Cuboid draft, Face face, Outline outline) {
@@ -363,15 +369,16 @@ final class EditorView {
     // ———————————————————————— 动作栏 ————————————————————————
 
     /// 大小和这一步能做什么；有问题时只说问题，价格在付得起时才显示。
-    private Component status(Player player, EditorState state, Rendering view, World world, @Nullable Domain edited, List<Failure> problems, boolean flat) {
+    private Component status(Player player, EditorState state, Rendering view, World world, @Nullable Domain edited,
+                             List<Failure> problems, boolean flat, boolean topLevel, DomainSnapshot snapshot) {
         Cuboid draft = Objects.requireNonNull(view.draft());
         Component line = text(flat ? "wand.status.flat" : "wand.status.size", arg("size", Texts.footprint(draft)), arg("height", draft.sizeY()),
-                arg("from", draft.minY()), arg("to", draft.maxY()));
+                arg("from", draft.minY()), arg("to", draft.maxY()), arg("area", draft.area()), arg("volume", flat ? 0 : draft.volume()));
         if (!problems.isEmpty()) {
             return line.append(text("wand.status.problem", arg("reason", platform.failures(List.of(problems.getFirst())))));
         }
         if (state.isRegion(view.session())) { return line.append(next(state, view)); }
-        return line.append(price(player, world, edited, draft)).append(next(state, view));
+        return line.append(price(player, world, edited, draft, topLevel, snapshot)).append(next(state, view));
     }
 
     private static Component next(EditorState state, Rendering view) {
@@ -386,12 +393,14 @@ final class EditorView {
     }
 
     /// 价格或差价；没有收费时，用到最后一个名额才提醒。
-    private Component price(Player player, World world, @Nullable Domain domain, Cuboid draft) {
+    private Component price(Player player, World world, @Nullable Domain domain, Cuboid draft, boolean topLevel, DomainSnapshot snapshot) {
         BigDecimal price = rules.price(player, world.getUID(), domain, draft);
-        if (price.signum() != 0) {
-            return text(price.signum() < 0 ? "wand.status.refund" : "wand.status.price", arg("price", platform.money(price.abs())));
-        }
-        return domain == null && DomainRules.slots(platform.snapshot(), player.getUniqueId(), world.getUID(), rules.limits(player)).left() == 1
-                ? text("wand.status.last") : Component.empty();
+        Component cost = price.signum() == 0 ? Component.empty()
+                : text(price.signum() < 0 ? "wand.status.refund" : "wand.status.price", arg("price", platform.money(price.abs())));
+        if (domain != null || !topLevel) { return cost; }
+        var slots = DomainRules.slots(snapshot, player.getUniqueId(), world.getUID(), rules.limits(player));
+        if (slots.max() == Integer.MAX_VALUE || slots.max() < 0) { return cost; }
+        return cost.append(slots.left() == 1 ? text("wand.status.last")
+                : text("wand.status.slots", arg("count", Math.max(0, slots.left()))));
     }
 }

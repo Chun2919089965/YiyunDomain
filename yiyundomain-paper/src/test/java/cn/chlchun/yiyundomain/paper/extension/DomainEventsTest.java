@@ -55,6 +55,25 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class DomainEventsTest {
+
+    @Test
+    void presenceIncludesSessionBoundariesAndUnregisters() {
+        var events = new DomainEvents("home");
+        var changes = new java.util.ArrayList<cn.chlchun.yiyundomain.api.DomainOperations.Presence>();
+        var registration = events.onPresence(changes::add);
+        var player = java.util.UUID.randomUUID();
+        var domain = new cn.chlchun.yiyundomain.api.domain.DomainId(java.util.UUID.randomUUID());
+        events.presence(player, cn.chlchun.yiyundomain.api.DomainOperations.PresenceCause.JOIN, null, domain);
+        events.domainChanged(player, domain, domain);
+        events.domainChanged(player, domain, null);
+        events.domainChanged(player, null, domain);
+        events.presence(player, cn.chlchun.yiyundomain.api.DomainOperations.PresenceCause.QUIT, domain, null);
+        registration.close();
+        events.domainChanged(player, null, domain);
+        assertEquals(java.util.List.of("JOIN", "CHANGE", "CHANGE", "QUIT"), changes.stream().map(event -> event.cause().name()).toList());
+        assertEquals(domain, changes.getFirst().current().orElseThrow());
+        assertEquals("home", changes.getLast().server());
+    }
     @Test
     void onlyPublishedCreationsReachTheAddonAfterAStorageFailureAndRetry() throws InterruptedException {
         var store = new DomainStore() {

@@ -546,7 +546,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
             }
             registered = true;
             transport.send(codec.encode(envelope(null, new Message.Heartbeat(instance, options.displayName,
-                    EnvelopeCodec.PROTOCOL, handler.players(), stopping))));
+                    EnvelopeCodec.PROTOCOL, handler.players(), stopping, handler.health()))));
         }
         registry.refresh(store.servers());
         records.forEach(record -> {
@@ -664,7 +664,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
         return result.orTimeout(options.timeout.toMillis(), TimeUnit.MILLISECONDS).exceptionally(_ -> -1);
     }
 
-    private record Refresh(Set<DomainId> domains, Set<UUID> roles, boolean mail) {
+    private record Refresh(Set<DomainId> domains, Set<UUID> roles, boolean fullMail, SideEffects effects) {
         CompletableFuture<Boolean> submit(DomainWriter writer) {
             List<CompletableFuture<Boolean>> tasks = new ArrayList<>();
             if (!domains.isEmpty()) {
@@ -673,8 +673,10 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
             if (!roles.isEmpty()) {
                 tasks.add(writer.refreshRoles(roles));
             }
-            if (mail) {
+            if (fullMail) {
                 tasks.add(writer.refreshMail());
+            } else if (!effects.isEmpty()) {
+                tasks.add(writer.refreshMail(effects.scope()));
             }
             return CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new))
                     .thenApply(_ -> tasks.stream().allMatch(CompletableFuture::join));
@@ -693,7 +695,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
                 books.add(owner);
             }
         });
-        return new Refresh(different, books, true);
+        return new Refresh(different, books, true, SideEffects.NONE);
     }
 
     private void incremental() throws StoreException {
@@ -727,6 +729,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
         Set<DomainId> domains = new HashSet<>();
         Set<UUID> roles = new HashSet<>();
         boolean mail = false;
+        var effects = SideEffects.builder();
         for (OutboxMessage message : messages) {
             try {
                 Envelope decoded = codec.decodeStored(message, options.server);
@@ -744,7 +747,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
                         changed.removed().keySet().stream().filter(id -> snapshot.domain(id) != null).forEach(domains::add);
                         changed.roles().stream().filter(book -> snapshot.roles(book.owner()).version() < book.version())
                                 .forEach(book -> roles.add(book.owner()));
-                        mail |= !changed.effects().isEmpty();
+                        effects.all(changed.effects());
                     }
                     case Message.Invalidated invalidated -> {
                         domains.addAll(invalidated.domains());
@@ -758,7 +761,7 @@ public final class NetworkNode implements RemoteGateway, CommitEncoder, AutoClos
                 return fullRefresh(snapshot);
             }
         }
-        return new Refresh(domains, roles, mail);
+        return new Refresh(domains, roles, mail, effects.build());
     }
 
     // ———————————————————————— 服务器与世界 ————————————————————————

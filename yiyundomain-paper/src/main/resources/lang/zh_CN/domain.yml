@@ -2,6 +2,9 @@
 schema-version: 1
 
 messages:
+  risk.break: "<yellow>注意：角色允许破坏方块。</yellow>"
+  risk.container: "<yellow>注意：角色允许使用部分或全部容器。</yellow>"
+  risk.manage: "<red>注意：该角色还被授予了管理能力。</red>"
   create.no_selection: "还没有选地：拿着<wand>，左键、右键各点一个角，或用 /yd select around \\<半径>"
   create.done: "<green>✔</green> <gold><domain></gold> 创建好了（<size>）"
   info.wilderness: "这里是荒野"

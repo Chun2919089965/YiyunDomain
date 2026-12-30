@@ -50,7 +50,44 @@ import org.junit.jupiter.api.Test;
 
 class DomainSnapshotTest {
 
+    @Test
+    void frozenCountsFollowUpdatesArchivesAndRemoval() {
+        Domain town = top("town", ALICE, column(0, 0, 9, 9));
+        Domain frozen = town.update(NOW, edit -> edit.state(DomainState.FROZEN,
+                Set.of(cn.chlchun.yiyundomain.api.domain.FreezeReason.ADMIN), null));
+        Domain archived = frozen.update(NOW, edit -> edit.state(DomainState.ARCHIVED, Set.of(), NOW));
+        var snapshot = Fixtures.snapshot(town);
+        assertEquals(0, snapshot.frozenCount());
+        var held = snapshot.apply(ChangeSet.upsert(DomainRecord.of(frozen)));
+        assertEquals(1, held.frozenCount());
+        assertEquals(1, held.apply(ChangeSet.upsert(DomainRecord.of(frozen))).frozenCount());
+        assertEquals(0, held.apply(ChangeSet.upsert(DomainRecord.of(town))).frozenCount());
+        assertEquals(0, held.apply(ChangeSet.upsert(DomainRecord.of(archived))).frozenCount());
+        assertEquals(0, held.apply(ChangeSet.builder().remove(town.id()).build()).frozenCount());
+        assertEquals(1, held.frozenCount());
+    }
+
     private final int chest = Fixtures.flags().requireId(BuiltinFlags.CONTAINER_CHEST);
+
+    @Test
+    void protectionUsesTheDomainRatherThanAnArbitraryPointInItsChild() {
+        Domain town = top("town", ALICE, column(0, 0, 9, 9)).withRules(RuleSet.EMPTY,
+                RuleSet.builder().deny(BuiltinFlags.CONTAINER_CHEST).build(), NOW);
+        Domain room = child("room", town, column(1, 1, 3, 3)).withRules(RuleSet.EMPTY,
+                RuleSet.builder().allow(BuiltinFlags.CONTAINER_CHEST).build(), NOW);
+        var snapshot = Fixtures.snapshot(town, room);
+        var queries = new SnapshotQueries(() -> snapshot, Runnable::run);
+        var profile = queries.protection(town.id()).orElseThrow();
+        assertEquals(town.version(), profile.version());
+        assertFalse(profile.guest().get(BuiltinFlags.CONTAINER_CHEST));
+        assertTrue(queries.protection(room.id()).orElseThrow().guest().get(BuiltinFlags.CONTAINER_CHEST));
+        assertTrue(queries.check(BOB, town.world(), 1, 1, 1, BuiltinFlags.CONTAINER_CHEST));
+        assertEquals(queries.check(BOB, town.world(), 5, 1, 5, BuiltinFlags.CONTAINER_CHEST), profile.guest().get(BuiltinFlags.CONTAINER_CHEST));
+        assertFalse(profile.environment().isEmpty());
+        assertTrue(java.util.Collections.disjoint(profile.guest().keySet(), profile.environment().keySet()));
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, profile.guest()::clear);
+        assertTrue(new SnapshotQueries(Fixtures::empty, Runnable::run).protection(town.id()).isEmpty());
+    }
 
     @Test
     void ownerStatisticsExcludeExpiredMembershipsAndDoNotDoubleCountChildren() {

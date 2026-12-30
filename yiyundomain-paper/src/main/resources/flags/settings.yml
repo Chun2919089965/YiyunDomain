@@ -18,7 +18,7 @@
 #     inherit:
 #       material: GRAY_DYE
 schema-version: 1
-flag-display: ICON
+flag-display: STATE
 batch-edit: true
 category-sort: ORDER
 flag-sort: CONFIG

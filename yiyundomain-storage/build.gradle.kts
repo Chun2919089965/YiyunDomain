@@ -6,6 +6,10 @@ plugins {
 
 description = "YiyunDomain 持久化：JDBC、数据库迁移、仓储实现，以及运行时依赖加载器"
 
+tasks.processTestResources {
+    from(rootProject.file("docs/examples/storage-queries.sql"))
+}
+
 tasks.register<JavaExec>("offlineTransfer") {
     group = "application"
     mainClass = "cn.chlchun.yiyundomain.storage.OfflineTransfer"

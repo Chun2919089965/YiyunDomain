@@ -53,6 +53,9 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  risk.break: "<yellow>注意：角色允许破坏方块。</yellow>"
+  risk.container: "<yellow>注意：角色允许使用部分或全部容器。</yellow>"
+  risk.manage: "<red>注意：该角色还被授予了管理能力。</red>"
   # 页面状态与提示
   ui.add_member.title: "添加 <player>"
   ui.add_member.domain: "领地"

@@ -186,7 +186,7 @@ final class NetworkCommand {
         texts.send(source, backends.isEmpty() ? "servers.none" : "servers.header");
         Map<ServerId, Long> counts = node.listings().stream().collect(Collectors.groupingBy(Message.Listing::server, Collectors.counting()));
         backends.forEach(backend -> texts.line(source, text("servers.line", arg("server", backend.displayName()), arg("id", backend.id()),
-                arg("state", text(backend.online() ? "servers.online" : "servers.offline")), arg("players", backend.players()),
+                arg("state", text(backend.online() ? "servers." + backend.health().name().toLowerCase(java.util.Locale.ROOT) : "servers.offline")), arg("players", backend.players()),
                 arg("domains", counts.getOrDefault(backend.id(), 0L)))));
     }
 

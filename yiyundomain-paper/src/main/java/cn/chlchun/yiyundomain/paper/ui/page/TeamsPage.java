@@ -139,7 +139,7 @@ final class TeamsPage extends Page {
         return false;
     }
 
-    private static Page create() {
+    static Page create() {
         return new Create((next, team) -> next.replace(new TeamsPage(team.key(), false)));
     }
 

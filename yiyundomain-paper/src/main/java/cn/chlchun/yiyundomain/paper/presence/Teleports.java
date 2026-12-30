@@ -90,6 +90,17 @@ public final class Teleports {
         start(player, domain, Ticket.Action.NONE);
     }
 
+    public Money cost(Player player, Domain domain) {
+        boolean remote = platform.network().isRemote(domain);
+        return cost(player, platform.tier(player), remote, remote && Permissions.administers(platform, player, domain));
+    }
+
+    private Money cost(Player player, Tier tier, boolean remote, boolean bypass) {
+        return (remote ? bypass : platform.sessions().actor(player).skips("economy"))
+                || !platform.economyAvailable() && !platform.settings().economy().denyUnpaidTeleport() ? Money.ZERO
+                : platform.settings().economy().resolver().profile(tier).teleportCost();
+    }
+
     /// 在玩家线程上调用。
     ///
     /// @param action 跨服到达之后做什么；领地在本服时不使用
@@ -125,8 +136,7 @@ public final class Teleports {
             result(operation, player, domain, TeleportResult.DENIED);
             return false;
         }
-        Money cost = (remote ? bypass : platform.sessions().actor(player).skips("economy")) || !platform.economyAvailable() && !platform.settings().economy().denyUnpaidTeleport() ? Money.ZERO
-                : platform.settings().economy().resolver().profile(tier).teleportCost();
+        Money cost = cost(player, tier, remote, bypass);
         List<Failure> funds = platform.service().checkFunds(player.getUniqueId(), cost);
         if (!funds.isEmpty()) {
             platform.messages().fail(player, platform.failures(funds));

@@ -10,6 +10,7 @@ import java.util.UUID;
 /// 批次固定创建时的快照，仅限同一线程的短任务，不应跨事件缓存。
 public interface DomainPermissions {
     record ManagementDecision(boolean allowed, String source) { }
+
     ManagementDecision management(UUID player, DomainId domain, Management operation);
 
     boolean check(UUID player, UUID world, int east, int height, int south, FlagKey flag);

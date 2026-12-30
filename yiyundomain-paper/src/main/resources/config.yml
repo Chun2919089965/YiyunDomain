@@ -87,6 +87,7 @@ mail:
   denied-cooldown-hours: 12
   # 看过的通知保留几天
   retention-days: 30
+  unread-retention-days: 0
 
 # 主人很久没上线的领地。先冻结（保护还在，只是不能改设置），再过一段时间归档（地皮空出来，可以恢复）
 inactive:

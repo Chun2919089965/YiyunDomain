@@ -40,9 +40,10 @@ final class ChestRenderer {
     private final @Nullable Component notice;
     private final boolean failed;
     private final boolean root;
+    private final boolean canGoHome;
 
     ChestRenderer(Paint paint, ChestTheme theme, ChestLayout layout, Screen screen, Form form, @Nullable Component notice,
-                  boolean failed, boolean root) {
+                  boolean failed, boolean root, boolean canGoHome) {
         this.paint = paint;
         this.theme = theme;
         this.layout = layout;
@@ -51,6 +52,7 @@ final class ChestRenderer {
         this.notice = notice;
         this.failed = failed;
         this.root = root;
+        this.canGoHome = canGoHome;
     }
 
     Component title(ChestArrangement arrangement) {
@@ -79,12 +81,22 @@ final class ChestRenderer {
             case ChestArrangement.Slot.NoEntries _ -> simple("empty", Icon.named("empty"),
                     Objects.requireNonNullElse(screen.empty(), Component.empty()), List.of(), "muted");
             case ChestArrangement.Slot.Back _ -> root ? simple(id, Icon.named("close"), text("ui.close"), List.of(), "label")
-                    : simple(id, Icon.named("back"), text("ui.back"), List.of(), "label");
+                    : simple(id, Icon.named("back"), text("ui.back"), canGoHome && control.actions(Click.RIGHT).contains("home")
+                            ? signed(theme.lore().hint(), List.of(text("ui.hint.home")), "accent") : List.of(), "label");
             case ChestArrangement.Slot.Turn(int delta) -> simple(id,
                     delta < 0 ? Icon.named("previous") : Icon.named("next"), text(delta < 0 ? "ui.previous" : "ui.next"),
-                    signed(theme.lore().about(), List.of(text("ui.page", arg("page", arrangement.page() + 1),
-                            arg("pages", arrangement.pages()))), "muted"), "label");
+                    turnLore(arrangement, control, delta), "label");
         };
+    }
+
+    private List<Component> turnLore(ChestArrangement arrangement, ChestLayout.Placement control, int delta) {
+        List<Component> lines = new ArrayList<>(signed(theme.lore().about(), List.of(text("ui.page",
+                arg("page", arrangement.page() + 1), arg("pages", arrangement.pages()))), "muted"));
+        String jump = delta < 0 ? "first" : "last";
+        if (control.actions(Click.RIGHT).contains(jump)) {
+            section(lines, signed(theme.lore().hint(), List.of(text("ui.hint." + jump)), "accent"));
+        }
+        return lines;
     }
 
     private ItemStack info(String id) {
@@ -167,11 +179,17 @@ final class ChestRenderer {
                     section(lore, signed(style.blocked(), List.of(text("ui.blocked", arg("reason", button.blocked()))), "bad"));
                 } else if (button.action() != null) {
                     color = switch (button.tone()) {
-                        case NORMAL -> "label";
+                        case NORMAL -> switch (button.state()) {
+                            case "allow" -> "good";
+                            case "deny" -> "bad";
+                            case "inherit" -> "muted";
+                            default -> "label";
+                        };
                         case PRIMARY -> "primary";
                         case DANGER -> "danger";
                     };
-                    section(lore, signed(style.hint(), button.hints().isEmpty() ? List.of(text("ui.hint.run")) : button.hints(), "accent"));
+                    section(lore, signed(style.hint(), button.hints().isEmpty()
+                            ? List.of(text("ui.hint.run", arg("action", button.label()))) : button.hints(), "accent"));
                 }
                 return new Presentation(button.label(), button.state(), color, lore, about, options, facts);
             }

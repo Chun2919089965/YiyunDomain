@@ -53,6 +53,9 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  risk.break: "<yellow>This role allows breaking blocks.</yellow>"
+  risk.container: "<yellow>This role allows access to some or all containers.</yellow>"
+  risk.manage: "<red>This role also grants management powers.</red>"
   # Page states and messages
   ui.add_member.title: "Add <player>"
   ui.add_member.domain: "Domain"

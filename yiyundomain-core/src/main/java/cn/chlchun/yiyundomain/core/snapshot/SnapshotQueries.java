@@ -4,6 +4,7 @@ import cn.chlchun.yiyundomain.api.DomainFlags;
 import cn.chlchun.yiyundomain.api.DomainFlight;
 import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.api.DomainPermissions;
+import cn.chlchun.yiyundomain.api.DomainProtection;
 import cn.chlchun.yiyundomain.api.DomainQuery;
 import cn.chlchun.yiyundomain.api.DomainSearch;
 import cn.chlchun.yiyundomain.api.DomainSpatial;
@@ -258,6 +259,27 @@ public final class SnapshotQueries implements DomainQuery, DomainPermissions, Do
             }
         }
         return new PvpDecision(mode, PvpDenial.NONE, Optional.empty());
+    }
+
+    public Optional<DomainProtection.Snapshot> protection(DomainId domain) {
+        var snapshot = snapshots.get();
+        var entry = snapshot.indexed(domain);
+        if (entry == null || entry.access() == null) { return Optional.empty(); }
+        var table = snapshot.flags();
+        var guest = new java.util.HashMap<FlagKey, Boolean>();
+        var environment = new java.util.HashMap<FlagKey, Boolean>();
+        var disabled = new java.util.HashSet<FlagKey>();
+        for (int index = 0; index < table.size(); index++) {
+            if (table.isCategory(index)) { continue; }
+            var key = table.key(index);
+            if (table.isDisabled(index)) { disabled.add(key); }
+            if (table.kind(index) == FlagKind.ENVIRONMENT) {
+                environment.put(key, entry.access().environment(index));
+            } else {
+                guest.put(key, entry.access().guest(index));
+            }
+        }
+        return Optional.of(new DomainProtection.Snapshot(domain, entry.domain().version(), guest, environment, disabled));
     }
 
     @Override

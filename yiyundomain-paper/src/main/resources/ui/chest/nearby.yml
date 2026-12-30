@@ -55,22 +55,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "上一页"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "下一页"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: [3, "5-6", 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
@@ -88,6 +88,14 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.card.area: "占地面积"
+  ui.card.regions: "区域数量"
+  ui.card.members: "领地成员"
+  ui.shortcut.details: "左键 ▸ <gray>查看详情</gray>"
+  ui.shortcut.border: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>显示边界</gray>"
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
+  ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
   # 页面状态与提示
   ui.nearby.here: "这里：<domain>"
   ui.nearby.found: "附近的领地"
@@ -154,7 +162,7 @@ texts:
   ui.card.owner: "主人"
   ui.card.parent: "父领地"
   ui.card.partly: "<yellow>部分可以：</yellow><white><flags></white>"
-  ui.card.place: "位置"
+  ui.card.place: "方位"
   ui.card.position: "<world>  <x>, <z>"
   ui.card.remote_position: "<server> · <position>"
   ui.card.size: "大小"
@@ -189,10 +197,10 @@ texts:
   ui.close: "关闭"
   ui.current: "当前：<value>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.click: "点击打开"
-  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
-  ui.hint.options: "Shift+左键 <gray>查看全部</gray>"
-  ui.hint.run: "点击执行"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>查看全部</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "请为<field>选择可用选项"
   ui.page: "第 <page> 页，共 <pages> 页"

@@ -166,6 +166,7 @@ public record Settings(
         between(file, "claim.around.above", main.claim().around().above(), 0, 384);
         require(main.mail().requestDays() >= 1, file, "mail.request-days", "至少是 1");
         require(main.mail().retentionDays() >= 1, file, "mail.retention-days", "至少是 1");
+        require(main.mail().unreadRetentionDays() >= 0, file, "mail.unread-retention-days", "不能是负数");
         require(main.mail().deniedCooldownHours() >= 0, file, "mail.denied-cooldown-hours", "不能是负数");
         require(main.inactive().days() >= 1, file, "inactive.days", "至少是 1");
         require(main.inactive().graceDays() >= 1, file, "inactive.grace-days", "至少是 1");
@@ -189,6 +190,9 @@ public record Settings(
         require(advanced.protection().denyMessageSeconds() >= 0, file, "protection.deny-message-seconds", "不能是负数");
         file = ConfigFiles.ADVANCED;
         require(advanced.history().retentionDays() >= 0, file, "history.retention-days", "不能是负数");
+        require(advanced.history().paymentDays() >= 0, file, "history.payment-days", "不能是负数");
+        require(advanced.history().contractDays() >= 0, file, "history.contract-days", "不能是负数");
+        between(file, "history.batch-size", advanced.history().batchSize(), 1, 1000);
     }
 
     static void between(String file, String path, int value, int min, int max) throws ConfigException {

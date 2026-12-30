@@ -46,9 +46,10 @@ public final class StorageDiagnostics {
                          long databaseBytes, long freeBytes) {
     }
 
-    public record Check(long hierarchyErrors, long invalidListings, long cursorErrors, long foreignKeyErrors, long teleportWarnings) {
+    public record Check(long hierarchyErrors, long invalidListings, long cursorErrors, long foreignKeyErrors, long teleportWarnings,
+                        long invalidGrants) {
         public boolean hasErrors() {
-            return hierarchyErrors != 0 || invalidListings != 0 || cursorErrors != 0 || foreignKeyErrors > 0;
+            return hierarchyErrors != 0 || invalidListings != 0 || cursorErrors != 0 || foreignKeyErrors > 0 || invalidGrants != 0;
         }
     }
 
@@ -89,6 +90,32 @@ public final class StorageDiagnostics {
         });
     }
 
+    public record Escrow(long contracts, Money deposits) { }
+
+    public Escrow escrow() throws StoreException {
+        return database.snapshot("核对在租合约与押金", this::escrow);
+    }
+
+    private Escrow escrow(Connection connection) throws SQLException {
+        if (database.dialect() != Dialect.SQLITE) {
+            try (var statement = connection.createStatement(); var rows = statement.executeQuery(
+                    "SELECT COUNT(*), COALESCE(SUM(deposit_minor), 0) FROM yiyundomain_lease_contract WHERE ended_at IS NULL")) {
+                if (!rows.next()) { throw new SQLException("缺少押金统计"); }
+                return new Escrow(rows.getLong(1), new Money(rows.getBigDecimal(2).movePointLeft(Money.SCALE)));
+            }
+        }
+        try (var query = connection.prepareStatement("SELECT deposit_minor FROM yiyundomain_lease_contract WHERE ended_at IS NULL");
+             var rows = query.executeQuery()) {
+            long contracts = 0;
+            var total = java.math.BigDecimal.ZERO;
+            while (rows.next()) {
+                contracts++;
+                total = total.add(java.math.BigDecimal.valueOf(rows.getLong(1), Money.SCALE));
+            }
+            return new Escrow(contracts, new Money(total));
+        }
+    }
+
     public Status status() throws StoreException {
         return database.snapshot("读取存储状态", connection -> {
             long bytes = -1;
@@ -106,29 +133,60 @@ public final class StorageDiagnostics {
         });
     }
 
+    public record Capacity(long domains, long regions, long members, long bindings, long history, long payloadBytes,
+                           long payments, long invoices, long unread, long requests, long outbox) { }
+
+    public Capacity analyze() throws StoreException {
+        return database.snapshot("分析数据库容量", connection -> new Capacity(
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_domain"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_region"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_member"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_authority_binding"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_history"),
+                scalar(connection, "SELECT COALESCE(SUM(LENGTH(payload)), 0) FROM yiyundomain_history"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_payment"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_lease_invoice"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_inbox WHERE is_read = 0"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_request WHERE status = 'PENDING'"),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_outbox")));
+    }
+
     public Check check() throws StoreException {
-        return database.snapshot("检查存储一致性", connection -> {
-            var geometry = geometry(connection, database.dialect(), false);
-            long hierarchy = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_domain child LEFT JOIN yiyundomain_domain parent "
-                    + "ON parent.id = child.parent_id WHERE child.parent_id IS NOT NULL AND (parent.id IS NULL "
-                    + "OR child.depth <> parent.depth + 1 OR child.world_id <> parent.world_id OR child.server_id <> parent.server_id "
-                    + "OR (parent.state = 2 AND child.state <> 2))") + geometry.invalid();
-            long listings = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_sale s JOIN yiyundomain_domain d ON s.domain_id = d.id WHERE d.state <> 0")
-                    + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_rental r JOIN yiyundomain_domain d ON r.domain_id = d.id "
-                            + "WHERE d.parent_id IS NULL OR d.inherit_members <> 0 OR d.inherit_rules <> 0")
-                    + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_market_listing m LEFT JOIN yiyundomain_sale s ON s.domain_id = m.domain_id "
-                            + "LEFT JOIN yiyundomain_rental r ON r.domain_id = m.domain_id WHERE (s.domain_id IS NULL AND r.domain_id IS NULL) "
-                            + "OR (s.domain_id IS NOT NULL AND r.domain_id IS NOT NULL)")
-                    + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_lease l JOIN yiyundomain_lease_contract c ON l.contract_id = c.id "
-                            + "LEFT JOIN yiyundomain_lease_invoice i ON i.contract_id = c.id AND i.invoice_no = l.invoice_no "
-                            + "WHERE c.ended_at IS NOT NULL OR c.tenant_id <> l.tenant_id OR c.domain_id <> l.domain_id "
-                            + "OR i.contract_id IS NULL OR i.period_end <> l.expires_at");
-            long cursors = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_sync_cursor c LEFT JOIN yiyundomain_stream s ON s.origin = c.origin "
-                    + "WHERE s.origin IS NULL OR c.last_seq > s.head OR c.last_seq < 0");
-            long foreignKeys = database.dialect() == Dialect.SQLITE
-                    ? scalar(connection, "SELECT COUNT(*) FROM pragma_foreign_key_check WHERE substr([table], 1, 12) = 'yiyundomain_'") : -1;
-            return new Check(hierarchy, listings, cursors, foreignKeys, geometry.teleportWarnings());
-        });
+        return database.snapshot("检查存储一致性", connection -> check(connection, database.dialect()));
+    }
+
+    static Check check(Connection connection, Dialect dialect) throws SQLException {
+        var geometry = geometry(connection, dialect, false);
+        long hierarchy = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_domain child LEFT JOIN yiyundomain_domain parent "
+                + "ON parent.id = child.parent_id WHERE child.parent_id IS NOT NULL AND (parent.id IS NULL "
+                + "OR child.depth <> parent.depth + 1 OR child.world_id <> parent.world_id OR child.server_id <> parent.server_id "
+                + "OR (parent.state = 2 AND child.state <> 2))") + geometry.invalid();
+        long listings = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_market_listing m JOIN yiyundomain_domain d ON d.id = m.domain_id "
+                + "LEFT JOIN yiyundomain_rental r ON r.domain_id = m.domain_id WHERE "
+                + "(m.listing_kind = 'SALE' AND (d.state <> 0 OR r.domain_id IS NOT NULL)) OR "
+                + "(m.listing_kind = 'RENT' AND (r.domain_id IS NULL OR d.parent_id IS NULL OR d.inherit_members <> 0 OR d.inherit_rules <> 0))")
+                + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_lease l JOIN yiyundomain_lease_contract c ON l.contract_id = c.id "
+                        + "JOIN yiyundomain_market_listing m ON m.domain_id = l.domain_id JOIN yiyundomain_rental r ON r.domain_id = l.domain_id "
+                        + "LEFT JOIN yiyundomain_lease_invoice i ON i.contract_id = c.id AND i.invoice_no = l.invoice_no "
+                        + "WHERE c.ended_at IS NOT NULL OR c.tenant_id <> l.tenant_id OR c.domain_id <> l.domain_id "
+                        + "OR c.listing_id <> m.listing_id OR c.deposit_minor <> r.deposit_minor OR c.started_at <> l.started_at "
+                        + "OR i.contract_id IS NULL OR i.period_end <> l.expires_at OR EXISTS (SELECT 1 FROM yiyundomain_lease_invoice later "
+                        + "WHERE later.contract_id = c.id AND later.invoice_no > l.invoice_no)")
+                + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_lease_contract c LEFT JOIN yiyundomain_lease l ON l.contract_id = c.id "
+                        + "WHERE c.ended_at IS NULL AND l.contract_id IS NULL");
+        long cursors = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_sync_cursor c LEFT JOIN yiyundomain_stream s ON s.origin = c.origin "
+                + "WHERE s.origin IS NULL OR c.last_seq > s.head OR c.last_seq < 0");
+        long foreignKeys = dialect == Dialect.SQLITE
+                ? scalar(connection, "SELECT COUNT(*) FROM pragma_foreign_key_check WHERE substr([table], 1, 12) = 'yiyundomain_'") : -1;
+        long grants = scalar(connection, "SELECT COUNT(*) FROM yiyundomain_group_domain g LEFT JOIN yiyundomain_domain d ON d.id = g.domain_id "
+                + "WHERE d.id IS NULL OR g.owner <> d.owner OR g.owner_since <> d.owner_since")
+                + scalar(connection, "SELECT COUNT(*) FROM yiyundomain_authority_binding b "
+                        + "LEFT JOIN yiyundomain_domain d ON d.id = b.domain_id "
+                        + "LEFT JOIN yiyundomain_domain_group g ON g.owner = b.owner AND g.group_id = b.group_id "
+                        + "LEFT JOIN yiyundomain_role r ON r.owner = b.owner AND r.role_id = b.role_id "
+                        + "WHERE (b.domain_id IS NOT NULL AND (d.id IS NULL OR d.owner <> b.owner OR d.owner_since <> b.owner_since)) "
+                        + "OR (b.group_id IS NOT NULL AND g.group_id IS NULL) OR (b.role_id IS NOT NULL AND r.role_id IS NULL)");
+        return new Check(hierarchy, listings, cursors, foreignKeys, geometry.teleportWarnings(), grants);
     }
 
     private record Siblings(String server, UUID world, @Nullable UUID parent) { }
@@ -219,29 +277,43 @@ public final class StorageDiagnostics {
         return new Geometry(invalid.size(), areas.size(), teleportWarnings);
     }
 
+    public record Finance(Dialect dialect, long pending, long unpublished, Escrow escrow, List<PaymentLine> lines) { }
+
+    public Finance finance(int offset, int limit) throws StoreException {
+        validatePage(offset, limit);
+        return database.snapshot("核对领地资金", connection -> new Finance(database.dialect(),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_payment WHERE " + OPEN),
+                scalar(connection, "SELECT COUNT(*) FROM yiyundomain_outbox WHERE published_at IS NULL"),
+                escrow(connection), pending(connection, offset, limit)));
+    }
+
+    private static void validatePage(int offset, int limit) {
+        if (offset < 0 || limit < 1 || limit > 100) { throw new IllegalArgumentException("无效的分页范围"); }
+    }
+
     public List<PaymentLine> pending(int offset, int limit) throws StoreException {
-        if (offset < 0 || limit < 1 || limit > 100) {
-            throw new IllegalArgumentException("无效的分页范围");
-        }
+        validatePage(offset, limit);
+        return database.snapshot("查询待核对资金", connection -> pending(connection, offset, limit));
+    }
+
+    private List<PaymentLine> pending(Connection connection, int offset, int limit) throws SQLException {
         Dialect dialect = database.dialect();
-        return database.snapshot("查询待核对资金", connection -> {
-            List<PaymentLine> lines = new ArrayList<>();
-            try (var statement = connection.prepareStatement("SELECT * FROM yiyundomain_payment WHERE " + OPEN
-                    + " ORDER BY updated_at, operation_id, line_no LIMIT ? OFFSET ?")) {
-                statement.setInt(1, limit);
-                statement.setInt(2, offset);
-                try (var rows = statement.executeQuery()) {
-                    while (rows.next()) {
-                        lines.add(new PaymentLine(Objects.requireNonNull(dialect.getUuid(rows, "operation_id")), rows.getInt("line_no"),
-                                Objects.requireNonNull(dialect.getUuid(rows, "domain_id")), rows.getString("kind"),
-                                dialect.getUuid(rows, "payer_id"), dialect.getUuid(rows, "payee_id"),
-                                Money.fromMinor(rows.getLong("amount_minor")), Money.fromMinor(rows.getLong("fee_minor")),
-                                PaymentState.valueOf(rows.getString("status")), Instant.ofEpochMilli(rows.getLong("updated_at"))));
-                    }
+        List<PaymentLine> lines = new ArrayList<>();
+        try (var statement = connection.prepareStatement("SELECT * FROM yiyundomain_payment WHERE " + OPEN
+                + " ORDER BY updated_at, operation_id, line_no LIMIT ? OFFSET ?")) {
+            statement.setInt(1, limit);
+            statement.setInt(2, offset);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    lines.add(new PaymentLine(Objects.requireNonNull(dialect.getUuid(rows, "operation_id")), rows.getInt("line_no"),
+                            Objects.requireNonNull(dialect.getUuid(rows, "domain_id")), rows.getString("kind"),
+                            dialect.getUuid(rows, "payer_id"), dialect.getUuid(rows, "payee_id"),
+                            Money.fromMinor(rows.getLong("amount_minor")), Money.fromMinor(rows.getLong("fee_minor")),
+                            PaymentState.valueOf(rows.getString("status")), Instant.ofEpochMilli(rows.getLong("updated_at"))));
                 }
             }
-            return List.copyOf(lines);
-        });
+        }
+        return List.copyOf(lines);
     }
 
     private static long scalar(Connection connection, String query) throws SQLException {

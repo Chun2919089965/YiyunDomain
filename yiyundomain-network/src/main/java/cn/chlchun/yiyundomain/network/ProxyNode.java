@@ -40,7 +40,15 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
     /// 一台后端服。
     ///
     /// @param lastSeen 最后一次心跳
-    public record Backend(ServerId id, String displayName, int players, Instant lastSeen, boolean online) {
+    public record Backend(ServerId id, String displayName, int players, Instant lastSeen, boolean online,
+                          Message.Health health, Instant sentAt) {
+        public boolean admits(boolean allowReadOnly) {
+            return online && switch (health) {
+                case RUNNING, DEGRADED -> true;
+                case READ_ONLY -> allowReadOnly;
+                case STARTING, OBSERVE_ONLY, UNKNOWN -> false;
+            };
+        }
     }
 
     private record Assembly(UUID request, Instant startedAt, Map<Integer, Message.DirectoryPage> pages) {
@@ -127,7 +135,7 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
             return;
         }
         switch (envelope.body()) {
-            case Message.Heartbeat beat -> heartbeat(envelope.from(), beat);
+            case Message.Heartbeat beat -> heartbeat(envelope.from(), envelope.at(), beat);
             case Message.Changed(var changed, var removed, _, _, var worldNames) -> {
                 worldNames.forEach(worlds::putIfAbsent);
                 for (var record : changed) {
@@ -157,11 +165,13 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
         listings.merge(listing.id(), listing, (old, next) -> next.version() >= old.version() ? next : old);
     }
 
-    private void heartbeat(ServerId server, Message.Heartbeat beat) {
+    private void heartbeat(ServerId server, Instant sentAt, Message.Heartbeat beat) {
         if (beat.protocol() != EnvelopeCodec.PROTOCOL) {
             return;
         }
-        Backend backend = new Backend(server, beat.displayName(), beat.players(), clock.instant(), !beat.stopping());
+        Backend known = backends.get(server);
+        if (known != null && sentAt.isBefore(known.sentAt())) { return; }
+        Backend backend = new Backend(server, beat.displayName(), beat.players(), clock.instant(), !beat.stopping(), beat.health(), sentAt);
         Backend previous = backends.put(server, backend);
         if (previous == null) {
             discovered.accept(backend);
@@ -206,7 +216,7 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
     private void refresh() {
         Instant now = clock.instant();
         backends.replaceAll((_, backend) -> backend.online() && backend.lastSeen().plus(offlineAfter).isBefore(now)
-                ? new Backend(backend.id(), backend.displayName(), 0, backend.lastSeen(), false) : backend);
+                ? new Backend(backend.id(), backend.displayName(), 0, backend.lastSeen(), false, backend.health(), backend.sentAt()) : backend);
         if (assembly != null && assembly.startedAt().plus(RETRY).isAfter(now)) {
             return;
         }
@@ -240,6 +250,13 @@ public final class ProxyNode implements DomainSearch.Directory, AutoCloseable {
     /// 是否已经收到过完整的目录。
     public boolean isReady() {
         return loadedAt != null;
+    }
+
+    public boolean admits(String server, boolean allowReadOnly) {
+        Instant cutoff = clock.instant().minus(offlineAfter);
+        return transport.isConnected() && backends.values().stream().anyMatch(backend ->
+                backend.id().value().equalsIgnoreCase(server) && backend.lastSeen().isAfter(cutoff)
+                        && backend.sentAt().isAfter(cutoff) && backend.admits(allowReadOnly));
     }
 
     public List<Backend> backends() {

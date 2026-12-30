@@ -12,14 +12,14 @@ items:
     slot: 11
     material: "GRASS_BLOCK"
     name: "我的领地"
-    lore: ["你拥有、管理、加入和租用的领地", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   create:
     type: BUTTON
     slot: 13
-    material: "GOLDEN_SHOVEL"
+    material: "@icon"
     name: "创建领地"
     lore: ["以自己为中心快速圈地，或自己点两个角", "<hints>"]
     states:
@@ -29,26 +29,35 @@ items:
     type: BUTTON
     slot: 15
     material: "FILLED_MAP"
-    name: "这里和附近"
-    lore: ["脚下和周围都是谁的地", "<facts>", "<hints>"]
+    name: "附近领地"
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
+    actions: { any: "action:self" }
+  expand:
+    type: BUTTON
+    slot: 22
+    priority: 2
+    material: "BOOK"
+    name: "更多功能"
+    lore: ["玩家团队、领地分组和成员授权", "<hints>"]
     actions: { any: "action:self" }
   groups:
     type: BUTTON
     slot: 20
     material: "CHEST"
     name: "领地分组"
-    lore: ["把多块领地放在一起，批量修改或持续授权", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
   access:
     type: BUTTON
     slot: 22
+    priority: 1
     material: "NAME_TAG"
     name: "成员与授权"
-    lore: ["管理直接成员、授予权限或查询权限来源", "<hints>"]
+    lore: ["管理成员、角色和授权", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
@@ -57,7 +66,7 @@ items:
     slot: 24
     material: "TOTEM_OF_UNDYING"
     name: "玩家团队"
-    lore: ["维护一份玩家名单，团队授权随成员进出自动更新", "<facts>", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
@@ -66,7 +75,7 @@ items:
     slot: 29
     material: "GOLD_INGOT"
     name: "领地市场"
-    lore: ["购买或租用别人的领地", "<hints>"]
+    lore: ["<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
@@ -108,8 +117,8 @@ items:
     slot: 49
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "46-48", 50, 52]
@@ -134,6 +143,29 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.main.joined: "已加入"
+  ui.main.domains.desc: "拥有或加入的领地"
+  ui.main.nearby.desc: "查看周围的领地"
+  ui.main.market.desc: "浏览领地挂牌"
+  ui.main.groups.desc: "按分组管理领地"
+  ui.main.teams.desc: "管理团队成员"
+  ui.shortcut.owned: "左键 ▸ <gray>我的领地</gray>"
+  ui.shortcut.joined: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>我加入的领地</gray>"
+  ui.shortcut.nearby: "左键 ▸ <gray>附近领地</gray>"
+  ui.shortcut.here: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>脚下领地详情</gray>"
+  ui.shortcut.access: "左键 ▸ <gray>授权中心</gray>"
+  ui.shortcut.grant: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>快速授权</gray>"
+  ui.shortcut.sales: "左键 ▸ <gray>出售市场</gray>"
+  ui.shortcut.rentals: "左键 ▸ <gray>租赁市场</gray>"
+  ui.shortcut.rent: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>租赁市场</gray>"
+  ui.shortcut.inbox: "左键 ▸ <gray>全部消息</gray>"
+  ui.shortcut.pending: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>仅看待办</gray>"
+  ui.shortcut.groups: "左键 ▸ <gray>管理分组</gray>"
+  ui.shortcut.create_group: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>创建分组</gray>"
+  ui.shortcut.teams: "左键 ▸ <gray>管理团队</gray>"
+  ui.shortcut.create_team: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>创建团队</gray>"
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.main.start: "第一次圈地？点击创建，或用<wand>左、右键各选一个角，潜行 + 右键确认"
   # 页面状态与提示
   ui.main.count: "领地"
   ui.main.area: "总面积"
@@ -181,8 +213,8 @@ texts:
   ui.back: "返回"
   ui.blocked: "<reason>"
   ui.close: "关闭"
-  ui.hint.click: "点击打开"
-  ui.hint.run: "点击执行"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "预览模式，操作不会生效"
   # 校验与失败原因

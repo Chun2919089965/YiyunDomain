@@ -205,6 +205,8 @@ final class GrantPage extends Page {
         summary.add(selected.label());
         summary.add(text(selected.group == null ? "ui.grant.snapshot" : "ui.grant.follow"));
         summary.add(GrantsPage.permission(book, role, flag));
+        var risks = role == null ? Roles.sensitive(Objects.requireNonNull(flag)) : Roles.sensitive(book, book.find(role), false);
+        risks.stream().filter(key -> view.hasText(id(), key)).forEach(key -> summary.add(text(key)));
         summary.add(GrantsPage.expiry(until));
         summary.add(text("ui.grant.safe"));
         var replaced = changes.stream().map(Binding::key).collect(java.util.stream.Collectors.toSet());

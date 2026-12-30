@@ -10,6 +10,7 @@ CREATE TABLE yiyundomain_domain (
     next_region_id INT NOT NULL CHECK (next_region_id > 1),
     is_flat SMALLINT NOT NULL CHECK (is_flat IN (0, 1)),
     footprint_area BIGINT NOT NULL CHECK (footprint_area > 0),
+    spent_minor BIGINT NOT NULL DEFAULT 0 CHECK (spent_minor >= 0),
     parent_id BINARY(16) NULL,
     depth SMALLINT NOT NULL,
     state SMALLINT NOT NULL,
@@ -67,7 +68,62 @@ CREATE TABLE yiyundomain_role_book (
     owner BINARY(16) NOT NULL PRIMARY KEY,
     version BIGINT NOT NULL CHECK (version > 0),
     newcomer VARCHAR(64) NULL,
-    authority_json MEDIUMTEXT NOT NULL
+    policy_json MEDIUMTEXT NOT NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
+CREATE TABLE yiyundomain_team (
+    owner BINARY(16) NOT NULL,
+    team_id BINARY(16) NOT NULL,
+    sort_order INT NOT NULL CHECK (sort_order >= 0),
+    name VARCHAR(32) NOT NULL,
+    PRIMARY KEY (owner, team_id),
+    FOREIGN KEY (owner) REFERENCES yiyundomain_role_book(owner) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
+CREATE TABLE yiyundomain_team_member (
+    owner BINARY(16) NOT NULL,
+    team_id BINARY(16) NOT NULL,
+    player_id BINARY(16) NOT NULL,
+    expires_at BIGINT NOT NULL,
+    PRIMARY KEY (owner, team_id, player_id),
+    FOREIGN KEY (owner, team_id) REFERENCES yiyundomain_team(owner, team_id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
+CREATE TABLE yiyundomain_domain_group (
+    owner BINARY(16) NOT NULL,
+    group_id BINARY(16) NOT NULL,
+    sort_order INT NOT NULL CHECK (sort_order >= 0),
+    name VARCHAR(64) NOT NULL,
+    version BIGINT NOT NULL CHECK (version > 0),
+    PRIMARY KEY (owner, group_id),
+    FOREIGN KEY (owner) REFERENCES yiyundomain_role_book(owner) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
+CREATE TABLE yiyundomain_group_domain (
+    owner BINARY(16) NOT NULL,
+    group_id BINARY(16) NOT NULL,
+    domain_id BINARY(16) NOT NULL,
+    owner_since BIGINT NOT NULL,
+    PRIMARY KEY (owner, group_id, domain_id),
+    FOREIGN KEY (owner, group_id) REFERENCES yiyundomain_domain_group(owner, group_id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
+CREATE TABLE yiyundomain_authority_binding (
+    owner BINARY(16) NOT NULL,
+    sort_order INT NOT NULL CHECK (sort_order >= 0),
+    domain_id BINARY(16) NULL,
+    owner_since BIGINT NOT NULL,
+    group_id BINARY(16) NULL,
+    player_id BINARY(16) NULL,
+    source_key VARCHAR(192) NULL,
+    role_id VARCHAR(64) NULL,
+    flag_key VARCHAR(96) NULL,
+    expires_at BIGINT NOT NULL CHECK (expires_at > 0),
+    PRIMARY KEY (owner, sort_order),
+    CHECK ((domain_id IS NULL) <> (group_id IS NULL)),
+    CHECK ((player_id IS NULL) <> (source_key IS NULL)),
+    CHECK ((role_id IS NULL) <> (flag_key IS NULL)),
+    FOREIGN KEY (owner) REFERENCES yiyundomain_role_book(owner) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
 CREATE TABLE yiyundomain_role (
@@ -123,16 +179,19 @@ CREATE TABLE yiyundomain_attachment (
 CREATE TABLE yiyundomain_market_listing (
     domain_id BINARY(16) NOT NULL PRIMARY KEY,
     listing_id BINARY(16) NOT NULL UNIQUE,
+    listing_kind VARCHAR(8) NOT NULL CHECK (listing_kind IN ('SALE', 'RENT')),
+    price_minor BIGINT NOT NULL CHECK (price_minor >= 0),
+    keep_members SMALLINT NULL CHECK (keep_members IN (0, 1)),
     listed_at BIGINT NOT NULL,
     deadline BIGINT NULL,
     target_id BINARY(16) NULL,
+    CHECK ((listing_kind = 'SALE') = (keep_members IS NOT NULL)),
     CHECK (deadline IS NULL OR deadline > listed_at),
     FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
 CREATE TABLE yiyundomain_rental (
     domain_id BINARY(16) NOT NULL PRIMARY KEY,
-    price_minor BIGINT NOT NULL CHECK (price_minor >= 0),
     period_seconds BIGINT NOT NULL,
     max_periods INT NOT NULL,
     auto_renew_allowed SMALLINT NOT NULL CHECK (auto_renew_allowed IN (0, 1)),
@@ -179,12 +238,14 @@ CREATE TABLE yiyundomain_lease_contract (
     release_operation BINARY(16) NULL,
     ended_at BIGINT NULL,
     end_reason VARCHAR(64) NULL,
+    CHECK (ended_at IS NULL OR ended_at >= started_at),
     CHECK ((deposit_minor = 0 AND deposit_operation IS NULL AND release_operation IS NULL) OR
            (deposit_minor > 0 AND deposit_operation IS NOT NULL AND ((ended_at IS NULL AND release_operation IS NULL) OR
            (ended_at IS NOT NULL AND release_operation IS NOT NULL)))),
     CHECK ((ended_at IS NULL AND end_reason IS NULL) OR (ended_at IS NOT NULL AND end_reason IS NOT NULL))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 CREATE INDEX yiyundomain_contract_ended ON yiyundomain_lease_contract (ended_at);
+CREATE INDEX yiyundomain_contract_deposit ON yiyundomain_lease_contract (deposit_operation, ended_at);
 CREATE INDEX yiyundomain_contract_domain ON yiyundomain_lease_contract (domain_id, started_at);
 CREATE INDEX yiyundomain_contract_tenant ON yiyundomain_lease_contract (tenant_id, started_at);
 CREATE INDEX yiyundomain_contract_landlord ON yiyundomain_lease_contract (landlord_id, started_at);
@@ -200,10 +261,11 @@ CREATE TABLE yiyundomain_lease_invoice (
     amount_minor BIGINT NOT NULL CHECK (amount_minor >= 0),
     PRIMARY KEY (contract_id, invoice_no),
     CHECK (period_end > period_start),
+    UNIQUE (operation_id, contract_id),
     FOREIGN KEY (contract_id) REFERENCES yiyundomain_lease_contract(id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
-CREATE INDEX yiyundomain_invoice_payee ON yiyundomain_lease_invoice (payee_id, created_at);
+CREATE INDEX yiyundomain_invoice_payee ON yiyundomain_lease_invoice (payee_id, created_at, contract_id, invoice_no);
 
 CREATE TABLE yiyundomain_lease (
     domain_id BINARY(16) NOT NULL PRIMARY KEY,
@@ -311,13 +373,6 @@ CREATE TABLE yiyundomain_draft (
     PRIMARY KEY (player_id, server_id, kind)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
-CREATE TABLE yiyundomain_sale (
-    domain_id BINARY(16) NOT NULL PRIMARY KEY,
-    price_minor BIGINT NOT NULL CHECK (price_minor >= 0),
-    keep_members SMALLINT NOT NULL CHECK (keep_members IN (0, 1)),
-    FOREIGN KEY (domain_id) REFERENCES yiyundomain_market_listing(domain_id) ON DELETE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
-
 CREATE TABLE yiyundomain_upkeep (
     domain_id BINARY(16) NOT NULL PRIMARY KEY,
     next_charge_at BIGINT NULL,
@@ -369,6 +424,8 @@ CREATE TABLE yiyundomain_request (
     expires_at BIGINT NOT NULL,
     resolved_by BINARY(16) NULL,
     resolved_at BIGINT NULL,
+    CHECK (expires_at > created_at),
+    CHECK ((status = 'PENDING') = (resolved_at IS NULL)),
     CHECK (status IN ('PENDING', 'APPROVED', 'DENIED', 'EXPIRED', 'WITHDRAWN')),
     CHECK ((kind = 'INVITE' AND target_player IS NOT NULL AND flag_key IS NULL)
         OR (kind = 'JOIN' AND target_player IS NULL AND flag_key IS NULL)
@@ -444,12 +501,6 @@ CREATE TABLE yiyundomain_quota (
     area BIGINT NOT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
 
-CREATE TABLE yiyundomain_spent (
-    domain_id BINARY(16) NOT NULL PRIMARY KEY,
-    amount_minor BIGINT NOT NULL CHECK (amount_minor >= 0),
-    FOREIGN KEY (domain_id) REFERENCES yiyundomain_domain(id) ON DELETE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
-
 CREATE TABLE yiyundomain_payment_review (
     operation_id BINARY(16) NOT NULL,
     line_no INTEGER NOT NULL,
@@ -469,45 +520,3 @@ CREATE TABLE yiyundomain_addon_player_data (
     data_value TEXT CHARACTER SET utf8mb4 NULL,
     PRIMARY KEY (namespace, player_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
-
-CREATE VIEW yiyundomain_v_domains AS
-SELECT d.id, d.name, p.last_name AS owner_name, d.owner, d.server_id, d.world_id, w.name AS world_name,
-       CASE d.state WHEN 0 THEN 'ACTIVE' WHEN 1 THEN 'FROZEN' ELSE 'ARCHIVED' END AS state,
-       d.footprint_area AS area, d.is_flat, d.version
-FROM yiyundomain_domain d LEFT JOIN yiyundomain_player p ON p.id = d.owner
-LEFT JOIN yiyundomain_world w ON w.server_id = d.server_id AND w.world_id = d.world_id;
-
-CREATE VIEW yiyundomain_v_members AS
-SELECT d.name AS domain_name, m.player_id, p.last_name, m.role_id, m.manager, m.expires_at
-FROM yiyundomain_member m JOIN yiyundomain_domain d ON d.id = m.domain_id
-LEFT JOIN yiyundomain_player p ON p.id = m.player_id;
-
-CREATE VIEW yiyundomain_v_permissions AS
-SELECT d.name AS domain_name, CASE r.subject_type WHEN 0 THEN 'ENVIRONMENT' ELSE 'GUEST' END AS subject_type,
-       NULL AS player_id, f.flag_key, r.value
-FROM yiyundomain_domain_rule r JOIN yiyundomain_domain d ON d.id = r.domain_id JOIN yiyundomain_flag f ON f.id = r.flag_id
-UNION ALL
-SELECT d.name, 'MEMBER', r.player_id, f.flag_key, r.value
-FROM yiyundomain_member_rule r JOIN yiyundomain_domain d ON d.id = r.domain_id JOIN yiyundomain_flag f ON f.id = r.flag_id;
-
-CREATE VIEW yiyundomain_v_history AS
-SELECT h.id, h.domain_id, h.operation_id, h.version, h.created_at, h.topics, h.reversible,
-       o.actor_id, o.actor_name, o.action, o.origin_server, o.execution_server, o.mode, o.plugin_name
-FROM yiyundomain_history h JOIN yiyundomain_operation o ON o.id = h.operation_id;
-
-CREATE VIEW yiyundomain_v_transactions AS
-SELECT p.*, o.actor_name, o.action, o.origin_server FROM yiyundomain_payment p
-LEFT JOIN yiyundomain_operation o ON o.id = p.operation_id;
-
-CREATE VIEW yiyundomain_v_rentals AS
-SELECT d.name AS domain_name, r.domain_id, r.price_minor, r.period_seconds, l.tenant_id, l.expires_at, l.auto_renew,
-       l.contract_id, l.invoice_no, l.grace_until, l.move_out_until, m.listing_id, m.listed_at, m.deadline, m.target_id
-FROM yiyundomain_rental r JOIN yiyundomain_domain d ON d.id = r.domain_id
-JOIN yiyundomain_market_listing m ON m.domain_id = r.domain_id
-LEFT JOIN yiyundomain_lease l ON l.domain_id = r.domain_id;
-
-CREATE VIEW yiyundomain_v_lease_invoices AS
-SELECT c.domain_name, c.tenant_id, i.contract_id, i.invoice_no, i.payee_id, i.created_at, i.period_start, i.period_end,
-       i.amount_minor, i.operation_id, p.status AS payment_status, c.ended_at, c.end_reason
-FROM yiyundomain_lease_invoice i JOIN yiyundomain_lease_contract c ON c.id = i.contract_id
-LEFT JOIN yiyundomain_payment p ON p.operation_id = i.operation_id AND p.kind = 'rent' AND p.line_no = 0;

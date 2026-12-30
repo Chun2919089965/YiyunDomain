@@ -73,6 +73,16 @@ import org.junit.jupiter.api.Test;
 
 /// 编解码必须无损：对账只比较版本号，内容有偏差不会被发现。
 class RecordCodecTest {
+    @Test
+    void mapConsentIsOptionalForOlderMessages() {
+        var look = new Appearance.MapLook("home", "", "", -1, false, false, false, false, ALICE);
+        roundTrip(look, Appearance.MapLook.class);
+        var legacy = RecordCodec.encode(look, Appearance.MapLook.class).getAsJsonObject();
+        legacy.remove("publishedBy");
+        assertEquals(new Appearance.MapLook("home", "", "", -1, false, false, false, false),
+                RecordCodec.decode(legacy, Appearance.MapLook.class));
+    }
+
 
     private static <T> void roundTrip(T value, Class<T> type) {
         String text = RecordCodec.encode(value, type).toString();

@@ -46,22 +46,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "上一页"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "下一页"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: [1, 3, 5, 7, 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
@@ -79,6 +79,9 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
+  ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
   # 页面状态与提示
   ui.presets.subject: "对象"
   ui.presets.info: "选择后会先显示哪些权限会改变"
@@ -191,10 +194,10 @@ texts:
   ui.choice.inherit: "─ 默认"
   ui.choice.selected: "当前选择"
   ui.close: "关闭"
-  ui.hint.click: "点击打开"
-  ui.hint.cycle: "左键 <gray>下一项</gray>  右键 <gray>上一项</gray>"
-  ui.hint.rule_reset: "Shift+左键 <gray>恢复默认</gray>"
-  ui.hint.run: "点击执行"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.hint.rule_reset: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>恢复默认</gray>"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.page: "第 <page> 页，共 <pages> 页"
   ui.page_of: " (<page>/<pages>)"

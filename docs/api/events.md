@@ -2,6 +2,12 @@
 
 [API 目录](../API.md) · [接入教程](getting-started.md) · [生命周期与线程](extensions.md)
 
+## 实时进出通知
+
+取得 `presence` 能力后使用 `scope.onPresence(handler)`，或用 `api.presence().onPresence(handler)`（等价于 `api.events().onPresence(handler)`） 并自行关闭返回的注册。通知包含 `player()`、执行节点 `server()`、通知时间 `at()`、`cause()` 和前后最深层领地 ID `previous()`、`current()`。`JOIN` 对应会话建立时已经在领地内，`CHANGE` 对应所在领地变化，`QUIT` 对应会话在领地内结束。荒野一侧为空，前后相同不发；父子切换只发一次，按需查询祖先。
+
+这是本服实时通知，不回放、不跨节点广播、不保证异常退出时成对送达。附属晚注册不会收到在线玩家的补发，跨服需自行按节点区分。与 `onDomainChange` 同时监听会重复看到移动。回调线程不固定，不访问 Bukkit 世界、不阻塞；如需持久化，由附属负责有界排队、告知玩家、访问控制和过期清理。本体不提供访问历史。见[示例](../examples/ProtectionHooks.java)。
+
 ## 提交事件和历史
 
 `scope.onCommit`、`api.events().onCommit` 或 Bukkit 的 `DomainCommittedEvent` 提供一次成功提交的整体视图。只在实际提交的节点通知；远端同步的 `RemoteDomainChangedEvent` 不再重复投递这笔业务。提交前的 `DomainCreatingEvent`、`DomainResizingEvent` 等可用于否决或调整，提交后的 `DomainCreatedEvent`、`DomainResizedEvent`、`DomainDeletedEvent` 等只用于观察。

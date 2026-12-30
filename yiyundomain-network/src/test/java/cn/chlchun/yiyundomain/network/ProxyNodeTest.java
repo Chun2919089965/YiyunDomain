@@ -111,6 +111,35 @@ class ProxyNodeTest {
         }
     }
 
+    @Test
+    void lateHealthyHeartbeatCannotReopenAnObservedServer() {
+        await(() -> !node.backends().isEmpty());
+        UUID instance = UUID.randomUUID();
+        var stamp = Instant.now();
+        var observed = new Message.Heartbeat(instance, "Survival", EnvelopeCodec.PROTOCOL, 3, false, Message.Health.OBSERVE_ONLY);
+        var ready = new Message.Heartbeat(instance, "Survival", EnvelopeCodec.PROTOCOL, 3, false, Message.Health.RUNNING);
+        receiver.accept(codec.encode(new Envelope(UUID.randomUUID(), SURVIVAL, null, stamp, observed)));
+        receiver.accept(codec.encode(new Envelope(UUID.randomUUID(), SURVIVAL, null, stamp.minusSeconds(1), ready)));
+        receiver.accept(codec.encode(new Envelope(UUID.randomUUID(), LOBBY, null, stamp, ready)));
+        await(() -> node.admits(LOBBY.value(), false));
+        assertFalse(node.admits(SURVIVAL.value(), true));
+    }
+
+    @Test
+    void protectionHealthGatesConnectionsWithoutHidingOnlineServers() {
+        await(() -> !node.backends().isEmpty());
+        assertFalse(node.admits(SURVIVAL.value(), true));
+        UUID instance = UUID.randomUUID();
+        for (var health : Message.Health.values()) {
+            say(null, new Message.Heartbeat(instance, "Survival", EnvelopeCodec.PROTOCOL, 3, false, health));
+            await(() -> node.backends().getFirst().health() == health);
+            boolean active = health == Message.Health.RUNNING || health == Message.Health.DEGRADED;
+            assertEquals(active, node.admits(SURVIVAL.value(), false));
+            assertEquals(active || health == Message.Health.READ_ONLY, node.admits(SURVIVAL.value(), true));
+        }
+        assertFalse(node.admits("missing", true));
+    }
+
     private Envelope directoryRequest() {
         await(() -> sent.stream().anyMatch(envelope -> envelope.body() instanceof Message.DirectoryRequest));
         return sent.stream().filter(envelope -> envelope.body() instanceof Message.DirectoryRequest).findFirst().orElseThrow();

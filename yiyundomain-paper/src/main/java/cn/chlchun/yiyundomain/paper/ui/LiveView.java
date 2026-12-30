@@ -132,7 +132,34 @@ class LiveView implements View {
         return bukkit.hasPermission(permission);
     }
 
-    @Override public boolean allowMapHide() { return platform.settings().maps().display().allowHide(); }
+    @Override public boolean allowMapHide() { return privateMap() || platform.settings().maps().display().allowHide(); }
+    @Override public boolean privateMap() {
+        return platform.settings().maps().privacy().mode() == cn.chlchun.yiyundomain.paper.config.MapConfig.Visibility.PRIVATE;
+    }
+    @Override public String mapVisibility(UUID world, boolean child) {
+        var maps = platform.settings().maps();
+        if (!maps.enabled() || !maps.privacy().allows(world, false, "publish") || child && !maps.display().subdomains()) { return "off"; }
+        if (privateMap()) { return "private"; }
+        return maps.display().owner() && maps.privacy().allows(world, false, "owner") ? "owner" : "outline";
+    }
+    @Override public Icon wandIcon() { return Icon.of(platform.settings().main().claim().tool().material()); }
+    @Override public boolean hasButton(String page, String action) {
+        var config = platform.ui().config();
+        var locale = platform.messages().locale(bukkit);
+        return dialog ? config.dialog(locale).layout(page).buttons().containsKey(action)
+                : config.chest(locale).layout(page).items().containsKey(action);
+    }
+    @Override public boolean hasText(String page, String key) {
+        return platform.ui().config().texts(!dialog, page, platform.messages().locale(bukkit)).contains(key);
+    }
+    @Override public AdminHealth adminHealth() {
+        var disabled = platform.settings().advanced().protection().disabledModules().stream().sorted().toList();
+        return new AdminHealth(platform.health(), platform.network().isEnabled(),
+                platform.settings().storage().database().type() == cn.chlchun.yiyundomain.storage.Dialect.SQLITE,
+                platform.backupFailed(), platform.warnings().size(), platform.fallbackCount(), platform.writer().queueLength(),
+                platform.writer().lastCommit().toMillis(), disabled, (int) platform.network().peers().stream().filter(peer -> !peer.online()).count());
+    }
+
     @Override public boolean allowMapColors() { return platform.settings().maps().display().customColors(); }
     @Override public BorderConfig.TerrainOutline terrainOutline() { return platform.settings().borders().terrainOutline(); }
 

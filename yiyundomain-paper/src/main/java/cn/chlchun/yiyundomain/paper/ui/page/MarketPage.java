@@ -56,7 +56,7 @@ public final class MarketPage extends Page {
     public Screen render(View view) {
         Screen.Builder screen = Screen.of(this, text(sale ? "ui.market.sale" : "ui.market.rent"), sale ? Icons.SALE : Icons.RENT)
                 .list(text("ui.market.empty"));
-        screen.button("invoices", Icons.TIME).desc().on((current, _) -> InvoicesPage.open(current, 0, false));
+        screen.button("invoices", Icons.TIME).desc().on((current, _) -> InvoicesPage.open(current, List.of(), false));
         screen.button("lettings", Icons.HOME).desc().opens(() -> new DomainsPage(DomainsPage.Filter.LET));
         screen.button("leases", Icons.RENT).desc().opens(() -> new DomainsPage(DomainsPage.Filter.RENTED));
         screen.search(view, Icons.SEARCH, 48);
@@ -91,19 +91,36 @@ public final class MarketPage extends Page {
             Component label = text("ui.market.entry", arg("domain", Texts.domain(domain)), arg("price", sale || rental == null
                     ? view.money(price(record)) : text("ui.offer.per", arg("price", view.money(price(record))),
                             arg("period", Texts.duration(rental.period())))));
+            boolean mine = domain.owner().equals(view.player());
             Screen.Builder.Item entry = row.entry("offer_" + domain.id(), Icons.of(domain), label)
-                    .arguments(Cards.variables(view, record)).argument("price", view.money(price(record)))
-                    .line(Cards.whose(view, domain))
-                    .line("ui.card.size", Texts.extent(domain.shape()))
-                    .line("ui.card.place", Cards.place(view, domain));
+                    .arguments(Cards.variables(view, record)).argument("price", view.money(price(record)));
+            if (view.dialog()) {
+                entry.line(Cards.whose(view, domain)).line("ui.card.size", Texts.extent(domain.shape()));
+            } else {
+                if (mine) { entry.line(text("ui.market.mine_badge")); }
+                else { entry.line("ui.card.owner", Component.text(view.name(domain.owner()))); }
+                entry.line("ui.card.area", Component.text(domain.shape().footprintArea()));
+            }
+            entry.line("ui.card.place", Cards.place(view, domain));
             if (rental != null) {
                 entry.line("ui.market.daily", view.money(comparablePrice(record)));
+                if (!view.dialog()) {
+                    entry.line("ui.market.deposit", view.money(rental.plan().deposit()));
+                    entry.line(text(rental.plan().renewable() ? "ui.market.renewable" : "ui.market.fixed"));
+                }
+            } else if (!view.dialog()) {
+                entry.line("ui.market.unit", view.money(unitPrice(record)));
             }
             var listing = rental == null ? Objects.requireNonNull(record.sale()).listing() : rental.listing();
+            if (!view.dialog() && listing.target() != null) { entry.line(text("ui.market.directed")); }
             if (listing.deadline() != null) {
                 entry.line("ui.market.deadline", Texts.relative(listing.deadline(), now));
             }
-            entry.opens(() -> domain.owner().equals(view.player()) ? new ManagePage(domain.id()) : new OfferPage(domain.id()));
+            entry.opens(() -> {
+                if (!mine) { return new OfferPage(domain.id()); }
+                if (view.dialog()) { return new ManagePage(domain.id()); }
+                return rental == null ? new SellPage(domain.id()) : new RentOutPage(domain.id());
+            }).shortcut(view, mine ? "listing" : "offer", "details", (next, _) -> next.open(new ManagePage(domain.id())));
         });
         TradePolicy trade = view.services().domains().policies().trade();
         if (trade.saleEnabled() && trade.rentEnabled()) {
@@ -143,6 +160,10 @@ public final class MarketPage extends Page {
                 .divide(BigDecimal.valueOf(rental.period().toSeconds()), 10, RoundingMode.HALF_UP);
     }
 
+    private BigDecimal unitPrice(DomainRecord record) {
+        return comparablePrice(record).divide(BigDecimal.valueOf(record.domain().shape().footprintArea()), 6, RoundingMode.HALF_UP);
+    }
+
     private Money price(DomainRecord record) {
         return sale ? Objects.requireNonNull(record.sale()).price() : Objects.requireNonNull(record.rental()).price();
     }
@@ -152,8 +173,7 @@ public final class MarketPage extends Page {
             case NEWEST -> Comparator.comparing((DomainRecord record) -> record.sale() != null ? record.sale().listedAt()
                     : Objects.requireNonNull(record.rental()).listing().listedAt()).reversed();
             case CHEAPEST -> Comparator.comparing(this::comparablePrice);
-            case PER_BLOCK -> Comparator.comparing(record -> comparablePrice(record)
-                    .divide(BigDecimal.valueOf(record.domain().shape().footprintArea()), 6, RoundingMode.HALF_UP));
+            case PER_BLOCK -> Comparator.comparing(this::unitPrice);
             case LARGEST -> Comparator.comparing((DomainRecord record) -> record.domain().shape().footprintArea()).reversed();
             case NEAREST -> Comparator.comparingDouble(record -> {
                 Cuboid box = record.domain().shape().nearestHorizontal(here.x(), here.z());

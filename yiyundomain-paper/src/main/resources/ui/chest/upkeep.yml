@@ -27,8 +27,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
@@ -46,6 +46,7 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.upkeep.exempt: "这块领地不收维护费"
   ui.upkeep.cost: "维护费"
@@ -96,7 +97,7 @@ texts:
   ui.back: "返回"
   ui.blocked: "<reason>"
   ui.close: "关闭"
-  ui.hint.run: "点击执行"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "预览模式，操作不会生效"
   # 校验与失败原因

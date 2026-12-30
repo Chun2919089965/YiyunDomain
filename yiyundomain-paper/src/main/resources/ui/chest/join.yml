@@ -36,8 +36,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
@@ -55,6 +55,7 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.join.info: "<owner> 会在收件箱里看到你的申请"
   ui.join.title: "申请加入：<domain>"
@@ -95,8 +96,8 @@ texts:
   ui.close: "关闭"
   ui.current: "当前：<value>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.run: "点击执行"
-  ui.hint.type: "点击填写"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.hint.type: "左键 ▸ <gray>输入内容</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.too_long: "<field>最多 <max> 个字"
   ui.preview.not_applied: "预览模式，操作不会生效"

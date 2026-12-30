@@ -73,7 +73,7 @@ final class RuleEntries {
         }
         Icon configured = view.flagMenus().icons().get(key);
         if (configured != null) {
-            return view.flagMenus().stateIcons() ? new Icon(null, configured.item(), null, null, configured.dialog()) : configured;
+            return !view.dialog() && view.flagMenus().stateIcons() ? new Icon(null, configured.item(), null, null, configured.dialog()) : configured;
         }
         return view.snapshot().flags().id(key) < 0 ? Icon.of("minecraft:paper") : icon(view.snapshot().flags(), key);
     }
@@ -117,15 +117,18 @@ final class RuleEntries {
             }
             return;
         }
-        List<TriState> results = permissions.stream().map(flag -> target.result(view, flag)).toList();
+        RuleSet rules = Objects.requireNonNullElse(target.rules(view), RuleSet.EMPTY);
+        List<TriState> results = permissions.stream().map(flag -> view.dialog() ? target.result(view, flag) : rules.get(flag)).toList();
         long allowed = results.stream().filter(result -> result == TriState.ALLOW).count();
+        long denied = results.stream().filter(result -> result == TriState.DENY).count();
+        long defaults = permissions.size() - allowed - denied;
         TriState all = results.stream().distinct().count() == 1 ? results.getFirst() : null;
-        // 身份里一项都没设置过时没有数量可说。
-        Component name = all == TriState.INHERIT ? label(view, category)
+        Component name = !view.dialog() || all == TriState.INHERIT ? label(view, category)
                 : text("ui.rules.category", arg("flag", label(view, category)), arg("allowed", allowed), arg("count", permissions.size()));
         // 这几种状态不换图标，看得出是哪个分类。
         Screen.Builder.Item item = screen.entry("flag_" + category.path(), display(view, category), name)
                 .argument("flag", label(view, category)).argument("allowed", allowed).argument("count", permissions.size())
+                .argument("denied", denied).argument("defaults", defaults)
                 .state(all == null ? "partial" : switch (all) {
                     case ALLOW -> "allowed";
                     case DENY -> "denied";
@@ -133,7 +136,10 @@ final class RuleEntries {
                 });
         FlagMenus.Group group = group(view, category);
         if (group != null) { group.description().forEach(line -> item.about(Component.text(line))); }
-        if (all == TriState.INHERIT) {
+        if (!view.dialog()) {
+            item.line(text("ui.rules.summary", arg("allow", allowed), arg("deny", denied), arg("defaults", defaults)))
+                    .hint(text("ui.hint.category"));
+        } else if (all == TriState.INHERIT) {
             item.line(target.effective(view, permissions.getFirst()).source());
         } else {
             for (int i = 0; i < permissions.size(); i++) {
@@ -144,8 +150,6 @@ final class RuleEntries {
     }
 
     private static final List<TriState> STATES = List.of(TriState.ALLOW, TriState.DENY, TriState.INHERIT);
-    private static final List<Component> LABELS = STATES.stream()
-            .map(state -> text("ui.choice." + state.name().toLowerCase(Locale.ROOT))).toList();
 
     static TriState next(TriState own, Click click) {
         return click == Click.SHIFT_LEFT ? TriState.INHERIT : STATES.get(OptionWindow.next(STATES.indexOf(own), STATES.size(), click));
@@ -160,6 +164,7 @@ final class RuleEntries {
         view.flagMenus().descriptions().getOrDefault(flag, List.of()).forEach(line -> item.about(Component.text(line)));
         if (flag.equals(BuiltinFlags.FLY)) { item.about(text("ui.flight.permission")); }
         if (flag.equals(BuiltinFlags.GRANT_FLIGHT)) { item.about(text("ui.flight.grant")); }
+        if (!view.dialog()) { item.line("ui.choice.selected", Cards.value(own)); }
         if (forced != null) {
             item.line("ui.rule.now", Cards.value(TriState.of(forced))).blocked(text("ui.rule.locked"));
             return;
@@ -173,7 +178,8 @@ final class RuleEntries {
         if (view.dialog()) {
             item.line("ui.choice.selected", Cards.value(own)).line("ui.rule.next", Cards.value(next(own, Click.LEFT)));
         } else {
-            item.options(LABELS, STATES.indexOf(own)).hint(text("ui.hint.cycle"));
+            item.hint(text("ui.hint.rule_cycle", arg("left", Cards.value(next(own, Click.LEFT))),
+                    arg("right", Cards.value(next(own, Click.RIGHT)))));
             if (own.isSet()) { item.hint(text("ui.hint.rule_reset")); }
         }
         item.on((current, click) -> {

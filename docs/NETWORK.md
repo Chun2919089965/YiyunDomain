@@ -1,6 +1,6 @@
 # 群组服部署
 
-> **破坏性更新：`1.0.0-beta.9` 与 beta.8 及更早版本不兼容。** 本版重新建立 V1 基线，不提供旧版迁移。请先停服并完整备份，使用全新的插件目录和空数据库；请勿覆盖旧数据、伪造标识或在新旧节点间混用。
+> **`1.0.0-beta.9` 重构版：** 原同名发行包已撤回。新基线 `yiyundomain-v1` 不兼容旧目录、旧库或旧 JSON，不提供迁移。请先停服备份，使用全新目录和空库，全网统一构建。不要手改标识或清除原数据。
 
 [文档中心](README.md) · [快速开始](GETTING-STARTED.md) · [常见问题](FAQ.md)
 
@@ -8,11 +8,13 @@
 
 领地分组、玩家团队、独立授权与管理例外随权限角色的乐观版本原子同步。自动授权条件由各节点在玩家所在区域取样，不传输其他插件的整份权限缓存。各服应配置相同的 `access.yml` 和身份提供者。个人旁路不随转服携带，远程管理按归属服授权复核。
 
-消息信封与中转握手签名均使用 `yiyundomain:beta9/network` 和协议号 1。不能识别的消息会被拒绝，不作为已投递消息确认。停服前等待跨服操作结束，按[升级窗口](UPGRADE.md#升级窗口)安排停机与恢复。
+消息信封与中转握手签名均使用 `yiyundomain:v1/network` 和协议号 1。不能识别的消息会被拒绝，不作为已投递消息确认。停服前等待跨服操作结束，按[升级窗口](UPGRADE.md#升级窗口)安排停机与恢复。
 
 可以在后端 `storage.yml` 用 `database.password-env`、`network.secret-env`、`network.redis.password-env`，在代理 `config.yml` 用 `secret-env`、`redis.password-env`。值是启动进程可读的环境变量名，例如 `YD_NETWORK_SECRET`，不是密钥本身。对应明文字段必须清空，尤其是代理首启生成的 `secret`。变量名无效、未定义、内容为空或两种来源同时填写时拒绝启动。各节点必须读取同一网络密钥；改动后重启，不要将凭据粘贴到诊断报告。
 
-代理 `config.yml` 使用 `schema-version: 1`，已有 V1 配置不重写。为未标记文件补写版本号前，在同目录保存 `config-unversioned-*.bak`，其中含敏感凭据。可配置 `guarded-servers: [survival, plots]`，仅在代理收到对应后端的在线心跳后允许接入，默认空列表。只列出通过代理中转或 Redis 与此代理通信的后端，保留可用的大厅或维护入口。守卫不校验所有业务状态，不能替代后端保护或防火墙。
+代理 `config.yml` 使用 `schema-version: 1`，已有 V1 配置不重写。为未标记文件补写版本号前，在同目录保存 `config-unversioned-*.bak`，其中含敏感凭据。`guarded-servers: [survival, plots]` 指定需要守卫的 Velocity 服务器，默认空列表关闭。服务器名应与后端节点标识一致。仅列入通过代理中转或 Redis 与此代理通信的后端，保留独立的大厅或维护入口。修改后重启代理。
+
+代理连接正常且收发时间都在有效期内才接受在线心跳。`RUNNING` 和 `DEGRADED` 放行；`READ_ONLY` 仅在 `guard-allow-read-only: true` 时放行，默认拒绝；`STARTING`、`OBSERVE_ONLY`、`UNKNOWN`、停机及离线均拒绝。旧心跳缺少状态时按 `UNKNOWN` 处理。守卫只控制新接入，不踢出已有玩家，也不能替代后端权限检查或防火墙。
 
 可在代理 `config.yml` 中添加 [启动日志设置](CONFIGURATION.md#启动日志)。旧配置缺少 `logging` 时默认显示标准面板，不需要重新生成密钥。
 

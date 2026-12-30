@@ -80,6 +80,7 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.webmap.private: "隐私模式：取消隐藏并保存，才会同意公开。父领地和世界限制仍生效"
   # 页面状态与提示
   ui.webmap.title: "网页地图：<domain>"
   ui.webmap.invalid: "颜色格式应为 #RRGGBB，或留空"

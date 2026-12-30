@@ -43,6 +43,8 @@ final class MapProjection {
 
     private boolean visible(Domain domain) {
         var display = config.display();
+        if (config.privacy().mode() == MapConfig.Visibility.PRIVATE
+                && !domain.owner().equals(domain.appearance().map().publishedBy())) { return false; }
         return allows(domain, "publish") && domain.state() != DomainState.ARCHIVED && (display.frozen() || domain.state() != DomainState.FROZEN)
                 && (display.subdomains() || domain.isTopLevel()) && !domain.appearance().map().hidden();
     }

@@ -25,6 +25,11 @@ public interface DomainOperations {
     Registration onReload(Runnable listener);
 
     record PlayerChange<T>(UUID player, Optional<T> previous, Optional<T> current) {}
+    enum PresenceCause { JOIN, CHANGE, QUIT }
+    record Presence(UUID player, String server, Instant at, PresenceCause cause,
+                    Optional<DomainId> previous, Optional<DomainId> current) {}
+
+    default Registration onPresence(Consumer<Presence> listener) { throw new UnsupportedOperationException(); }
     record PageOpen(UUID player, String page) {}
 
     default Registration onSelectionChange(Consumer<PlayerChange<DomainPlayers.Selection>> listener) {

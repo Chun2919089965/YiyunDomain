@@ -140,7 +140,11 @@ public final class ConfigUpgrade {
         if (Files.isSymbolicLink(backup.getParent())) { throw new IOException("备份目录不能是链接"); }
         for (Change change : changes) {
             check(change);
-            if (change.original() != null) { WorkingCopy.writeAtomically(backup.resolve(change.name()), change.original()); }
+            if (change.original() != null) {
+                Path copy = backup.resolve(change.name());
+                WorkingCopy.writeAtomically(copy, change.original());
+                if (!change.original().equals(Files.readString(copy))) { throw new IOException("配置备份校验失败：" + change.name()); }
+            }
         }
         Path marker = directory.resolve(".config-upgrade-pending");
         Files.writeString(marker, backup.getFileName().toString(), java.nio.file.StandardOpenOption.CREATE_NEW);
@@ -151,6 +155,7 @@ public final class ConfigUpgrade {
                 if (change.original() == null) { Files.writeString(file, change.updated(), java.nio.file.StandardOpenOption.CREATE_NEW); }
                 else { WorkingCopy.writeAtomically(file, change.updated()); }
                 done.add(change);
+                if (!change.updated().equals(Files.readString(file))) { throw new IOException("配置写入校验失败：" + change.name()); }
             }
             Files.delete(marker);
         } catch (IOException failure) {

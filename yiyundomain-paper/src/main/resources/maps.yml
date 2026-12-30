@@ -48,6 +48,8 @@ display:
 # worlds 用 UUID，支持 publish、owner、description、member-count、market。false 隐藏。
 # 例如 worlds: {"00000000-0000-0000-0000-00000000aaaa": {publish: false}}
 privacy:
+  # PUBLIC 遵循显示开关；NORMAL 额外隐藏领主、描述和成员数；PRIVATE 需现任领主主动公开。
+  mode: PUBLIC
   worlds: {}
   frozen: {}
 

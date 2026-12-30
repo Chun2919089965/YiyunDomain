@@ -97,6 +97,7 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
     private final List<Consumer<Teleport>> teleportListeners = new CopyOnWriteArrayList<>();
     private final List<Consumer<PlayerChange<Selection>>> selectionListeners = new CopyOnWriteArrayList<>();
     private final List<Consumer<PlayerChange<DomainId>>> domainListeners = new CopyOnWriteArrayList<>();
+    private final List<Consumer<Presence>> presenceListeners = new CopyOnWriteArrayList<>();
     private final List<Consumer<PageOpen>> pageListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> reloadListeners = new CopyOnWriteArrayList<>();
     private final String server;
@@ -143,7 +144,18 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
         notifyListeners(selectionListeners, listener -> listener.accept(event));
     }
 
+    @Override public Registration onPresence(Consumer<Presence> listener) {
+        return subscribe(presenceListeners, listener);
+    }
+
+    public void presence(UUID player, PresenceCause cause, @Nullable DomainId previous, @Nullable DomainId current) {
+        if (presenceListeners.isEmpty() || Objects.equals(previous, current)) { return; }
+        var event = new Presence(player, server, Instant.now(), cause, Optional.ofNullable(previous), Optional.ofNullable(current));
+        notifyListeners(presenceListeners, listener -> listener.accept(event));
+    }
+
     public void domainChanged(UUID player, @Nullable DomainId previous, @Nullable DomainId current) {
+        presence(player, PresenceCause.CHANGE, previous, current);
         if (domainListeners.isEmpty()) { return; }
         var event = new PlayerChange<>(player, Optional.ofNullable(previous), Optional.ofNullable(current));
         notifyListeners(domainListeners, listener -> listener.accept(event));
@@ -189,6 +201,7 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
         reloadListeners.clear();
         selectionListeners.clear();
         domainListeners.clear();
+        presenceListeners.clear();
         pageListeners.clear();
     }
 

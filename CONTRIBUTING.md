@@ -22,6 +22,7 @@
 | `./gradlew universalJar` | 在 `build/libs/` 生成 Paper、Folia、Velocity 通用 JAR |
 | `./gradlew :yiyundomain-core:test` | 针对单个模块运行测试，模块名可替换 |
 | `./gradlew :yiyundomain-api:compileDocExamples :yiyundomain-api:javadoc` | 编译文档示例与 API 参考 |
+| `./gradlew :yiyundomain-api:verifyApiSurface -PapiBaseline=旧版API.jar` | 核对已有公开类型、字段、方法描述符和新增抽象方法。路径相对根项目或使用绝对路径；指定该参数后 `build` 也会执行。不代替泛型、行为与实服兼容测试。 |
 | `./gradlew :test --tests '*DocumentationTest'` | 检查公开源码包中的文档、链接、版本与协议 |
 | `./gradlew build` | 构建、单元与性质测试、架构检查、覆盖率报告 |
 | `./gradlew publicSources` | 在 `build/distributions/` 生成可独立构建的公开源码 ZIP |
@@ -67,11 +68,11 @@
 ## 准备发布
 
 1. 按[版本号与发布规划](docs/VERSIONING.md)选定目标版本和阶段编号。不得覆盖已分发的不同构建；普通文档修正无需单独提升插件版本。
-2. 在 [gradle.properties](gradle.properties) 修改 `version`，同步中英文首页的源码构建示例、[安装指南](docs/GETTING-STARTED.md)、[升级指南](docs/UPGRADE.md)、[地图指南](docs/MAPS.md)、[API 索引](docs/API.md)和[依赖示例](docs/api/getting-started.md)。历史记录保留原编号，首页下载按钮暂时保留已发布版本。
+2. 在 [gradle.properties](gradle.properties) 修改 `version`，同步中英文首页的源码构建示例、[安装指南](docs/GETTING-STARTED.md)、[升级指南](docs/UPGRADE.md)、[地图指南](docs/MAPS.md)、[API 索引](docs/API.md)和[依赖示例](docs/api/getting-started.md)。历史记录保留原编号，首页链接到发行列表，不直接绑定可能撤回的附件。
 3. 在[更新记录](CHANGELOG.md)新增 `## 版本号`（不带 `v`）。前三个非空行供游戏内提醒，用简短纯文本分别写本版亮点、运行环境、从上一版升级的操作。随后用 `### 图标 主题` 分组，每组列出用户可见的变化、默认值和必要操作，配置对照可用短表格。只写公开版本间的升级差异，不重复无关的历史说明。工作流提取到 `### 兼容与回退` 或下一版本标题为止，自动追加下载、校验码和文档导航；提取范围内不要使用相对链接。`### 兼容与回退` 中另列数据库、JSON、配置、附属 API、跨服协议与回退步骤。
 4. 核对[公开文件范围](#公开文件范围)，执行[构建和文档检查](#本地构建)。将源码 ZIP 解压到空目录，在不依赖原仓库的情况下重新构建，核对通用 JAR、API 包和源码的版本。记录测试范围、未覆盖环境及对应提交，便于复现。
 5. 推送同版本的 `v` 标签后，工作流校验完整构建，只创建带一个 JAR 的草稿，自动填入中文摘要、下载链接、文档和 SHA-256。发布前在隔离环境使用同一构建验证 Paper、Folia 与 Velocity，检查领地保护、交易、重启恢复和跨服同步。确认已知问题和预发布标记后再人工发布。
-6. 匿名下载并核对 SHA-256 后，再同步中英文首页的下载地址、版本徽章和阶段文字。测试版使用明确的标签链接，不依赖 `/releases/latest`。已有稳定版时不要将默认稳定下载入口替换为预发布版。
+6. 匿名下载并核对 SHA-256 后，再同步中英文首页的版本徽章和阶段文字。测试版下载以发行列表中的对应标签为准，不依赖 `/releases/latest`。已有稳定版时不要将默认稳定下载入口替换为预发布版。
 
 ## 贡献者与鸣谢
 

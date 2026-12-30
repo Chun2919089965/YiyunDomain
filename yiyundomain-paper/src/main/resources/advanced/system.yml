@@ -41,3 +41,6 @@ monitoring:
 history:
   # 保留多少天，0 表示一直保留
   retention-days: 180
+  payment-days: 365
+  contract-days: 365
+  batch-size: 500

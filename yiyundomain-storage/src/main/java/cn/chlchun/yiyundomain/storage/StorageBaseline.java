@@ -14,17 +14,18 @@ final class StorageBaseline {
     private static final List<String> SCRIPTS = List.of("domain_storage");
     static final int CURRENT = SCRIPTS.size();
     static final List<String> TABLES = List.of("domain", "region", "flag", "domain_rule",
-            "role_book", "role", "role_rule", "member", "member_rule", "attachment", "market_listing", "rental",
+            "role_book", "team", "team_member", "domain_group", "group_domain", "authority_binding",
+            "role", "role_rule", "member", "member_rule", "attachment", "market_listing", "rental",
             "lease_contract", "lease_invoice", "lease", "lease_guest", "lease_rule", "player", "operation", "history",
-            "payment", "draft", "sale", "upkeep", "template", "template_rule", "inbox", "request", "server", "world",
-            "outbox", "stream", "sync_cursor", "owner_guard", "ticket", "quota", "spent", "payment_review", "addon_player_data");
+            "payment", "draft", "upkeep", "template", "template_rule", "inbox", "request", "server", "world",
+            "outbox", "stream", "sync_cursor", "owner_guard", "ticket", "quota", "payment_review", "addon_player_data");
     private static final Set<String> REQUIRED = TABLES.stream().map(name -> "yiyundomain_" + name)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     private StorageBaseline() { }
 
     private static SQLException incompatible() {
-        return new SQLException("数据库结构或迁移记录与 Beta.9 新基线 V1 不兼容，请停服备份并使用空库，不要手动修改迁移记录");
+        return new SQLException("数据库结构或迁移记录与当前 V1 不兼容（含已撤回的同名构建），请停服备份并使用空库，不要手动修改迁移记录");
     }
 
     private static int checksum(Dialect dialect, String script) throws SQLException {
@@ -46,6 +47,7 @@ final class StorageBaseline {
         try (var rows = connection.getMetaData().getTables(connection.getCatalog(), schema, "yiyundomain_%", new String[]{"TABLE"})) {
             while (rows.next()) { tables.add(rows.getString("TABLE_NAME")); }
         }
+        if (tables.contains("yiyundomain_sale") || tables.contains("yiyundomain_spent")) { throw incompatible(); }
         boolean empty = Collections.disjoint(tables, REQUIRED);
         if (!tables.contains("yiyundomain_schema_history")) {
             if (!empty) { throw incompatible(); }
@@ -72,7 +74,9 @@ final class StorageBaseline {
                         || rows.getObject(3) == null || rows.getInt(3) != checksum(dialect, script)) { throw incompatible(); }
             } while (rows.next());
         }
-        requireColumn(connection, schema, "yiyundomain_role_book", "authority_json");
+        requireColumn(connection, schema, "yiyundomain_role_book", "policy_json");
+        requireColumn(connection, schema, "yiyundomain_domain", "spent_minor");
+        requireColumn(connection, schema, "yiyundomain_market_listing", "listing_kind");
         requireColumn(connection, schema, "yiyundomain_domain", "is_flat");
         requireColumn(connection, schema, "yiyundomain_draft", "workspace");
         requireColumn(connection, schema, "yiyundomain_payment_review", "reviewed_at");

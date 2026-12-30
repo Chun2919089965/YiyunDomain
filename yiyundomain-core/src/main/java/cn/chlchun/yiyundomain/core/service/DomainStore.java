@@ -39,6 +39,10 @@ public interface DomainStore {
         return SideEffects.NONE;
     }
 
+    default SideEffects loadMail(SideEffects.Scope scope) throws StoreException {
+        return loadMail();
+    }
+
     enum PaymentState {
         WITHDRAWING, COMMITTED, SETTLED, REFUND_PENDING, REFUNDED, UNCERTAIN, FAILED
     }

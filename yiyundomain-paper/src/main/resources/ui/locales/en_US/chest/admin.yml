@@ -33,6 +33,41 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  diagnose:
+    type: BUTTON
+    slot: 20
+    material: "SPYGLASS"
+    name: "Health check"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  finance:
+    type: BUTTON
+    slot: 22
+    material: "GOLD_INGOT"
+    name: "Reconcile payments"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  verify:
+    type: BUTTON
+    slot: 24
+    material: "CLOCK"
+    name: "Verify recent backup"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  newer:
+    type: BUTTON
+    slot: 38
+    material: "ARROW"
+    name: "Previous payments"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  older:
+    type: BUTTON
+    slot: 42
+    material: "ARROW"
+    name: "More payments"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
   servers:
     type: BUTTON
     slot: 29
@@ -71,8 +106,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
@@ -90,6 +125,25 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.admin.status: "<state> · Queue <queue> · Last commit <ms> ms"
+  ui.admin.state.running: "<green>Running</green>"
+  ui.admin.state.read_only: "<red>Read only</red>"
+  ui.admin.state.observe_only: "<red>Observe only: no enforcement</red>"
+  ui.admin.state.degraded: "<yellow>Degraded</yellow>"
+  ui.admin.disabled: "<yellow>Disabled protection: <list></yellow>"
+  ui.admin.alerts: "<yellow>Warnings <warnings> · Fallbacks <fallback> · Offline <offline></yellow>"
+  ui.admin.backup_failed: "<red>Scheduled backup failed. Check logs and disk space.</red>"
+  ui.admin.failed: "Could not load this report. Check the server log"
+  ui.admin.no_backup: "No local ZIP backup available"
+  ui.admin.verified: "<green>Verified without restoring: <file></green>"
+  ui.admin.pending: "<database> · Pending <count> · Outbox <outbox> · Incidents <locks>"
+  ui.admin.escrow: "Open contracts <count> · Deposits <amount>"
+  ui.admin.payment: "<yellow><state></yellow> · <kind> <amount> · Fee <fee>"
+  ui.admin.review: "Read only. Log evidence with finance review in console. No automatic refunds"
+  ui.admin.integrity: "Stored <domains> · Unloaded worlds: <unloaded> domains · Teleport warnings <teleports>"
+  ui.admin.invalid: "<red>Integrity errors. Run /yd admin integrity check full</red>"
+  ui.admin.valid: "<green>No structural errors found</green>"
   # Page states and messages
   ui.admin.total: "Domains in total"
   # Details and action results
@@ -99,8 +153,8 @@ texts:
   ui.back: "Back"
   ui.blocked: "<reason>"
   ui.close: "Close"
-  ui.hint.click: "Click to open"
-  ui.hint.run: "Click to do this"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "Preview only, nothing is changed"
   # Validation and failures

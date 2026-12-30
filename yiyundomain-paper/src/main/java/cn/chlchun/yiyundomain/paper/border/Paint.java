@@ -27,6 +27,8 @@ public enum Paint {
     JOINED(Material.LIGHT_BLUE_CONCRETE, 0.08, 0xF2FAFF, 0x5CC4FF, 0xB08CFF),
     /// 别人的：金色到珊瑚橙。
     OTHER(Material.ORANGE_CONCRETE, 0.08, 0xFFFAEA, 0xFFC247, 0xFF7352),
+    CHILD(Material.CYAN_CONCRETE, 0.07, 0xEDFFFF, 0x28D4D4, 0x119AE4),
+    SALE(Material.MAGENTA_CONCRETE, 0.08, 0xFFF4FC, 0xF080D2, 0xA851DC),
     /// 冲突的部分，或者刚刚被拦下。
     BLOCKED(Material.RED_CONCRETE, 0.12, 0xFFE9E4, 0xFF4545, 0xFF4F9A),
     /// 最远能推到的位置。
@@ -45,6 +47,7 @@ public enum Paint {
         var next = new EnumMap<Paint, Style>(Paint.class);
         for (Paint paint : values()) {
             var source = config.styles().get(paint.name().toLowerCase(Locale.ROOT));
+            if (source == null) { continue; }
             next.put(paint, style(source.material(), source.width(), Integer.decode(source.head()),
                     Integer.decode(source.color()), Integer.decode(source.tail())));
         }
@@ -91,7 +94,12 @@ public enum Paint {
 
     /// 按玩家和这块领地的关系。
     public static Paint of(DomainSnapshot snapshot, Domain domain, UUID player) {
+        if (domain.state() == cn.chlchun.yiyundomain.api.domain.DomainState.FROZEN) { return FROZEN; }
         Role role = Role.of(snapshot, domain, player);
-        return role.atLeast(Role.OWNER) ? OWN : role.atLeast(Role.MEMBER) ? JOINED : OTHER;
+        if (role.atLeast(Role.OWNER)) { return domain.isTopLevel() ? OWN : CHILD; }
+        if (role.atLeast(Role.MEMBER)) { return JOINED; }
+        var record = snapshot.record(domain.id());
+        var sale = record == null ? null : record.sale();
+        return sale != null && !sale.isDirected() && !sale.listing().expired(java.time.Instant.now()) ? SALE : OTHER;
     }
 }

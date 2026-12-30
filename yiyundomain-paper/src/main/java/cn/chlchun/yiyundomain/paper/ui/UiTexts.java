@@ -42,5 +42,7 @@ final class UiTexts implements Translator {
         return result != null || input.key().startsWith(PREFIX) ? result : GlobalTranslator.translator().translate(input, locale);
     }
 
+    boolean contains(String key) { return page.containsKey(key); }
+
     TranslatableComponentRenderer<Locale> renderer() { return renderer; }
 }

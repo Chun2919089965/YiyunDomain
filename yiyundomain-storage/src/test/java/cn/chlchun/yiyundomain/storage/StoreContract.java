@@ -95,6 +95,7 @@ import cn.chlchun.yiyundomain.core.snapshot.ChangeSet;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.core.testing.Fixtures;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -115,6 +116,25 @@ abstract class StoreContract {
     private JdbcDomainStore store;
 
     @Test
+    void maintenanceQueriesRunWithoutDatabaseViews() throws Exception {
+        try (var connection = database.shared().getConnection(); var statement = connection.createStatement();
+             var stream = StoreContract.class.getResourceAsStream("/storage-queries.sql")) {
+            String schema = database.dialect() == Dialect.POSTGRESQL ? connection.getSchema() : null;
+            try (var views = connection.getMetaData().getTables(connection.getCatalog(), schema, "yiyundomain_%", new String[]{"VIEW"})) {
+                assertFalse(views.next());
+            }
+            String[] queries = new String(stream.readAllBytes(), StandardCharsets.UTF_8).strip().split(";");
+            assertEquals(7, queries.length);
+            for (String query : queries) {
+                assertTrue(query.stripLeading().startsWith("SELECT "));
+                try (var rows = statement.executeQuery(query)) {
+                    assertFalse(rows.next());
+                }
+            }
+        }
+    }
+
+    @Test
     void geometryAndOwnerGroupsPersistWithOptimisticUpdates() throws Exception {
         Domain town = top("town", ALICE, column(0, 0, 9, 9));
         Domain expanded = town.amend(editor -> editor.shape(town.shape().add("garden", column(10, 0, 19, 4))));
@@ -128,6 +148,15 @@ abstract class StoreContract {
         var book = snapshot.roles(ALICE).withAuthority(Authority.EMPTY.update(group, false).grant(List.of(grant))).withVersion(1);
         var grouped = commit(snapshot, ChangeSet.builder().roles(book).build(), "group");
         assertEquals(List.of(book), store.loadRoles(List.of(ALICE)));
+        var diagnostics = new StorageDiagnostics(database);
+        assertEquals(1, diagnostics.analyze().bindings());
+        assertEquals(2, diagnostics.analyze().regions());
+        assertTrue(diagnostics.analyze().payloadBytes() > 0);
+        assertEquals(0, diagnostics.check().invalidGrants());
+        try (var connection = database.shared().getConnection(); var statement = connection.createStatement()) {
+            assertEquals(1, statement.executeUpdate("UPDATE yiyundomain_group_domain SET owner_since = owner_since - 1"));
+        }
+        assertEquals(1, diagnostics.check().invalidGrants());
         Domain reduced = expanded.update(NOW, editor -> editor.shape(expanded.shape().remove(1)).owner(BOB).ownerSince(NOW));
         var retired = book.withAuthority(book.authority().retire(expanded, List.of(), null)).withVersion(2);
         commit(grouped, ChangeSet.builder().upsert(DomainRecord.of(reduced)).roles(retired).build(), "transfer");
@@ -135,6 +164,7 @@ abstract class StoreContract {
         assertEquals(List.of(retired), store.loadRoles(List.of(ALICE)));
         assertTrue(retired.authority().group(group.id()).plots().isEmpty());
         assertEquals(2, retired.authority().group(group.id()).version());
+        assertEquals(0, diagnostics.check().invalidGrants());
         assertThrows(ConflictException.class, () -> commit(grouped, ChangeSet.builder().roles(book.withVersion(2)).build(), "stale"));
         assertEquals(1, store.loadAll().size());
     }
@@ -322,7 +352,11 @@ abstract class StoreContract {
         Domain town = active.update(NOW, editor -> editor.state(cn.chlchun.yiyundomain.api.domain.DomainState.ARCHIVED, Set.of(), NOW)
                 .attachments(active.attachments().put(Holds.NAMESPACE, "recycle", marker).put("addon", "recycle", marker)));
         var record = DomainRecord.of(town).withMember(Member.of(town.id(), BOB, NOW));
-        commit(Fixtures.empty(), ChangeSet.upsert(record), "create");
+        var team = new Authority.Team(UUID.randomUUID(), "team", Map.of(ALICE, Long.MAX_VALUE));
+        var grant = Authority.Binding.at(town, "player:" + ALICE, null, BuiltinFlags.BUILD, Long.MAX_VALUE);
+        var authority = Authority.EMPTY.update(team, false).grant(List.of(grant));
+        var book = Fixtures.empty().roles(ALICE).withAuthority(authority).withVersion(1);
+        commit(Fixtures.empty(), ChangeSet.builder().upsert(record).roles(book).build(), "create");
         new JdbcPlayerStore(database).seen(ALICE, "Alice", "zh_CN", null, NOW);
         var payload = java.util.Optional.of("private:" + ALICE);
         assertTrue(new JdbcAddonPlayerData(database, "example").compareAndSet(ALICE, 0, 1, payload));
@@ -334,7 +368,7 @@ abstract class StoreContract {
         var copy = directory.resolve("迁服 copy.db");
         var destination = DatabaseSettings.sqlite(copy);
         var preview = OfflineTransfer.transfer(settings, destination, remap, false);
-        assertEquals(39, preview.size());
+        assertEquals(42, preview.size());
         assertEquals(1L, preview.get("addon_player_data"));
         assertEquals(1L, preview.get("domain"));
         assertFalse(java.nio.file.Files.exists(copy));
@@ -345,6 +379,9 @@ abstract class StoreContract {
             assertEquals(payload, addon.read(CAROL).value());
             assertTrue(addon.read(ALICE).value().isEmpty());
             var migrated = new JdbcDomainStore(restored).loadAll().getFirst();
+            var grants = new JdbcDomainStore(restored).loadRoles(List.of(CAROL)).getFirst().authority();
+            assertEquals(Map.of(CAROL, Long.MAX_VALUE), grants.teams().getFirst().members());
+            assertEquals("player:" + CAROL, grants.bindings().getFirst().source());
             assertEquals(CAROL, migrated.domain().owner());
             assertTrue(DomainService.recycled(migrated.domain()));
             assertEquals(marker, migrated.domain().attachments().get("addon", "recycle").orElseThrow());
@@ -646,7 +683,7 @@ abstract class StoreContract {
         Domain town = top("城镇_Town", ALICE, column(-100, -100, 99, 99)).update(NOW, e -> e
                 .displayName("<gold>城镇 😀")
                 .appearance(new Appearance("minecraft:chest", "描述 '引号' \\", "欢迎", null,
-                        new Appearance.MapLook("庭院", "#AABBCC", "", 20, true, false, true, false)))
+                        new Appearance.MapLook("庭院", "#AABBCC", "", 20, false, false, true, false, ALICE)))
                 .teleport(new Position(1.25, 64.5, -3.75, 90.5f, -12.25f))
                 .envRules(RuleSet.builder().allow(BuiltinFlags.EXPLOSION).build())
                 .guestRules(RuleSet.builder().deny(BuiltinFlags.BUILD).allow(FlagKey.of("gone-addon", "spell")).build()));
@@ -659,7 +696,7 @@ abstract class StoreContract {
     }
 
     @Test
-    void everythingSurvivesARoundTrip() throws StoreException, ConflictException {
+    void everythingSurvivesARoundTrip() throws Exception {
         DomainRecord town = full();
         Domain flat = child("flat", town.domain(), box(0, 0, 0, 20, 20, 20)).withSettings(DomainSettings.INDEPENDENT, NOW);
         Rental lease = Rental.terms(flat.id(), Money.of("123.4500"), Duration.ofDays(7), 4, true, null, 2, true)
@@ -671,7 +708,16 @@ abstract class StoreContract {
                 DomainRecord.of(flat).withRental(lease))), "create");
         s = commit(s, ChangeSet.upsert(town.withUpkeep(upkeep.paid().exempt(true)).withSpent(Money.of("0.01"))), "update");
         commit(s, ChangeSet.upsert(town), "clear");
-        assertEquals(0, count("yiyundomain_sale") + count("yiyundomain_upkeep") + count("yiyundomain_spent"));
+        assertEquals(1, count("yiyundomain_market_listing"));
+        assertEquals(1, count("yiyundomain_rental"));
+        assertEquals(0, count("yiyundomain_upkeep"));
+        assertEquals(0, new StorageDiagnostics(database).check().invalidListings());
+        try (var connection = database.shared().getConnection(); var statement = connection.createStatement()) {
+            statement.executeUpdate("DELETE FROM yiyundomain_lease");
+        }
+        assertEquals(0, count("yiyundomain_lease"));
+        assertEquals(1, count("yiyundomain_lease_contract"));
+        assertEquals(1, new StorageDiagnostics(database).check().invalidListings());
     }
 
     /// 身份册单独保存；别的服务器先改过时指出是谁的，整个事务回滚。
@@ -746,6 +792,12 @@ abstract class StoreContract {
         assertEquals(Set.of(join, ask), Set.copyOf(loaded.requests()));
         assertEquals(List.of(template), loaded.templates(ALICE));
 
+        var scope = SideEffects.builder().removeRequest(ask.id()).remove(offer).removeTemplate(template).build().scope();
+        var partial = store.loadMail(scope);
+        assertEquals(List.of(offer), partial.inbox());
+        assertEquals(List.of(ask), partial.requests());
+        assertEquals(List.of(template), partial.templates());
+
         DomainRequest resolved = join.resolved(DomainRequest.Status.APPROVED, ALICE, NOW.plusSeconds(1));
         store.commit(Fixtures.empty(), new Commit(ChangeSet.builder().build(), SideEffects.builder().request(resolved)
                 .removeRequest(ask.id()).send(linked.asRead()).remove(offer).removeTemplate(template).build(),
@@ -756,6 +808,12 @@ abstract class StoreContract {
         assertTrue(updated.inbox(CAROL).isEmpty());
         assertEquals(List.of(resolved), List.copyOf(updated.requests()));
         assertTrue(updated.templates(ALICE).isEmpty());
+        loaded.replace(scope, store.loadMail(scope));
+        assertTrue(loaded.inbox(CAROL).isEmpty());
+        assertTrue(loaded.templates(ALICE).isEmpty());
+        assertNull(loaded.request(ask.id()));
+        assertEquals(List.of(linked), loaded.inbox(ALICE));
+        assertEquals(join, loaded.request(join.id()));
         assertEquals(0, count("yiyundomain_template_rule"));
         assertEquals(1, count("yiyundomain_history"));
     }
@@ -837,6 +895,11 @@ abstract class StoreContract {
         try {
             assertTrue(rentals.list(Actor.player(ALICE, "Alice"), draft).join().isOk());
             assertTrue(rentals.rent(tenant, writer.snapshot().record(flat.id()).rental(), 2, false).join().isOk());
+            assertEquals(new StorageDiagnostics.Escrow(1, Money.of("15")), new StorageDiagnostics(database).escrow());
+            assertFalse(new StorageDiagnostics(database).check().hasErrors());
+            new HistoryStore(database).purge(null, Instant.now().plusSeconds(60), Instant.now().plusSeconds(60), 1);
+            assertEquals(2, count("yiyundomain_payment"));
+            assertEquals(1, count("yiyundomain_lease_contract"));
             assertEquals(0, treasury.balance(BOB).compareTo(new BigDecimal("45")));
             assertEquals(0, treasury.balance(ALICE).compareTo(new BigDecimal("40")));
             assertStored(writer.snapshot());
@@ -850,6 +913,7 @@ abstract class StoreContract {
         try {
             assertTrue(resumed.quit(tenant, flat.id()).join().isOk());
             assertFalse(resumed.quit(tenant, flat.id()).join().isOk());
+            assertEquals(new StorageDiagnostics.Escrow(0, Money.ZERO), new StorageDiagnostics(database).escrow());
             assertEquals(0, treasury.balance(BOB).compareTo(new BigDecimal("60")));
             assertEquals(3, count("yiyundomain_payment"));
             assertTrue(new StorageDiagnostics(database).pending(0, 10).isEmpty());
@@ -883,11 +947,24 @@ abstract class StoreContract {
         assertEquals(2, bills.size());
         assertEquals(2002L, bills.getFirst().amountMinor());
         assertEquals(1001L, bills.getLast().amountMinor());
+        assertNull(bills.getFirst().status());
+        assertNull(bills.getLast().status());
         assertEquals(lease.contractId(), bills.getFirst().contract());
         assertEquals("rent.quit", bills.getFirst().endedBy());
         assertEquals(bills, history.invoices(ALICE, 0, 10));
         assertEquals(List.of(bills.getLast()), history.invoices(BOB, 1, 1));
+        assertEquals(List.of(bills.getFirst()), history.invoicesAfter(BOB, null, 1));
+        assertEquals(List.of(bills.getLast()), history.invoicesAfter(ALICE, bills.getFirst().cursor(), 10));
+        assertTrue(history.invoicesAfter(BOB, bills.getLast().cursor(), 10).isEmpty());
         assertTrue(history.invoices(CAROL, 0, 10).isEmpty());
+        try (var connection = database.shared().getConnection(); var statement = connection.createStatement()) {
+            statement.executeUpdate("UPDATE yiyundomain_lease_invoice SET payee_id = (SELECT tenant_id FROM yiyundomain_lease_contract)");
+        }
+        assertEquals(2, history.invoices(BOB, 0, 10).size());
+        assertTrue(history.invoices(ALICE, 0, 10).isEmpty());
+        history.purge(NOW.plusSeconds(21), null, null, 1);
+        assertEquals(2, history.invoices(BOB, 0, 10).size());
+        assertEquals(0, count("yiyundomain_history"));
         assertEquals(0, count("yiyundomain_market_listing"));
         assertEquals(0, new StorageDiagnostics(database).check().invalidListings());
         history.purge(NOW.plusSeconds(21));
@@ -1032,7 +1109,7 @@ abstract class StoreContract {
         assertThrows(StoreException.class, () -> store.reservePayments(List.of(commit)));
         store.commit(Fixtures.empty(), commit);
         try (var connection = database.shared().getConnection(); var statement = connection.createStatement();
-             var rows = statement.executeQuery("SELECT * FROM yiyundomain_v_transactions")) {
+             var rows = statement.executeQuery("SELECT amount_minor, fee_minor, status FROM yiyundomain_payment")) {
             assertTrue(rows.next());
             assertEquals(12345L, rows.getLong("amount_minor"));
             assertEquals(101L, rows.getLong("fee_minor"));
@@ -1045,12 +1122,18 @@ abstract class StoreContract {
         assertEquals(0, diagnostics.check().hierarchyErrors());
         assertEquals(database.dialect() == Dialect.SQLITE ? 0 : -1, diagnostics.check().foreignKeyErrors());
         assertEquals(charge.amount(), diagnostics.pending(0, 10).getFirst().amount());
+        var report = diagnostics.finance(0, 10);
+        assertEquals(1, report.pending());
+        assertEquals(diagnostics.pending(0, 10), report.lines());
+        assertTrue(diagnostics.finance(1, 10).lines().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> diagnostics.finance(0, 0));
         assertTrue(diagnostics.pending(1, 10).isEmpty());
         store.paymentState(entry.operationId(), 0, PaymentState.UNCERTAIN);
         assertThrows(StoreException.class, () -> store.paymentState(entry.operationId(), 0, PaymentState.SETTLED));
         new HistoryStore(database).purge(Instant.now().plusSeconds(1));
         try (var connection = database.shared().getConnection(); var statement = connection.createStatement();
-             var rows = statement.executeQuery("SELECT * FROM yiyundomain_v_transactions")) {
+             var rows = statement.executeQuery("SELECT payment.status, op.action FROM yiyundomain_payment payment "
+                     + "JOIN yiyundomain_operation op ON op.id = payment.operation_id")) {
             assertTrue(rows.next());
             assertEquals("UNCERTAIN", rows.getString("status"));
             assertEquals("test", rows.getString("action"));
@@ -1191,7 +1274,8 @@ abstract class StoreContract {
                 List.of(Payment.refund("delete", ALICE, Money.of("5"))), new HistoryEntry(town.id(), Actor.system(), "delete", NOW.plusSeconds(1))));
         assertEquals(1, count("yiyundomain_payment"));
         assertEquals(2, count("yiyundomain_operation"));
-        assertEquals(6, count("yiyundomain_v_history"));
+        assertEquals(6, count("yiyundomain_history"));
+        assertEquals(6, new HistoryStore(database).query(new DomainHistory.Query(null, null, null, null, null, null, 0, 10)).size());
     }
 
     private String payload(UUID line) throws StoreException {
@@ -1235,6 +1319,54 @@ abstract class StoreContract {
         players.replaceDrafts(ALICE, SERVER, List.of(composite, edit), Fixtures.NOW);
         assertEquals(Set.of(composite, edit), Set.copyOf(players.drafts(ALICE, SERVER)));
         assertTrue(players.drafts(BOB, SERVER).isEmpty());
+    }
+
+    @Test
+    void roleAndTemplateEditsLeaveUnchangedRowsAlone() throws Exception {
+        var roleId = RoleId.random();
+        var templateId = TemplateId.random();
+        var rules = RuleSet.builder().allow(BuiltinFlags.BUILD).deny(BuiltinFlags.CONTAINER).build();
+        var role = new MemberRole(roleId, "guest", "minecraft:book", rules);
+        var template = new Template(templateId, ALICE, "guest", rules);
+        var team = new Authority.Team(UUID.randomUUID(), "Builders", Map.of(BOB, Long.MAX_VALUE));
+        var book = new RoleBook(ALICE, 1, null, List.of(role), Authority.EMPTY.update(team, false));
+        var initial = ChangeSet.builder().roles(book).build();
+        store.commit(Fixtures.empty(), new Commit(initial, SideEffects.builder().template(template).build(), List.of(), history("setup")));
+        if (settings.dialect() == Dialect.SQLITE) {
+            try (var connection = database.shared().getConnection(); var statement = connection.createStatement()) {
+                for (String table : List.of("role_rule", "template_rule", "template", "team_member")) {
+                    statement.execute("CREATE TRIGGER preserve_" + table + " BEFORE DELETE ON yiyundomain_" + table
+                            + " BEGIN SELECT RAISE(ABORT, 'unexpected delete'); END");
+                }
+                statement.execute("CREATE TRIGGER preserve_policy BEFORE UPDATE OF policy_json ON yiyundomain_role_book "
+                        + "BEGIN SELECT RAISE(ABORT, 'unexpected policy rewrite'); END");
+            }
+        }
+        var changed = RuleSet.builder().deny(BuiltinFlags.BUILD).deny(BuiltinFlags.CONTAINER).build();
+        var next = book.with(new MemberRole(roleId, "helper", role.icon(), changed)).withVersion(2);
+        var edited = new Template(templateId, ALICE, "helper", changed);
+        store.commit(Fixtures.empty().apply(initial), new Commit(ChangeSet.builder().roles(next).build(),
+                SideEffects.builder().template(edited).build(), List.of(), history("edit")));
+        assertEquals(List.of(next), store.loadRoles(List.of(ALICE)));
+        assertEquals(List.of(edited), store.loadMail().templates());
+        assertEquals(1, count("yiyundomain_team_member"));
+    }
+
+    @Test
+    void boundedPurgeKeepsOperationsForRemainingHistory() throws Exception {
+        List<DomainRecord> records = new ArrayList<>();
+        for (int index = 0; index < 19; index++) {
+            records.add(DomainRecord.of(top("history" + index, ALICE, column(index * 10, 0, index * 10 + 4, 5))));
+        }
+        commit(Fixtures.empty(), ChangeSet.upsertAll(records), "create");
+        var history = new HistoryStore(database);
+        assertEquals(0, history.purge(null, null, null, 1));
+        assertEquals(16, history.purge(NOW.plusMillis(1), null, null, 1));
+        assertEquals(3, count("yiyundomain_history"));
+        assertEquals(1, count("yiyundomain_operation"));
+        assertEquals(3, history.purge(NOW.plusMillis(1), null, null, 1));
+        assertEquals(0, count("yiyundomain_operation"));
+        assertThrows(IllegalArgumentException.class, () -> history.purge(NOW, null, null, 0));
     }
 
     private int count(String table) throws StoreException, ConflictException {

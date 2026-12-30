@@ -1,6 +1,6 @@
 # 存储、备份与迁移
 
-> **破坏性更新：`1.0.0-beta.9` 与 beta.8 及更早版本不兼容。** 本版重新建立 V1 基线，不提供旧版迁移。请先停服并完整备份，使用全新的插件目录和空数据库；请勿覆盖旧数据、伪造标识或在新旧节点间混用。
+> **`1.0.0-beta.9` 重构版：** 原同名发行包已撤回。新基线 `yiyundomain-v1` 不兼容旧目录、旧库或旧 JSON，不提供迁移。请先停服备份，使用全新目录和空库，全网统一构建。不要手改标识或清除原数据。
 
 [文档中心](README.md) · [快速开始](GETTING-STARTED.md) · [常见问题](FAQ.md)
 
@@ -8,16 +8,16 @@
 
 ## 启用与备份
 
-角色簿的 `authority_json` 与角色规则在同一版本事务内保存，包含管理覆盖、委派白名单、团队 UUID、成员期限及带产权时间的分组成员、单地及分组授权和授权期限。旧库即使也写 V1，脚本校验和或字段不符仍会拒绝打开。
+角色簿的 `policy_json` 只存管理覆盖和委派白名单。团队、成员、分组、领地关联和授权独立存行，与角色规则在同一事务内检查领主版本。旧库即使也写 V1，脚本校验和或字段不符仍会拒绝打开，不会自动删库。
 
-**首次安装**：每个方言只执行一份 `V1__domain_storage.sql`，直接建立 39 张业务表和 7 个只读视图，包含账务复核与附属玩家文档。SQLite、MySQL 和 PostgreSQL 各有一份[迁移脚本](../yiyundomain-storage/src/main/resources/db/migration)，MariaDB 复用 MySQL 脚本。与其他插件共用非空数据库时，Flyway 可能先记录版本 0 的基线标记，这不是业务结构版本。
+**首次安装**：每个方言只执行一份 `V1__domain_storage.sql`，建立 42 张业务表，不创建数据库视图。SQLite、MySQL 和 PostgreSQL 各有一份[迁移脚本](../yiyundomain-storage/src/main/resources/db/migration)，MariaDB 复用 MySQL 脚本。与其他插件共用非空数据库时，Flyway 可能先记录版本 0 的基线标记，这不是业务结构版本。
 
 启动、SQLite 备份验证和离线整库复制都会检查迁移历史、脚本校验和、业务表及关键字段。升级已有服务器时，先核对[升级窗口](UPGRADE.md#升级窗口)，不要手改 Flyway 记录、校验和或补列绕过检查。
 
-**备份与恢复**：领地 JSON 只接受同时带有 `"type":"yiyundomain:beta9/domains"` 和 `"format":1` 的文件。导出文件不包含完整的资金、历史和发件箱信息，不能代替整库备份。
+**备份与恢复**：领地 JSON 只接受同时带有 `"type":"yiyundomain:v1/domains"` 和 `"format":1` 的文件。导出文件不包含完整的资金、历史和发件箱信息，不能代替整库备份。
 
 1. SQLite 可用 `/yd admin backup` 生成一致副本。离线备份时先停服，一起保存 `data.db` 和可能存在的 `data.db-wal`、`data.db-shm`，不要只复制正在写入的主文件。
-2. MySQL、MariaDB 和 PostgreSQL 由数据库管理员做一致性备份，在隔离库验证。首次建库需要建表、建索引、建视图及正常读写权限。
+2. MySQL、MariaDB 和 PostgreSQL 由数据库管理员做一致性备份，在隔离库验证。首次建库需要建表、建索引及正常读写权限，无需创建视图的权限。
 3. 恢复前停掉所有使用该库的节点，同时还原同一时间点的插件、配置、附属和数据库。群组服先启动一台后端，用 `/yd admin database status` 和 `/yd admin database check` 核对数据，再启动相同版本的其余后端和代理。
 
 ## 从 Dominion 或 Residence 导入
@@ -62,17 +62,17 @@ worlds:
 
 ## 表与关系
 
-以下省略 `yiyundomain_` 前缀。每套脚本均有 39 张业务表、7 个视图，不含 Flyway 和数据库内部表。`payment_review` 按操作、行号、原状态和时间保留人工复核凭证，不覆盖原流水。
+以下省略 `yiyundomain_` 前缀，不含 Flyway 和数据库内部表。`payment_review` 按操作、行号、原状态和时间保留人工复核凭证，不覆盖原流水。
 
 | 职责 | 表 | 关键约定 |
 |---|---|---|
 | 领地与区域 | `domain`、`region`、`attachment` | UUID 主键；`name_key` 全网唯一。主表存下一可用区域编号与水平投影并集面积，区域表按领地和区域编号存名称、顺序和闭区间坐标。附加数据按领地、命名空间和键隔离。 |
-| 领地分组 | `role_book.authority_json` | 同一主人下组名唯一，按 UUID 引用。分组与玩家团队、授权一同乐观更新；转让、删除时在领地事务里清理旧关联。 |
+| 团队、分组与授权 | `team`、`team_member`、`domain_group`、`group_domain`、`authority_binding` | 团队成员和授权保留期限。单地与组内领地按 UUID 和产权时间绑定；转让、删除时在领地事务里清理旧关联。 |
 | 权限和成员 | `flag`、`domain_rule`、`member`、`member_rule` | 字典按完整 `namespace:path` 分配持久编号，清理后重新写入可能获得新编号，不能当成运行时位集下标。未设置不占行。环境和访客分开，成员覆盖依赖成员复合主键。 |
 | 角色与模板 | `role_book`、`role`、`role_rule`、`template`、`template_rule` | 角色簿按主人做版本检查，角色顺序独立存储；角色和模板规则都引用字典。 |
-| 挂牌和当前租约 | `market_listing`、`sale`、`rental`、`lease`、`lease_rule`、`lease_guest` | 出售与出租共享挂牌元数据。签约后原条件保留但不在市场展示；主租户和朋友不混入领主原成员。 |
+| 挂牌和当前租约 | `market_listing`、`rental`、`lease`、`lease_rule`、`lease_guest` | 挂牌保存 `listing_kind`、价格及出售时的成员保留设置；只有出租才有 `rental` 条款。签约后保留条款，主租户和朋友不混入领主原成员。 |
 | 合约与账单 | `lease_contract`、`lease_invoice` | 合约保存签约方、期限、退款与托管条款、结束原因；账单用合约 ID 和序号去重，与产权变更、删除当前领地解耦。详见 [交易和租赁](TRADING.md)。 |
-| 经济和审计 | `spent`、`upkeep`、`operation`、`history`、`payment`、`payment_review` | 实付、维护费、操作、逐领地差异、逐笔结算分开。删除当前领地不删除其历史和资金流水。 |
+| 经济和审计 | `upkeep`、`operation`、`history`、`payment`、`payment_review` | 实付金额存于 `domain.spent_minor`，维护费、操作、逐领地差异、逐笔结算分开。删除当前领地不删除其历史和资金流水。 |
 | 附属玩家数据 | `addon_player_data` | 插件名与玩家 UUID 组成主键。文档修订号用于并发校验，格式版本由附属管理；删除后保留版本。详见[玩家数据 API](api/addons.md)。 |
 | 玩家和交互 | `player`、`draft`、`quota`、`inbox`、`request` | 玩家资料按最后出现时间更新，旧消息不覆盖更新的资料；导入不覆盖已有玩家。草稿按玩家、服务器、类型隔离。`workspace` 保存已应用的形状与父级绑定，不保存撤销栈。通知与申请可独立留存。 |
 | 群组服 | `server`、`world`、`ticket`、`outbox`、`stream`、`sync_cursor`、`owner_guard` | 实例登记、世界、一次性票据、发件箱、来源序号、消费游标、玩家额度并发控制。 |
@@ -81,20 +81,26 @@ worlds:
 
 外键只在从属关系明确时级联。父领地关系由快照和诊断检查，不对 `parent_id` 做自动级联删除，避免把需要脱离、转移或保留的子领地一起删掉。SQLite 对成员、规则等复合主键小表使用 `WITHOUT ROWID`，开启外键检查和 WAL。历史以外的领地保护判定只读取不可变快照，不调用 JDBC。
 
-区域变更按区域编号差量落库。读取时重建真实形状、核对面积；`/yd admin database check` 还检查区域顺序、编号、重叠、缺失和在用子领地是否严格落在父级并集内。该检查需要遍历区域，建议在低峰执行。`v_domains.area` 是水平投影面积，不是外包框面积。领地分组与授权一并进入不可变快照，编译时按领地标识和产权时间筛选有效绑定，移动事件不查询数据库。
+区域变更按区域编号差量落库。读取时重建真实形状、核对面积；`/yd admin database check` 还检查区域顺序、编号、重叠、缺失和在用子领地是否严格落在父级并集内。该检查需要遍历区域，建议在低峰执行。`domain.footprint_area` 是水平投影面积，不是外包框面积。领地分组与授权一并进入不可变快照，编译时按领地标识和产权时间筛选有效绑定，移动事件不查询数据库。
 
 ## 写入与审计
+
+角色、权限、团队、分组和模板按主键差量批量保存。增量对账从变化清单提取收件人、申请 ID、模板主人和额度玩家，在同一读快照中分批查询并替换对应范围，已删除项也会消失。消息失效且无法定位具体记录时、序列断档和定期全量复核时仍重读全部。
+
+`advanced/system.yml` 的 `history.retention-days`、`payment-days`、`contract-days` 分别控制历史、终态流水和已结束合约，默认 180、365、365 天，单独填 0 表示永久保留。每小时每类最多执行 16 批，每批最多选择 `batch-size` 条主记录（默认 500，范围 1～1000），每批单独提交；合约下的账单随合约级联清理。群组服需使用相同设置。仍有历史或流水的操作、在租押金对应流水、关联未结算流水的合约和人工复核凭证不会被这项任务删除。
 
 启动时在同一个读事务内加载领地、身份、收件箱、申请、模板和额度。单写线程在写库前构造候选快照，校验版本，按差异更新从属表；后台提交按耗时自适应分组。字典缓存仅在事务提交后发布。纯维护费排期不写历史，欠款、豁免发生变化或存在收支时保留审计。
 
 操作 ID 关联同次修改涉及的领地与资金。历史正文是版本 1 的 UTF-8 前后差异，至少 512 字节且压缩变小时才使用 zlib（`codec=1`），否则保留原文（`codec=0`）。解压后必须小于 16 MiB。列表读主题和可回退标记，不加载正文。回退从当前状态反推，最多检查 1000 条，不倒转经济、租售、所有权和冻结状态，不跨越所有权或世界变更。
 
-七个视图：`v_domains` 查主人、世界、状态和面积；`v_members` 查成员；`v_permissions` 查环境、访客和成员的显式权限（不代表最终授权）；`v_history` 查操作来源和历史摘要；`v_transactions` 查资金流水与关联操作；`v_rentals` 查挂牌与当前租户；`v_lease_invoices` 查历史账单、收款人及租金流水状态。供运维只读查询，附属开发应使用 [公共 API](API.md)。
+## 可选运维查询
+
+[只读 SQL 示例](examples/storage-queries.sql) 依次查询领地概况、成员、显式权限、操作历史、资金流水、出租挂牌和租赁账单。四种数据库通用，每条最多返回 100 行，可按需单独执行。插件不会自动执行这些示例，也不需要手动导入。
+
+权限查询只列出显式规则，不代表玩家最终拥有的权限。附属开发应使用[公共 API](API.md)。账单查询保留没有对应租金流水的账单，此时 `payment_status` 为空，不代表付款失败。按状态汇总现有流水可直接查询：
 
 ```sql
-SELECT name, owner_name, server_id, world_name, state, area FROM yiyundomain_v_domains ORDER BY area DESC LIMIT 20;
-SELECT domain_name, subject_type, flag_key, value FROM yiyundomain_v_permissions WHERE domain_name = 'Town';
-SELECT status, COUNT(*) AS entries FROM yiyundomain_v_transactions GROUP BY status;
+SELECT status, COUNT(*) AS entries FROM yiyundomain_payment GROUP BY status;
 ```
 
 ## 资金流水
@@ -113,8 +119,9 @@ SELECT status, COUNT(*) AS entries FROM yiyundomain_v_transactions GROUP BY stat
 - 心跳登记比较旧实例和上次心跳，业务事务核验当前写入实例。正常下线可直接接管，崩溃后需等待旧心跳超时；各机器应同步时钟。全网额度下的普通圈地、扩缩及买入按玩家加锁并比较持有领地的 ID 和版本。冲突后刷新，原请求不自动视为成功。
 - 同一事务写入业务数据、来源序号和发件箱；成功后逐条发布。非业务消息不占业务序号。增量对账每次最多读取 512 条，按签名消息定位变化，必要时从库重读，不重放历史经济调用。所有刷新成功才推进游标。序列缺口、超量、无法解码时改为全量复核。启动、重连、手动和每 15 个正常周期也做全量复核。发件箱保留约一小时，不是永久事件日志。
 - `/yd admin database status`：记录数、未结算和未投递数量、是否暂停；SQLite 还显示主文件页容量与可复用空间，不含 WAL。
-- `/yd admin database check`：父子关系、无效挂牌、异常游标、SQLite 外键违规数量。不是全库物理校验，也不自动修复。
-- `/yd admin database payments [页码]`：按更新时间从早到晚列出未结算流水，每页 10 条。以上三个命令单服要求 `yiyundomain.admin`，群组服要求 `yiyundomain.admin.network`，由 IO 线程查询。
+- `/yd admin database analyze`：统计区域、成员、授权、历史、资金流水、账单、未读通知、待处理申请和发件箱总量。历史正文按实际保存的字节数统计，不含索引和页开销。只读，建议低峰执行。
+- `/yd admin database check`：检查父子关系、产权授权、挂牌与合约、当前账单、异常游标和 SQLite 外键。未结束合约缺少对应租约也会报错。不是全库物理校验，也不自动修复。
+- `/yd admin database payments [页码]`：按更新时间从早到晚列出未结算流水，每页 10 条。以上四个命令单服要求 `yiyundomain.admin`，群组服要求 `yiyundomain.admin.network`，由 IO 线程查询。
 - `/yd admin reconcile`：手动全量对账；`/yd admin backup`：SQLite 一致副本。外部数据库使用各自备份工具。
 
 排查写入或结算延迟时，先做[实服排查](PERFORMANCE.md#实服排查)。如需比较不同版本，请在隔离环境中使用独立的数据库副本做[交替对照](PERFORMANCE.md#如何比较结果)。

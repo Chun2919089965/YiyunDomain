@@ -336,6 +336,7 @@ public final class MailService {
         return update((effects, now) -> {
             DomainSnapshot snapshot = writer.snapshot();
             Instant cutoff = now.minus(policy.retention());
+            Instant unreadCutoff = policy.unreadRetention().isZero() ? null : now.minus(policy.unreadRetention());
             Set<UUID> removed = new HashSet<>();
             for (DomainRequest request : mailbox().requests()) {
                 Domain domain = snapshot.domain(request.domain());
@@ -356,7 +357,9 @@ public final class MailService {
                     boolean orphaned = entry.request() != null && removed.contains(entry.request());
                     boolean stale = entry.read() && entry.createdAt().isBefore(cutoff) && !mailbox().needsAttention(entry)
                             && !isOpenOffer(entry, now);
-                    if (orphaned || stale) {
+                    boolean expiredNotice = unreadCutoff != null && !entry.read() && entry.request() == null && entry.offer() == null
+                            && entry.createdAt().isBefore(unreadCutoff);
+                    if (orphaned || stale || expiredNotice) {
                         effects.remove(entry);
                     }
                 }

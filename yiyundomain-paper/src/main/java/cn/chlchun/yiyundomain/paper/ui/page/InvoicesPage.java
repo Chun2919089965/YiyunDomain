@@ -9,24 +9,26 @@ import cn.chlchun.yiyundomain.paper.ui.Page;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
 import cn.chlchun.yiyundomain.paper.ui.View;
 import cn.chlchun.yiyundomain.storage.HistoryStore;
+import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 
 final class InvoicesPage extends Page {
     private static final int BATCH = 100;
     private final List<HistoryStore.Invoice> invoices;
-    private final int offset;
+    private final List<HistoryStore.InvoiceCursor> cursors;
 
-    InvoicesPage(List<HistoryStore.Invoice> invoices, int offset) {
+    InvoicesPage(List<HistoryStore.Invoice> invoices, List<HistoryStore.InvoiceCursor> cursors) {
         this.invoices = List.copyOf(invoices);
-        this.offset = offset;
+        this.cursors = List.copyOf(cursors);
     }
 
-    static void open(View view, int offset, boolean replace) {
+    static void open(View view, List<HistoryStore.InvoiceCursor> cursors, boolean replace) {
         view.act((platform, player) -> platform.schedulers().io("读取租约账单", () -> {
-            List<HistoryStore.Invoice> lines = platform.history().invoices(player.getUniqueId(), offset, BATCH + 1);
+            var cursor = cursors.isEmpty() ? null : cursors.getLast();
+            var lines = platform.history().invoicesAfter(player.getUniqueId(), cursor, BATCH + 1);
             platform.schedulers().entity(player, () -> {
-                InvoicesPage page = new InvoicesPage(lines, offset);
+                InvoicesPage page = new InvoicesPage(lines, cursors);
                 if (replace) {
                     view.replace(page);
                 } else {
@@ -45,10 +47,17 @@ final class InvoicesPage extends Page {
     public Screen render(View view) {
         Screen.Builder screen = Screen.of(this, text("ui.invoices.title"), Icons.SALE).list(text("ui.invoices.empty"));
         screen.info(text("ui.invoices.help"));
-        screen.button("newer", Icons.UNDO).blocked(offset == 0 ? text("ui.invoices.first") : null)
-                .on((current, _) -> open(current, Math.max(0, offset - BATCH), true));
+        screen.button("newer", Icons.UNDO).blocked(cursors.isEmpty() ? text("ui.invoices.first") : null)
+                .on((current, _) -> {
+                    if (!cursors.isEmpty()) { open(current, cursors.subList(0, cursors.size() - 1), true); }
+                });
         screen.button("older", Icons.TIME).blocked(invoices.size() <= BATCH ? text("ui.invoices.last") : null)
-                .on((current, _) -> open(current, offset + BATCH, true));
+                .on((current, _) -> {
+                    if (invoices.size() <= BATCH) { return; }
+                    var next = new ArrayList<>(cursors);
+                    next.add(invoices.get(BATCH - 1).cursor());
+                    open(current, next, true);
+                });
         screen.rows(invoices.stream().limit(BATCH).toList(), (row, invoice) -> {
             boolean paying = view.player().equals(invoice.tenant());
             Screen.Builder.Item entry = row.entry("invoice_" + invoice.contract() + "_" + invoice.number(), Icons.RENT,

@@ -28,6 +28,11 @@ import org.jspecify.annotations.Nullable;
 public final class InboxPage extends Page {
 
     private @Nullable Set<UUID> fresh;
+    private final boolean pendingOnly;
+
+    public InboxPage() { this(false); }
+
+    InboxPage(boolean pendingOnly) { this.pendingOnly = pendingOnly; }
 
     @Override
     public String id() {
@@ -37,15 +42,17 @@ public final class InboxPage extends Page {
     @Override
     public Screen render(View view) {
         List<InboxEntry> entries = view.mailbox().inbox(view.player()).stream()
+                .filter(entry -> !pendingOnly || view.mailbox().needsAttention(entry))
                 .sorted(Comparator.comparing((InboxEntry entry) -> !isPending(view, entry))
                         .thenComparing(Comparator.comparing(InboxEntry::createdAt).reversed())).toList();
         if (fresh == null) {
             fresh = entries.stream().filter(entry -> !entry.read()).map(InboxEntry::id).collect(Collectors.toSet());
-            if (!fresh.isEmpty()) {
+            if (!pendingOnly && !fresh.isEmpty()) {
                 view.act((platform, player) -> platform.services().mail().markRead(player.getUniqueId()));
             }
         }
-        Screen.Builder screen = Screen.of(this, text("ui.inbox.title"), Icons.INBOX).list(text("ui.inbox.empty"));
+        Screen.Builder screen = Screen.of(this, text(pendingOnly ? "ui.inbox.pending_title" : "ui.inbox.title"), Icons.INBOX)
+                .list(text(pendingOnly ? "ui.inbox.pending_empty" : "ui.inbox.empty"));
         screen.info("ui.inbox.count", Component.text(entries.size()));
         for (InboxEntry entry : entries) {
             DomainRequest request = entry.request() == null ? null : view.mailbox().request(entry.request());
@@ -69,6 +76,7 @@ public final class InboxPage extends Page {
                 }
             }
         }
+        if (pendingOnly) { return screen.build(); }
         screen.button("clear", Icons.DELETE).desc().danger().blocked(entries.isEmpty() ? text("ui.inbox.empty") : null).on((v, _) ->
                 v.act((platform, player) -> platform.services().mail().clear(player.getUniqueId())
                         .thenRun(() -> platform.schedulers().entity(player, v::refresh))));

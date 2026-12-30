@@ -126,6 +126,7 @@ public record BorderConfig(Profile profile, Automatic automatic, Manual manual, 
             String key = paint.name().toLowerCase(java.util.Locale.ROOT);
             String path = "styles." + key;
             var style = styles.get(key);
+            if (style == null && (key.equals("child") || key.equals("sale"))) { continue; }
             require(style != null, BORDERS, path, "缺少边界样式");
             require(style.material != null && style.material.isBlock() && !style.material.isAir(), BORDERS, path + ".material", "请使用可显示的方块材质");
             require(style.width >= 0.01 && style.width <= 0.12, BORDERS, path + ".width", "要在 0.01 到 0.12 之间");

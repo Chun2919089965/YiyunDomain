@@ -261,6 +261,11 @@ public record Domain(
         }
 
         public Editor owner(UUID owner) {
+            var look = appearance.map();
+            if (!this.owner.equals(owner) && look.publishedBy() != null) {
+                appearance = appearance.withMap(new Appearance.MapLook(look.label(), look.fill(), look.stroke(), look.opacity(),
+                        look.hidden(), look.hideOwner(), look.hideDescription(), look.hideMembers()));
+            }
             this.owner = owner;
             return this;
         }

@@ -171,6 +171,10 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.create.map.off: "<gray>Public map: this domain type is not published.</gray>"
+  ui.create.map.private: "<green>Hidden by default. Publish under Appearance if desired.</green>"
+  ui.create.map.owner: "<yellow>The public map may show location and owner. Hide the owner under Appearance.</yellow>"
+  ui.create.map.outline: "<yellow>The public map may show the location and name, not the owner.</yellow>"
   # Page states and messages
   ui.create.cuboid: "3D mode · up to <limit> regions"
   ui.create.flat: "Flat mode · unlimited height · up to <limit> regions"

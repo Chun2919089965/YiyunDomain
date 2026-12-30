@@ -13,6 +13,7 @@ import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
 import cn.chlchun.yiyundomain.core.model.Domain;
+import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.nms.Overlay;
 import cn.chlchun.yiyundomain.paper.YiyunDomainPlatform;
@@ -471,7 +472,7 @@ public final class Borders {
             // 子领地只在走进它的上级之后才提示。
             boolean sameLevel = domain.isTopLevel() || here != null && here.id().equals(domain.parentId());
             if (sameLevel && !BorderLines.isInside(domain.shape().nearestHorizontal(at.getX(), at.getZ()), at.getX(), at.getZ())
-                    && Paint.of(snapshot, domain, player.getUniqueId()) == Paint.OTHER && cues.approach(domain.id(), visual.duration())) {
+                    && !Role.of(snapshot, domain, player.getUniqueId()).atLeast(Role.MEMBER) && cues.approach(domain.id(), visual.duration())) {
                 follow(session, domain, at);
                 platform.messages().actionBar(player, platform.greetings(player).near(domain));
             }
@@ -601,7 +602,7 @@ public final class Borders {
     }
 
     private static boolean visibleTo(BorderConfig.Divider divider, Paint paint) {
-        return divider.enabled() && (divider.showOthers() || paint != Paint.OTHER && paint != Paint.FROZEN);
+        return divider.enabled() && (divider.showOthers() || paint != Paint.OTHER && paint != Paint.SALE && paint != Paint.FROZEN);
     }
 
     private void shape(Outline outline, DomainShape geometry, Paint paint, boolean showSeams) {

@@ -71,8 +71,9 @@ public final class HistoryStore {
                        Set<Topic> topics, boolean reversible) {
     }
 
-    private static final String NEWEST_FIRST = " WHERE domain_id = ? "
-            + "ORDER BY created_at DESC, version DESC, id DESC LIMIT ";
+    private static final String HISTORY_WITH_OPERATION = " FROM yiyundomain_history hist "
+            + "JOIN yiyundomain_operation op ON op.id = hist.operation_id";
+    private static final String NEWEST_FIRST = " ORDER BY hist.created_at DESC, hist.version DESC, hist.id DESC LIMIT ?";
 
     /// 最多往回退多少条。
     private static final int MAX_STEPS = 1000;
@@ -84,29 +85,60 @@ public final class HistoryStore {
     }
 
     public record Invoice(UUID contract, int number, String name, UUID payee, UUID tenant, Instant from, Instant until,
-                          long amountMinor, @Nullable String status, @Nullable String endedBy) {}
+                          long amountMinor, @Nullable String status, @Nullable String endedBy, Instant createdAt) {
+        public InvoiceCursor cursor() { return new InvoiceCursor(createdAt, contract, number); }
+    }
+
+    public record InvoiceCursor(Instant createdAt, UUID contract, int number) { }
 
     public List<Invoice> invoices(UUID player, int offset, int limit) throws StoreException {
+        return invoices(player, offset, limit, null);
+    }
+
+    public List<Invoice> invoicesAfter(UUID player, @Nullable InvoiceCursor cursor, int limit) throws StoreException {
+        return invoices(player, 0, limit, cursor);
+    }
+
+    private List<Invoice> invoices(UUID player, int offset, int limit, @Nullable InvoiceCursor cursor) throws StoreException {
         if (offset < 0 || limit < 1 || limit > 200) {
             throw new IllegalArgumentException("无效账单分页");
         }
         Dialect dialect = database.dialect();
         return database.snapshot("读取租约账单", connection -> {
-            String sql = "SELECT contract_id, invoice_no, domain_name, payee_id, tenant_id, period_start, period_end, "
-                    + "amount_minor, payment_status, end_reason FROM yiyundomain_v_lease_invoices "
-                    + "WHERE tenant_id = ? OR payee_id = ? ORDER BY created_at DESC, contract_id DESC, invoice_no DESC LIMIT ? OFFSET ?";
+            String select = """
+                    SELECT invoice.contract_id AS contract_id, invoice.invoice_no AS invoice_no, lease_contract.domain_name,
+                           invoice.payee_id, lease_contract.tenant_id, invoice.period_start, invoice.period_end,
+                           invoice.amount_minor, payment.status, lease_contract.end_reason, invoice.created_at AS created_at
+                    FROM yiyundomain_lease_invoice invoice
+                    JOIN yiyundomain_lease_contract lease_contract ON lease_contract.id = invoice.contract_id
+                    LEFT JOIN yiyundomain_payment payment ON payment.operation_id = invoice.operation_id
+                        AND payment.kind = 'rent' AND payment.line_no = 0
+                    WHERE
+                    """;
+            String boundary = cursor == null ? "" : " AND (invoice.created_at, invoice.contract_id, invoice.invoice_no) < (?, ?, ?)";
+            String sql = select + "lease_contract.tenant_id = ?" + boundary + " UNION ALL "
+                    + select + "invoice.payee_id = ? AND lease_contract.tenant_id <> ?" + boundary + " "
+                    + "ORDER BY created_at DESC, contract_id DESC, invoice_no DESC LIMIT ? OFFSET ?";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                dialect.setUuid(statement, 1, player);
-                dialect.setUuid(statement, 2, player);
-                statement.setInt(3, limit);
-                statement.setInt(4, offset);
+                int index = 1;
+                for (int branch = 0; branch < 2; branch++) {
+                    dialect.setUuid(statement, index++, player);
+                    if (branch == 1) { dialect.setUuid(statement, index++, player); }
+                    if (cursor != null) {
+                        statement.setLong(index++, cursor.createdAt().toEpochMilli());
+                        dialect.setUuid(statement, index++, cursor.contract());
+                        statement.setInt(index++, cursor.number());
+                    }
+                }
+                statement.setInt(index++, limit);
+                statement.setInt(index, offset);
                 List<Invoice> invoices = new ArrayList<>();
                 try (ResultSet rows = statement.executeQuery()) {
                     while (rows.next()) {
                         invoices.add(new Invoice(Objects.requireNonNull(dialect.getUuid(rows, 1)), rows.getInt(2), rows.getString(3),
                                 Objects.requireNonNull(dialect.getUuid(rows, 4)), Objects.requireNonNull(dialect.getUuid(rows, 5)),
                                 Instant.ofEpochMilli(rows.getLong(6)), Instant.ofEpochMilli(rows.getLong(7)), rows.getLong(8),
-                                rows.getString(9), rows.getString(10)));
+                                rows.getString(9), rows.getString(10), Instant.ofEpochMilli(rows.getLong(11))));
                     }
                 }
                 return List.copyOf(invoices);
@@ -115,15 +147,15 @@ public final class HistoryStore {
     }
 
     public List<DomainHistory.Audit> query(DomainHistory.Query query) throws StoreException {
-        StringBuilder sql = new StringBuilder("SELECT id, domain_id, version, created_at, actor_id, actor_name, action, "
-                + "origin_server, mode FROM yiyundomain_v_history WHERE 1 = 1");
-        if (query.domain() != null) { sql.append(" AND domain_id = ?"); }
-        if (query.actor() != null) { sql.append(" AND actor_id = ?"); }
-        if (query.action() != null) { sql.append(" AND action = ?"); }
-        if (query.origin() != null) { sql.append(" AND origin_server = ?"); }
-        if (query.from() != null) { sql.append(" AND created_at >= ?"); }
-        if (query.until() != null) { sql.append(" AND created_at < ?"); }
-        sql.append(" ORDER BY created_at DESC, version DESC, id DESC LIMIT ? OFFSET ?");
+        StringBuilder sql = new StringBuilder("SELECT hist.id, hist.domain_id, hist.version, hist.created_at, "
+                + "op.actor_id, op.actor_name, op.action, op.origin_server, op.mode" + HISTORY_WITH_OPERATION + " WHERE 1 = 1");
+        if (query.domain() != null) { sql.append(" AND hist.domain_id = ?"); }
+        if (query.actor() != null) { sql.append(" AND op.actor_id = ?"); }
+        if (query.action() != null) { sql.append(" AND op.action = ?"); }
+        if (query.origin() != null) { sql.append(" AND op.origin_server = ?"); }
+        if (query.from() != null) { sql.append(" AND hist.created_at >= ?"); }
+        if (query.until() != null) { sql.append(" AND hist.created_at < ?"); }
+        sql.append(NEWEST_FIRST).append(" OFFSET ?");
         Dialect dialect = database.dialect();
         return database.transaction("筛选领地历史", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
@@ -154,7 +186,8 @@ public final class HistoryStore {
     public List<Line> lines(DomainId id, int limit) throws StoreException {
         List<Line> lines = new ArrayList<>();
         boolean[] reversible = {true};
-        each(id, limit, "SELECT id, created_at, actor_name, action, origin_server, mode, topics, reversible FROM yiyundomain_v_history", row -> {
+        each(id, limit, "SELECT hist.id, hist.created_at, op.actor_name, op.action, op.origin_server, op.mode, "
+                + "hist.topics, hist.reversible" + HISTORY_WITH_OPERATION, row -> {
             Set<Topic> topics = Topic.decode(row.getInt("topics"));
             reversible[0] &= row.getInt("reversible") != 0 || topics.isEmpty();
             lines.add(new Line(uuid(row), Instant.ofEpochMilli(row.getLong("created_at")), row.getString("actor_name"),
@@ -173,7 +206,7 @@ public final class HistoryStore {
         Map<String, JsonElement> content = HistoryJson.flatten(current);
         // 0：还没到；1：已经退回到目标之前；-1：退不回去。
         int[] state = {0};
-        each(current.domain().id(), MAX_STEPS, "SELECT id, payload_version, codec, payload FROM yiyundomain_history", row -> {
+        each(current.domain().id(), MAX_STEPS, "SELECT id, payload_version, codec, payload FROM yiyundomain_history hist", row -> {
             if (state[0] != 0) {
                 return;
             }
@@ -194,32 +227,77 @@ public final class HistoryStore {
     ///
     /// @return 删除了多少条
     public int purge(Instant before) throws StoreException {
-        return database.transaction("清理历史记录", connection -> {
-            int removed;
-            try (var statement = connection.prepareStatement("DELETE FROM yiyundomain_history WHERE created_at < ?")) {
-                statement.setLong(1, before.toEpochMilli());
-                removed = statement.executeUpdate();
-            }
-            try (var statement = connection.prepareStatement("DELETE FROM yiyundomain_lease_contract WHERE ended_at < ? "
-                    + "AND NOT EXISTS (SELECT 1 FROM yiyundomain_payment p WHERE p.operation_id = yiyundomain_lease_contract.release_operation "
-                    + "AND p.status NOT IN ('SETTLED', 'REFUNDED', 'FAILED')) "
-                    + "AND NOT EXISTS (SELECT 1 FROM yiyundomain_lease_invoice i JOIN yiyundomain_payment p ON p.operation_id = i.operation_id "
-                    + "WHERE i.contract_id = yiyundomain_lease_contract.id AND p.status NOT IN ('SETTLED', 'REFUNDED', 'FAILED'))")) {
-                statement.setLong(1, before.toEpochMilli());
-                statement.executeUpdate();
-            }
-            try (var statement = connection.prepareStatement("DELETE FROM yiyundomain_payment WHERE updated_at < ? "
-                    + "AND status IN ('SETTLED', 'REFUNDED', 'FAILED')")) {
-                statement.setLong(1, before.toEpochMilli());
-                statement.executeUpdate();
-            }
-            try (var statement = connection.prepareStatement("DELETE FROM yiyundomain_operation WHERE created_at < ? "
-                    + "AND NOT EXISTS (SELECT 1 FROM yiyundomain_payment WHERE operation_id = yiyundomain_operation.id)")) {
-                statement.setLong(1, before.toEpochMilli());
-                statement.executeUpdate();
-            }
-            return removed;
-        });
+        return purge(before, before, before, 500);
+    }
+
+    public int purge(@Nullable Instant history, @Nullable Instant payments, @Nullable Instant contracts, int batchSize) throws StoreException {
+        if (batchSize < 1 || batchSize > 1000) { throw new IllegalArgumentException("无效清理批量"); }
+        int removed = clean(Expired.HISTORY, history, batchSize);
+        clean(Expired.CONTRACT, contracts, batchSize);
+        clean(Expired.PAYMENT, payments, batchSize);
+        clean(Expired.OPERATION, history, batchSize);
+        return removed;
+    }
+
+    private static final String TERMINAL = "('SETTLED', 'REFUNDED', 'FAILED')";
+
+    private enum Expired {
+        HISTORY("history", "created_at", ""),
+        CONTRACT("lease_contract", "ended_at",
+                " AND NOT EXISTS (SELECT 1 FROM yiyundomain_lease active WHERE active.contract_id = yiyundomain_lease_contract.id)"
+                + " AND NOT EXISTS (SELECT 1 FROM yiyundomain_payment p WHERE p.operation_id IN (yiyundomain_lease_contract.deposit_operation,"
+                + " yiyundomain_lease_contract.release_operation) AND p.status NOT IN " + TERMINAL + ")"
+                + " AND NOT EXISTS (SELECT 1 FROM yiyundomain_lease_invoice i JOIN yiyundomain_payment p ON p.operation_id = i.operation_id"
+                + " WHERE i.contract_id = yiyundomain_lease_contract.id AND p.status NOT IN " + TERMINAL + ")"),
+        PAYMENT("payment", "updated_at", " AND status IN " + TERMINAL
+                + " AND NOT EXISTS (SELECT 1 FROM yiyundomain_lease_contract c WHERE c.deposit_operation = yiyundomain_payment.operation_id AND c.ended_at IS NULL)"),
+        OPERATION("operation", "created_at",
+                " AND NOT EXISTS (SELECT 1 FROM yiyundomain_payment WHERE operation_id = yiyundomain_operation.id)"
+                + " AND NOT EXISTS (SELECT 1 FROM yiyundomain_history WHERE operation_id = yiyundomain_operation.id)");
+
+        final String select;
+        final String delete;
+
+        Expired(String table, String time, String condition) {
+            String filter = " FROM yiyundomain_" + table + " WHERE " + time + " < ?" + condition;
+            boolean payment = table.equals("payment");
+            String keys = payment ? "operation_id, line_no" : "id";
+            select = "SELECT " + keys + filter + " ORDER BY " + time + ", " + keys + " LIMIT ?";
+            delete = "DELETE" + filter + (payment ? " AND operation_id = ? AND line_no = ?" : " AND id = ?");
+        }
+    }
+
+    private int clean(Expired type, @Nullable Instant before, int batchSize) throws StoreException {
+        if (before == null) { return 0; }
+        int total = 0;
+        for (int round = 0; round < 16; round++) {
+            int removed = database.transaction("分批清理 " + type, connection -> {
+                try (var select = connection.prepareStatement(type.select); var delete = connection.prepareStatement(type.delete)) {
+                    select.setLong(1, before.toEpochMilli());
+                    select.setInt(2, batchSize);
+                    int queued = 0;
+                    try (var rows = select.executeQuery()) {
+                        while (rows.next()) {
+                            delete.setLong(1, before.toEpochMilli());
+                            database.dialect().setUuid(delete, 2, database.dialect().getUuid(rows, 1));
+                            if (type == Expired.PAYMENT) { delete.setInt(3, rows.getInt(2)); }
+                            delete.addBatch();
+                            queued++;
+                        }
+                    }
+                    if (queued == 0) { return 0; }
+                    int changed = 0;
+                    for (int count : delete.executeBatch()) {
+                        if (count == java.sql.Statement.EXECUTE_FAILED) { throw new SQLException("清理失败: " + type); }
+                        if (count != 0) { changed++; }
+                    }
+                    return changed;
+                }
+            });
+            total += removed;
+            if (removed < batchSize) { break; }
+        }
+        return total;
     }
 
     private interface RowConsumer {
@@ -228,8 +306,9 @@ public final class HistoryStore {
 
     private void each(DomainId id, int limit, String select, RowConsumer consumer) throws StoreException {
         database.transaction("读取历史记录", (Connection connection) -> {
-            try (PreparedStatement statement = connection.prepareStatement(select + NEWEST_FIRST + limit)) {
+            try (PreparedStatement statement = connection.prepareStatement(select + " WHERE hist.domain_id = ?" + NEWEST_FIRST)) {
                 database.dialect().setUuid(statement, 1, id.value());
+                statement.setInt(2, limit);
                 try (ResultSet rows = statement.executeQuery()) {
                     while (rows.next()) {
                         consumer.accept(rows);

@@ -33,6 +33,36 @@ buttons:
     label: "Archived domains"
     tooltip: ["<facts>", "<hints>"]
     actions: { click: "action:self" }
+  diagnose:
+    type: BUTTON
+    icon: "@icon"
+    label: "Health check"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  finance:
+    type: BUTTON
+    icon: "@icon"
+    label: "Reconcile payments"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  verify:
+    type: BUTTON
+    icon: "@icon"
+    label: "Verify recent backup"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  newer:
+    type: BUTTON
+    icon: "@icon"
+    label: "Previous payments"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  older:
+    type: BUTTON
+    icon: "@icon"
+    label: "More payments"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
   servers:
     type: BUTTON
     icon: "@icon"
@@ -64,6 +94,24 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.admin.status: "<state> · Queue <queue> · Last commit <ms> ms"
+  ui.admin.state.running: "<green>Running</green>"
+  ui.admin.state.read_only: "<red>Read only</red>"
+  ui.admin.state.observe_only: "<red>Observe only: no enforcement</red>"
+  ui.admin.state.degraded: "<yellow>Degraded</yellow>"
+  ui.admin.disabled: "<yellow>Disabled protection: <list></yellow>"
+  ui.admin.alerts: "<yellow>Warnings <warnings> · Fallbacks <fallback> · Offline <offline></yellow>"
+  ui.admin.backup_failed: "<red>Scheduled backup failed. Check logs and disk space.</red>"
+  ui.admin.failed: "Could not load this report. Check the server log"
+  ui.admin.no_backup: "No local ZIP backup available"
+  ui.admin.verified: "<green>Verified without restoring: <file></green>"
+  ui.admin.pending: "<database> · Pending <count> · Outbox <outbox> · Incidents <locks>"
+  ui.admin.escrow: "Open contracts <count> · Deposits <amount>"
+  ui.admin.payment: "<yellow><state></yellow> · <kind> <amount> · Fee <fee>"
+  ui.admin.review: "Read only. Log evidence with finance review in console. No automatic refunds"
+  ui.admin.integrity: "Stored <domains> · Unloaded worlds: <unloaded> domains · Teleport warnings <teleports>"
+  ui.admin.invalid: "<red>Integrity errors. Run /yd admin integrity check full</red>"
+  ui.admin.valid: "<green>No structural errors found</green>"
   # Page states and messages
   ui.admin.total: "Domains in total"
   # Details and action results

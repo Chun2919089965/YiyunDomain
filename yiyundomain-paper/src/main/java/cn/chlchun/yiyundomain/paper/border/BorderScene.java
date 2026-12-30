@@ -19,6 +19,7 @@ final class BorderScene {
 
     private @Nullable Object revision;
     private @Nullable Object directory;
+    private long refreshAt = Long.MAX_VALUE;
     private List<DomainId> shown = List.of();
     private List<DomainId> cued = List.of();
     List<Shape> frames = List.of();
@@ -34,9 +35,11 @@ final class BorderScene {
 
     void update(DomainSnapshot snapshot, PlayerNames names, UUID world, UUID player, List<DomainId> full, List<DomainId> auto, boolean labels) {
         Object nameRevision = labels && !full.isEmpty() ? names.revision() : null;
-        if (revision == snapshot.revision() && shown == full && cued == auto && directory == nameRevision) {
+        if (revision == snapshot.revision() && shown == full && cued == auto && directory == nameRevision
+                && (refreshAt == Long.MAX_VALUE || System.currentTimeMillis() < refreshAt)) {
             return;
         }
+        refreshAt = Long.MAX_VALUE;
         revision = snapshot.revision();
         directory = nameRevision;
         shown = full;
@@ -51,13 +54,17 @@ final class BorderScene {
         return before.equals(next) ? before : List.copyOf(next);
     }
 
-    private static List<Shape> shapes(DomainSnapshot snapshot, UUID world, UUID player, List<DomainId> ids,
+    private List<Shape> shapes(DomainSnapshot snapshot, UUID world, UUID player, List<DomainId> ids,
                                       @Nullable PlayerNames names, List<Title> text) {
         List<Shape> shapes = new ArrayList<>(ids.size());
         for (DomainId id : ids) {
             Domain domain = snapshot.domain(id);
             if (domain != null && domain.world().equals(world)) {
-                Paint paint = domain.state() == cn.chlchun.yiyundomain.api.domain.DomainState.FROZEN ? Paint.FROZEN : Paint.of(snapshot, domain, player);
+                Paint paint = Paint.of(snapshot, domain, player);
+                if (paint == Paint.SALE) {
+                    var deadline = snapshot.record(id).sale().expiresAt();
+                    if (deadline != null) { refreshAt = Math.min(refreshAt, deadline.toEpochMilli()); }
+                }
                 shapes.add(new Shape(id, paint, domain.shape()));
                 if (names != null) {
                     text.add(new Title(domain.name(), domain.displayName(), domain.owner(), names.name(domain.owner())));

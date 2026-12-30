@@ -14,7 +14,11 @@ import java.time.Duration;
 /// @param deniedCooldown  被拒绝后多久才能再次申请
 /// @param retention       已读条目保留多久
 /// @param newcomer        主人没有另外选择时，新成员的身份
-public record MailPolicy(Duration requestLifetime, Duration deniedCooldown, Duration retention, RoleId newcomer) {
+public record MailPolicy(Duration requestLifetime, Duration deniedCooldown, Duration retention, Duration unreadRetention, RoleId newcomer) {
+
+    public MailPolicy(Duration requestLifetime, Duration deniedCooldown, Duration retention, RoleId newcomer) {
+        this(requestLifetime, deniedCooldown, retention, Duration.ZERO, newcomer);
+    }
 
     public static final MailPolicy DEFAULT = new MailPolicy(Duration.ofDays(7), Duration.ofHours(12), Duration.ofDays(30),
             RoleId.VISITOR);

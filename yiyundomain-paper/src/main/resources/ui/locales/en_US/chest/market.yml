@@ -118,22 +118,22 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "Previous page"
     lore: ["<lines>"]
-    actions: { any: "previous" }
+    actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "Next page"
     lore: ["<lines>"]
-    actions: { any: "next" }
+    actions: { any: "next", right: "last" }
   border:
     type: DECORATION
     slots: [9, "17-18", "26-27", "35-36", 44]
@@ -151,6 +151,19 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.card.area: "Footprint"
+  ui.market.mine_badge: "<gold>◆ My listing</gold>"
+  ui.market.directed: "<aqua>Private offer</aqua>"
+  ui.market.unit: "Price per block"
+  ui.market.deposit: "Deposit"
+  ui.market.renewable: "<green>✔ Renewable</green>"
+  ui.market.fixed: "<gray>Fixed term · No renewal</gray>"
+  ui.shortcut.listing: "Left ▸ <gray>Manage listing</gray>"
+  ui.shortcut.offer: "Left ▸ <gray>Price and terms</gray>"
+  ui.shortcut.details: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Domain details</gray>"
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
+  ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
   # Page states and messages
   ui.market.sale: "Domains for sale"
   ui.market.rent: "Domains for rent"
@@ -166,7 +179,7 @@ texts:
   ui.market.to_rent: "Show rentals"
   ui.market.to_sale: "Show sales"
   ui.market.query: "Search market"
-  ui.market.daily: "Daily equivalent"
+  ui.market.daily: "Daily rent"
   ui.market.deadline: "Listing expires"
   # Details and action results
   freeze.admin: "by an administrator"
@@ -264,15 +277,15 @@ texts:
   ui.close: "Close"
   ui.current: "Now: <value>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.click: "Click to open"
-  ui.hint.cycle: "Left <gray>Next</gray>  Right <gray>Previous</gray>"
-  ui.hint.options: "Shift+Left-click <gray>Show all</gray>"
-  ui.hint.run: "Click to do this"
-  ui.hint.search: "Left-click <gray>Enter search</gray>"
-  ui.hint.search_clear: "Right-click <gray>Clear search</gray>"
-  ui.hint.search_edit: "Left-click <gray>Edit search</gray>"
-  ui.hint.toggle: "Click to toggle"
-  ui.hint.type: "Click to type"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.hint.cycle: "Left ▸ <gray>Next</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>All options</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.hint.search: "Left ▸ <gray>Search</gray>"
+  ui.hint.search_clear: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Clear search</gray>"
+  ui.hint.search_edit: "Left ▸ <gray>Edit search</gray>"
+  ui.hint.toggle: "Left ▸ <gray>Toggle</gray>"
+  ui.hint.type: "Left ▸ <gray>Enter a value</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "Please choose an available option for <field>"
   ui.input.too_long: "<field> can have at most <max> characters"

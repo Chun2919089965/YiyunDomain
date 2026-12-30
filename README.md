@@ -4,7 +4,7 @@
 
 <h1 align="center">逸云领地 · YiyunDomain</h1>
 
-> **破坏性更新：`1.0.0-beta.9` 与 beta.8 及更早版本、早期同名预览构建均不兼容。** 本版重新建立 V1 基线，不提供旧版迁移。请先停服并完整备份，使用全新的插件目录和空数据库；请勿覆盖旧数据、伪造标识或在新旧节点间混用。
+> **`1.0.0-beta.9` 重构版：** 原同名发行包已撤回。新基线 `yiyundomain-v1` 不兼容旧目录、旧库或旧 JSON，不提供迁移。请先停服备份，使用全新目录和空库，全网统一构建。不要手改标识或清除原数据。
 >
 > 测试阶段可能频繁出现破坏性更新，感谢各位服主和玩家的理解与反馈。正式稳定版发布后，我们将保证旧版本有受支持的无损升级路径，必要时提供数据与配置迁移、兼容过渡，不会再要求清库或重新圈地。 [安装与回退](docs/UPGRADE.md#升级窗口)
 
@@ -16,7 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/download/v1.0.0-beta.9/YiyunDomain-1.0.0-beta.9.jar"><img src="https://img.shields.io/badge/下载测试版-1.0.0--beta.9-126b74?style=for-the-badge&amp;logo=github" alt="下载测试版 1.0.0-beta.9 通用 JAR"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
 </p>
 

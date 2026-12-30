@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.storage;
 
+import cn.chlchun.yiyundomain.api.Management;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.RegionView;
@@ -85,7 +86,7 @@ public final class JdbcDomainStore implements DomainStore {
     private static final List<String> DOMAIN_COLUMNS = List.of("name", "name_key", "display_name", "owner",
             "owner_since", "server_id", "world_id", "next_region_id", "is_flat", "footprint_area", "parent_id",
             "depth", "state", "freeze_reasons", "archived_at", "detached_from", "tp_x", "tp_y", "tp_z", "tp_yaw",
-            "tp_pitch", "appearance", "inherit_members", "inherit_rules", "version", "created_at", "updated_at");
+            "tp_pitch", "appearance", "inherit_members", "inherit_rules", "version", "created_at", "updated_at", "spent_minor");
 
     private static final String INSERT_DOMAIN = "INSERT INTO yiyundomain_domain (" + String.join(", ", DOMAIN_COLUMNS)
             + ", id) VALUES (" + "?, ".repeat(DOMAIN_COLUMNS.size()) + "?)";
@@ -126,7 +127,7 @@ public final class JdbcDomainStore implements DomainStore {
 
     public Initial initial() throws StoreException {
         return database.snapshot("启动快照", connection -> new Initial(records(connection, null),
-                readRoles(connection, null), readMail(connection)));
+                readRoles(connection, null), readMail(connection, null)));
     }
 
     @Override
@@ -195,9 +196,19 @@ public final class JdbcDomainStore implements DomainStore {
         reader.each("yiyundomain_lease_guest", "domain_id", row -> guests
                 .computeIfAbsent(domainId(row, "domain_id"), _ -> new LinkedHashSet<>()).add(uuid(row, "player_id")));
         Map<DomainId, MarketListing> listings = new HashMap<>();
-        reader.each("yiyundomain_market_listing", "domain_id", row -> listings.put(domainId(row, "domain_id"),
-                new MarketListing(uuid(row, "listing_id"), Instant.ofEpochMilli(row.getLong("listed_at")),
-                        instant(row, "deadline"), dialect.getUuid(row, "target_id"))));
+        Map<DomainId, Money> rents = new HashMap<>();
+        Map<DomainId, SaleListing> sales = new HashMap<>();
+        reader.each("yiyundomain_market_listing", "domain_id", row -> {
+            DomainId domain = domainId(row, "domain_id");
+            MarketListing listing = new MarketListing(uuid(row, "listing_id"), Instant.ofEpochMilli(row.getLong("listed_at")),
+                    instant(row, "deadline"), dialect.getUuid(row, "target_id"));
+            if ("SALE".equals(row.getString("listing_kind"))) {
+                sales.put(domain, new SaleListing(domain, money(row, "price"), row.getInt("keep_members") != 0, listing));
+            } else {
+                listings.put(domain, listing);
+                rents.put(domain, money(row, "price"));
+            }
+        });
         Map<DomainId, Lease> leases = new HashMap<>();
         reader.each("yiyundomain_lease", "domain_id", row -> {
             DomainId id = domainId(row, "domain_id");
@@ -211,7 +222,8 @@ public final class JdbcDomainStore implements DomainStore {
         reader.each("yiyundomain_rental", "domain_id", row -> {
             DomainId domain = domainId(row, "domain_id");
             UUID preset = dialect.getUuid(row, "tenant_preset");
-            rentals.put(domain, new Rental(domain, money(row, "price"),
+            if (!rents.containsKey(domain)) { throw new SQLException("出租条款缺少对应挂牌: " + domain); }
+            rentals.put(domain, new Rental(domain, rents.remove(domain),
                     Duration.ofSeconds(row.getLong("period_seconds")), row.getInt("max_periods"),
                     row.getInt("auto_renew_allowed") != 0, preset == null ? null : new TemplateId(preset),
                     row.getInt("tenant_member_cap"), row.getInt("auto_relist") != 0, listings.get(domain),
@@ -221,12 +233,7 @@ public final class JdbcDomainStore implements DomainStore {
                             money(row, "deposit"), money(row, "compensation"), row.getInt("reclaim_allowed") != 0), leases.get(domain)));
         });
 
-        Map<DomainId, SaleListing> sales = new HashMap<>();
-        reader.each("yiyundomain_sale", "domain_id", row -> {
-            DomainId domain = domainId(row, "domain_id");
-            sales.put(domain, new SaleListing(domain, money(row, "price"),
-                    row.getInt("keep_members") != 0, listings.get(domain)));
-        });
+        if (!rents.isEmpty()) { throw new SQLException("出租挂牌缺少条款: " + rents.keySet().iterator().next()); }
         Map<DomainId, Upkeep> upkeep = new HashMap<>();
         reader.each("yiyundomain_upkeep", "domain_id", row -> {
             DomainId domain = domainId(row, "domain_id");
@@ -234,8 +241,6 @@ public final class JdbcDomainStore implements DomainStore {
                     instant(row, "arrears_since"), row.getInt("exempt") != 0));
         });
 
-        Map<DomainId, Money> spent = new HashMap<>();
-        reader.each("yiyundomain_spent", "domain_id", row -> spent.put(domainId(row, "domain_id"), money(row, "amount")));
 
         Map<DomainId, TreeMap<Integer, RegionView>> regions = new HashMap<>();
         reader.each("yiyundomain_region", "domain_id", row -> {
@@ -255,7 +260,7 @@ public final class JdbcDomainStore implements DomainStore {
             if (row.getLong("footprint_area") != shape.footprintArea()) { throw new SQLException("Inconsistent area: " + id); }
             records.add(new DomainRecord(domain(row, id, shape, attachments.getOrDefault(id, Attachments.EMPTY), rules),
                     members.getOrDefault(id, Map.of()), rentals.get(id),
-                    sales.get(id), upkeep.get(id), spent.getOrDefault(id, Money.ZERO)));
+                    sales.get(id), upkeep.get(id), money(row, "spent")));
         });
         return records;
     }
@@ -281,6 +286,60 @@ public final class JdbcDomainStore implements DomainStore {
 
     private static final com.google.gson.Gson AUTHORIZATION = new com.google.gson.Gson();
 
+    private record Policy(Map<String, Map<Management, Boolean>> powers, Set<String> delegable) {
+        static Policy of(RoleBook book) {
+            return new Policy(book.authority().powers(), book.authority().delegable());
+        }
+    }
+
+    private static final class Relations {
+        private final List<Authority.Team> teams = new ArrayList<>();
+        private final List<Authority.Estate> groups = new ArrayList<>();
+        private final List<Authority.Binding> bindings = new ArrayList<>();
+
+        Authority build(String json) {
+            Policy policy = AUTHORIZATION.fromJson(json, Policy.class);
+            return new Authority(policy.powers(), policy.delegable(), teams, bindings, groups);
+        }
+    }
+
+    private Map<UUID, Relations> readRelations(Connection connection, String filter, Object[] owners) throws SQLException {
+        record Key(UUID owner, UUID id) { }
+        Map<UUID, Relations> relations = new HashMap<>();
+        Map<Key, Map<UUID, Long>> members = new HashMap<>();
+        Map<Key, Set<Authority.Plot>> plots = new HashMap<>();
+        String ordered = filter + " ORDER BY owner, sort_order";
+        each(connection, "SELECT * FROM yiyundomain_team_member" + filter, row -> members
+                .computeIfAbsent(new Key(uuid(row, "owner"), uuid(row, "team_id")), _ -> new HashMap<>())
+                .put(uuid(row, "player_id"), row.getLong("expires_at")), owners);
+        each(connection, "SELECT * FROM yiyundomain_team" + ordered, row -> {
+            UUID owner = uuid(row, "owner");
+            UUID team = uuid(row, "team_id");
+            relations.computeIfAbsent(owner, _ -> new Relations()).teams.add(new Authority.Team(team,
+                    row.getString("name"), members.getOrDefault(new Key(owner, team), Map.of())));
+        }, owners);
+        each(connection, "SELECT * FROM yiyundomain_group_domain" + filter, row -> plots
+                .computeIfAbsent(new Key(uuid(row, "owner"), uuid(row, "group_id")), _ -> new LinkedHashSet<>())
+                .add(new Authority.Plot(domainId(row, "domain_id"), row.getLong("owner_since"))), owners);
+        each(connection, "SELECT * FROM yiyundomain_domain_group" + ordered, row -> {
+            UUID owner = uuid(row, "owner");
+            UUID group = uuid(row, "group_id");
+            relations.computeIfAbsent(owner, _ -> new Relations()).groups.add(new Authority.Estate(group,
+                    row.getString("name"), row.getLong("version"), plots.getOrDefault(new Key(owner, group), Set.of())));
+        }, owners);
+        each(connection, "SELECT * FROM yiyundomain_authority_binding" + ordered, row -> {
+            UUID domain = dialect.getUuid(row, "domain_id");
+            UUID player = dialect.getUuid(row, "player_id");
+            String role = row.getString("role_id");
+            String flag = row.getString("flag_key");
+            relations.computeIfAbsent(uuid(row, "owner"), _ -> new Relations()).bindings.add(new Authority.Binding(
+                    domain == null ? null : new DomainId(domain), row.getLong("owner_since"), dialect.getUuid(row, "group_id"),
+                    player == null ? row.getString("source_key") : "player:" + player, role == null ? null : new RoleId(role),
+                    flag == null ? null : FlagKey.parse(flag), row.getLong("expires_at")));
+        }, owners);
+        return relations;
+    }
+
     private List<RoleBook> readRoles(Connection connection, @Nullable Collection<UUID> owners) throws SQLException {
         List<UUID> all = owners == null ? List.of() : List.copyOf(new LinkedHashSet<>(owners));
         List<RoleBook> books = new ArrayList<>();
@@ -299,57 +358,79 @@ public final class JdbcDomainStore implements DomainStore {
                 roles.computeIfAbsent(owner, _ -> new ArrayList<>()).add(new MemberRole(new RoleId(role), row.getString("name"),
                         row.getString("icon"), RuleSet.of(rules.getOrDefault(new Key(owner, role), Map.of()))));
             }, part.toArray());
+            var relations = readRelations(connection, filter, part.toArray());
             each(connection, "SELECT * FROM yiyundomain_role_book" + filter, row -> {
                 UUID owner = uuid(row, "owner");
                 String newcomer = row.getString("newcomer");
                 books.add(new RoleBook(owner, row.getLong("version"), newcomer == null ? null : new RoleId(newcomer),
-                        roles.getOrDefault(owner, List.of()), AUTHORIZATION.fromJson(row.getString("authority_json"), Authority.class)));
+                        roles.getOrDefault(owner, List.of()), relations.computeIfAbsent(owner, _ -> new Relations()).build(row.getString("policy_json"))));
             }, part.toArray());
         }
         return books;
     }
 
-    private void writeRoles(Connection connection, DomainSnapshot before, Collection<RoleBook> books, FlagDictionary flags) throws SQLException {
+    private void writeRoles(Connection connection, DomainSnapshot before, Collection<RoleBook> books, Batch batch) throws SQLException {
         for (RoleBook book : books) {
             String newcomer = book.newcomer() == null ? null : book.newcomer().value();
             RoleBook previous = before.roles(book.owner());
-            if (previous.version() == 0) {
-                execute(connection, "INSERT INTO yiyundomain_role_book (owner, version, newcomer, authority_json) VALUES (?, ?, ?, ?)",
-                        book.owner(), book.version(), newcomer, AUTHORIZATION.toJson(book.authority()));
-            } else if (execute(connection, "UPDATE yiyundomain_role_book SET version = ?, newcomer = ?, authority_json = ? WHERE owner = ? AND version = ?",
-                    book.version(), newcomer, AUTHORIZATION.toJson(book.authority()), book.owner(), previous.version()) != 1) {
-                throw new SQLException("身份的版本冲突: " + book.owner());
+            Policy policy = Policy.of(book);
+            boolean fresh = previous.version() == 0;
+            if (fresh) {
+                execute(connection, "INSERT INTO yiyundomain_role_book (owner, version, newcomer, policy_json) VALUES (?, ?, ?, ?)",
+                        book.owner(), book.version(), newcomer, AUTHORIZATION.toJson(policy));
+            } else {
+                int changed = policy.equals(Policy.of(previous))
+                        ? execute(connection, "UPDATE yiyundomain_role_book SET version = ?, newcomer = ? WHERE owner = ? AND version = ?",
+                                book.version(), newcomer, book.owner(), previous.version())
+                        : execute(connection, "UPDATE yiyundomain_role_book SET version = ?, newcomer = ?, policy_json = ? WHERE owner = ? AND version = ?",
+                                book.version(), newcomer, AUTHORIZATION.toJson(policy), book.owner(), previous.version());
+                if (changed != 1) { throw new SQLException("身份的版本冲突: " + book.owner()); }
             }
-            if (previous.version() != 0) {
-                for (MemberRole role : previous.roles()) {
-                    if (book.find(role.id()) == null) {
-                        execute(connection, "DELETE FROM yiyundomain_role WHERE owner = ? AND role_id = ?", book.owner(), role.id().value());
-                    }
-                }
+            if (fresh || !previous.roles().equals(book.roles())) {
+                diff(batch, fresh ? List.of() : roleRows(previous), roleRows(book));
             }
-            int position = 0;
-            for (MemberRole role : book.roles()) {
-                MemberRole old = previous.version() == 0 ? null : previous.find(role.id());
-                if (old == null) {
-                    execute(connection, "INSERT INTO yiyundomain_role (owner, role_id, sort_order, name, icon) VALUES (?, ?, ?, ?, ?)",
-                            book.owner(), role.id().value(), position, role.name(), role.icon());
-                } else if (!role.equals(old) || previous.roles().indexOf(old) != position) {
-                    execute(connection, "UPDATE yiyundomain_role SET sort_order = ?, name = ?, icon = ? WHERE owner = ? AND role_id = ?",
-                            position, role.name(), role.icon(), book.owner(), role.id().value());
-                }
-                position++;
-                if (old != null && old.rules().equals(role.rules())) {
-                    continue;
-                }
-                if (old != null) {
-                    execute(connection, "DELETE FROM yiyundomain_role_rule WHERE owner = ? AND role_id = ?", book.owner(), role.id().value());
-                }
-                for (var rule : role.rules().values().entrySet()) {
-                    execute(connection, "INSERT INTO yiyundomain_role_rule (owner, role_id, flag_id, value) VALUES (?, ?, ?, ?)",
-                            book.owner(), role.id().value(), flags.id(connection, rule.getKey()), rule.getValue() == TriState.ALLOW);
-                }
+            if (fresh || !previous.authority().equals(book.authority())) {
+                diff(batch, fresh ? List.of() : authorityRows(previous), authorityRows(book));
             }
         }
+    }
+
+    private static List<Row> roleRows(RoleBook book) {
+        List<Row> rows = new ArrayList<>();
+        int position = 0;
+        for (MemberRole role : book.roles()) {
+            String id = role.id().value();
+            rows.add(new Row(ChildTable.ROLE, List.of(book.owner(), id), List.of(position++, role.name(), role.icon())));
+            role.rules().values().forEach((flag, value) -> rows.add(new Row(ChildTable.ROLE_RULE,
+                    List.of(book.owner(), id, flag), List.of(value == TriState.ALLOW))));
+        }
+        return rows;
+    }
+
+    private static List<Row> authorityRows(RoleBook book) {
+        UUID owner = book.owner();
+        List<Row> rows = new ArrayList<>();
+        int position = 0;
+        for (var team : book.authority().teams()) {
+            rows.add(new Row(ChildTable.TEAM, List.of(owner, team.id()), List.of(position++, team.name())));
+            team.members().forEach((player, until) -> rows.add(new Row(ChildTable.TEAM_MEMBER,
+                    List.of(owner, team.id(), player), List.of(until))));
+        }
+        position = 0;
+        for (var group : book.authority().groups()) {
+            rows.add(new Row(ChildTable.DOMAIN_GROUP, List.of(owner, group.id()), List.of(position++, group.name(), group.version())));
+            group.plots().forEach(plot -> rows.add(new Row(ChildTable.GROUP_DOMAIN,
+                    List.of(owner, group.id(), plot.id().value()), List.of(plot.since()))));
+        }
+        position = 0;
+        for (var grant : book.authority().bindings()) {
+            UUID player = grant.source().startsWith("player:") ? UUID.fromString(grant.source().substring(7)) : null;
+            rows.add(new Row(ChildTable.BINDING, List.of(owner, position++), nullable(
+                    optional(grant.domain() == null ? null : grant.domain().value(), Types.BINARY), grant.ownerSince(),
+                    optional(grant.group(), Types.BINARY), optional(player, Types.BINARY), player == null ? grant.source() : null,
+                    grant.role() == null ? null : grant.role().value(), grant.flag() == null ? null : grant.flag().asString(), grant.until())));
+        }
+        return rows;
     }
 
     /// 数据库里的版本和修改前的快照不一致的玩家。
@@ -376,19 +457,43 @@ public final class JdbcDomainStore implements DomainStore {
 
     @Override
     public SideEffects loadMail() throws StoreException {
-        return database.snapshot("加载收件箱", this::readMail);
+        return database.snapshot("加载收件箱", connection -> readMail(connection, null));
     }
 
-    private SideEffects readMail(Connection connection) throws SQLException {
-        SideEffects.Builder mail = SideEffects.builder();
+    @Override
+    public SideEffects loadMail(SideEffects.Scope scope) throws StoreException {
+        return database.snapshot("刷新收件箱", connection -> readMail(connection, scope));
+    }
+
+    private void selected(Connection connection, String sql, String column, @Nullable Set<UUID> ids, RowConsumer consumer) throws SQLException {
+        if (ids == null) {
+            each(connection, sql, consumer);
+            return;
+        }
+        List<UUID> keys = List.copyOf(ids);
+        for (int from = 0; from < keys.size(); from += MAX_KEYS) {
+            var part = keys.subList(from, Math.min(keys.size(), from + MAX_KEYS));
+            each(connection, sql + " WHERE " + column + " IN (" + "?, ".repeat(part.size() - 1) + "?)", consumer, part.toArray());
+        }
+    }
+
+    private List<Template> readTemplates(Connection connection, String column, @Nullable Set<UUID> keys) throws SQLException {
+        List<Template> result = new ArrayList<>();
         Map<UUID, Map<FlagKey, TriState>> rules = new HashMap<>();
-        each(connection, "SELECT * FROM " + ruleTable("template"), row -> rules
+        selected(connection, "SELECT r.template_id, f.flag_key, r.value FROM " + ruleTable("template")
+                + " JOIN yiyundomain_template t ON t.id = r.template_id", "t." + column, keys, row -> rules
                 .computeIfAbsent(uuid(row, "template_id"), _ -> new HashMap<>())
                 .put(FlagKey.parse(row.getString("flag_key")), TriState.of(row.getInt("value") == 1)));
-        each(connection, "SELECT * FROM yiyundomain_template", row -> mail.template(new Template(
+        selected(connection, "SELECT * FROM yiyundomain_template", column, keys, row -> result.add(new Template(
                 new TemplateId(uuid(row, "id")), uuid(row, "owner"), row.getString("name"),
                 RuleSet.of(rules.getOrDefault(uuid(row, "id"), Map.of())))));
-        each(connection, "SELECT * FROM yiyundomain_request", row -> {
+        return result;
+    }
+
+    private SideEffects readMail(Connection connection, SideEffects.@Nullable Scope scope) throws SQLException {
+        SideEffects.Builder mail = SideEffects.builder();
+        readTemplates(connection, "owner", scope == null ? null : scope.owners()).forEach(mail::template);
+        selected(connection, "SELECT * FROM yiyundomain_request", "id", scope == null ? null : scope.requests(), row -> {
             String flag = row.getString("flag_key");
             mail.request(new DomainRequest(uuid(row, "id"), DomainRequest.Kind.valueOf(row.getString("kind")),
                     domainId(row, "domain_id"), uuid(row, "requester"), dialect.getUuid(row, "target_player"),
@@ -397,7 +502,7 @@ public final class JdbcDomainStore implements DomainStore {
                     Instant.ofEpochMilli(row.getLong("created_at")), Instant.ofEpochMilli(row.getLong("expires_at")),
                     dialect.getUuid(row, "resolved_by"), instant(row, "resolved_at")));
         });
-        each(connection, "SELECT * FROM yiyundomain_inbox", row -> {
+        selected(connection, "SELECT * FROM yiyundomain_inbox", "player_id", scope == null ? null : scope.players(), row -> {
             InboxEntry entry = new InboxEntry(uuid(row, "id"), uuid(row, "player_id"),
                     RecordJson.notice(row.getString("payload")), null, null,
                     Instant.ofEpochMilli(row.getLong("created_at")), row.getInt("is_read") != 0);
@@ -405,12 +510,12 @@ public final class JdbcDomainStore implements DomainStore {
             mail.send(reference == null ? entry : "request".equals(row.getString("ref_type"))
                     ? entry.forRequest(reference) : entry.forOffer(new DomainId(reference)));
         });
-        each(connection, "SELECT * FROM yiyundomain_quota", row -> mail.quota(new Quota(uuid(row, "player_id"),
+        selected(connection, "SELECT * FROM yiyundomain_quota", "player_id", scope == null ? null : scope.quotas(), row -> mail.quota(new Quota(uuid(row, "player_id"),
                 row.getInt("domains"), row.getLong("area"))));
         return mail.build();
     }
 
-    private void writeMail(Connection connection, SideEffects effects, FlagDictionary flags) throws SQLException {
+    private void writeMail(Connection connection, SideEffects effects, Batch batch) throws SQLException {
         for (InboxEntry entry : effects.removedInbox()) {
             execute(connection, "DELETE FROM yiyundomain_inbox WHERE id = ?", entry.id());
         }
@@ -444,32 +549,40 @@ public final class JdbcDomainStore implements DomainStore {
             }
         }
         for (Template template : effects.removedTemplates()) {
-            deleteTemplate(connection, template);
+            execute(connection, "DELETE FROM yiyundomain_template WHERE id = ?", template.id().value());
         }
-        for (Template template : effects.templates()) {
-            deleteTemplate(connection, template);
-            execute(connection, "INSERT INTO yiyundomain_template (id, owner, name) VALUES (?, ?, ?)",
-                    template.id().value(), template.owner(), template.name());
-            for (Map.Entry<FlagKey, TriState> rule : template.rules().values().entrySet()) {
-                execute(connection, "INSERT INTO yiyundomain_template_rule (template_id, flag_id, value) "
-                        + "VALUES (?, ?, ?)", template.id().value(), flags.id(connection, rule.getKey()),
-                        rule.getValue() == TriState.ALLOW);
-            }
+        if (!effects.templates().isEmpty()) {
+            Map<UUID, Template> updated = new LinkedHashMap<>();
+            effects.templates().forEach(template -> updated.put(template.id().value(), template));
+            List<Template> existing = readTemplates(connection, "id", updated.keySet());
+            diff(batch, templateRows(existing), templateRows(updated.values()));
         }
+    }
+
+    private static List<Row> templateRows(Collection<Template> templates) {
+        List<Row> rows = new ArrayList<>();
+        for (Template template : templates) {
+            UUID id = template.id().value();
+            rows.add(new Row(ChildTable.TEMPLATE, List.of(id), List.of(template.owner(), template.name())));
+            template.rules().values().forEach((flag, value) -> rows.add(new Row(ChildTable.TEMPLATE_RULE,
+                    List.of(id, flag), List.of(value == TriState.ALLOW))));
+        }
+        return rows;
     }
 
     private void writeQuotas(Connection connection, List<Quota> quotas) throws SQLException {
+        if (quotas.isEmpty()) { return; }
+        String upsert = "INSERT INTO yiyundomain_quota (player_id, domains, area) VALUES (?, ?, ?)" + switch (dialect) {
+            case MYSQL, MARIADB -> " ON DUPLICATE KEY UPDATE domains = VALUES(domains), area = VALUES(area)";
+            case POSTGRESQL, SQLITE -> " ON CONFLICT (player_id) DO UPDATE SET domains = excluded.domains, area = excluded.area";
+        };
         for (Quota quota : quotas) {
-            execute(connection, "DELETE FROM yiyundomain_quota WHERE player_id = ?", quota.player());
-            if (!quota.isEmpty()) {
-                execute(connection, "INSERT INTO yiyundomain_quota (player_id, domains, area) VALUES (?, ?, ?)",
-                        quota.player(), quota.domains(), quota.area());
+            if (quota.isEmpty()) {
+                execute(connection, "DELETE FROM yiyundomain_quota WHERE player_id = ?", quota.player());
+            } else {
+                execute(connection, upsert, quota.player(), quota.domains(), quota.area());
             }
         }
-    }
-
-    private void deleteTemplate(Connection connection, Template template) throws SQLException {
-        execute(connection, "DELETE FROM yiyundomain_template WHERE id = ?", template.id().value());
     }
 
     private Domain domain(ResultSet row, DomainId id, DomainShape shape, Attachments attachments,
@@ -680,7 +793,7 @@ public final class JdbcDomainStore implements DomainStore {
             if (auxiliary && changes.upserts().size() == 1) {
                 batch.updateAuxiliary(previous, after);
             } else {
-                writeDomain(batch, previous, after.domain());
+                writeDomain(batch, previous, after);
                 writeContract(batch, commit.history(), previous, after);
                 writeRows(batch, previous, after);
             }
@@ -695,10 +808,10 @@ public final class JdbcDomainStore implements DomainStore {
         if (!recorded && !commit.payments().isEmpty() && subject != null) {
             writeHistory(batch, commit, subject.domain().server(), subject.domain().id(), null, null, false);
         }
+        writeRoles(connection, before, changes.roles().values(), batch);
+        writeMail(connection, commit.effects(), batch);
         batch.write(connection);
         ledger.commit(connection, commit, group);
-        writeRoles(connection, before, changes.roles().values(), batch.flags);
-        writeMail(connection, commit.effects(), batch.flags);
         writeQuotas(connection, commit.effects().quotas());
         if (!commit.removedFlags().isEmpty()) {
             if (group != null) { throw new SQLException("权限清理必须独立提交"); }
@@ -771,6 +884,7 @@ public final class JdbcDomainStore implements DomainStore {
         private final List<@Nullable Object[]> creates = new ArrayList<>();
         private final Map<String, List<@Nullable Object[]>> rowDeletes = new LinkedHashMap<>();
         private final Map<String, List<@Nullable Object[]>> rowInserts = new LinkedHashMap<>();
+        private final Map<ChildTable, List<@Nullable Object[]>> children = new java.util.EnumMap<>(ChildTable.class);
 
         private final FlagDictionary flags;
         private final HistoryPayload.Encoder encoder;
@@ -833,7 +947,7 @@ public final class JdbcDomainStore implements DomainStore {
             for (int position = 0; position < row.values().size(); position++) {
                 arguments[keys + position] = row.values().get(position);
             }
-            insert(row.table().insert, arguments);
+            children.computeIfAbsent(row.table(), _ -> new ArrayList<>()).add(arguments);
         }
 
         void delete(String sql, @Nullable Object... arguments) {
@@ -853,6 +967,9 @@ public final class JdbcDomainStore implements DomainStore {
             }
             for (Map.Entry<String, List<@Nullable Object[]>> entry : rowInserts.entrySet()) {
                 send(connection, entry.getKey(), entry.getValue());
+            }
+            for (var entry : children.entrySet()) {
+                send(connection, entry.getKey().insert, entry.getValue());
             }
         }
 
@@ -919,7 +1036,8 @@ public final class JdbcDomainStore implements DomainStore {
                 && old.withRules(same.envRules(), same.guestRules(), same.updatedAt()).equals(same);
     }
 
-    private static void writeDomain(Batch batch, @Nullable DomainRecord previous, Domain d) {
+    private static void writeDomain(Batch batch, @Nullable DomainRecord previous, DomainRecord record) {
+        Domain d = record.domain();
         Position tp = d.teleport();
         List<@Nullable Object> values = new ArrayList<>();
         values.add(d.name());
@@ -949,6 +1067,7 @@ public final class JdbcDomainStore implements DomainStore {
         values.add(d.version());
         values.add(d.createdAt());
         values.add(d.updatedAt());
+        values.add(record.spent().minorUnits());
         values.add(d.id().value());
         if (previous == null) {
             batch.creates.add(values.toArray());
@@ -965,17 +1084,24 @@ public final class JdbcDomainStore implements DomainStore {
         MEMBER("member", List.of("domain_id", "player_id"), "role_id", "manager", "joined_at", "expires_at"),
         MEMBER_RULE("member_rule", List.of("domain_id", "player_id", "flag_id"), "value"),
         ATTACHMENT("attachment", List.of("domain_id", "namespace", "data_key"), "data_value"),
-        LISTING("market_listing", List.of("domain_id"), "listing_id", "listed_at", "deadline", "target_id"),
-        RENTAL("rental", List.of("domain_id"), "price_minor", "period_seconds", "max_periods", "auto_renew_allowed", "tenant_preset",
+        LISTING("market_listing", List.of("domain_id"), "listing_id", "listed_at", "deadline", "target_id", "listing_kind", "price_minor", "keep_members"),
+        RENTAL("rental", List.of("domain_id"), "period_seconds", "max_periods", "auto_renew_allowed", "tenant_preset",
                 "tenant_member_cap", "auto_relist", "minimum_periods", "contract_periods", "stop_at", "renewable", "grace_seconds",
                 "move_out_seconds", "refund_on_quit", "deposit_minor", "compensation_minor", "reclaim_allowed"),
         LEASE("lease", List.of("domain_id"), "tenant_id", "started_at", "expires_at", "auto_renew", "grace_until",
                 "contract_id", "invoice_no", "budget_minor", "reserve_minor", "move_out_until"),
         LEASE_RULE("lease_rule", List.of("domain_id", "flag_id"), "value"),
         LEASE_GUEST("lease_guest", List.of("domain_id", "player_id")),
-        SALE("sale", List.of("domain_id"), "price_minor", "keep_members"),
         UPKEEP("upkeep", List.of("domain_id"), "next_charge_at", "arrears_minor", "arrears_since", "exempt"),
-        SPENT("spent", List.of("domain_id"), "amount_minor");
+        TEAM("team", List.of("owner", "team_id"), "sort_order", "name"),
+        TEAM_MEMBER("team_member", List.of("owner", "team_id", "player_id"), "expires_at"),
+        DOMAIN_GROUP("domain_group", List.of("owner", "group_id"), "sort_order", "name", "version"),
+        GROUP_DOMAIN("group_domain", List.of("owner", "group_id", "domain_id"), "owner_since"),
+        BINDING("authority_binding", List.of("owner", "sort_order"), "domain_id", "owner_since", "group_id", "player_id", "source_key", "role_id", "flag_key", "expires_at"),
+        ROLE("role", List.of("owner", "role_id"), "sort_order", "name", "icon"),
+        ROLE_RULE("role_rule", List.of("owner", "role_id", "flag_id"), "value"),
+        TEMPLATE("template", List.of("id"), "owner", "name"),
+        TEMPLATE_RULE("template_rule", List.of("template_id", "flag_id"), "value");
 
         private final String update;
         private final String delete;
@@ -1044,7 +1170,11 @@ public final class JdbcDomainStore implements DomainStore {
             rows(after).forEach(batch::insert);
             return;
         }
-        Map<Object, Row> old = indexedRows(previous);
+        diff(batch, rows(previous), rows(after));
+    }
+
+    private static void diff(Batch batch, List<Row> before, List<Row> after) {
+        Map<Object, Row> old = indexedRows(before);
         Map<Object, Row> current = indexedRows(after);
         old.forEach((identity, row) -> {
             if (!current.containsKey(identity)) {
@@ -1088,16 +1218,19 @@ public final class JdbcDomainStore implements DomainStore {
         d.attachments().data().forEach((namespace, values) -> values.forEach((key, value) ->
                 rows.add(new Row(ChildTable.ATTACHMENT, List.of(id, namespace, key), nullable(value)))));
         Rental rental = record.rental();
-        MarketListing listing = rental != null ? rental.listing() : record.sale() == null ? null : record.sale().listing();
-        if (listing != null) {
+        SaleListing sale = record.sale();
+        if (rental != null || sale != null) {
+            MarketListing listing = rental != null ? rental.listing() : sale.listing();
             rows.add(new Row(ChildTable.LISTING, List.of(id), nullable(listing.id(), listing.listedAt(),
-                    optional(listing.deadline(), Types.BIGINT), optional(listing.target(), Types.BINARY))));
+                    optional(listing.deadline(), Types.BIGINT), optional(listing.target(), Types.BINARY),
+                    rental != null ? "RENT" : "SALE", (rental != null ? rental.price() : sale.price()).minorUnits(),
+                    sale == null ? new Null(Types.SMALLINT) : sale.keepMembers())));
         }
         if (rental != null) {
             LeasePlan plan = rental.plan();
             Lease lease = rental.lease();
             rows.add(new Row(ChildTable.RENTAL, List.of(id),
-                    nullable(rental.price().minorUnits(), rental.period().toSeconds(), rental.maxPeriods(),
+                    nullable(rental.period().toSeconds(), rental.maxPeriods(),
                             rental.autoRenewAllowed(),
                             optional(rental.tenantPreset() == null ? null : rental.tenantPreset().value(), Types.BINARY),
                             rental.tenantMemberCap(), rental.autoRelist(), plan.minimum(), plan.maxContractPeriods(),
@@ -1114,25 +1247,16 @@ public final class JdbcDomainStore implements DomainStore {
                         nullable(value == TriState.ALLOW))));
             }
         }
-        SaleListing sale = record.sale();
-        if (sale != null) {
-            rows.add(new Row(ChildTable.SALE, List.of(id),
-                    nullable(sale.price().minorUnits(), sale.keepMembers())));
-        }
         Upkeep upkeep = record.upkeep();
         if (upkeep != null) {
             rows.add(upkeepRow(upkeep));
         }
-        if (!record.spent().isZero()) {
-            rows.add(new Row(ChildTable.SPENT, List.of(id),
-                    nullable(record.spent().minorUnits())));
-        }
         return rows;
     }
 
-    private static Map<Object, Row> indexedRows(DomainRecord record) {
+    private static Map<Object, Row> indexedRows(List<Row> rows) {
         Map<Object, Row> byIdentity = new LinkedHashMap<>();
-        rows(record).forEach(row -> byIdentity.put(row.identity(), row));
+        rows.forEach(row -> byIdentity.put(row.identity(), row));
         return byIdentity;
     }
 

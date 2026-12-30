@@ -344,6 +344,16 @@ public record Screen(String id, Component title, Icon icon, List<Line> info, Lis
                 return (hints.isEmpty() ? hint(text("ui.hint.click")) : this).on((view, _) -> view.open(next.get()));
             }
 
+            public Item shortcut(View view, String left, @Nullable String right, Element.Action alternate) {
+                if (view.dialog()) { return this; }
+                Element.Action primary = Objects.requireNonNull(action);
+                hints.clear();
+                hint(text("ui.shortcut." + left));
+                if (right == null) { return this; }
+                hint(text("ui.shortcut." + right));
+                return on((current, click) -> (click.isRight() ? alternate : primary).run(current, click));
+            }
+
             private Element build() {
                 return input != null ? new Element.Field(id, icon, label, about, facts, input, state, variables)
                         : new Element.Button(id, icon, state, label, about, facts, hints, options, blocked, tone, amount, action, variables);

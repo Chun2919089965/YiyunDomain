@@ -260,7 +260,7 @@ public record EconomyConfig(PricePolicy price, TradePolicy trade, UpkeepPolicy u
                         upkeep.chargeMissed(), upkeep.flatPrice()),
                 new InactivityPolicy(inactive.enabled(), Duration.ofDays(inactive.days()), Duration.ofDays(inactive.graceDays())),
                 new MailPolicy(Duration.ofDays(mail.requestDays()), Duration.ofHours(mail.deniedCooldownHours()),
-                        Duration.ofDays(mail.retentionDays()), newcomer),
+                        Duration.ofDays(mail.retentionDays()), Duration.ofDays(mail.unreadRetentionDays()), newcomer),
                 owner -> profile.apply(owner).upkeepMultiplier(), owner -> profile.apply(owner).claimMultiplier(),
                 owner -> profile.apply(owner).tradeFeeMultiplier(), promotion, denyUnpaid, campaigns.isEmpty() ? null : selector(worldId, tierOf));
     }

@@ -8,7 +8,7 @@
 
 `borders.yml` 中 `automatic` 管靠近提示，`manual` 管主动查看，`holding-tool` 单独控制手持工具时的周围领地、距离、数量和名称。关闭周围显示不会取消选区或冲突提示。`duration` 可写整数秒或 `30s`、`2m`，不能包含不足一秒的零头。
 
-`styles` 分别配置 `draft`、`own`、`joined`、`other`、`blocked`、`limit`、`frozen`。例如把自己的领地改成蓝色，只需改 `styles.own.color` 为 `"#53BFFF"`。`head`、`tail` 是光点头尾色，`material` 使用可见方块，`width` 为 0.01～0.12 格。
+`styles` 分别配置 `draft`、`own`、`joined`、`other`、`child`、`sale`、`blocked`、`limit`、`frozen`。自己的子领地使用 `child`，访客查看正在公开出售的领地时使用 `sale`；定向或到期挂牌不改变访客配色，冻结优先。新颜色不改变靠近提示和内部区域分界的可见性。例如把自己的领地改成蓝色，只需改 `styles.own.color` 为 `"#53BFFF"`。`head`、`tail` 是光点头尾色，`material` 使用可见方块，`width` 为 0.01～0.12 格。
 
 ## 地形描边
 

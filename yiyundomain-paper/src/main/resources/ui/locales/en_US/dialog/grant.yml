@@ -96,6 +96,9 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  risk.break: "<yellow>This grant allows breaking blocks.</yellow>"
+  risk.container: "<yellow>This grant allows access to some or all containers.</yellow>"
+  risk.manage: "<red>This role also grants management powers.</red>"
   # Page states and messages
   ui.grant.example: "Example: give Builders access to Town. Changes to the team or domain group take effect automatically"
   ui.grant.who: "1 · Who gets access?"

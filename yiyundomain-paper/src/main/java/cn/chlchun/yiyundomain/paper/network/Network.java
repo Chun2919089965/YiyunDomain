@@ -149,6 +149,11 @@ public final class Network implements NetworkHandler {
     }
 
     @Override
+    public Message.Health health() {
+        return platform.ready() ? Message.Health.valueOf(platform.health()) : Message.Health.STARTING;
+    }
+
+    @Override
     public int players() {
         return Bukkit.getOnlinePlayers().size();
     }

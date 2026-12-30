@@ -26,8 +26,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
@@ -45,6 +45,7 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   # Page states and messages
   ui.upkeep.exempt: "This domain pays no upkeep"
   ui.upkeep.cost: "Upkeep"
@@ -95,7 +96,7 @@ texts:
   ui.back: "Back"
   ui.blocked: "<reason>"
   ui.close: "Close"
-  ui.hint.run: "Click to do this"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.preview.not_applied: "Preview only, nothing is changed"
   # Validation and failures

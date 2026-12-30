@@ -58,19 +58,20 @@ class SqliteStoreTest extends StoreContract {
     @EnumSource(Dialect.class)
     void allDialectsStoreFlatProtectionIndependentlyOfHeight(Dialect dialect) throws Exception {
         String sql = script(dialect);
-        assertEquals(39, sql.lines().filter(line -> line.startsWith("CREATE TABLE ")).count());
-        assertEquals(7, sql.lines().filter(line -> line.startsWith("CREATE VIEW ")).count());
+        assertEquals(42, sql.lines().filter(line -> line.startsWith("CREATE TABLE ")).count());
+        assertFalse(sql.matches("(?is).*\\bVIEW\\b.*"));
         for (String table : StorageBaseline.TABLES) {
             assertTrue(sql.contains("CREATE TABLE yiyundomain_" + table + " ("), table);
         }
         assertFalse(sql.lines().anyMatch(line -> line.matches("^(INSERT|UPDATE|DELETE) .*")));
         assertTrue(sql.contains("is_flat SMALLINT NOT NULL CHECK (is_flat IN (0, 1))"));
-        assertTrue(sql.contains("d.is_flat"));
         assertTrue(sql.contains("workspace "));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "CREATE TABLE yiyundomain_spent (domain_id BLOB PRIMARY KEY)",
+            "DROP TABLE yiyundomain_authority_binding",
             "DROP TABLE yiyundomain_addon_player_data",
             "DROP TABLE yiyundomain_payment_review",
             "DROP TABLE yiyundomain_inbox",
@@ -123,6 +124,18 @@ class SqliteStoreTest extends StoreContract {
         }
         assertThrows(java.sql.SQLException.class, () -> new HistoryPayload(99, payload.bytes()).decode());
         assertThrows(java.sql.SQLException.class, () -> new HistoryPayload(1, new byte[] {1, 2}).decode());
+    }
+
+    @Test
+    void backupVerificationRejectsAnImpossibleSyncCursorWithoutWriting() throws Exception {
+        Path source = directory.resolve("invalid-cursor.db");
+        try (var db = Database.open(DatabaseSettings.sqlite(source)); var connection = db.shared().getConnection();
+             var statement = connection.createStatement()) {
+            statement.execute("INSERT INTO yiyundomain_sync_cursor (consumer, origin, last_seq) VALUES ('hub', 'town', 5)");
+        }
+        byte[] before = Files.readAllBytes(source);
+        assertThrows(StoreException.class, () -> Database.verifyBackup(source));
+        assertArrayEquals(before, Files.readAllBytes(source));
     }
 
     @Test

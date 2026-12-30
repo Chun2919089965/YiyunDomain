@@ -52,6 +52,29 @@ public record SideEffects(
         return new Builder();
     }
 
+    public record Scope(Set<UUID> players, Set<UUID> requests, Set<UUID> owners, Set<UUID> quotas) {
+        public Scope {
+            players = Set.copyOf(players);
+            requests = Set.copyOf(requests);
+            owners = Set.copyOf(owners);
+            quotas = Set.copyOf(quotas);
+        }
+    }
+
+    public Scope scope() {
+        Set<UUID> players = new HashSet<>();
+        Set<UUID> ids = new HashSet<>(removedRequests);
+        Set<UUID> owners = new HashSet<>();
+        Set<UUID> balances = new HashSet<>();
+        inbox.forEach(entry -> players.add(entry.player()));
+        removedInbox.forEach(entry -> players.add(entry.player()));
+        requests.forEach(request -> ids.add(request.id()));
+        templates.forEach(template -> owners.add(template.owner()));
+        removedTemplates.forEach(template -> owners.add(template.owner()));
+        quotas.forEach(quota -> balances.add(quota.player()));
+        return new Scope(players, ids, owners, balances);
+    }
+
     /// [SideEffects] 的构建器。
     public static final class Builder {
         private final List<InboxEntry> inbox = new ArrayList<>();

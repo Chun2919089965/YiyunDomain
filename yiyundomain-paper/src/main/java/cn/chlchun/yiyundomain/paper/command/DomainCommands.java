@@ -732,9 +732,15 @@ public final class DomainCommands {
     private static void addMember(Call call, CommandContext<CommandSourceStack> context, Domain domain) {
         UUID target = call.target(string(context, "player"));
         if (target != null) {
-            call.apply(call.platform().service().addMember(call.actor(), domain.id(), target, null,
-                    null, call.platform().limits(domain)), "member.added",
-                    arg("player", call.platform().names().name(target)), arg("role", Roles.name(call.platform().service().newcomer(call.snapshot(), domain.owner()))));
+            var change = call.platform().service().addMember(call.actor(), domain.id(), target, null, null, call.platform().limits(domain));
+            call.platform().respond(call.sender(), change, saved -> {
+                var snapshot = call.snapshot();
+                var member = snapshot.member(saved.id(), target);
+                var role = member == null ? null : snapshot.role(member);
+                call.send("member.added", arg("player", call.platform().names().name(target)),
+                        arg("domain", Texts.domain(saved)), arg("role", Roles.name(role)));
+                Roles.sensitive(snapshot.roles(saved.owner()), role, true).forEach(key -> call.line(key));
+            });
         }
     }
 

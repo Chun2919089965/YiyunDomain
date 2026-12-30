@@ -24,12 +24,15 @@ public record MapConfig(boolean enabled, Adapters adapters, Scope scope, List<Ma
     @ConfigSerializable public record Mapping(String server, UUID world, List<Target> targets) {
         public Mapping { targets = targets == null ? List.of() : List.copyOf(targets); }
     }
-    @ConfigSerializable public record Privacy(Map<UUID, Map<String, Boolean>> worlds, Map<String, Boolean> frozen) {
+    public enum Visibility { PUBLIC, NORMAL, PRIVATE }
+    @ConfigSerializable public record Privacy(Map<UUID, Map<String, Boolean>> worlds, Map<String, Boolean> frozen, Visibility mode) {
         public Privacy {
+            if (mode == null) { mode = Visibility.PUBLIC; }
             worlds = worlds.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> Map.copyOf(entry.getValue())));
             frozen = Map.copyOf(frozen);
         }
         public boolean allows(UUID world, boolean isFrozen, String field) {
+            if (mode == Visibility.NORMAL && !field.equals("publish") && !field.equals("market")) { return false; }
             return (!isFrozen || frozen.getOrDefault(field, true)) && worlds.getOrDefault(world, Map.of()).getOrDefault(field, true);
         }
     }

@@ -47,6 +47,7 @@ public final class YiyunDomainVelocity {
     private final Path directory;
     private volatile @Nullable ProxyNode node;
     private volatile java.util.Set<String> guardedServers = java.util.Set.of();
+    private volatile boolean allowReadOnly;
     private @Nullable ProxyTexts texts;
 
     @Inject
@@ -63,6 +64,7 @@ public final class YiyunDomainVelocity {
             cn.chlchun.yiyundomain.core.Baseline.verify(directory);
             ProxyConfig config = ProxyConfig.load(directory);
             guardedServers = config.guardedServers();
+            allowReadOnly = config.allowReadOnly();
             EnvelopeCodec codec = new EnvelopeCodec(config.secret());
             texts = new ProxyTexts(config.language(), directory);
             Transport transport = transport(config, codec);
@@ -116,7 +118,7 @@ public final class YiyunDomainVelocity {
             String name = server.getServerInfo().getName().toLowerCase(java.util.Locale.ROOT);
             if (!guardedServers.contains(name)) { return; }
             var current = node;
-            if (current == null || current.backends().stream().noneMatch(backend -> backend.online() && backend.id().value().equalsIgnoreCase(name))) {
+            if (current == null || !current.admits(name, allowReadOnly)) {
                 event.setResult(com.velocitypowered.api.event.player.ServerPreConnectEvent.ServerResult.denied());
             }
         });

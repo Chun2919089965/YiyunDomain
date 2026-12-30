@@ -158,6 +158,10 @@ public final class Database implements AutoCloseable {
             }
             int version = StorageBaseline.prepare(connection, Dialect.SQLITE);
             if (version == 0) { throw new SQLException("缺少领地数据表"); }
+            if (version == StorageBaseline.CURRENT) {
+                var diagnostics = StorageDiagnostics.check(connection, Dialect.SQLITE);
+                if (diagnostics.hasErrors()) { throw new SQLException("备份业务一致性检查失败：" + diagnostics); }
+            }
             return version;
         } catch (SQLException failure) {
             throw new StoreException("备份未通过校验", failure);

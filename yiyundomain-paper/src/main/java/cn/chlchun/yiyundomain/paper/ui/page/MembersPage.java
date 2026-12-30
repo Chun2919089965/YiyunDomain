@@ -10,6 +10,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.core.model.Member;
 import cn.chlchun.yiyundomain.core.permission.Role;
+import cn.chlchun.yiyundomain.core.service.RuleSubject;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.paper.text.Texts;
 import cn.chlchun.yiyundomain.paper.ui.Bars;
@@ -19,6 +20,7 @@ import cn.chlchun.yiyundomain.paper.ui.View;
 import java.util.Comparator;
 import java.util.Locale;
 import net.kyori.adventure.text.Component;
+import org.jspecify.annotations.Nullable;
 
 /// 成员列表，直接显示每个人能做什么。
 final class MembersPage extends DomainPage {
@@ -50,18 +52,29 @@ final class MembersPage extends DomainPage {
             Screen.Builder.Item item = screen.entry("member_" + member.player(), Icon.head(member.player()),
                     Component.text(view.name(member.player())));
             describe(view, record, member, item);
-            item.opens(() -> new MemberPage(domain, member.player()));
+            item.opens(() -> new MemberPage(domain, member.player())).shortcut(view, "member", "exceptions",
+                    (next, _) -> next.open(new RulesPage(domain, new RuleSubject.OfMember(member.player()))));
         });
-        Component denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ADD);
-        if (denied != null) { denied = denied(view, record, cn.chlchun.yiyundomain.api.Management.INVITE); }
-        screen.button("add", Icons.ADD).desc().primary().blocked(denied).on((v, _) ->
-                v.open(new PlayerPicker(text("ui.members.add"), player -> !player.equals(record.domain().owner())
-                        && !record.members().containsKey(player), (next, player) -> next.replace(new AddMemberPage(domain, player)))));
+        screen.button("add", Icons.ADD).desc().primary().blocked(addDenied(view, record)).on((next, _) -> add(next, domain));
         if (record.domain().owner().equals(view.player())) {
             screen.button("access", Icons.RULES).desc().opens(() -> new AccessPage(domain));
         }
         screen.button("roles", Icons.ROLES).desc().blocked(record.domain().owner().equals(view.player()) ? null : text("ui.members.roles.owner"))
                 .opens(RolesPage::new);
+    }
+
+    static @Nullable Component addDenied(View view, DomainRecord record) {
+        return denied(view, record, cn.chlchun.yiyundomain.api.Management.MEMBER_ADD) == null ? null
+                : denied(view, record, cn.chlchun.yiyundomain.api.Management.INVITE);
+    }
+
+    static void add(View view, DomainId domain) {
+        DomainRecord record = view.snapshot().record(domain);
+        if (record == null) { view.refresh(); return; }
+        Component reason = addDenied(view, record);
+        if (reason != null) { view.fail(reason); return; }
+        view.open(new PlayerPicker(text("ui.members.add"), player -> !player.equals(record.domain().owner())
+                && !record.members().containsKey(player), (next, player) -> next.replace(new AddMemberPage(domain, player))));
     }
 
     @Override

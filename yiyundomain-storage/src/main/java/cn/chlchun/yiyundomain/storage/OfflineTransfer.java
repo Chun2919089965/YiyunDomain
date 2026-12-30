@@ -198,6 +198,9 @@ public final class OfflineTransfer {
                         if (history != null && column.equals("payload")) { write.setBytes(index, history.bytes()); continue; }
                         if (history != null && column.equals("codec")) { write.setInt(index, history.codec()); continue; }
                         Object value = rows.getObject(index);
+                        if (column.equals("policy_json") && !mapping.get("player").isEmpty()) {
+                            value = remapPolicy(rows.getString(index), mapping.get("player"));
+                        }
                         if (table.equals("attachment") && column.equals("data_value") && "yiyundomain".equals(rows.getString("namespace"))
                                 && "recycle".equals(rows.getString("data_key"))) {
                             String marker = rows.getString(index);
@@ -219,6 +222,22 @@ public final class OfflineTransfer {
                 if (batch > 0) { write.executeBatch(); }
             }
         }
+    }
+
+    private static String remapPolicy(String json, Map<UUID, UUID> players) throws SQLException {
+        var policy = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        var powers = policy.getAsJsonObject("powers");
+        for (String key : List.copyOf(powers.keySet())) {
+            String[] parts = key.split(":", 4);
+            if (parts.length != 4) { continue; }
+            UUID replacement = players.get(UUID.fromString(parts[1]));
+            if (replacement == null) { continue; }
+            parts[1] = replacement.toString();
+            String target = String.join(":", parts);
+            if (powers.has(target)) { throw new SQLException("个人管理权限映射冲突"); }
+            powers.add(target, powers.remove(key));
+        }
+        return policy.toString();
     }
 
     private static HistoryPayload remapHistory(ResultSet rows, Map<String, Map<UUID, UUID>> mapping, HistoryPayload.Encoder encoder)

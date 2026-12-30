@@ -4,7 +4,7 @@
 
 适用于 `1.0.0-beta.9`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
 
-**破坏性更新**：请针对本版重新编译。除 API 级别 1 外，还应核对 `baseline()` 为 `yiyundomain-beta9`。使用 `permissions().management(player, domain, Management.INVITE)` 查询管理判定和来源，游戏行为仍使用 `check` / `decision`；它们不附加管理员临时旁路，查询也不能代替提交时的校验。
+**兼容基线**：本版使用重新建立的 V1 基线，附属请按目标版本重新编译。除 API 级别 1 外，还应核对 `baseline()` 为 `yiyundomain-v1`。使用 `permissions().management(player, domain, Management.INVITE)` 查询管理判定和来源，游戏行为仍使用 `check` / `decision`；它们不附加管理员临时旁路，查询也不能代替提交时的校验。
 
 `teams().ownedBy(owner)` 读取版本、团队及绑定快照。`create`、`rename`、`member`、`bind`、`bindGroup`、`remove` 接受玩家 `DomainActor` 和快照版本。并发冲突后重新读取并核对，不要盲目重试。`member` 的期限为 Unix 毫秒，`Long.MAX_VALUE` 永久，0 移出。
 
@@ -24,6 +24,8 @@ AddonContext scope = api.attach(this);
 下文的 `api` 指公共服务，`scope` 指当前插件的上下文。片段中的 `showResult`、`unlockOnce`、`render` 等由接入方实现。完整入口见 [ClaimNotice.java](examples/ClaimNotice.java)。
 
 ## 按任务查找
+
+做保护分析或进出通知附属时，请先用 `api.capabilities()` 分别检查 `protection`、`presence`。参考[可编译示例](examples/ProtectionHooks.java)、[保护快照说明](api/queries.md#保护快照)和[实时进出通知](api/events.md#实时进出通知)。本体不计算安全评分，也不建立访问记录表。
 
 | 我想实现 | 从这里开始 | 先注意 |
 | --- | --- | --- |

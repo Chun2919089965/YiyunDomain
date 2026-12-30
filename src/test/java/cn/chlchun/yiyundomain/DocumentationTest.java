@@ -146,17 +146,12 @@ final class DocumentationTest {
     }
 
     @Test
-    void homepagesLinkToTheSamePublishedJarAndReleaseList() {
-        var versions = new HashSet<String>();
+    void homepagesLinkToReleaseListWithoutPinningWithdrawnAssets() {
         for (String name : List.of("README.md", "README.en.md")) {
             String page = pages.get(name);
             assertTrue(page.contains("href=\"" + RELEASES + "\""), name);
-            var link = DOWNLOAD.matcher(page);
-            assertTrue(link.find(), name);
-            assertTrue(page.contains("href=\"" + link.group() + "\""), name);
-            versions.add(link.group(1));
+            assertFalse(DOWNLOAD.matcher(page).find(), name);
         }
-        assertEquals(1, versions.size());
     }
 
     @Test

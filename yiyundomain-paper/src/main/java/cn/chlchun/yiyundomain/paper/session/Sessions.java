@@ -5,6 +5,8 @@
  */
 package cn.chlchun.yiyundomain.paper.session;
 
+import cn.chlchun.yiyundomain.api.DomainOperations.PresenceCause;
+
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Draft;
 import cn.chlchun.yiyundomain.core.model.Preferences;
@@ -299,6 +301,8 @@ public final class Sessions implements Listener {
 
     public PlayerSession open(Player player) {
         UUID id = player.getUniqueId();
+        PlayerSession active = sessions.get(id);
+        if (active != null) { return active; }
         Overlay overlay = overlay(player);
         Overlay signs = overlay(player);
         boolean bypass = platform.access().enabled() && platform.access().onLogin()
@@ -378,6 +382,7 @@ public final class Sessions implements Listener {
         session.placeholders().update(joined, player.locale());
         Domain here = session.cursor().at(platform.snapshot(), joined.getWorld().getUID(), joined.getBlockX(), joined.getBlockY(), joined.getBlockZ());
         session.currentDomain(here == null ? null : here.id());
+        platform.extensions().events().presence(id, PresenceCause.JOIN, null, session.currentDomain());
         platform.flight().refresh(id);
         return session;
     }
@@ -391,6 +396,7 @@ public final class Sessions implements Listener {
         platform.snapshot().flags().identities().remove(player);
         PlayerSession session = sessions.remove(player);
         if (session != null) {
+            platform.extensions().events().presence(player, PresenceCause.QUIT, session.currentDomain(), null);
             platform.editor().abandon(session);
             JdbcPlayerStore.Profile profile = profiles.computeIfPresent(player, (_, old) -> old.seen(Instant.now()));
             if (profile != null) {

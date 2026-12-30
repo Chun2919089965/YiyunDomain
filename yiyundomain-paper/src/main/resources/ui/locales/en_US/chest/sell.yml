@@ -71,8 +71,8 @@ items:
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: []
-    actions: { any: "back" }
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
   border:
     type: DECORATION
     slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
@@ -90,6 +90,7 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   # Page states and messages
   ui.sell.info: "Once listed, players can buy it on the market or at the sign in the domain"
   ui.sell.range: "Price range"
@@ -154,10 +155,10 @@ texts:
   ui.close: "Close"
   ui.current: "Now: <value>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.adjust: "Left-click to add, right-click to subtract, hold Shift for 10×"
-  ui.hint.run: "Click to do this"
-  ui.hint.toggle: "Click to toggle"
-  ui.hint.type: "Click to type"
+  ui.hint.adjust: "Left ▸ <gray>+</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>−</gray>  <#C4B5FD>Shift ×10</#C4B5FD>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.hint.toggle: "Left ▸ <gray>Toggle</gray>"
+  ui.hint.type: "Left ▸ <gray>Enter a value</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
   ui.input.not_a_number: "<field> must be a number"

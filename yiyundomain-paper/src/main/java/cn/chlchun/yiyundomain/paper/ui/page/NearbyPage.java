@@ -107,7 +107,8 @@ public final class NearbyPage extends Page {
         DomainRecord record = Objects.requireNonNull(view.snapshot().record(domain.id()));
         Cards.domain(view, rows, record, where(at, domain)).argument("distance", distance(at, domain))
                 .state(distance(at, domain) == 0 ? "selected" : direction(at, domain.shape().nearestHorizontal(at.x(), at.z())))
-                .opens(() -> new ManagePage(domain.id()));
+                .opens(() -> new ManagePage(domain.id()))
+                .shortcut(view, "details", view.isRemote(domain) ? null : "border", (next, _) -> ManagePage.showBorder(next, domain));
     }
 
     /// 水平方向上离领地边缘多少格；站在上面或里面时为 0。

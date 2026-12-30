@@ -122,7 +122,7 @@ val publicSources = tasks.register<Zip>("publicSources") {
         include("docs/BORDERS.md", "docs/NETWORK.md", "docs/FAQ.md", "docs/PERFORMANCE.md", "docs/UPGRADE.md", "docs/PLACEHOLDERS.md")
         include("docs/api/addons.md", "docs/api/editing.md", "docs/api/events.md", "docs/api/extensions.md", "docs/api/getting-started.md")
         include("docs/api/integration.md", "docs/api/maps.md", "docs/api/queries.md", "docs/api/trading.md")
-        include("docs/examples/*.java", "docs/examples/transfer.example.properties")
+        include("docs/examples/*.java", "docs/examples/transfer.example.properties", "docs/examples/storage-queries.sql")
         include("docs/assets/banner.svg", "docs/assets/claims.svg", "docs/assets/logo.svg", "docs/assets/map-views.svg")
         exclude("**/build/**", "**/node_modules/**", "**/.gradle/**", "**/run/**", "**/.internal/**", "**/.env*")
         exclude("**/src/test/java/**/spike/**")
