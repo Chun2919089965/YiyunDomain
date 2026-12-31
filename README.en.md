@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/Stable-1.0.0-227960?style=for-the-badge" alt="Download the 1.0.0 stable release"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 
@@ -26,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **1.0.0 is feature-frozen, not yet released.** Use the release list for downloads. Back up before upgrading. Do not reset the database, delete `data/` or edit baseline markers.
+> **[1.0.0 is the first stable release](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.0).** Back up your server before upgrading. Keep the database and `data/` intact, and follow the instructions for your current version below.
 
 | Starting point | What to do |
 | --- | --- |

@@ -1,6 +1,6 @@
 # 更新记录
 
-[项目首页](README.md) · [冻结与发布计划](docs/VERSIONING.md) · [升级与回退](docs/UPGRADE.md) · [开发者 API](docs/API.md)
+[项目首页](README.md) · [版本与兼容性](docs/VERSIONING.md) · [升级与回退](docs/UPGRADE.md) · [开发者 API](docs/API.md)
 
 ## 1.0.0
 
@@ -37,7 +37,7 @@
 
 ### 兼容与回退
 
-**当前状态：功能冻结，待正式发布。** 以下为相对公开 Beta.10 的变化。正式下载以[发行列表](https://github.com/Chun2919089965/YiyunDomain/releases)为准。
+**首个正式版 · 2027 年 1 月 1 日（北京时间）** · [下载 1.0.0 与核对 SHA-256](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.0) · [发行构建](https://github.com/Chun2919089965/YiyunDomain/actions/runs/53016336934)
 
 | 来源 | 操作 |
 | --- | --- |

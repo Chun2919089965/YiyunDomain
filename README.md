@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/正式版-1.0.0-227960?style=for-the-badge" alt="下载 1.0.0 正式版"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
 </p>
 
@@ -26,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **1.0.0 功能已冻结，尚未正式发布。** 下载请以发行列表为准。已有服务器先[按当前版本选择升级路径](docs/UPGRADE.md#升级窗口)，不要清库、删除 `data/` 或手改基线。
+> **[1.0.0 正式版已发布](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.0)。** 已有服务器先[按当前版本选择升级路径](docs/UPGRADE.md#升级窗口)。从 Beta.10 升级请完整备份，保留 `data/` 与数据库，即使使用默认菜单也要[更新中英文页面](docs/UI.md#从-beta10-更新菜单)。
 
 | 我想… | 第一步 | 接下来 |
 | --- | --- | --- |
