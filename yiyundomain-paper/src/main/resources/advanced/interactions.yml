@@ -2,7 +2,7 @@
 #
 # 新版本多了新方块时，在这里加一行就行，不用等插件更新：
 #   左边是方块、物品或生物的 ID，# 开头的是原版标签（一整类），同时写了时以单个的为准
-#   右边是权限名，和 flags/ 里的一样；none 表示不检查
+#   右边是权限名，和 rules/flags/ 里的一样；none 表示不检查
 #   左边末尾加 ? 表示这个游戏版本没有它时跳过
 #   也能按权限批量写（请替换原单项，保留的单项会优先）：
 #   container.furnace: [minecraft:furnace, minecraft:blast_furnace, minecraft:smoker]

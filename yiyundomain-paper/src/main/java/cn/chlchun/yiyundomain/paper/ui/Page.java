@@ -34,6 +34,7 @@ public abstract class Page {
 
     private final Form form = new Form();
     private int index;
+    private int pageSize = 1;
 
     /// 页面名，也是布局文件名和翻译键的一部分。
     public abstract String id();
@@ -55,6 +56,24 @@ public abstract class Page {
         this.index = Math.max(0, index);
     }
 
+    final void pageSize(int size) {
+        pageSize = Math.max(1, size);
+    }
+
+    protected final <T> java.util.List<T> visibleRows(java.util.List<T> rows) {
+        int start = Math.min(index * pageSize, rows.size());
+        return rows.subList(start, Math.min(start + pageSize, rows.size()));
+    }
+
+    protected final String searchList(View view, Screen.Builder screen) {
+        Icon icon = Icon.named("search");
+        screen.search(view, icon, 64);
+        if (view.dialog()) { screen.button("search", icon).on((next, _) -> changed(next, "query")); }
+        String query = form.text("query").strip().toLowerCase(Locale.ROOT);
+        if (!query.isEmpty()) { screen.list(cn.chlchun.yiyundomain.paper.text.Messages.text("ui.search.empty")); }
+        return query;
+    }
+
     /// 筛选条件变化后回到第一页。
     protected final void firstPage() {
         index = 0;
@@ -68,6 +87,7 @@ public abstract class Page {
 
     /// 玩家改动了表单项。默认只重新显示。
     protected void changed(View view, String field) {
+        if (field.equals("query")) { firstPage(); }
         view.refresh();
     }
 }

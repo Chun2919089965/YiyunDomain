@@ -128,7 +128,7 @@ class MapServiceTest {
             var localFeature = maps.find(local.id()).toCompletableFuture().get().orElseThrow();
             assertEquals(new DomainMaps.Route(List.of("local"), true),
                     config.context().route("bluemap", localFeature, world -> List.of("local")));
-            java.nio.file.Files.writeString(directory.resolve("maps.yml"), """
+            java.nio.file.Files.writeString(java.nio.file.Files.createDirectories(directory.resolve("advanced")).resolve("maps.yml"), """
                     scope: CUSTOM
                     mappings:
                       - server: mines
@@ -306,7 +306,7 @@ class MapServiceTest {
     }
 
     @Test void slowAdapterCannotBlockQueriesOrOtherAdaptersAndOverflowResetsOnlyItsQueue() throws Exception {
-        java.nio.file.Files.writeString(directory.resolve("maps.yml"), "batch-size: 1\nqueue-capacity: 1\n");
+        java.nio.file.Files.writeString(java.nio.file.Files.createDirectories(directory.resolve("advanced")).resolve("maps.yml"), "batch-size: 1\nqueue-capacity: 1\n");
         var config = MapConfig.load(new ConfigFiles(directory, getClass().getClassLoader()));
         var home = top("home", ALICE, column(0, 0, 10, 10));
         var current = new AtomicReference<>(snapshot(home));

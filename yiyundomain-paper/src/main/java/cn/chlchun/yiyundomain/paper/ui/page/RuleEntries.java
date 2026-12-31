@@ -9,6 +9,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
+import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
 import cn.chlchun.yiyundomain.api.flag.TriState;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
@@ -83,8 +84,13 @@ final class RuleEntries {
         FlagMenus.Group group = group(view, category);
         if (group == null && flags.id(category) < 0) { return List.of(); }
         List<FlagKey> leaves = group == null ? flags.leaves(category) : group.flags();
-        return leaves.stream().filter(key -> !flags.isDisabled(flags.requireId(key))
-                && Cards.isVisible(view, flags, flags.requireId(key))).toList();
+        return leaves.stream().filter(key -> !key.equals(BuiltinFlags.GRANT_FLIGHT))
+                .filter(key -> key.equals(BuiltinFlags.FLY) || !flags.isDisabled(flags.requireId(key))
+                        && Cards.isVisible(view, flags, flags.requireId(key))).toList();
+    }
+
+    static List<FlagKey> listed(View view, RuleTarget target, FlagKey category) {
+        return permissions(view, category).stream().filter(key -> FlightEntry.listed(view, target, key)).toList();
     }
 
     /// 每个分类一张卡片：写着允许了几项、每一项的结果，点击进入 [CategoryPage]，不会直接改动权限。
@@ -104,21 +110,20 @@ final class RuleEntries {
                 category(view, target, root, screen);
             } else {
                 // 附属插件注册的权限可以不分细项，没有下一层可进。
-                toggle(view, target, root, denied, screen);
+                if (FlightEntry.listed(view, target, root)) { toggle(view, target, root, denied, screen); }
             }
         }
     }
 
     private static void category(View view, RuleTarget target, FlagKey category, Screen.Builder screen) {
-        List<FlagKey> permissions = permissions(view, category);
+        List<FlagKey> permissions = listed(view, target, category);
         if (permissions.isEmpty()) {
             if (!view.flagMenus().hideEmpty()) {
                 screen.entry("flag_" + category.path(), display(view, category), label(view, category)).blocked(text("ui.rules.none"));
             }
             return;
         }
-        RuleSet rules = Objects.requireNonNullElse(target.rules(view), RuleSet.EMPTY);
-        List<TriState> results = permissions.stream().map(flag -> view.dialog() ? target.result(view, flag) : rules.get(flag)).toList();
+        List<TriState> results = permissions.stream().map(flag -> target.result(view, flag)).toList();
         long allowed = results.stream().filter(result -> result == TriState.ALLOW).count();
         long denied = results.stream().filter(result -> result == TriState.DENY).count();
         long defaults = permissions.size() - allowed - denied;
@@ -136,16 +141,13 @@ final class RuleEntries {
                 });
         FlagMenus.Group group = group(view, category);
         if (group != null) { group.description().forEach(line -> item.about(Component.text(line))); }
-        if (!view.dialog()) {
-            item.line(text("ui.rules.summary", arg("allow", allowed), arg("deny", denied), arg("defaults", defaults)))
-                    .hint(text("ui.hint.category"));
-        } else if (all == TriState.INHERIT) {
-            item.line(target.effective(view, permissions.getFirst()).source());
-        } else {
-            for (int i = 0; i < permissions.size(); i++) {
-                item.line(text("ui.rule." + results.get(i).name().toLowerCase(Locale.ROOT), arg("flag", label(view, permissions.get(i)))));
-            }
+        for (int index = 0; index < permissions.size(); index++) {
+            FlagKey key = permissions.get(index);
+            item.line(key.equals(BuiltinFlags.FLY) ? FlightEntry.effective(view, target).summary()
+                    : text("ui.rule." + results.get(index).name().toLowerCase(Locale.ROOT), arg("flag", label(view, key))));
         }
+        item.line(text("ui.rules.summary", arg("allow", allowed), arg("deny", denied), arg("defaults", defaults)));
+        if (!view.dialog()) { item.hint(text("ui.hint.category")); }
         item.opens(() -> new CategoryPage(target, category));
     }
 
@@ -156,14 +158,19 @@ final class RuleEntries {
     }
 
     static void toggle(View view, RuleTarget target, FlagKey flag, @Nullable Component denied, Screen.Builder screen) {
+        if (flag.equals(BuiltinFlags.FLY)) {
+            FlightEntry.toggle(view, target, denied, screen);
+            return;
+        }
         TriState own = Objects.requireNonNullElse(target.rules(view), RuleSet.EMPTY).get(flag);
         Boolean forced = view.snapshot().flags().forced(view.snapshot().flags().requireId(flag));
         var item = screen.entry("flag_" + (flag.namespace().equals(FlagKey.BUILTIN_NAMESPACE) ? flag.path() : flag.asString().replace(':', '_')), display(view, flag), label(view, flag))
                 .argument("flag", label(view, flag)).argument("flag_key", flag.asString()).argument("choice", Cards.value(own))
                 .state(forced != null ? "locked" : own.name().toLowerCase(Locale.ROOT));
         view.flagMenus().descriptions().getOrDefault(flag, List.of()).forEach(line -> item.about(Component.text(line)));
-        if (flag.equals(BuiltinFlags.FLY)) { item.about(text("ui.flight.permission")); }
-        if (flag.equals(BuiltinFlags.GRANT_FLIGHT)) { item.about(text("ui.flight.grant")); }
+        if (view.snapshot().flags().spec(view.snapshot().flags().requireId(flag)).visibility() == FlagVisibility.ADMIN) {
+            item.about(text("ui.rule.admin_only"));
+        }
         if (!view.dialog()) { item.line("ui.choice.selected", Cards.value(own)); }
         if (forced != null) {
             item.line("ui.rule.now", Cards.value(TriState.of(forced))).blocked(text("ui.rule.locked"));
@@ -194,7 +201,7 @@ final class RuleEntries {
         FlagTable table = view.snapshot().flags();
         return permissions(view, category).stream().filter(key -> {
             int id = table.requireId(key);
-            return !table.locked(id) && !table.spec(id).grant();
+            return !table.locked(id) && !table.spec(id).grant() && table.spec(id).visibility() != FlagVisibility.ADMIN;
         }).toList();
     }
 
@@ -219,8 +226,13 @@ final class RuleEntries {
 
     /// "全部恢复默认"按钮。
     static void clear(View view, RuleTarget target, RuleSet rules, @Nullable Component denied, Screen.Builder screen) {
-        screen.button("clear", Icons.RESET).desc().danger().blocked(denied).blocked(rules.isEmpty() ? text("ui.rules.clear.empty") : null)
-                .on((v, _) -> v.open(new ConfirmPage(text("ui.rules.clear"), List.of(text("ui.rules.clear.confirm", arg("count", rules.size()))),
+        var flags = view.snapshot().flags();
+        long count = rules.values().keySet().stream().filter(key -> {
+            int index = flags.id(key);
+            return index >= 0 && !flags.locked(index) && flags.spec(index).visibility() != FlagVisibility.ADMIN;
+        }).map(key -> key.equals(BuiltinFlags.GRANT_FLIGHT) ? BuiltinFlags.FLY : key).distinct().count();
+        screen.button("clear", Icons.RESET).desc().danger().blocked(denied).blocked(count == 0 ? text("ui.rules.clear.empty") : null)
+                .on((v, _) -> v.open(new ConfirmPage(text("ui.rules.clear"), List.of(text("ui.rules.clear.confirm", arg("count", count))),
                         text("ui.rules.clear"), confirmed -> RuleTarget.run(confirmed, () -> target.clear(confirmed), confirmed::back))));
     }
 }

@@ -7,30 +7,43 @@ title: "存为模板"
 frame: rules
 
 items:
+  accent:
+    type: DECORATION
+    slots: [12, 14, 30, 32]
+    material: "YELLOW_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  header:
+    type: DECORATION
+    slot: 4
+    material: "WRITABLE_BOOK"
+    name: "<aqua><title></aqua>"
+    lore: ["保存当前权限，同名模板会被更新"]
   name:
     type: BUTTON
     slot: 22
-    material: "FEATHER"
+    material: "NAME_TAG"
     name: "模板名称"
     lore: ["<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 40
+    material: "WRITTEN_BOOK"
+    name: "<aqua>✦ 确认前预览</aqua>"
+    lore: ["<lines>"]
   save:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
-    name: "保存"
-    lore: ["<facts>", "<hints>"]
+    name: "确认保存模板"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
-  info:
-    type: INFO
-    slot: 4
-    material: "@icon"
-    name: "<title>"
-    lore: ["<lines>"]
   back:
     type: BACK
     slot: 46
@@ -40,7 +53,7 @@ items:
     actions: { any: "back", right: "home" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
     material: "YELLOW_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -55,6 +68,17 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.save_template.more: "还有 <count> 项设置"
+  ui.save_template.overwrite: "<yellow>将更新同名模板「<name>」</yellow>"
+  ui.flight.summary: "<white>飞行</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ 继承设置</gray>"
+  ui.flight.mode.grant: "<green>✔ 授予飞行</green>"
+  ui.flight.mode.existing: "<yellow>◆ 仅限已有能力</yellow>"
+  ui.flight.mode.deny: "<red>✘ 禁止飞行</red>"
+  ui.flight.conditional: "<green>授予飞行，禁飞时除外</green>"
+  ui.flight.no_grant: "<yellow>不授飞，是否可飞按继承规则</yellow>"
+  ui.flight.suspended: "<red>禁止飞行，保留已有授权</red>"
+  ui.flight.release: "<yellow>放行，不额外授飞</yellow>"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.save_template.info: "包含这些设置："

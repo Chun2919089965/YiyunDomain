@@ -18,13 +18,13 @@
 
 **关了地形描边，走近领地还有光点？**
 
-个人偏好不控制靠近、穿越和拦截提示。检查 `borders.yml` 的 `automatic`、`effects` 与 `particles`。玩家设置不可用时，核对[服务器覆盖规则](BORDERS.md#地形描边)。
+个人偏好不控制靠近、穿越和拦截提示。检查 `advanced/borders.yml` 的 `automatic`、`effects` 与 `particles`。玩家设置不可用时，核对[服务器覆盖规则](BORDERS.md#地形描边)。
 
 ## 地图与同步
 
 **BlueMap 只有平面，或者扩展后没有变化？**
 
-先看 `/yd admin map status`。旧配置的 `HYBRID` 会把顶层画成平面；要跟随世界模式，改用 `AUTO` 后执行 `/yd admin map reload`。扩展后看 `regions` 而非只看 `features`，再按[标记数据排查步骤](MAPS.md#bluemap-扩展后仍看到旧范围)区分服务器与浏览器缓存问题。
+先看 `/yd admin map status`。`HYBRID` 模式 会把顶层画成平面；要跟随世界模式，改用 `AUTO` 后执行 `/yd admin map reload`。扩展后看 `regions` 而非只看 `features`，再按[标记数据排查步骤](MAPS.md#bluemap-扩展后仍看到旧范围)区分服务器与浏览器缓存问题。
 
 **没装内置支持的地图，还能给网站提供数据吗？**
 

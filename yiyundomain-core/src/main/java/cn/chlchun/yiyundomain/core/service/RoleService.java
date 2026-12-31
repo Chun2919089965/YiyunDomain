@@ -95,8 +95,12 @@ public final class RoleService {
     public CompletableFuture<Result<RoleBook, List<Failure>>> setRules(Actor actor, RoleId id, List<FlagKey> targets, TriState value) {
         return edit(actor, (book, failures) -> {
             MemberRole role = require(book, id, failures);
-            Set<FlagKey> changed = DomainService.open(writer.snapshot().flags(), actor, targets);
-            failures.addAll(DomainService.flagFailures(writer.snapshot().flags(), actor, changed, FlagKind.PRIVILEGE, NONE));
+            var flags = writer.snapshot().flags();
+            Set<FlagKey> changed = DomainService.open(flags, actor, targets);
+            failures.addAll(DomainService.flagFailures(flags, false, changed, FlagKind.PRIVILEGE));
+            if (failures.isEmpty() && changed.stream().anyMatch(key -> flags.spec(flags.requireId(key)).grant())) {
+                failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));
+            }
             if (role == null || !failures.isEmpty()) {
                 return book;
             }
@@ -231,7 +235,7 @@ public final class RoleService {
                 if (added && binding.flag() != null) {
                     var flags = snapshot.flags();
                     int index = flags.id(binding.flag());
-                    failures.addAll(DomainService.flagFailures(flags, actor, Set.of(binding.flag()), FlagKind.PRIVILEGE, NONE));
+                    failures.addAll(DomainService.flagFailures(flags, false, Set.of(binding.flag()), FlagKind.PRIVILEGE));
                     if (!failures.isEmpty()) { return book; }
                     if (flags.isCategory(index) || flags.spec(index).grant()) {
                         failures.add(new Failure.InvalidRequest("yiyundomain.failure.invalid_authority"));

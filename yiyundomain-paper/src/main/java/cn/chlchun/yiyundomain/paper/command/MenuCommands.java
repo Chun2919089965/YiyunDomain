@@ -82,8 +82,9 @@ final class MenuCommands {
         RequiredArgumentBuilder<CommandSourceStack, String> page = argument("page", StringArgumentType.word())
                 .suggests(commands.suggest((platform, _) -> platform.ui().config().pageIds()))
                 .executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), null)));
-        page.then(literal("chest").executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), true))));
-        page.then(literal("dialog").executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), false)))
+        for (String kind : List.of("chest", "dialog")) {
+            boolean chest = kind.equals("chest");
+            page.then(literal(kind).executes(commands.run((call, context) -> preview(call, DomainCommands.string(context, "page"), chest)))
                 .then(argument("variant", StringArgumentType.word()).suggests(commands.suggest((platform, context) ->
                         platform.ui().config().variants(DomainCommands.string(context, "page"), context.getSource().getSender() instanceof Player player
                                 ? platform.messages().locale(player) : Locale.ROOT))).executes(commands.run((call, callContext) -> {
@@ -94,8 +95,9 @@ final class MenuCommands {
                     var entry = Pages.find(id);
                     if (entry == null || !call.platform().ui().config().variants(id, call.messages().locale(player)).contains(variant)) {
                         call.send("ui.no_page", arg("name", id + "/" + variant));
-                    } else { call.platform().ui().preview(player, entry, false, variant); }
+                    } else { call.platform().ui().preview(player, entry, chest, variant); }
                 }))));
+        }
         var inspect = argument("page", StringArgumentType.word()).suggests(commands.suggest((platform, _) -> platform.ui().config().pageIds()));
         for (String kind : List.of("chest", "dialog")) {
             inspect.then(literal(kind).executes(commands.run((call, context) -> {

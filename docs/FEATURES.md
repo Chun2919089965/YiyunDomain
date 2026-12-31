@@ -46,7 +46,7 @@
 - **108 项玩家行为**：区分放置与破坏、不同容器、红石交互、播种与收割、PvP、鞘翅和传送等。家具交互项在接入 CraftEngine 后启用。
 - **88 项环境规则**：分别控制 TNT 与苦力怕爆炸、火焰蔓延、生物破坏、作物生长，以及活塞推入、漏斗跨界取物和外部流体流入等。
 
-[全部规则](../yiyundomain-paper/src/main/resources/flags) · [自定义分类](CONFIGURATION.md#权限目录) · [验证访客权限](GETTING-STARTED.md#验证与管理)
+[全部规则](../yiyundomain-paper/src/main/resources/rules/flags) · [自定义分类](CONFIGURATION.md#权限目录) · [验证访客权限](GETTING-STARTED.md#验证与管理)
 
 ## 交易与租赁
 

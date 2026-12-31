@@ -65,6 +65,27 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.fixed_gate: "<gray>Flight is allowed. Only the temporary ability can be changed here.</gray>"
+  ui.flight.fixed_ability: "<gray>Temporary flight is disabled by the server.</gray>"
+  ui.flight.restricted: "<gray>Only administrators can grant temporary flight.</gray>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
+  ui.flight.name: "Flight"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.detail.inherit: "<gray>Uses the guest rules of each domain.</gray>"
+  ui.flight.detail.grant: "<gray>Double-tap jump to fly. The temporary ability ends when you leave.</gray>"
+  ui.flight.detail.existing: "<gray>Players may use flight they already have. No ability is added.</gray>"
+  ui.flight.detail.deny: "<gray>Even players who can already fly cannot fly here.</gray>"
+  ui.flight.resume: "<yellow>Allow existing grant</yellow>"
+  ui.flight.protected: "<gray>Allowing flight restores the existing grant. This control cannot remove it.</gray>"
+  ui.flight.role: "<gray>Roles do not grant flight. Individual domains may grant it.</gray>"
+  ui.flight.bulk: "<gray>Bulk changes never add or remove flight grants.</gray>"
+  ui.rule.admin_only: "<gold>Administrator only</gold> · Edit individually"
   # Page states and messages
   ui.category.title: "<flag>: <subject>"
   # Details and action results
@@ -117,8 +138,6 @@ texts:
   ui.card.position: "<world>  <x>, <z>"
   ui.card.remote_position: "<server> · <position>"
   ui.card.unknown_world: "?"
-  ui.flight.grant: "Double-tap jump to fly until you leave. Deny takes priority. Not changed by bulk actions"
-  ui.flight.permission: "Allows existing flight without granting it. Deny blocks external flight too"
   ui.gone.text: "This domain has been deleted"
   ui.gone.title: "Domain not found"
   ui.need.manager: "Only the owner and managers can do this"

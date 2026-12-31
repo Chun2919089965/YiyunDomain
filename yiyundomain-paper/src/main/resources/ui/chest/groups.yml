@@ -7,107 +7,12 @@ title: "<title>"
 frame: default
 
 items:
-  name:
+  query:
     type: BUTTON
     slot: 2
-    material: "FEATHER"
-    name: "分组名称"
-    lore: ["1～64 个字，不能只填空格或包含控制字符", "<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  member:
-    type: BUTTON
-    slot: 6
-    material: "TOTEM_OF_UNDYING"
-    name: "玩家名"
-    lore: ["<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  create:
-    type: BUTTON
-    slot: 37
-    priority: 2
-    material: "GOLDEN_SHOVEL"
-    name: "创建分组"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  submit:
-    type: BUTTON
-    slot: 42
-    material: "EMERALD_BLOCK"
-    name: "确认创建分组"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  apply:
-    type: BUTTON
-    slot: 43
-    priority: 2
-    material: "EMERALD_BLOCK"
-    name: "保存所属分组"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  save:
-    type: BUTTON
-    slot: 37
-    priority: 1
-    material: "EMERALD_BLOCK"
-    name: "保存分组"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  invite:
-    type: BUTTON
-    slot: 38
-    material: "LIME_DYE"
-    name: "一次性添加成员"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  remove:
-    type: BUTTON
-    slot: 39
-    material: "RED_DYE"
-    name: "一次性移除成员"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  templates:
-    type: BUTTON
-    slot: 41
-    material: "BOOK"
-    name: "一次性应用访客模板"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  delete:
-    type: BUTTON
-    slot: 43
-    material: "LAVA_BUCKET"
-    name: "删除分组"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  grant:
-    type: BUTTON
-    slot: 40
-    material: "NAME_TAG"
-    name: "持续授权"
-    lore: ["让玩家、团队或自动条件持续跟随本分组", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["按分组、领地或模板名称过滤", "<options>", "<facts>", "<hints>"]
     actions: { any: "action:self" }
   info:
     type: INFO
@@ -115,15 +20,24 @@ items:
     material: "@icon"
     name: "<title>"
     lore: ["<lines>"]
+  create:
+    type: BUTTON
+    slot: 6
+    material: "GOLDEN_SHOVEL"
+    name: "创建分组"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
   entry:
     type: LIST
-    slots: ["10-16", "19-25", "28-34"]
+    slots: ["10-16", "19-25", "28-34", "37-43"]
     source: groups
     material: "@icon"
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      selected: { glint: true, name: "<green>✓ <label>" }
+      selected: { name: "<green>✔ <label></green>", glint: true }
       blocked: { glint: false }
     actions: { any: "action:self" }
   back:
@@ -149,7 +63,7 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: [1, 3, 5, 7, 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 49, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -162,8 +76,465 @@ items:
     lore: []
     hide-tooltip: true
 
+variants:
+  create:
+    size: 54
+    items:
+      accent:
+        type: DECORATION
+        slots: [12, 14, 30, 32]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      header:
+        type: DECORATION
+        slot: 4
+        material: "MAP"
+        name: "<aqua><title></aqua>"
+        lore: ["填好名称即可创建，其他项目可稍后调整"]
+      name:
+        type: BUTTON
+        slot: 21
+        material: "NAME_TAG"
+        name: "分组名称"
+        lore: ["1～64 个字，不能只填空格或包含控制字符", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      pick:
+        type: BUTTON
+        slot: 23
+        material: "FILLED_MAP"
+        name: "选择领地"
+        lore: ["可选 · 支持搜索和批量选择", "<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 40
+        material: "WRITTEN_BOOK"
+        name: "<aqua>✦ 确认前预览</aqua>"
+        lore: ["<lines>"]
+      submit:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "确认创建分组"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      border:
+        type: DECORATION
+        slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  picker:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 2
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["按分组、领地或模板名称过滤", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      selection:
+        type: BUTTON
+        slot: 6
+        material: "HOPPER"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["10-16", "19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      select_page:
+        type: BUTTON
+        slot: 47
+        material: "LIME_DYE"
+        name: "选中本页"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      apply_selection:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "确认选择"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      clear_page:
+        type: BUTTON
+        slot: 51
+        material: "RED_DYE"
+        name: "取消本页选择"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "取消并返回"
+        lore: ["放弃本次选择，保留之前的草稿"]
+        actions: { any: "back" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "上一页"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "下一页"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  detail:
+    size: 54
+    items:
+      info:
+        type: INFO
+        slot: 22
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      border:
+        type: DECORATION
+        slots: [1, 2, 3, 4, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 49, 50, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  membership:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 2
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["按分组、领地或模板名称过滤", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      create:
+        type: BUTTON
+        slot: 6
+        material: "GOLDEN_SHOVEL"
+        name: "创建分组"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["10-16", "19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      apply:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "保存所属分组"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "上一页"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "下一页"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  edit:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 1
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["按分组、领地或模板名称过滤", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      selection:
+        type: BUTTON
+        slot: 2
+        material: "HOPPER"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      name:
+        type: BUTTON
+        slot: 6
+        material: "NAME_TAG"
+        name: "分组名称"
+        lore: ["1～64 个字，不能只填空格或包含控制字符", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      member:
+        type: BUTTON
+        slot: 7
+        material: "TOTEM_OF_UNDYING"
+        name: "玩家名"
+        lore: ["<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      invite:
+        type: BUTTON
+        slot: 10
+        material: "LIME_DYE"
+        name: "一次性添加成员"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      remove:
+        type: BUTTON
+        slot: 11
+        material: "RED_DYE"
+        name: "一次性移除成员"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      grant:
+        type: BUTTON
+        slot: 13
+        material: "NAME_TAG"
+        name: "持续授权"
+        lore: ["让玩家、团队或自动条件持续跟随本分组", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      templates:
+        type: BUTTON
+        slot: 15
+        material: "BOOK"
+        name: "一次性应用访客模板"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      select_page:
+        type: BUTTON
+        slot: 47
+        material: "LIME_DYE"
+        name: "选中本页"
+        lore: ["跳过不可编辑的领地，选至容量上限", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      save:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "保存分组"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      clear_page:
+        type: BUTTON
+        slot: 51
+        material: "RED_DYE"
+        name: "取消本页选择"
+        lore: ["仅取消本页可编辑的领地", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      delete:
+        type: BUTTON
+        slot: 52
+        material: "LAVA_BUCKET"
+        name: "删除分组"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "上一页"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "下一页"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [3, 5, 9, 17, 18, 26, 27, 35, 36, 44]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.groups.manage: "管理分组"
+  ui.selection.yes: "<green>✔ 已选中</green>"
+  ui.selection.no: "<gray>◇ 未选中</gray>"
+  ui.selection.draft: "确认后带回草稿，返回则放弃这次选择"
+  ui.selection.toggle: "点击切换选择"
+  ui.selection.shortcut: "左键 ▸ <gray>切换选择</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>查看详情</gray>"
+  ui.groups.select_page.desc: "仅选中当前页可选项，达到上限后停止"
+  ui.groups.clear_page.desc: "其他页面和筛选外的选择保持不变"
+  ui.groups.pick: "选择领地"
+  ui.groups.preview_name: "名称  <aqua><name></aqua>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.hint.options: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>查看全部</gray>"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.choice.below: "↓ 还有 <count> 项"
+  ui.choice.above: "↑ 还有 <count> 项"
+  ui.groups.selection: "选择状态"
+  ui.groups.selection.outside: "未选"
+  ui.groups.selection.inside: "已选"
+  ui.groups.selection.all: "全部"
+  ui.hint.search_edit: "左键 ▸ <gray>修改关键词</gray>"
+  ui.hint.search_clear: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>清除搜索</gray>"
+  ui.hint.search: "左键 ▸ <gray>输入关键词</gray>"
+  ui.search.results: "匹配结果：<white><count></white> 项"
+  ui.groups.query: "搜索"
+  ui.search.empty: "没有匹配项，请更换关键词或清除搜索"
+  ui.search.clear: "清除搜索"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
   ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"

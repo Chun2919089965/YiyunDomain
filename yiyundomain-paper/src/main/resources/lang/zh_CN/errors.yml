@@ -80,6 +80,7 @@ messages:
   failure.world_missing: "它所在的世界现在没有加载"
   failure.no_revision: "退不回去：没有这条记录，或者中间换过主人、搬过世界"
   failure.flag_locked: "服务器已锁定这项权限"
+  failure.flag_admin_only: "这项权限仅限有权管理该领地所在服务器的管理员设置"
   failure.claim_disabled: "该世界禁止圈地或扩大领地"
   failure.structure_blocked: "无法安全合并或分离：请检查产权、挂牌、租约、成员、传送点、欠费和附属数据"
   failure.region_limit: "区域数量超过服务器限制"

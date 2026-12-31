@@ -31,7 +31,7 @@ messages:
   limits.invalid_name: "方案名 <name> 无效：请用 1 至 64 个英文字母、数字、下划线、加号或短横线，以字母或数字开头"
   limits.reserved: "default 是系统保留方案，不能新建；可用作父方案"
   limits.parent_missing: "父方案 <parent> 尚未加载。请用 /yd admin limits list 查看；刚创建的方案需先执行 /yd admin reload"
-  limits.created: "<green>✔</green> 已创建 limitations/<name>.yml，编辑后执行 /yd admin reload"
+  limits.created: "<green>✔</green> 已创建 rules/limitations/<name>.yml，编辑后执行 /yd admin reload"
   limits.exists: "方案 <name> 已存在，未覆盖"
   limits.failed: "<red>✘</red> 方案操作失败：<reason>"
   limits.checked: "检查完成：<count> 份方案，<warnings> 条警告。没有应用修改"

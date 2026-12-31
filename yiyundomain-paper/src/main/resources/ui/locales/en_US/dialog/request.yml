@@ -71,6 +71,7 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.permission_only: "Flight <dark_gray>·</dark_gray> <yellow>Allow only, no new ability</yellow>"
   # Page states and messages
   ui.request.domain: "Domain"
   ui.request.from: "From"

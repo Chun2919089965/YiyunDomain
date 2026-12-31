@@ -70,6 +70,29 @@ record ChestArrangement(Map<Integer, Slot> slots, Map<Integer, ChestLayout.Place
                 }
             }
         }
+        for (int row : layout.centeredRows()) { center(row * 9, slots, controls); }
         return new ChestArrangement(Map.copyOf(slots), Map.copyOf(controls), page, pages);
+    }
+
+    private static void center(int start, Map<Integer, Slot> slots, Map<Integer, ChestLayout.Placement> controls) {
+        var buttons = new java.util.ArrayList<Slot>();
+        var placements = new java.util.ArrayList<ChestLayout.Placement>();
+        for (int slot = start + 1; slot <= start + 7; slot++) {
+            if (slots.get(slot) instanceof Slot.Inner) { continue; }
+            var placement = controls.get(slot);
+            if (placement == null || placement.type() != ChestLayout.Type.BUTTON) { return; }
+            buttons.add(slots.get(slot));
+            placements.add(placement);
+        }
+        if (buttons.isEmpty() || buttons.size() > 4) { return; }
+        for (int slot = start + 1; slot <= start + 7; slot++) {
+            slots.put(slot, new Slot.Inner());
+            controls.remove(slot);
+        }
+        for (int index = 0; index < buttons.size(); index++) {
+            int slot = start + 5 - buttons.size() + 2 * index;
+            slots.put(slot, buttons.get(index));
+            controls.put(slot, placements.get(index));
+        }
     }
 }

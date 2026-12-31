@@ -204,7 +204,7 @@ final class OperationsCommands {
         if (!List.of("zh_CN", "en_US").contains(locale)) { call.send("lang.unknown", arg("key", locale)); return; }
         var plugin = call.platform().plugin();
         run(call, "lang.export", () -> {
-            var target = plugin.getDataPath().resolve("exports");
+            var target = plugin.getDataPath().resolve("data/exports");
             if (Files.isSymbolicLink(target)) { throw new ConfigException("exports", "", "不能是符号链接"); }
             Files.createDirectories(target);
             var directory = Files.createTempDirectory(target, "language-");
@@ -218,7 +218,7 @@ final class OperationsCommands {
         if (!AdminCommands.requireNetworkAdmin(call)) { return; }
         run(call, "audit.read", () -> {
             String[] parts = query.strip().split("\\s+", 2);
-            LocalDate date = parts[0].isEmpty() ? LocalDate.now(java.time.ZoneOffset.UTC) : LocalDate.parse(parts[0]);
+            LocalDate date = parts[0].isEmpty() ? call.platform().journal().today() : LocalDate.parse(parts[0]);
             var records = call.platform().journal().recent(date, parts.length == 1 ? "" : parts[1]);
             return () -> {
                 if (records.isEmpty()) { call.send("ops.empty"); }
@@ -429,12 +429,12 @@ final class OperationsCommands {
             report.add("network=" + (node == null ? "standalone" : node.transportName() + " connected=" + node.isConnected()));
             report.add("archives=" + platform.backups().list().size());
             if (!mode.equals("report")) { return () -> lines(call, report); }
-            var directory = platform.plugin().getDataPath().resolve("reports");
+            var directory = platform.plugin().getDataPath().resolve("data/reports");
             if (Files.isSymbolicLink(directory)) { throw new java.io.IOException("invalid directory"); }
             Files.createDirectories(directory);
             var file = directory.resolve("diagnostic-" + UUID.randomUUID() + ".txt");
             Files.write(file, report, StandardOpenOption.CREATE_NEW);
-            return () -> call.send("ops.report", arg("file", file.getFileName()));
+            return () -> call.send("ops.report", arg("file", platform.plugin().getDataPath().relativize(file)));
         });
     }
 }

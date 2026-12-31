@@ -73,6 +73,13 @@ buttons:
     label: "租约"
     tooltip: ["到期时间、续租、收回", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  mine:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "我在此处的权限"
+    tooltip: ["只查看我能做什么，不会更改权限", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   join:
     type: BUTTON
     icon: "@icon"

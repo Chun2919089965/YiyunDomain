@@ -7,6 +7,7 @@ package cn.chlchun.yiyundomain.core.service;
 
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
+import cn.chlchun.yiyundomain.api.DomainFlight;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.TriState;
@@ -162,6 +163,13 @@ public sealed interface DomainAction {
         @Override
         public CompletableFuture<Result<Domain, List<Failure>>> run(Services services, Actor actor) {
             return services.domains().setRules(actor, domain, subject, flags, value);
+        }
+    }
+
+    record SetFlight(DomainId domain, RuleSubject subject, DomainFlight.@Nullable Policy policy) implements DomainAction {
+        @Override
+        public CompletableFuture<Result<Domain, List<Failure>>> run(Services services, Actor actor) {
+            return services.domains().setFlight(actor, domain, subject, policy);
         }
     }
 

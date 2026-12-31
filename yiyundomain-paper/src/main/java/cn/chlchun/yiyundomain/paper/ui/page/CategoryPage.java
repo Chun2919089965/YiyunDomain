@@ -10,6 +10,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.TriState;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.model.RuleSet;
 import cn.chlchun.yiyundomain.paper.ui.Icon;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
@@ -45,7 +46,7 @@ final class CategoryPage extends RulePage {
 
     @Override
     protected void fill(View view, RuleSet rules, @Nullable Component denied, Screen.Builder screen) {
-        List<FlagKey> flags = RuleEntries.permissions(view, category);
+        List<FlagKey> flags = RuleEntries.listed(view, target, category);
         long allowed = flags.stream().filter(flag -> target.result(view, flag) == TriState.ALLOW).count();
         screen.info(text("ui.rules.open", arg("allowed", allowed), arg("count", flags.size())));
         screen.list(text("ui.rules.none"));
@@ -54,6 +55,7 @@ final class CategoryPage extends RulePage {
         if (editable.isEmpty()) {
             return;
         }
+        if (flags.contains(BuiltinFlags.FLY)) { screen.info(text("ui.flight.bulk")); }
         boolean changed = editable.stream().anyMatch(flag -> rules.get(flag).isSet());
         screen.button("allow_all", Icons.ADD).desc().blocked(denied)
                 .on((v, _) -> RuleEntries.setAll(v, target, category, TriState.ALLOW));

@@ -198,6 +198,13 @@ final class ChestRenderer {
                 Component label = field.label();
                 List<Component> hints = new ArrayList<>();
                 switch (field.input()) {
+                    case Input.Number(_, _, _, var durations) when !durations.isEmpty() -> {
+                        label = withValue(label, form.display(field));
+                        options(lore, new OptionWindow(durations.stream().map(Input.Number::duration).toList(),
+                                durations.indexOf((int) form.number(field.id()))));
+                        hints.add(text("ui.duration.cycle"));
+                        hints.add(text("ui.duration.custom"));
+                    }
                     case Input.Choice choice -> {
                         label = withValue(label, form.display(field));
                         if (choice.options().size() > 1) {

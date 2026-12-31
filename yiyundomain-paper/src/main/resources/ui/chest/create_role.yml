@@ -7,10 +7,23 @@ title: "新建角色"
 frame: default
 
 items:
+  accent:
+    type: DECORATION
+    slots: [12, 14, 30, 32]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  header:
+    type: DECORATION
+    slot: 4
+    material: "BOOKSHELF"
+    name: "<aqua><title></aqua>"
+    lore: ["填写名称，可从已有角色复制权限"]
   name:
     type: BUTTON
-    slot: 21
-    material: "FEATHER"
+    slot: 20
+    material: "NAME_TAG"
     name: "名称"
     lore: ["例如：泥瓦匠", "<options>", "<facts>", "<hints>"]
     states:
@@ -18,28 +31,35 @@ items:
     actions: { any: "action:self" }
   base:
     type: BUTTON
-    slot: 23
+    slot: 22
     material: "BOOKSHELF"
     name: "<label>"
     lore: ["复制它的权限，之后再调整", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  icon:
+    type: BUTTON
+    slot: 24
+    material: "@icon"
+    name: "角色图标"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 40
+    material: "WRITTEN_BOOK"
+    name: "<aqua>✦ 确认前预览</aqua>"
+    lore: ["<lines>"]
   create:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
-    name: "创建"
-    lore: ["先填写名称", "<facts>", "<hints>"]
+    name: "确认创建角色"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
-  info:
-    type: INFO
-    slot: 4
-    material: "@icon"
-    name: "<title>"
-    lore: ["<lines>"]
   back:
     type: BACK
     slot: 46
@@ -49,7 +69,7 @@ items:
     actions: { any: "back", right: "home" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -64,6 +84,17 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.create_role.icon.desc: "选用物品作为图标，默认跟随基础角色"
+  ui.hint.click: "左键 ▸ <gray>选择图标</gray>"
+  ui.flight.summary: "<white>飞行</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ 继承设置</gray>"
+  ui.flight.mode.grant: "<green>✔ 授予飞行</green>"
+  ui.flight.mode.existing: "<yellow>◆ 仅限已有能力</yellow>"
+  ui.flight.mode.deny: "<red>✘ 禁止飞行</red>"
+  ui.flight.conditional: "<green>授予飞行，禁飞时除外</green>"
+  ui.flight.no_grant: "<yellow>不授飞，是否可飞按继承规则</yellow>"
+  ui.flight.suspended: "<red>禁止飞行，保留已有授权</red>"
+  ui.flight.release: "<yellow>放行，不额外授飞</yellow>"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.create_role.base: "从哪个角色开始"

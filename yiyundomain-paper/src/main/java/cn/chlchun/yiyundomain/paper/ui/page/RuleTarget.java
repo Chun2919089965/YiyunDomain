@@ -8,12 +8,15 @@ package cn.chlchun.yiyundomain.paper.ui.page;
 import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
+import cn.chlchun.yiyundomain.api.DomainFlight;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.FlagKind;
+import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
 import cn.chlchun.yiyundomain.api.flag.TriState;
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
 import cn.chlchun.yiyundomain.core.model.RoleBook;
@@ -21,6 +24,8 @@ import cn.chlchun.yiyundomain.core.model.RoleId;
 import cn.chlchun.yiyundomain.core.model.RuleSet;
 import cn.chlchun.yiyundomain.core.permission.Decision;
 import cn.chlchun.yiyundomain.core.permission.Role;
+import cn.chlchun.yiyundomain.core.service.Actor;
+import cn.chlchun.yiyundomain.core.service.AdminScope;
 import cn.chlchun.yiyundomain.core.service.DomainService;
 import cn.chlchun.yiyundomain.core.service.RuleSubject;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
@@ -29,6 +34,7 @@ import cn.chlchun.yiyundomain.paper.ui.Icon;
 import cn.chlchun.yiyundomain.paper.ui.View;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -104,9 +110,30 @@ sealed interface RuleTarget {
             });
         }
 
+        private @Nullable Actor editor(View view, List<FlagKey> flags) {
+            var table = view.snapshot().flags();
+            if (flags.stream().mapToInt(table::id).noneMatch(index -> index >= 0 && table.spec(index).visibility() == FlagVisibility.ADMIN)) {
+                return view.actor();
+            }
+            Domain current = view.snapshot().domain(domain);
+            if (current == null || !view.administers(current)) { return null; }
+            return view.isRemote(current) ? view.actor()
+                    : view.actor().withScope(new AdminScope(false, Set.of(view.services().domains().server())));
+        }
+
+        private static CompletableFuture<Result<Domain, List<Failure>>> adminOnly() {
+            return CompletableFuture.completedFuture(Result.err(List.of(new Failure.InvalidRequest("yiyundomain.failure.flag_admin_only"))));
+        }
+
         @Override
         public CompletableFuture<Result<Domain, List<Failure>>> set(View view, List<FlagKey> flags, TriState value) {
-            return view.services().domains().setRules(view.actor(), domain, subject, flags, value);
+            Actor actor = flags.size() == 1 ? editor(view, flags) : view.actor();
+            return actor == null ? adminOnly() : view.services().domains().setRules(actor, domain, subject, flags, value);
+        }
+
+        CompletableFuture<Result<Domain, List<Failure>>> setFlight(View view, DomainFlight.@Nullable Policy policy) {
+            Actor actor = editor(view, List.of(BuiltinFlags.FLY, BuiltinFlags.GRANT_FLIGHT));
+            return actor == null ? adminOnly() : view.services().domains().setFlight(actor, domain, subject, policy);
         }
 
         @Override
@@ -151,7 +178,9 @@ sealed interface RuleTarget {
         @Override
         public TriState result(View view, FlagKey flag) {
             var table = view.snapshot().flags();
-            Boolean forced = table.forced(table.requireId(flag));
+            int index = table.requireId(flag);
+            if (table.isDisabled(index)) { return TriState.of(!table.spec(index).grant()); }
+            Boolean forced = table.forced(index);
             if (forced != null) {
                 return TriState.of(forced);
             }
@@ -185,6 +214,17 @@ sealed interface RuleTarget {
     @Nullable RuleSet rules(View view);
 
     FlagKind kind();
+
+    default boolean visible(View view, FlagKey key) {
+        var table = view.snapshot().flags();
+        int index = table.requireId(key);
+        var spec = table.spec(index);
+        if (table.isDisabled(index) || !(this instanceof InDomain) && spec.grant()) { return false; }
+        if (spec.visibility() != FlagVisibility.ADMIN) { return true; }
+        if (!(this instanceof InDomain in)) { return false; }
+        Domain current = view.snapshot().domain(in.domain());
+        return current != null && view.administers(current);
+    }
 
     Component name(View view);
 

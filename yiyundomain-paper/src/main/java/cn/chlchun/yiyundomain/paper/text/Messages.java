@@ -92,7 +92,7 @@ public final class Messages {
         } catch (ConfigException invalid) {
             if (problems == null) { throw files.locate(invalid); }
             problems.add(files.locate(invalid));
-            presentation = new Presentation(files.loadBundled("presentation.yml"));
+            presentation = new Presentation(files.loadBundled("config.yml").node("presentation"));
         }
         Map<Locale, Map<String, Entry>> catalogs = new HashMap<>();
         MiniMessageTranslationStore loaded = MiniMessageTranslationStore.create(Key.key("yiyundomain", "messages"));

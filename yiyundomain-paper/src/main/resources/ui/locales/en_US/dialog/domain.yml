@@ -73,6 +73,13 @@ buttons:
     label: "Lease"
     tooltip: ["End date, renewal, taking it back", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  mine:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "My permissions here"
+    tooltip: ["Read-only list of what you can do here", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   join:
     type: BUTTON
     icon: "@icon"

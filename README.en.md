@@ -4,9 +4,9 @@
 
 <h1 align="center">YiyunDomain · 逸云领地</h1>
 
-> **`1.0.0-beta.9` rebuild:** The previous release with this version was withdrawn. The `yiyundomain-v1` baseline requires an empty database and a new data directory. Stop and back up all nodes first. Do not import old JSON, edit markers or mix builds.
+> **`1.0.0-beta.10` breaks backend configuration compatibility.** Stop all nodes, make a complete backup and generate fresh settings in an empty directory. Beta.9 folders, menus and managed ZIP archives are not migrated. Do not reset your database or edit baseline markers.
 >
-> Breaking changes may be frequent during testing. Thank you for your patience and feedback. After the first stable release we will maintain a supported, lossless upgrade path with data and configuration migrations and compatibility transitions. Upgrades will not require a database reset or reclaiming land.
+> This is a candidate for the first stable release, not a stable build. The rebuilt Beta.9 uses the same V1 database schema, but an in-place upgrade is not supported. [Data checks and rollback](docs/UPGRADE.md#升级窗口)
 
 Management permissions are independent of gameplay. Use `/yd access` to grant access, inspect decisions or preview revocation. Teams organize players, groups organize domains and roles describe actions. Group grants track both rosters; batch edits run once. Each chest page owns its slots, names and lore. Each native dialog owns its body, form, button order, tooltips, list and step variants. Both menus share visibility conditions, safe actions and server-side validation.
 
@@ -30,7 +30,7 @@ Management permissions are independent of gameplay. Use `/yd access` to grant ac
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#developer-api">Developer API</a> · <a href="docs/README.md">Guides (中文)</a>
 </p>
 
-Server configuration: `roles.yml` defines default roles and presets, `access.yml` controls grants and bypass, and `advanced/` separates system, protection, add-on and interaction settings. Use `/yd admin config check` and `/yd admin reload preview` before `/yd admin reload`.
+Server configuration: `config.yml` includes grant durations, message routing, backups and audit retention. Runtime files are stored under `data/`. `rules/roles.yml` defines default roles and presets, `rules/access.yml` controls identities and bypass, and `advanced/` separates system, protection, add-on and interaction settings. Use `/yd admin config check` and `/yd admin reload preview` before `/yd admin reload`.
 
 ## Features
 
@@ -59,7 +59,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.9.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.10.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

@@ -314,7 +314,7 @@ public final class FlagTable {
     public List<FlagKey> requestable(FlagKey key) {
         return leaves(key).stream().filter(leaf -> {
             int index = id(leaf);
-            return index >= 0 && kind(index) == FlagKind.PRIVILEGE && !locked(index)
+            return index >= 0 && kind(index) == FlagKind.PRIVILEGE && !locked(index) && !spec(index).grant()
                     && spec(index).visibility() != FlagVisibility.ADMIN;
         }).toList();
     }

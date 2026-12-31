@@ -7,6 +7,13 @@ title: "<title>"
 frame: default
 
 items:
+  query:
+    type: BUTTON
+    slot: 6
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["输入中英文名、权限键或分类，跨分类搜索", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   info:
     type: INFO
     slot: 4
@@ -46,7 +53,7 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots: [1, 2, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 49, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -61,13 +68,26 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.flight.name: "飞行"
+  ui.flight.release: "<yellow>放行，不额外授飞</yellow>"
+  ui.hint.category: "左键 ▸ <gray>查看分类权限</gray>"
+  ui.pick.count: "可选择 <white><count></white> 项"
+  ui.rules.other: "其他"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.hint.search_edit: "左键 ▸ <gray>修改关键词</gray>"
+  ui.hint.search_clear: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>清除搜索</gray>"
+  ui.hint.search: "左键 ▸ <gray>输入关键词</gray>"
+  ui.search.results: "匹配结果：<white><count></white> 项"
+  ui.ask.query: "搜索"
+  ui.search.empty: "没有匹配项，请更换关键词或清除搜索"
+  ui.search.clear: "清除搜索"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
   ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
   # 页面状态与提示
-  ui.ask.info: "选择需要的权限，主人同意后生效"
-  ui.ask.empty: "你已经有全部权限"
-  ui.ask.hint: "点击申请"
+  ui.ask.info: "选择分类或直接搜索，只申请你点击的那一项"
+  ui.ask.empty: "暂无可申请的权限"
+  ui.ask.hint: "仅申请这项权限"
   ui.ask.title: "申请权限：<domain>"
   # 详情与操作反馈
   network.remote.offline: "<red><server> 已离线，暂时只能查看"

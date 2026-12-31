@@ -50,6 +50,20 @@ class UiConfigTest {
     }
 
     @Test
+    void chestVariantsReplaceItemsAndValidateSlotsAndActions() throws Exception {
+        String base = "size: 54\nitems: { create: { slot: 6 } }\nvariants:\n  create:\n    items: ";
+        write("ui/chest/teams.yml", base + "{ submit: { slot: 49 } }");
+        var layout = UiConfig.load(files()).chest("teams");
+        assertEquals(Set.of("create"), layout.variant("overview").items().keySet());
+        assertEquals(Set.of("submit"), layout.variant("create").items().keySet());
+        assertEquals(54, layout.variant("create").size());
+        for (String items : List.of("{ submit: { slot: 54 } }", "{ submit: { slot: 49, actions: { any: 'action:create' } } }")) {
+            write("ui/chest/teams.yml", base + items);
+            assertThrows(ConfigException.class, () -> UiConfig.load(files()));
+        }
+    }
+
+    @Test
     void customSlotsActionsAndEmptyLoreAreAuthoritative() throws Exception {
         write("ui/chest/main.yml", """
                 schema-version: 1

@@ -1,30 +1,31 @@
-# YiyunDomain 主配置 · 圈地、界面、成员、管理、使用统计与更新提醒
+# ============================================================
+#                      YiyunDomain · 主配置
+# ============================================================
+# 初次开服：先看 01～05，再到 economy.yml 调整价格。
+# 修改后：/yd admin config check → /yd admin reload preview → /yd admin reload
+# 本文件支持热重载。已创建的领地、已签发的授权不会因修改默认值而重写。
+# 使用 UTF-8、空格缩进；同名选项只写一次。重载失败时保留运行中的设置。
 #
-# 想做什么，改哪个文件：
-#   圈地工具、默认菜单、进出提示、使用统计、版本检查  本文件（末尾 bstats 和 updates）
-#   一个玩家能圈几块、圈多大，给 VIP 更高的额度     limitations/default.yml
-#   收费、退款、交易、租赁、维护费、世界单价和会员优惠  economy.yml
-#   访客默认能做什么，荒野里不许做什么              flags/、worlds/default.yml
-#   世界的圈地方式、限制与权限                      worlds/ 下对应的文件
-#   权限菜单里的分类、排列和图标                    flags/settings.yml 和各分类文件
-#   数据库、连接池、跨服通信和服务器标识            storage.yml【重启】
-#   SQLite 自动备份、保留数量和轮换时间             backup.yml
-#   网页地图、图层、跨服世界映射与公开字段          maps.yml
-#   菜单文字、颜色、图标和排列                      ui/chest/ 或 ui/dialog/ 的对应页面，其他语言在 ui/locales/
-#   聊天、命令、通知等提示                          lang/zh_CN/，投递方式在 presentation.yml
-#   团队、自动授权、限时授权与管理员绕过              access.yml
-#   初始角色、区域预设与租客权限                      roles.yml
-#   保护模块、交互映射、附属信任与系统告警             advanced/
-#
-# 修改后用 /yd admin config check 校验，/yd admin reload preview 查看差异，再用 /yd admin reload 应用。标有【重启】的设置不支持热重载。
-# 重载失败时保留运行中的设置。启动报错请先检查控制台和备份，确认保护正常再开放服务器。
-# 使用 UTF-8 和空格缩进。同名选项只写一次。角色、授权方案和菜单入口按文件内容加载，不会补回主动删除的条目。
+# 配置导航
+#   economy.yml             圈地、退款、传送费、交易、租赁与维护费
+#   storage.yml             数据库、连接池、跨服通信及凭据【重启，勿公开】
+#   rules/limitations/      玩家限额、尺寸、档案与优先级
+#   rules/worlds/           各世界的圈地方式、荒野规则与限额上限
+#   rules/flags/            行为权限、环境规则与分类顺序
+#   rules/roles.yml         默认角色、租客权限与区域预设
+#   rules/access.yml        身份来源与管理员绕过方案
+#   advanced/               保护、交互、边界、网页地图、附属与系统参数
+#   lang/                   聊天、命令与通知文本
+#   ui/                     箱子菜单、原生对话框、布局与主题
+#   data/                   数据库、备份、缓存与日志；请勿手动改动
+
+# ── 01 · 基础设置 ──────────────────────────────────────
 schema-version: 1
 
 # 控制台语言：zh_CN 或 en_US。玩家默认跟随客户端，可用 /yd language 单独选择。
 language: zh_CN
 
-# 圈地
+# ── 02 · 领地创建 ──────────────────────────────────────
 claim:
   # CUBOID 三维：高度由玩家点的两个角决定，按体积算钱
   # FLAT   平面：顶层只检查 X/Z，任意 Y 生效，按面积计价；支持有界三维子领地。改模式不转换旧领地。
@@ -44,7 +45,7 @@ claim:
     pattern: '[\p{L}\p{N}_-]+'
     max-length: 32
 
-# 菜单
+# ── 03 · 菜单界面 ──────────────────────────────────────
 ui:
   # 玩家没有自己选择时用哪一种：CHEST 箱子菜单 / DIALOG 原生对话框。玩家用 /yd ui 更换
   default: CHEST
@@ -53,7 +54,18 @@ ui:
   # 箱子菜单的文字输入方式：DIALOG 原生、ANVIL 铁砧、CHAT 聊天栏。
   text-input: DIALOG
 
-# 进出领地的提示
+# ── 04 · 成员授权 ──────────────────────────────────────
+# 时长必须是整分钟，1m～30d；m 分钟、h 小时、d 天、w 周。档案可进一步禁止永久授权。
+grants:
+  # 永久授权还需玩家的限额档案允许。降低时长上限不会缩短已签发的授权。
+  allow-permanent: true
+  # 关闭手填时，durations 至少保留一个非永久选项。
+  allow-custom-duration: true
+  max-duration: 30d
+  # 顺序即菜单顺序。permanent 表示永久。可设 [] 只允许手填。
+  durations: [1h, 1d, 7d, permanent]
+
+# ── 05 · 进出领地提示 ──────────────────────────────────────
 greetings:
   # TITLE 屏幕中央的标题 / ACTION_BAR 快捷栏上方的小字 / NONE 不显示
   style: ACTION_BAR
@@ -71,6 +83,47 @@ greetings:
   leave: DEFAULT
   subdomains: true
 
+# ── 06 · 消息显示 ──────────────────────────────────────
+presentation:
+  # 界面之外的提示。未配置的消息保留原来的发送位置和前缀。
+  # 先使用 defaults，再使用 groups 中的一级分类，最后使用 messages 中的完整消息键。
+  # channel 可选 native、chat、actionbar、title、subtitle、bossbar；多处投递改用 channels 列表。
+  # 普通提示可设置 enabled: false。错误、付款、确认和交互提示保留聊天投递。
+
+  defaults:
+    enabled: true
+    # channel: native
+    cooldown-ms: 0
+    stay-ticks: 50
+    fade-in-ticks: 10
+    fade-out-ticks: 10
+
+  # 可复用的投递样式。消息自身字段 > 所选样式 > 所在模块 > defaults。
+  # 只复用同文件里的样式，不引用任何语言文件。示例：
+  # styles:
+  #   success:
+  #     channels: [chat, title]
+  #     stay-ticks: 2s
+  #     sound: minecraft:entity.player.levelup
+  #     volume: 0.6
+  # 例如 messages 下写 create.done: { style: success, prefix: false }。
+  # 时长可写 800ms、1.5s、20t；纯数字仍按键名单位，标题时长需为整刻。
+  styles: {}
+  groups: {}
+
+  # messages:
+  #   denied:
+  #     channel: actionbar
+  #     cooldown-ms: 800
+  #   create.done:
+  #     channels: [chat, title]
+  #     prefix: false
+  #     sound: minecraft:entity.player.levelup
+  #     volume: 0.6
+  #     pitch: 1.2
+  messages: {}
+
+# ── 07 · 变量显示 ──────────────────────────────────────
 placeholders:
   wilderness: ""
   none: ""
@@ -79,7 +132,7 @@ placeholders:
   denied: ""
   date-format: "yyyy-MM-dd HH:mm"
 
-# 收件箱和申请
+# ── 08 · 收件箱与申请 ──────────────────────────────────────
 mail:
   # 申请几天没人处理就作废
   request-days: 7
@@ -89,6 +142,7 @@ mail:
   retention-days: 30
   unread-retention-days: 0
 
+# ── 09 · 不活跃领地 ──────────────────────────────────────
 # 主人很久没上线的领地。先冻结（保护还在，只是不能改设置），再过一段时间归档（地皮空出来，可以恢复）
 inactive:
   # true 开启 / false 关闭
@@ -98,21 +152,46 @@ inactive:
   # 冻结之后再过多少天归档
   grace-days: 30
 
-# 管理员
+# ── 10 · 管理员设置 ──────────────────────────────────────
 admin:
   # 管理员改了别人的领地，要不要在主人的收件箱里留一条通知：true / false
   notify-owner: true
-  # 将被拒绝的玩家交互写入本机审计（包含玩家 UUID 和领地 ID，每玩家每秒最多一次）
+
+# ── 11 · 审计日志 ──────────────────────────────────────
+audit:
+  # 记录被拒绝的玩家操作（含玩家 UUID 和领地 ID，每玩家每秒最多一次）。
   log-denials: false
+  # 保留最近多少个自然日（含今天），1～36500，0 永久保留。不会清理故障锁或复核凭证。
+  retention-days: 30
+  # 将历史日志压缩成 .log.gz；关闭不会解压已有归档。
+  compress: true
+  # 按该时区分日和查询；留空跟随服务器，例如 Asia/Shanghai。
+  time-zone: ""
 
-# bStats 使用统计（YiyunDomain 项目 ID：36345），只在 Paper / Folia 后端运行。
-bstats:
-  # true（默认）：定期向 bStats.org 发送基础统计；false：关闭本插件的统计，不影响其他插件。
-  # 包括随机生成的服务器标识、在线人数、插件和服务端版本、Java 版本、系统及 CPU 核心数等。
-  # 不发送玩家名、玩家 UUID、领地名称或坐标、聊天内容、配置文件或数据库凭据。
-  # 修改后执行 /yd admin reload 即可生效。若 plugins/bStats/config.yml 中 enabled 为 false，仍不会上报。
+# ── 12 · 自动备份 ──────────────────────────────────────
+backup:
+  # SQLite 自动备份。外部数据库请使用数据库自己的备份工具。/yd admin reload 生效。
+  # 手工备份不参与轮换。恢复前先停服，切勿用不可信的压缩包覆盖服务器。
   enabled: true
+  schedule:
+    # 每天到点后首次检查执行一次。使用 24 小时制；时区留空跟随服务器，例如 Asia/Shanghai。
+    time: "04:00"
+    time-zone: ""
+  retention:
+    # 每日 1～365，每周 0～104，每月 0～120。0 表示该级不额外保留。
+    daily: 7
+    weekly: 4
+    monthly: 3
+  contents:
+    # 数据库与未复核的故障锁始终备份。设置包含 storage.yml，可能含密码和密钥！请限制读取权限。
+    settings: true
+    languages: true
+    interfaces: true
+  notifications:
+    # 成功后在控制台记录文件名；失败总是记录错误，不能静默忽略。
+    on-success: false
 
+# ── 13 · 版本检查 ──────────────────────────────────────
 # 版本检查：只查询本项目的 GitHub Releases，不下载或替换插件，也不会自动重启。
 updates:
   # 默认自动检查版本。设为 false 可关闭，仍可用 /yd admin update check 手动检查。
@@ -133,3 +212,12 @@ updates:
   # 只跳过指定版本，不影响后续版本。示例：["1.0.0-beta.3", "1.0.0-rc.1"]
   # /yd admin update ignore 忽略本次更新，unignore 恢复最近忽略的版本。命令会保存到此列表。
   ignore: []
+
+# ── 14 · 使用统计 ──────────────────────────────────────
+# bStats 使用统计（YiyunDomain 项目 ID：36345），只在 Paper / Folia 后端运行。
+bstats:
+  # true（默认）：定期向 bStats.org 发送基础统计；false：关闭本插件的统计，不影响其他插件。
+  # 包括随机生成的服务器标识、在线人数、插件和服务端版本、Java 版本、系统及 CPU 核心数等。
+  # 不发送玩家名、玩家 UUID、领地名称或坐标、聊天内容、配置文件或数据库凭据。
+  # 修改后执行 /yd admin reload 即可生效。若 plugins/bStats/config.yml 中 enabled 为 false，仍不会上报。
+  enabled: true

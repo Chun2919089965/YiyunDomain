@@ -1,6 +1,6 @@
 # 每个分类文件控制一组行为，按文件内的顺序显示。按中文名搜索即可找到；改完执行 /yd admin reload。
 # enabled：false 时普通行为放行，授予型权限不提供能力，菜单隐藏，保留已有设置。
-# default：领地未另行设置时的行为，allow 允许，deny 禁止。荒野规则写在 worlds/default.yml。
+# default：领地未另行设置时的行为，allow 允许，deny 禁止。荒野规则写在 rules/worlds/default.yml。
 # admin-only：true 只让管理员修改，已有设置继续生效。
 # force：none 不强制；allow 或 deny 在领地内覆盖个人、角色和领地设置，包含主人。
 # 管理员主动绕过仍能放行玩家行为。强制规则不改数据库。先开启 enabled 才会生效。

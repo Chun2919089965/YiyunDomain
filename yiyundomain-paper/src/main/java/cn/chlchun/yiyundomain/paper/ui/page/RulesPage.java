@@ -8,8 +8,7 @@ package cn.chlchun.yiyundomain.paper.ui.page;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.domain.DomainId;
-import cn.chlchun.yiyundomain.api.flag.FlagKey;
-import cn.chlchun.yiyundomain.core.flag.FlagTable;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.model.RuleSet;
 import cn.chlchun.yiyundomain.core.service.RuleSubject;
 import cn.chlchun.yiyundomain.paper.text.Texts;
@@ -41,7 +40,7 @@ public final class RulesPage extends RulePage {
         screen.info("ui.rules.domain", Texts.domain(view.snapshot(), domain));
         screen.info(target.about());
         screen.info("ui.rules.changed", Component.text(Cards.customCount(view, rules)));
-        String query = form().text("query").toLowerCase(Locale.ROOT);
+        String query = form().text("query").strip().toLowerCase(Locale.ROOT);
         if (query.isEmpty()) {
             RuleEntries.categories(view, target, denied, screen);
         } else {
@@ -62,22 +61,11 @@ public final class RulesPage extends RulePage {
     }
 
     private void search(View view, String query, @Nullable Component denied, Screen.Builder screen) {
-        FlagTable flags = view.snapshot().flags();
         screen.list(text("ui.rules.none"));
-        view.flagMenus().groups().stream().filter(group -> group.kind() == target.kind())
-                .flatMap(group -> group.flags().stream()).distinct().filter(key -> !flags.isDisabled(flags.requireId(key))
-                        && !flags.isCategory(flags.requireId(key)) && Cards.isVisible(view, flags, flags.requireId(key)))
-                .filter(key -> key.asString().contains(query) || matchesCategory(view, flags, key, query)
-                        || view.plain(RuleEntries.label(view, key)).toLowerCase(Locale.ROOT).contains(query))
+        FlagChoices.leaves(view, target.kind()).filter(key -> FlightEntry.listed(view, target, key))
+                .filter(key -> FlagChoices.matchesFlag(view, key, query) || key.equals(BuiltinFlags.FLY)
+                        && target.visible(view, BuiltinFlags.GRANT_FLIGHT) && FlagChoices.matchesFlag(view, BuiltinFlags.GRANT_FLIGHT, query))
                 .forEach(key -> RuleEntries.toggle(view, target, key, denied, screen));
-    }
-
-    /// 输入分类名时列出它的全部细项。
-    private static boolean matchesCategory(View view, FlagTable flags, FlagKey key, String query) {
-        int parent = flags.parent(flags.requireId(key));
-        return view.flagMenus().groups().stream().anyMatch(group -> group.flags().contains(key)
-                && view.plain(RuleEntries.label(view, group.key())).toLowerCase(Locale.ROOT).contains(query))
-                || parent >= 0 && view.plain(RuleEntries.label(view, flags.key(parent))).toLowerCase(Locale.ROOT).contains(query);
     }
 
     @Override

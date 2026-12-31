@@ -96,7 +96,7 @@ public final class ImportCoordinator {
                 Path directory = platform.plugin().getDataPath().resolveSibling(source.plugin);
                 Path input = directory.resolve(source == Source.RESIDENCE ? "Save/Worlds" : "config.yml");
                 if (!Files.exists(input)) { listener.missing(input); return; }
-                Path output = platform.plugin().getDataPath().resolve("import").resolve(source.command());
+                Path output = platform.plugin().getDataPath().resolve("data/import").resolve(source.command());
                 Map<String, TargetWorld> worlds = ImportFiles.worlds(loaded, output.resolve("mapping.yml"), source == Source.RESIDENCE);
                 ForeignData data = read(source, directory, worlds);
                 if (pending != null && !data.equals(pending.data())) { listener.stale(); return; }

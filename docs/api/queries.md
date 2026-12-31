@@ -89,7 +89,7 @@ public void onLoad() {
 
 环境行为用 `FlagSpec.environment(key)`。主动提供能力用 `FlagSpec.grant(key)`：只能是独立的玩家权限，不能成为分类或子项。禁用时不授予，荒野默认不授予，不因主人、管理者或绕过状态自动授予；服主可用 `grant-owner: true` 明确授权主人。注册只提供规则和菜单项，接入插件仍需在实际行为处检查。`api.flags().keys()` 枚举已注册项目；`definition(key)` 查看定义、启用状态、默认值、`grantOwner()`、强制值和叶子项。`spec().grant()` 区分授予型权限。
 
-如未在手写分类里定义该键，首次加载会生成 `flags/addons/magic/privilege-spells.yml`。相同命名空间、类型和分类的权限共用一个文件；省略 `category` 时使用 `default`。菜单分类与 `parent` 继承互相独立。
+如未在手写分类里定义该键，首次加载会生成 `rules/flags/addons/magic/privilege-spells.yml`。相同命名空间、类型和分类的权限共用一个文件；省略 `category` 时使用 `default`。菜单分类与 `parent` 继承互相独立。
 
 ```yaml
 category:

@@ -28,11 +28,20 @@ inputs:
     options: {}
 
 buttons:
+  icon:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "角色图标"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
   create:
     type: BUTTON
     icon: "@icon"
     label: "创建"
-    tooltip: ["先填写名称", "<facts>", "<hints>"]
+    tooltip: ["<facts>", "<hints>"]
     states:
       blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
@@ -49,6 +58,16 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.create_role.icon.desc: "选用物品作为图标，默认跟随基础角色"
+  ui.flight.summary: "<white>飞行</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ 继承设置</gray>"
+  ui.flight.mode.grant: "<green>✔ 授予飞行</green>"
+  ui.flight.mode.existing: "<yellow>◆ 仅限已有能力</yellow>"
+  ui.flight.mode.deny: "<red>✘ 禁止飞行</red>"
+  ui.flight.conditional: "<green>授予飞行，禁飞时除外</green>"
+  ui.flight.no_grant: "<yellow>不授飞，是否可飞按继承规则</yellow>"
+  ui.flight.suspended: "<red>禁止飞行，保留已有授权</red>"
+  ui.flight.release: "<yellow>放行，不额外授飞</yellow>"
   # 详情与操作反馈
   preset.builder: "建筑工"
   preset.builder.desc: "朋友能做的都可以，还可以建造"
@@ -100,7 +119,7 @@ texts:
   ui.blocked: "<reason>"
   ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
   ui.empty_value: "<gray>（没有填写）</gray>"
-  ui.hint.click: "点击打开"
+  ui.hint.click: "左键 ▸ <gray>选择图标</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "请为<field>选择可用选项"
   ui.input.too_long: "<field>最多 <max> 个字"

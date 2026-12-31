@@ -31,6 +31,13 @@
 | 我的领地列表、附近列表 | 领地详情 | 传送、显示边界；收费或跨服传送先确认 |
 | 成员管理、成员头像 | 成员列表、成员详情 | 添加成员、个人权限 |
 | 权限管理 | 访客权限 | 环境权限 |
+| 搜索框 | 输入或修改关键词 | 清除搜索，保留其他筛选和已勾选项 |
+| 已有授权 | 查看详情 | 进入撤销预览，涉及多块领地时先选范围；不会立即撤销 |
+| 团队成员头像 | 按顶部选择的有效期修改时限 | 移出团队；两项都要确认 |
+| 团队信息 | 查看单块领地角色 | 重命名团队 |
+| 团队快速授权 / 授权记录 | 快速授权 / 生效中的记录 | 单块领地角色 / 全部记录 |
+| 多选页的玩家或领地 | 选中或取消 | 只看详情，不改变选择 |
+| 成员有效期 / 自定义授权时长 | 下一档 | 上一档；`Shift + 左键` 输入时长 |
 | 调整范围、子领地 | 编辑范围、查看子领地 | 区域管理、创建子领地 |
 | 更多设置、租约 | 设置或租约详情 | 变更历史、合约账单 |
 | 市场挂牌 | 查看报价或管理自己的挂牌 | 领地详情 |
@@ -38,11 +45,27 @@
 
 操作随身份、额度和功能开关变化，以物品提示为准。编辑或确认流程保留原返回逻辑。翻页只处理当前列表，合约账单的较早、较新批次仍单独读取。原生对话框沿用原有按钮。
 
-权限分类显示本层允许、拒绝、默认的数量，不是最终授权统计。`flags/settings.yml` 的 `flag-display: STATE` 让单项权限使用黄绿、红、灰染料，锁定项用黑色染料。单项说明分开展示设置值和生效结果，左、右键按提示切换，`Shift+左键` 恢复默认。
+权限分类逐项列出 ✔ 允许、✘ 拒绝，末尾汇总数量。领地内显示最终生效结果，包含角色和继承规则；编辑独立角色时，没有具体领地的项目标为灰色继承。`rules/flags/settings.yml` 的 `flag-display: STATE` 让单项权限使用黄绿、红、灰染料，锁定项用黑色染料。单项说明分开展示设置值和生效结果，左、右键按提示切换，`Shift+左键` 恢复默认。
+
+「移动」下的「飞行」只占一格，分类预览和自定义计数也只算一项。编辑页的染料表示本级选择，实际效果另列；自查页只显示最终结果。红色 `deny` 禁止飞行，黄色 `existing` 仅放行已有能力，黄绿色 `allow` 在领地内临时授予飞行，灰色 `inherit` 继承上级。角色不能额外授飞。自定义菜单请使用 `flag_movement.fly`，不再单独生成 `flag_movement.grant_flight`。底层两项权限的默认值、锁定和管理范围见[配置说明](CONFIGURATION.md)。
+
+快速授权和权限申请按分类浏览，单项图标来自 `rules/flags/`。在权限选择页输入中文、英文、分类名或标识（如 `container.chest`）可跨分类搜索。申请只提交点选的单项，同一领地有待处理的权限申请时不可重复提交。已有授权可以筛选永久、限时、24 小时内到期或已过期。分组编辑支持选中状态筛选和本页批选，切换搜索和翻页不丢失选择。对话框用搜索和清除按钮，团队成员操作可在下拉框中切换。
+
+金锄查看他人的领地时，访客和普通成员可打开“我在此处的权限”，只显示自己的生效结果，不能切换玩家或查看判定来源。交易、退出和租约入口按身份与实际状态出现。`ui/chest/domain.yml` 的 `center-rows: [2, 3, 4, 5]` 指定从 1 开始的行号；每行内部七格仅包含 1～4 个可见按钮时，按原顺序居中，边框、信息和导航不参与移动。删除该项可使用固定槽位。
+
+### 六行创建与批量选择
+
+创建团队、分组、角色、重命名团队和保存模板的默认箱子均为六行。顶部说明用途，中间编辑，`40` 号格预览，`46` 返回，`49` 提交。灰色染料会说明不能提交的原因。团队和分组只需名称；空团队不授予任何领地权限。角色图标默认随基础角色，选图标后可恢复默认。
+
+初始成员和领地在独立的六行列表中选择。搜索、筛选和翻页都保留勾选，绿色 ✔ 和附魔光效表示已选。`47` 选中本页、`51` 取消本页，`49` 确认后才会更新创建草稿，`46` 放弃本次操作。已有团队批量添加玩家时还有一次授权影响确认；已有分组编辑后仍需保存。搜索玩家名可找到服务器认识的离线玩家。
+
+成员有效期默认提供永久、30 分钟、1 小时、6 小时、1 天、7 天和 30 天，按服务器与档案限制过滤。允许自定义时可输入分钟数或 `30m`、`2h`、`7d`，不接受非整分钟。原生对话框直接填写，`0` 表示永久（须允许）。关闭自定义时只使用服主配置的可用选项。
 
 ### 自定义布局
 
-beta.9 **不兼容旧布局**。每页一个文件，`items` 中每个节点控制自己的位置、物品、名称、完整 Lore、状态和点击动作。下面是可独立保存为 `ui/chest/help.yml` 的自定义页。主菜单添加 `open:help` 即可进入，使用 `/yd ui preview help chest` 无副作用预览。
+箱子也可按阶段设 `variants`，如 `teams.yml` 中的 `variants.create.items` 和 `variants.picker.items`。阶段未写 `items` 时沿用根布局，写出时整块替换；`size` 和 `layout` 都未写时继承根布局的尺寸，`frame`、`title`、`hidden`、`center-rows` 可单独覆盖。所有阶段共用根节点 `texts`。用 `/yd ui preview teams chest create`、`/yd ui preview groups chest picker` 检查布局，`/yd ui inspect teams chest` 查看阶段列表。
+
+Beta.10 不识别或替换旧版默认页面。请在[全新目录](UPGRADE.md#升级窗口)生成布局后重新定制，使用 `/yd ui check` 校验。每页一个文件，`items` 中每个节点控制自己的位置、物品、名称、完整 Lore、状态和点击动作。下面是可独立保存为 `ui/chest/help.yml` 的自定义页。主菜单添加 `open:help` 即可进入，使用 `/yd ui preview help chest` 无副作用预览。
 
 ```yaml
 schema-version: 1
@@ -234,7 +257,7 @@ navigation:
 
 ### 分步页面与验收
 
-用 `variants` 定制阶段。`grant` 支持 `who / auto / where / what / flag / when`，`access` 支持 `domain`，`create` 支持 `start / pending / review`，`teams` 支持 `overview / create / members / bindings`，`groups` 支持 `overview / create / edit / membership`，`grants` 支持 `grants / members / inspect / preview`，`templates` 支持 `builtin / mine`。阶段的 `layout` 逐项继承，其余区块省略时继承、写出时整块替换。确认授权仍走独立的 `confirm.yml`。
+用 `variants` 定制阶段。`grant` 支持 `who / auto / where / what / flag / when`，`access` 支持 `domain`，`create` 支持 `start / pending / review`，`teams` 支持 `overview / create / picker / detail / members / rename / bindings`，`groups` 支持 `overview / create / picker / detail / edit / membership`，`grants` 支持 `grants / members / inspect / preview`，`templates` 支持 `builtin / mine`。对话框阶段的 `layout` 逐项继承，其余区块省略时继承、写出时整块替换。确认授权仍走独立的 `confirm.yml`。
 
 1. `/yd ui validate` 或 `/yd ui check` 校验磁盘配置，按路径检查警告，不切换运行配置。
 2. `/yd ui reload` 成功后切换整套配置，失败保留上一套。旧 Dialog 下次点击仅重绘，不执行旧动作。
@@ -281,25 +304,26 @@ items:
 
 地区页面不写 `layout`（箱子也不写 `size`）时按键继承基础页；写出完整布局时以地区页为准，不补回删除的入口。新增地区后执行 `/yd admin reload`，再用 `/yd language ja_JP` 选择，用 `/yd language auto` 恢复跟随客户端。只改已有界面用 `/yd ui reload`。
 
-`presentation.yml` 只调整菜单之外的投递。可在 `styles` 中定义一套位置、声音和时长，再在同文件的 `groups` 或 `messages` 使用 `style`。消息自身设置优先。`1.5s`、`30t` 均为 1.5 秒；不带单位时按键名的毫秒或刻计算。页面 `texts` 直接写文字，不需要引用语言文件。
+`config.yml` 的 `presentation` 只调整菜单之外的投递。可在 `styles` 中定义一套位置、声音和时长，再在同文件的 `groups` 或 `messages` 使用 `style`。消息自身设置优先。`1.5s`、`30t` 均为 1.5 秒；不带单位时按键名的毫秒或刻计算。页面 `texts` 直接写文字，不需要引用语言文件。
 
 聊天、命令、通知等放在 `lang/<地区>/` 的同名模块里，例如 `lang/zh_CN/common.yml` 的 `messages.prefix`。`feedback.yml` 中部分 `ui.*` 是发送到界面之外的反馈，不控制菜单。代理端使用其数据目录下的 `lang/zh_CN.yml`、`lang/en_US.yml`，修改后重启代理。
 
-`presentation.yml` 以 `defaults` → `groups`（键的第一段）→ `messages`（完整键）覆盖规则。例：
+`config.yml` 的 `presentation` 以 `defaults` → `groups`（键的第一段）→ `messages`（完整键）覆盖规则。例：
 
 ```yaml
-groups:
-  wand: { channel: actionbar, cooldown-ms: 500 }
-messages:
-  wand.given:
-    channels: [chat, title]
-    prefix: false
-    cooldown-ms: 0
-    sound: minecraft:entity.player.levelup
-    volume: 0.6
-    pitch: 1.2
+presentation:
+  groups:
+    wand: { channel: actionbar, cooldown-ms: 500 }
+  messages:
+    wand.given:
+      channels: [chat, title]
+      prefix: false
+      cooldown-ms: 0
+      sound: minecraft:entity.player.levelup
+      volume: 0.6
+      pitch: 1.2
 ```
 
 `channel` 与 `channels` 二选一，可用 `native`（原位置）、`chat`、`actionbar`、`title`、`subtitle`、`bossbar`。还可设 `enabled`、`stay-ticks`、`fade-in-ticks` 和 `fade-out-ticks`。规则作用于发给玩家的插件消息，按最外层消息键匹配；统一包装的错误使用 `failure.line`。涉及确认、交易或交互的关键聊天消息保留聊天投递。
 
-用 `/yd admin lang check` 检查，再用 `/yd admin lang reload` 应用语言和投递设置。`lang search`、`info`、`preview` 查询已加载的消息，预览不会模拟真实业务参数；`lang diff` 对比语言条目和内置内容，`lang export zh_CN` 将原始语言包写到 `exports/` 下的新目录，不覆盖正在使用的文件。
+用 `/yd admin lang check` 检查，再用 `/yd admin lang reload` 应用语言和投递设置。`lang search`、`info`、`preview` 查询已加载的消息，预览不会模拟真实业务参数；`lang diff` 对比语言条目和内置内容，`lang export zh_CN` 将原始语言包写到 `data/exports/` 下的新目录，不覆盖正在使用的文件。

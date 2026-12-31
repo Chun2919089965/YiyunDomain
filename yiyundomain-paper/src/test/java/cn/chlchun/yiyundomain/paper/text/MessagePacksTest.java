@@ -87,13 +87,13 @@ class MessagePacksTest {
 
     @Test
     void routesInheritAndOverrideByMessage() throws Exception {
-        Path file = directory.resolve("presentation.yml");
-        Files.writeString(file, """
+        Path file = directory.resolve("config.yml");
+        Files.writeString(file, "presentation:\n" + """
                 groups:
                   wand: { channel: actionbar, prefix: false, cooldown-ms: 500 }
                 messages:
                   wand.given: { channels: [chat, title], cooldown-ms: 0 }
-                """);
+                """.indent(2));
         var routes = Presentation.load(files());
         assertEquals(Set.of(Presentation.Channel.ACTIONBAR), routes.rule("wand.needed").channels());
         assertEquals(500, routes.rule("wand.needed").cooldown());
@@ -103,10 +103,10 @@ class MessagePacksTest {
         for (var invalid : java.util.List.of("messages: { denied: { channel: unknown } }", "groups: []",
                 "defaults: { enabled: bogus }", "defaults: { channel: native, channels: [chat] }",
                 "messages:\n  denied: { channel: chat }\n  denied: { channel: title }")) {
-            Files.writeString(file, invalid);
+            Files.writeString(file, "presentation:\n" + invalid.indent(2));
             assertThrows(ConfigException.class, () -> Presentation.load(files()), invalid);
         }
-        Files.writeString(file, "defaults: { channels: [title, chat] }");
+        Files.writeString(file, "presentation:\n  defaults: { channels: [title, chat] }");
         assertEquals(routes.rule("wand.given").channels(), Presentation.load(files()).rule("any").channels());
     }
 

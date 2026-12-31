@@ -252,7 +252,7 @@ public final class Interactions {
         FlagKey key = Settings.parseFlag(text);
         int id = key == null ? -1 : flags.id(key);
         if (id < 0) {
-            throw new ConfigException(file, path, "没有这项权限: " + text + "。能写哪些见 flags/，不检查时写 none");
+            throw new ConfigException(file, path, "没有这项权限: " + text + "。能写哪些见 rules/flags/，不检查时写 none");
         }
         if (flags.isCategory(id)) {
             throw new ConfigException(file, path, text + " 是一整类，请写具体的一项，例如 " + flags.leaves(key).getFirst().path());

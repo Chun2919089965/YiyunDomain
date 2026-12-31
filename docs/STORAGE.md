@@ -1,10 +1,10 @@
 # 存储、备份与迁移
 
-> **`1.0.0-beta.9` 重构版：** 原同名发行包已撤回。新基线 `yiyundomain-v1` 不兼容旧目录、旧库或旧 JSON，不提供迁移。请先停服备份，使用全新目录和空库，全网统一构建。不要手改标识或清除原数据。
+> **`1.0.0-beta.10` 是破坏性配置更新。** 后端不再读取或迁移 Beta.9 及更早版本的目录、菜单和托管 ZIP。请停服完整备份，使用空目录生成新配置。不要清库或手改基线。 [已有领地如何处理](UPGRADE.md#升级窗口)
 
 [文档中心](README.md) · [快速开始](GETTING-STARTED.md) · [常见问题](FAQ.md)
 
-后端在 [storage.yml](../yiyundomain-paper/src/main/resources/storage.yml) 中配置 `database.type`、连接参数及 `database.pool-size`。默认使用 SQLite，文件为 `data.db`，连接池固定为 1。更换连接需要重启，不会自动搬迁数据。群组服改用共享 MySQL、MariaDB 或 PostgreSQL，见[部署指南](NETWORK.md)。数据库结构版本为 V1，与跨服协议和领地 JSON 格式分别管理。先看[升级、离线迁服与故障恢复](UPGRADE.md)。
+后端在 [storage.yml](../yiyundomain-paper/src/main/resources/storage.yml) 中配置 `database.type`、连接参数及 `database.pool-size`。默认使用 SQLite，文件为 `data/data.db`，连接池固定为 1。更换连接需要重启，不会自动搬迁数据。群组服改用共享 MySQL、MariaDB 或 PostgreSQL，见[部署指南](NETWORK.md)。数据库结构版本为 V1，与跨服协议和领地 JSON 格式分别管理。先看[升级、离线迁服与故障恢复](UPGRADE.md)。
 
 ## 启用与备份
 
@@ -16,7 +16,7 @@
 
 **备份与恢复**：领地 JSON 只接受同时带有 `"type":"yiyundomain:v1/domains"` 和 `"format":1` 的文件。导出文件不包含完整的资金、历史和发件箱信息，不能代替整库备份。
 
-1. SQLite 可用 `/yd admin backup` 生成一致副本。离线备份时先停服，一起保存 `data.db` 和可能存在的 `data.db-wal`、`data.db-shm`，不要只复制正在写入的主文件。
+1. SQLite 可用 `/yd admin backup` 生成一致副本。离线备份时先停服，一起保存 `data/data.db` 和可能存在的 `data/data.db-wal`、`data/data.db-shm`、`data/data.db-journal`，不要只复制正在写入的主文件。
 2. MySQL、MariaDB 和 PostgreSQL 由数据库管理员做一致性备份，在隔离库验证。首次建库需要建表、建索引及正常读写权限，无需创建视图的权限。
 3. 恢复前停掉所有使用该库的节点，同时还原同一时间点的插件、配置、附属和数据库。群组服先启动一台后端，用 `/yd admin database status` 和 `/yd admin database check` 核对数据，再启动相同版本的其余后端和代理。
 
@@ -25,7 +25,7 @@
 **迁移领地，不迁移旧服的管理规则。** 保留名称、领主 UUID、真实三维范围、父子关系、有效传送点，以及 Residence 存档中有效的创建时间。即使目标世界设置了 `FLAT`，也不会将外部领地扩大到无限高度。只补充成功导入的领主资料，不覆盖本服已有玩家。不导入成员、个人权限、身份、权限模板、欢迎语、外观、世界规则、限额或经济配置，也不生成这些配置文件。
 
 1. 停服并备份两边的数据，先用隔离副本演练。保留旧插件数据目录，移走旧 JAR，重新启动；原插件还在运行时不能确认。群组服在对应的归属服操作，正式迁移期间不要开放玩家编辑。确认新旧服的玩家 UUID 体系一致，先处理原来的租户、余额、挂牌和隐私设置；**旧租约、资金、隐藏状态不会迁移或自动结算**。
-2. 按下表运行预览。报告在 `plugins/YiyunDomain/import/dominion/` 或 `plugins/YiyunDomain/import/residence/` 下的 `report-preview.txt`，不写领地或玩家资料。核对跳过、自动改名、无效传送点、余额和租赁文件提醒；确认原服每一块地都得到妥善处理再开放服务器。
+2. 按下表运行预览。报告在 `plugins/YiyunDomain/data/import/dominion/` 或 `plugins/YiyunDomain/data/import/residence/` 下的 `report-preview.txt`，不写领地或玩家资料。核对跳过、自动改名、无效传送点、余额和租赁文件提醒；确认原服每一块地都得到妥善处理再开放服务器。
 3. 最近一次预览仅在本次启动的 15 分钟内有效，由同一管理员确认。源数据或预览结果变化需重新预览。每 100 块顶层领地及其子树分批提交，实际提交时复核冲突。报告保存为 `report-<批次>.txt`。
 
 | 来源 | 只读输入 | 预览 → 确认 |
@@ -55,9 +55,9 @@ worlds:
 2. `/yd admin flag clean magic`：只预览 `magic` 的失效项。两条查看命令均可在末尾追加页码。内置权限、其他命名空间和仍注册的权限（包括 `enabled: false`）不会清理。
 3. `/yd admin flag clean magic confirm`：由同一管理员在最近一次指定命名空间预览后 **10 分钟内** 确认。操作覆盖该命名空间的**所有页**。预览内容变化需重新预览，备份失败不会开始清理。
 
-清理在同一数据库事务中移除相关环境、访客、成员、租约、角色、单项授权和模板规则及字典项，将对应的待处理申请标为过期。保留领地、成员、租约、角色和模板本身，不改历史记录或附属自己的数据。提交后才处理 `flags/addons/<命名空间>/` 及 `cache/config/` 对应副本。只移除已失效且预览后内容未变化的条目，保留同文件中的有效权限；清空且不含引用的附属分类文件会被移除。手写分类和世界配置请自行核对。
+清理在同一数据库事务中移除相关环境、访客、成员、租约、角色、单项授权和模板规则及字典项，将对应的待处理申请标为过期。保留领地、成员、租约、角色和模板本身，不改历史记录或附属自己的数据。提交后才处理 `rules/flags/addons/<命名空间>/` 及 `data/cache/config/` 对应副本。只移除已失效且预览后内容未变化的条目，保留同文件中的有效权限；清空且不含引用的附属分类文件会被移除。手写分类和世界配置请自行核对。
 
-- **备份**：插件目录 `backups/flags-<命名空间>-<随机编号>/` 保存清理前受影响的记录 `rules.json` 和匹配的配置文件。SQLite 另存全库一致副本 `data.db`。`rules.json` 不是 `/yd admin import json` 的输入，不支持一键撤销。MySQL、MariaDB、PostgreSQL 请先用数据库工具另做完整备份。
+- **备份**：插件目录 `data/backups/flags-<命名空间>-<随机编号>/` 保存清理前受影响的记录 `rules.json` 和匹配的配置文件。SQLite 另存全库一致副本 `data.db`。`rules.json` 不是 `/yd admin import json` 的输入，不支持一键撤销。MySQL、MariaDB、PostgreSQL 请先用数据库工具另做完整备份。
 - **群组服只读**：启用跨服或数据库仍有已登记的节点（含离线节点）时，允许查看和预览，不允许确认。本服没有注册的 Flag 可能仍在其他节点使用。
 
 ## 表与关系

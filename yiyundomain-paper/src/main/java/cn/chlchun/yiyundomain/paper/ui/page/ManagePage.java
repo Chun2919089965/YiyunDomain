@@ -50,6 +50,7 @@ public final class ManagePage extends DomainPage {
         boolean manager = view.manages(current);
         Rental rental = record.rental();
         boolean tenant = rental != null && view.player().equals(rental.tenant());
+        screen.argument("managing", Component.text(manager || role == Role.OWNER));
 
         screen.button("teleport", Icons.TELEPORT).desc().line("ui.card.place", Cards.place(view, current)).blocked(view.has(Permissions.TELEPORT) ? null : text("ui.need.permission"))
                 .on((v, _) -> {
@@ -83,13 +84,17 @@ public final class ManagePage extends DomainPage {
                         .on((currentView, click) -> currentView.open(new RulesPage(domain,
                                 click.isRight() ? new RuleSubject.Environment() : new RuleSubject.Guest())));
             }
+        } else if (role == Role.OWNER) {
+            border(view, current, screen);
         } else {
             border(view, current, screen);
+            screen.button("mine", Icons.HELP).desc().opens(() -> new MyPermissionsPage(domain));
             DomainRequest pending = view.mailbox().requests().stream().filter(DomainRequest::isPending)
-                    .filter(request -> request.domain().equals(domain) && request.requester().equals(view.player())).findFirst().orElse(null);
+                    .filter(request -> request.kind() == DomainRequest.Kind.JOIN && request.domain().equals(domain)
+                            && request.requester().equals(view.player())).findFirst().orElse(null);
             // 租期内由租户决定谁能进来，见租约页。
             if (role == Role.GUEST && active && (rental == null || !rental.isLeased())) {
-                screen.button("join", Icons.ADD).desc().blocked(pending != null && pending.kind() == DomainRequest.Kind.JOIN
+                screen.button("join", Icons.ADD).desc().blocked(pending != null
                         ? text("ui.domain.join.pending") : null).opens(() -> new JoinPage(domain));
             }
             if (active) {

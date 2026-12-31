@@ -14,7 +14,28 @@ body:
     icon: true
     lines: ["<info>"]
 
+inputs:
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Search all categories by Chinese or English name, key or category"
+    width: 270
+
 buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
@@ -44,10 +65,18 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.name: "Flight"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
+  ui.hint.category: "Browse actions"
+  ui.pick.count: "<white><count></white> available actions"
+  ui.rules.other: "Other"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   # Page states and messages
-  ui.ask.info: "Choose what you need, it applies once the owner agrees"
-  ui.ask.empty: "You already have every permission"
-  ui.ask.hint: "Click to ask"
+  ui.ask.info: "Browse or search. Only the action you select will be requested"
+  ui.ask.empty: "No permissions available to request"
+  ui.ask.hint: "Request just this permission"
   ui.ask.title: "Ask for a permission: <domain>"
   # Details and action results
   network.remote.offline: "<red><server> is offline, view only for now"

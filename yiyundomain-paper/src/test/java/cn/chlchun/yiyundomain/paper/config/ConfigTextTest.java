@@ -41,8 +41,8 @@ class ConfigTextTest {
 
     /// 从默认文件里随便去掉一些选项，加回来之后和原来一字不差：注释、顺序、缩进都对。
     @ParameterizedTest
-    @ValueSource(strings = {"config.yml", "limitations/default.yml", "economy.yml", "flags/settings.yml", "worlds/default.yml", "storage.yml", "advanced/system.yml",
-            "borders.yml", "ui/chest/theme.yml", "ui/dialog/theme.yml", "ui/dialog/_default.yml"})
+    @ValueSource(strings = {"config.yml", "rules/limitations/default.yml", "economy.yml", "rules/flags/settings.yml", "rules/worlds/default.yml", "storage.yml", "advanced/system.yml",
+            "advanced/borders.yml", "ui/chest/theme.yml", "ui/dialog/theme.yml", "ui/dialog/_default.yml"})
     void whateverIsMissingComesBackInPlace(String name) throws IOException {
         String defaults = bundled(name);
         assertNull(ConfigText.addMissing(defaults, defaults), "什么都不缺时不改文件");

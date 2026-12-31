@@ -146,8 +146,9 @@ class LiveView implements View {
     @Override public boolean hasButton(String page, String action) {
         var config = platform.ui().config();
         var locale = platform.messages().locale(bukkit);
-        return dialog ? config.dialog(locale).layout(page).buttons().containsKey(action)
-                : config.chest(locale).layout(page).items().containsKey(action);
+        if (dialog) { return config.dialog(locale).layout(page).buttons().containsKey(action); }
+        var layout = config.chest(locale).layout(page);
+        return layout.items().containsKey(action) || layout.variants().values().stream().anyMatch(variant -> variant.items().containsKey(action));
     }
     @Override public boolean hasText(String page, String key) {
         return platform.ui().config().texts(!dialog, page, platform.messages().locale(bukkit)).contains(key);

@@ -115,7 +115,7 @@ val publicSources = tasks.register<Zip>("publicSources") {
             include("$folder/src/main/templates/**/*.java", "$folder/src/main/resources/**/*.yml")
             include("$folder/src/main/resources/**/index.txt", "$folder/src/test/resources/META-INF/services/*")
         }
-        include("yiyundomain-paper/src/main/resources/flags/categories.txt", "yiyundomain-paper/src/main/resources/ui/sprites.txt")
+        include("yiyundomain-paper/src/main/resources/rules/flags/categories.txt", "yiyundomain-paper/src/main/resources/ui/sprites.txt")
         include("yiyundomain-storage/src/main/resources/db/migration/*/V*__*.sql")
         include("docs/API.md", "docs/MAPS.md", "docs/REGIONS.md", "docs/STORAGE.md", "docs/TRADING.md", "docs/VERSIONING.md")
         include("docs/README.md", "docs/FEATURES.md", "docs/GETTING-STARTED.md", "docs/COMMANDS.md", "docs/CONFIGURATION.md", "docs/UI.md")

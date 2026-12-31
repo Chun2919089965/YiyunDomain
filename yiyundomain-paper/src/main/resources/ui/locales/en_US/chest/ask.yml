@@ -6,6 +6,13 @@ title: "<title>"
 frame: default
 
 items:
+  query:
+    type: BUTTON
+    slot: 6
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["Search all categories by Chinese or English name, key or category", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   info:
     type: INFO
     slot: 4
@@ -45,7 +52,7 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots: [1, 2, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 49, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -60,13 +67,26 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.name: "Flight"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
+  ui.hint.category: "Left click ▸ <gray>Browse actions</gray>"
+  ui.pick.count: "<white><count></white> available actions"
+  ui.rules.other: "Other"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.hint.search_edit: "Left ▸ <gray>Edit search</gray>"
+  ui.hint.search_clear: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Clear search</gray>"
+  ui.hint.search: "Left ▸ <gray>Search</gray>"
+  ui.search.results: "Matches: <white><count></white>"
+  ui.ask.query: "Search"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
   ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
   # Page states and messages
-  ui.ask.info: "Choose what you need, it applies once the owner agrees"
-  ui.ask.empty: "You already have every permission"
-  ui.ask.hint: "Click to ask"
+  ui.ask.info: "Browse or search. Only the action you select will be requested"
+  ui.ask.empty: "No permissions available to request"
+  ui.ask.hint: "Request just this permission"
   ui.ask.title: "Ask for a permission: <domain>"
   # Details and action results
   network.remote.offline: "<red><server> is offline, view only for now"

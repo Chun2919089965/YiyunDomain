@@ -5,6 +5,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.Management;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.permission.Decision;
 import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
@@ -76,7 +77,8 @@ public final class SimulationPage extends Page {
         if (omitted == null) { checks.addAll(java.util.List.of(Management.values())); }
         for (var key : flags.keys()) {
             int index = flags.requireId(key);
-            if (flags.isCategory(index) || !admin && flags.spec(index).visibility() == FlagVisibility.ADMIN) { continue; }
+            if (flags.isCategory(index) || key.equals(BuiltinFlags.GRANT_FLIGHT)
+                    || !admin && flags.spec(index).visibility() == FlagVisibility.ADMIN) { continue; }
             if (omitted != null && (flags.kind(index) != FlagKind.PRIVILEGE || flags.spec(index).grant()
                     || omitted.flag() != null && !key.equals(omitted.flag()))) { continue; }
             if (omitted != null && omitted.role() != null) {
@@ -87,6 +89,10 @@ public final class SimulationPage extends Page {
         }
         if (!query.isEmpty()) {
             checks.removeIf(check -> {
+                if (BuiltinFlags.FLY.equals(check)) {
+                    return !FlagChoices.matchesFlag(view, BuiltinFlags.FLY, query)
+                            && !(admin && FlagChoices.matchesFlag(view, BuiltinFlags.GRANT_FLIGHT, query));
+                }
                 String key = check instanceof Management operation ? operation.key() : ((FlagKey) check).asString();
                 var name = check instanceof Management ? text("ui.management." + key) : Texts.flag((FlagKey) check);
                 return !key.contains(query) && !view.plain(name).toLowerCase(Locale.ROOT).contains(query);
@@ -108,6 +114,25 @@ public final class SimulationPage extends Page {
             boolean environment = flags.kind(index) == FlagKind.ENVIRONMENT;
             var report = environment ? null : inspection.apply(key);
             var decision = report == null ? snapshot.explainEnvironment(current, key) : report.result();
+            if (key.equals(BuiltinFlags.FLY)) {
+                var ability = inspection.apply(BuiltinFlags.GRANT_FLIGHT);
+                var mode = FlightEntry.Mode.resolve(decision.allowed(), ability.result().allowed());
+                var source = mode == FlightEntry.Mode.GRANT ? ability.result() : decision;
+                var entry = rows.entry("flag_" + index, RuleEntries.display(view, key), text("ui.flight.name"))
+                        .state(mode.state).line(mode.label()).line(mode.detail()).line(Texts.reason(snapshot, source));
+                if (remaining != null) {
+                    var after = remaining.apply(key);
+                    var afterMode = FlightEntry.Mode.resolve(after.result().allowed(), ability.result().allowed());
+                    var afterSource = afterMode == FlightEntry.Mode.GRANT ? ability.result() : after.result();
+                    entry.line(text("ui.simulation.after", arg("result", afterMode.label()), arg("reason", Texts.reason(snapshot, afterSource))));
+                    describe(view, entry, after);
+                } else { describe(view, entry, mode == FlightEntry.Mode.GRANT ? ability : report); }
+                if (admin) {
+                    entry.line(Component.text(BuiltinFlags.FLY.asString() + " · " + BuiltinFlags.GRANT_FLIGHT.asString()));
+                    source.sources().forEach(detail -> entry.line(Component.text(detail)));
+                }
+                return;
+            }
             var entry = rows.entry("flag_" + index, environment ? Icons.ENVIRONMENT : Icons.RULES, Texts.flag(key))
                     .line(text(decision.allowed() ? "value.allow" : "value.deny")).line(Texts.reason(snapshot, decision)).state(decision.allowed());
             if (remaining != null) {

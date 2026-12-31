@@ -145,7 +145,7 @@ class BlueMapAdapterTest {
     @Test void reloadCanEnableTerrainOcclusionForBothVolumesAndEdges() throws Exception {
         adapter.reset(new DomainMaps.Snapshot(1, context, List.of(feature(1, stepped))));
         assertExtent(148, 3, false);
-        Files.writeString(directory.resolve("maps.yml"), "adapters:\n  bluemap:\n    volume-depth-test: true\n");
+        Files.writeString(java.nio.file.Files.createDirectories(directory.resolve("advanced")).resolve("maps.yml"), "adapters:\n  bluemap:\n    volume-depth-test: true\n");
         context = MapConfig.load(new ConfigFiles(directory, getClass().getClassLoader())).context();
         adapter.reset(new DomainMaps.Snapshot(2, context, List.of(feature(1, stepped))));
         assertExtent(148, 3, true);

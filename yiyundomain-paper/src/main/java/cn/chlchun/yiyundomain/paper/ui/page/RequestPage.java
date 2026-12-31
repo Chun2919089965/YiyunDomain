@@ -9,6 +9,7 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.Management;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.core.mail.DomainRequest;
 import cn.chlchun.yiyundomain.core.model.MemberRole;
@@ -55,7 +56,7 @@ final class RequestPage extends Page {
         screen.info("ui.request.from", Component.text(view.name(current.requester())));
         screen.info("ui.request.kind", text("ui.request.kind." + current.kind().name().toLowerCase(Locale.ROOT)));
         if (current.flag() != null) {
-            screen.info("ui.request.flag", Texts.flag(current.flag()));
+            screen.info("ui.request.flag", BuiltinFlags.FLY.equals(current.flag()) ? text("ui.flight.permission_only") : Texts.flag(current.flag()));
         }
         if (!current.message().isEmpty()) {
             screen.info("ui.request.message", Texts.inert(Component.text(current.message())));

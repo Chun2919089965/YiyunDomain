@@ -94,6 +94,17 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.flight.name: "飞行"
+  ui.flight.mode.inherit: "<gray>◇ 继承设置</gray>"
+  ui.flight.mode.grant: "<green>✔ 授予飞行</green>"
+  ui.flight.mode.existing: "<yellow>◆ 仅限已有能力</yellow>"
+  ui.flight.mode.deny: "<red>✘ 禁止飞行</red>"
+  ui.flight.detail.inherit: "<gray>按各领地的访客规则决定。</gray>"
+  ui.flight.detail.grant: "<gray>双击空格即可起飞，离开后收回临时能力。</gray>"
+  ui.flight.detail.existing: "<gray>可以使用原有飞行能力，不额外授予。</gray>"
+  ui.flight.detail.deny: "<gray>已有飞行能力在这里也无法使用。</gray>"
+  ui.search.empty: "没有匹配权限，请更换关键词或清除搜索"
+  ui.simulation.mine: "我在此处的权限"
   # 页面状态与提示
   ui.simulation.order: "从高到低：强制规则、产权与租约、个人例外、直接角色、个人授权、团队、自动授权、访客、世界、默认。同层冲突拒绝优先"
   ui.simulation.preview: "预览撤销这条授权后的结果，尚未保存"
@@ -151,8 +162,6 @@ texts:
   subject.guest: "访客"
   subject.member: "成员 <name>"
   subject.role: "角色 <name>"
-  ui.flight.grant: "允许后可双击空格起飞，离开时回收。禁飞优先，分类批量设置不影响此项"
-  ui.flight.permission: "允许使用已有飞行能力，不会授飞。禁止时也会拦截外部飞行"
   ui.gone.text: "这块领地已经被删除了"
   ui.grant.live: "领地分组 · <name>（<count> 块）"
   ui.grants.auto: "自动授权 · <name>（人数动态变化）"

@@ -1,6 +1,7 @@
 package cn.chlchun.yiyundomain.paper.config;
 
 import java.math.BigDecimal;
+import java.util.OptionalInt;
 import java.util.regex.Pattern;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -9,7 +10,14 @@ public final class Durations {
     private Durations() { }
 
     public static int read(String file, ConfigurationNode node, int unit, int minimum, int maximum) throws ConfigException {
-        var match = TIME.matcher(node.getString("").strip());
+        var result = parse(node.getString(""), unit, minimum, maximum);
+        if (result.isPresent()) { return result.getAsInt(); }
+        throw new ConfigException(file, ConfigFiles.path(node), "时长须为 " + minimum + "～" + maximum + " 个单位（每单位 " + unit
+                + " 毫秒），支持 ms、t、s、m、h、d、w，不可截断或溢出");
+    }
+
+    public static OptionalInt parse(String input, int unit, int minimum, int maximum) {
+        var match = TIME.matcher(input.strip());
         if (match.matches()) {
             long factor = switch (match.group(2)) {
                 case null -> unit;
@@ -25,10 +33,9 @@ public final class Durations {
             try {
                 int value = new BigDecimal(match.group(1)).multiply(BigDecimal.valueOf(factor))
                         .divide(BigDecimal.valueOf(unit)).intValueExact();
-                if (value >= minimum && value <= maximum) { return value; }
+                if (value >= minimum && value <= maximum) { return OptionalInt.of(value); }
             } catch (ArithmeticException invalid) { }
         }
-        throw new ConfigException(file, ConfigFiles.path(node), "时长须为 " + minimum + "～" + maximum + " 个单位（每单位 " + unit
-                + " 毫秒），支持 ms、t、s、m、h、d、w，不可截断或溢出");
+        return OptionalInt.empty();
     }
 }

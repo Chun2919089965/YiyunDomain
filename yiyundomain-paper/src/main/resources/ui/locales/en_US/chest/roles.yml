@@ -78,6 +78,15 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.summary: "<white>Flight</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
   ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"

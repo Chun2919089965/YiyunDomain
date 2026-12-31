@@ -1,6 +1,6 @@
 # 默认限制。没有匹配到其他档案的玩家使用这里的设置。
 # 本目录只设置额度和行为。圈地、维护费、卖家手续费优惠和传送价格请到 economy.yml 的 profiles 设置。
-# 用 /yd admin limits create VIP 新建 limitations/vip.yml；未写的选项继承这里。
+# 用 /yd admin limits create VIP 新建 rules/limitations/vip.yml；未写的选项继承这里。
 # /yd admin limits check 只检查；/yd admin reload 生效；/yd admin limits 玩家名 查看最终额度。
 # 例子：下面的四行去掉 #，单独放进 vip.yml，不要复制整份默认档案。
 # priority: 10
@@ -73,7 +73,7 @@ grants:
   max: 1024           # 持续授权总数，0～1024；按分组授权只占 1 条
   allow-teams: true
   allow-identities: true
-  allow-permanent: true  # 永久授权、永久团队成员还必须满足 access.yml 的限制
+  allow-permanent: true  # 永久授权、永久团队成员还必须满足 rules/access.yml 的限制
 templates:
   max: 27             # 每位领主的个人模板数，0～27
 

@@ -12,6 +12,7 @@ import cn.chlchun.yiyundomain.core.model.RuleSet;
 import cn.chlchun.yiyundomain.paper.ui.Page;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
 import cn.chlchun.yiyundomain.paper.ui.View;
+import net.kyori.adventure.text.Component;
 
 /// 把一组规则保存成模板。
 final class SaveTemplatePage extends Page {
@@ -30,10 +31,20 @@ final class SaveTemplatePage extends Page {
     @Override
     public Screen render(View view) {
         Screen.Builder screen = Screen.of(this, text("ui.save_template.title"), Icons.TEMPLATE);
+        if (!form().text("name").isBlank()) { screen.info(Component.text(form().text("name"))); }
         screen.info(text("ui.save_template.info"));
-        Cards.rules(view, rules).stream().limit(12).forEach(screen::fact);
+        var preview = Cards.rules(view, rules);
+        preview.stream().limit(10).forEach(screen::fact);
+        if (preview.size() > 10) { screen.info(text("ui.save_template.more", arg("count", preview.size() - 10))); }
         screen.input("name", Icons.EDIT, "", 32);
-        screen.button("save", Icons.CONFIRM).primary().on((v, _) -> {
+        var save = screen.button("save", Icons.CONFIRM).primary().blocked(rules.isEmpty() ? text("failure.template_empty") : null);
+        if (!view.dialog()) {
+            String name = form().text("name");
+            view.services().domains().rules().names().validate(name).ifPresent(reason -> save.blocked(Component.translatable(reason)));
+            if (view.services().templates().find(view.player(), name) != null) { save.line(text("ui.save_template.overwrite", arg("name", name))); }
+            else if (view.mailbox().templates(view.player()).size() >= view.accessLimits().templates()) { save.blocked(text("failure.template_limit")); }
+        }
+        save.on((v, _) -> {
             String name = form().text("name");
             v.run(() -> v.services().templates().save(v.player(), name, rules), saved -> {
                 v.back();

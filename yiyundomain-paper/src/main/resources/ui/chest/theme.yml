@@ -167,6 +167,8 @@ items:
 states:
   allow:
     material: LIME_DYE
+  existing:
+    material: YELLOW_DYE
   deny:
     material: RED_DYE
   inherit:
@@ -195,6 +197,7 @@ states:
 marks:
   locked: "🔒"
   allow: "✔"
+  existing: "◆"
   deny: "✘"
   inherit: "○"
   # on 和 off 要加引号，否则 YAML 会当成 true 和 false

@@ -175,6 +175,8 @@ class RecordCodecTest {
                 new DomainAction.SetAttachments(id, "addon", Map.of("a", Optional.of("1"), "b", Optional.empty())),
                 new DomainAction.SetRules(id, new RuleSubject.Guest(), List.of(BuiltinFlags.BUILD), TriState.INHERIT),
                 new DomainAction.SetRules(id, new RuleSubject.OfMember(BOB), List.of(BuiltinFlags.BUILD), TriState.ALLOW),
+                new DomainAction.SetFlight(id, new RuleSubject.OfMember(BOB), cn.chlchun.yiyundomain.api.DomainFlight.Policy.GRANT),
+                new DomainAction.SetFlight(id, new RuleSubject.Guest(), null),
                 new DomainAction.SetMemberRole(id, BOB, RoleId.VISITOR),
                 new DomainAction.AddMember(id, BOB, null, null, LimitProfile.UNLIMITED),
                 new DomainAction.RentOut(id, Rental.terms(id, Money.of("3"), Duration.ofDays(7), 4, true, TemplateId.random(), 2, true)),

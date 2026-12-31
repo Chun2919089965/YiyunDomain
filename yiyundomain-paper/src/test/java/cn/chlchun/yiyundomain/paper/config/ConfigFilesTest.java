@@ -65,25 +65,25 @@ class ConfigFilesTest {
         assertEquals(cn.chlchun.yiyundomain.api.flag.TriState.ALLOW, construction.rules().get(BuiltinFlags.BUILD_PLACE));
         assertTrue(defaults.stock().getLast().rules().values().containsKey(BuiltinFlags.BUILD_PLACE));
         assertFalse(defaults.stock().getLast().rules().values().containsKey(BuiltinFlags.GRANT_FLIGHT));
-        String template = text("roles.yml");
+        String template = text("rules/roles.yml");
         for (String bad : List.of("extends: builder", "permissions: {movement.grant_flight: allow}", "permissions: {unknown: allow}", "permisisons: {}")) {
-            write("roles.yml", template.replace("extends: friend\n    permissions:\n      build: allow", bad));
+            write("rules/roles.yml", template.replace("extends: friend\n    permissions:\n      build: allow", bad));
             assertThrows(ConfigException.class, () -> RoleDefaults.load(files(), flags), bad);
         }
     }
 
     @Test void worldCapsOnlyTightenAndExplainUsesActualParentAndFile() throws Exception {
-        write("limitations/Vip.yml", "priority: 1\n");
-        write("limitations/elite.yml", "extends: vip\npriority: 2\n");
-        write("worlds/default.yml", "caps: {max-domains: 6}\n");
-        write("worlds/mine.yml", "profiles: {Vip: {max-domains: 10, members: {max-members: 11}}}\ncaps: {max-domains: 8}\n");
+        write("rules/limitations/Vip.yml", "priority: 1\n");
+        write("rules/limitations/elite.yml", "extends: vip\npriority: 2\n");
+        write("rules/worlds/default.yml", "caps: {max-domains: 6}\n");
+        write("rules/worlds/mine.yml", "profiles: {Vip: {max-domains: 10, members: {max-members: 11}}}\ncaps: {max-domains: 8}\n");
         var files = files();
         var tier = tiers(files).getFirst();
         assertEquals(6, tier.limits("mine").maxDomainsInWorld());
         assertEquals(11, tier.limits("mine").maxMembersPerDomain());
         assertTrue(files.snapshot().explain("domains.per-world", tier, "mine").toString().contains("caps.max-domains = 6"));
         assertTrue(files.snapshot().explain("members.max-members", tier, "mine").toString().contains("profiles.Vip.members.max-members = 11"));
-        write("worlds/mine.yml", "caps: {max-domains: -1}\n");
+        write("rules/worlds/mine.yml", "caps: {max-domains: -1}\n");
         assertThrows(ConfigException.class, () -> tiers(files()));
     }
 
@@ -106,7 +106,7 @@ class ConfigFilesTest {
         BorderConfig.load(before);
         write("storage.yml", "database: {type: SQLITE, password: never-print-this}\n");
         String modified = "holding-tool: {enabled: false}\nmanual: {duration: 2m}\nstyles: {own: {color: '#FFAA66'}}\n";
-        write("borders.yml", modified);
+        write("advanced/borders.yml", modified);
         var after = files();
         StorageConfig.load(after);
         var borders = BorderConfig.load(after);
@@ -118,7 +118,7 @@ class ConfigFilesTest {
         assertTrue(changes.contains("重启"));
         assertFalse(changes.contains("never-print-this"));
         assertFalse(after.snapshot().explain("database.password", null, "").toString().contains("never-print-this"));
-        assertEquals(modified, text("borders.yml"));
+        assertEquals(modified, text("advanced/borders.yml"));
         write("storage.yml", "database: {type: SQLITE, password: never-print-this, password-env: YD_INVALID}\n");
         assertFalse(assertThrows(ConfigException.class, () -> StorageConfig.load(files())).getMessage().contains("never-print-this"));
     }
@@ -148,7 +148,7 @@ class ConfigFilesTest {
 
     @Test void restrictedMapFieldsAndExactDurationUnits() throws Exception {
         var world = java.util.UUID.randomUUID();
-        write("maps.yml", "privacy:\n  worlds:\n    " + world + ": {owner: false}\n  frozen: {owner: true, market: false}\n");
+        write("advanced/maps.yml", "privacy:\n  worlds:\n    " + world + ": {owner: false}\n  frozen: {owner: true, market: false}\n");
         var privacy = MapConfig.load(files()).privacy();
         assertFalse(privacy.allows(world, true, "owner"));
         assertFalse(privacy.allows(world, true, "market"));
@@ -182,28 +182,28 @@ class ConfigFilesTest {
 
     @Test void brokenMapConfigDisablesPublishingWithoutReplacingTheFile() throws Exception {
         String invalid = "interval-ms: 0\n";
-        write("maps.yml", invalid);
+        write("advanced/maps.yml", invalid);
         ConfigFiles startup = files();
         var problem = assertThrows(ConfigException.class, () -> MapConfig.load(startup));
         assertTrue(startup.fallBack(problem));
         assertFalse(MapConfig.load(startup).enabled());
         startup.saveCopy();
-        assertEquals(invalid, Files.readString(directory.resolve("maps.yml")));
+        assertEquals(invalid, Files.readString(directory.resolve("advanced/maps.yml")));
         assertThrows(ConfigException.class, () -> MapConfig.load(files()));
-        write("maps.yml", "enabled: true\n");
+        write("advanced/maps.yml", "enabled: true\n");
         assertTrue(MapConfig.load(files()).enabled());
     }
 
     @Test void misspelledOrAmbiguousPrivacyOptionsNeverFallBackToPublishing() throws Exception {
         for (String invalid : List.of("", "privacy: {mdoe: PRIVATE}", "privcy: {mode: PRIVATE}",
                 "privacy: {mode: SECRET}", "privacy:\n  mode: PRIVATE\n  mode: PUBLIC", "display: {owenr: false}")) {
-            write("maps.yml", invalid + "\n");
+            write("advanced/maps.yml", invalid + "\n");
             var startup = files();
             var problem = assertThrows(ConfigException.class, () -> MapConfig.load(startup), invalid);
             assertTrue(startup.fallBack(problem));
             assertFalse(MapConfig.load(startup).enabled());
         }
-        write("maps.yml", "privacy: {mode: PRIVATE}\n");
+        write("advanced/maps.yml", "privacy: {mode: PRIVATE}\n");
         assertEquals(MapConfig.Visibility.PRIVATE, MapConfig.load(files()).privacy().mode());
     }
 
@@ -297,7 +297,6 @@ class ConfigFilesTest {
         assertTrue(main(files()).bstats().enabled());
         assertFalse(main(files()).updates().enabled());
         write("config.yml", "bstats:\n  enabled: false # keep\n");
-        write("updates.yml", "enabled: true\n");
         files().addNewOptions();
         assertFalse(main(files()).bstats().enabled());
         assertTrue(text("config.yml").contains("enabled: false # keep"));
@@ -322,7 +321,7 @@ class ConfigFilesTest {
     }
 
     @Test
-    void automaticUpdatesDefaultOnWithoutOverridingLegacyOptOuts() throws Exception {
+    void automaticUpdatesDefaultOnWithoutOverridingExplicitOptOuts() throws Exception {
         var defaults = main(files()).updates();
         assertTrue(defaults.enabled());
         assertEquals(UpdatePolicy.Channel.AUTO, defaults.channel());
@@ -340,43 +339,24 @@ class ConfigFilesTest {
             files().addNewOptions();
             assertTrue(main(files()).updates().enabled());
         }
-        write("config.yml", "language: en_US\n");
-        write("updates.yml", "enabled: false\n");
+        write("config.yml", "updates:\n  enabled: false # keep\n");
         files().addNewOptions();
         assertFalse(main(files()).updates().enabled());
+        assertTrue(text("config.yml").contains("enabled: false # keep"));
     }
 
     @Test
-    void updatesArePartOfMainAndOldSettingsMigrateOnceWithABackup() throws Exception {
-        write("config.yml", "schema-version: 1\nlanguage: en_US # keep\n");
-        String old = "schema-version: 1\nenabled: true\nchannel: RC\ninterval-hours: 12\nnotify-admins: false\nignore: [v1.0.0-rc.1]\n";
-        write("updates.yml", old);
-        files().addNewOptions();
-        assertEquals(new UpdatePolicy(true, UpdatePolicy.Channel.RC, 10, 12, false, 60, 12, List.of("1.0.0-rc.1")), main(files()).updates());
-        assertTrue(main(files()).bstats().enabled());
-        assertTrue(text("config.yml").contains("language: en_US # keep"));
-        assertTrue(text("config.yml").contains("# AUTO"));
-        assertFalse(Files.exists(directory.resolve("updates.yml")));
-        try (var entries = Files.list(directory.resolve("backups"))) {
-            assertEquals(old, Files.readString(entries.filter(path -> path.toString().endsWith(".yml.bak")).findFirst().orElseThrow()));
-        }
-        assertTrue(files().addNewOptions().isEmpty());
+    void addingOptionsNeverConsumesOtherFilesOrReplacesMenuPages() throws Exception {
+        String menu = "schema-version: 1\nitems: {}\n";
+        write("ui/chest/domain.yml", menu);
+        write("ui/dialog/grant.yml", menu);
         write("updates.yml", "enabled: false\n");
+        write("config.yml", "language: en_US\n");
         files().addNewOptions();
         assertTrue(main(files()).updates().enabled());
-    }
-
-    @Test
-    void updateMigrationPreservesLegacyStableDefaultAndDoesNotConsumeBrokenFiles() throws Exception {
-        write("updates.yml", "enabled: true\ninterval-hours: 0\n");
-        assertThrows(ConfigException.class, () -> files().addNewOptions());
-        assertTrue(Files.exists(directory.resolve("updates.yml")));
-        assertFalse(Files.exists(directory.resolve("config.yml")));
-        write("updates.yml", "enabled: true\n");
-        files().addNewOptions();
-        assertTrue(main(files()).updates().enabled());
-        assertEquals(UpdatePolicy.Channel.STABLE, main(files()).updates().channel());
-        assertFalse(Files.exists(directory.resolve("updates.yml")));
+        assertEquals("enabled: false\n", text("updates.yml"));
+        assertEquals(menu, text("ui/chest/domain.yml"));
+        assertEquals(menu, text("ui/dialog/grant.yml"));
     }
 
     @Test
@@ -425,9 +405,9 @@ class ConfigFilesTest {
 
     @Test
     void terrainOutlineRespectsDefaultsPlayerOverridesAndSceneLimits() throws Exception {
-        write("borders.yml", "profile: LOW\n");
+        write("advanced/borders.yml", "profile: LOW\n");
         assertEquals(BorderConfig.TerrainOutline.DEFAULT, BorderConfig.load(files()).terrainOutline());
-        write("borders.yml", """
+        write("advanced/borders.yml", """
                 terrain-outline:
                   default-enabled: false
                   show-when:
@@ -440,7 +420,7 @@ class ConfigFilesTest {
         assertFalse(outline.enabled(Preferences.Terrain.ON, BorderConfig.Scene.MANUAL));
         assertFalse(outline.enabled(Preferences.Terrain.OFF));
         for (boolean enabled : java.util.List.of(true, false)) {
-            write("borders.yml", "terrain-outline:\n  default-enabled: " + enabled + "\n  allow-player-override: false\n");
+            write("advanced/borders.yml", "terrain-outline:\n  default-enabled: " + enabled + "\n  allow-player-override: false\n");
             var locked = BorderConfig.load(files()).terrainOutline();
             for (var preference : Preferences.Terrain.values()) {
                 assertEquals(enabled, locked.enabled(preference));
@@ -456,7 +436,7 @@ class ConfigFilesTest {
         assertEquals(96, defaults.network().perPlayer().particlesPerRefresh());
         assertFalse(defaults.network().global().enabled());
         assertEquals(30, defaults.manual().duration());
-        write("borders.yml", "profile: QUALITY\nparticles:\n  enabled: false\nautomatic:\n  duration: 0\nmanual:\n  show-names: false\n");
+        write("advanced/borders.yml", "profile: QUALITY\nparticles:\n  enabled: false\nautomatic:\n  duration: 0\nmanual:\n  show-names: false\n");
         BorderConfig quality = BorderConfig.load(files());
         assertEquals(0, quality.automatic().duration());
         assertEquals(0xC084FC, quality.regionDivider().rgb());
@@ -466,9 +446,9 @@ class ConfigFilesTest {
         assertFalse(quality.manual().showNames());
         assertFalse(quality.particles().enabled());
         assertEquals(2.7, quality.particles().near().travelDistance());
-        write("borders.yml", "profile: LOW\n");
+        write("advanced/borders.yml", "profile: LOW\n");
         assertEquals(16, BorderConfig.load(files()).particles().near().distance());
-        write("borders.yml", "profile: CUSTOM\nparticles:\n  speed: 2.5\n");
+        write("advanced/borders.yml", "profile: CUSTOM\nparticles:\n  speed: 2.5\n");
         assertEquals(2.5, BorderConfig.load(files()).particles().speed());
     }
 
@@ -478,7 +458,7 @@ class ConfigFilesTest {
                 "particles:\n  far:\n    spacing: 1.7", "particles:\n  far:\n    travel-distance: 1.0",
                 "network:\n  per-player:\n    particles-per-second: 0", "fallback:\n  particles:\n    max-points: 0",
                 "region-divider:\n  width: .NaN", "region-divider:\n  width: 0", "region-divider:\n  color: green")) {
-            write("borders.yml", "profile: CUSTOM\n" + invalid + "\n");
+            write("advanced/borders.yml", "profile: CUSTOM\n" + invalid + "\n");
             assertThrows(ConfigException.class, () -> BorderConfig.load(files()), invalid);
         }
     }
@@ -581,16 +561,16 @@ class ConfigFilesTest {
         assertWarning(files, "config.yml 第 6 行", "langauge ", "想写 language");
         assertWarning(files, "config.yml 第 7 行", "claim-mode ", "已经忽略");
 
-        write("limitations/default.yml", "domains:\n  maax: 3\n");
-        write("limitations/vip.yml", "permission: a.b\ndomains:\n  max: 9\n  max: 8\nprioritty: 3\n");
-        write("worlds/world_nether.yml", "limits:\n  max-total-area: 5\n  max-domains: 1\n");
+        write("rules/limitations/default.yml", "domains:\n  maax: 3\n");
+        write("rules/limitations/vip.yml", "permission: a.b\ndomains:\n  max: 9\n  max: 8\nprioritty: 3\n");
+        write("rules/worlds/world_nether.yml", "limits:\n  max-total-area: 5\n  max-domains: 1\n");
         ConfigFiles limits = files();
         assertEquals(8, tiers(limits).getFirst().limits("world").maxDomains());
         assertEquals(4, limits.warnings().size(), limits.warnings()::toString);
-        assertWarning(limits, "limitations/default.yml 第 2 行", "domains.maax ", "想写 max");
-        assertWarning(limits, "limitations/vip.yml 第 4 行", "domains.max 写了两次");
-        assertWarning(limits, "limitations/vip.yml 第 5 行", "prioritty ", "想写 priority");
-        assertWarning(limits, "worlds/world_nether.yml 第 2 行", "limits.max-total-area ");
+        assertWarning(limits, "rules/limitations/default.yml 第 2 行", "domains.maax ", "想写 max");
+        assertWarning(limits, "rules/limitations/vip.yml 第 4 行", "domains.max 写了两次");
+        assertWarning(limits, "rules/limitations/vip.yml 第 5 行", "prioritty ", "想写 priority");
+        assertWarning(limits, "rules/worlds/world_nether.yml 第 2 行", "limits.max-total-area ");
     }
 
     private static void assertWarning(ConfigFiles files, String... parts) {
@@ -614,21 +594,21 @@ class ConfigFilesTest {
     @Test
     void theLastWorkingCopyStepsIn() throws Exception {
         write("config.yml", "claim:\n  mode: FLAT\n");
-        write("limitations/default.yml", "domains:\n  max: 7\n");
+        write("rules/limitations/default.yml", "domains:\n  max: 7\n");
         ConfigFiles good = files();
         main(good);
         tiers(good);
         good.saveCopy();
 
-        write("limitations/default.yml", "domains:\n  max: many\n");
+        write("rules/limitations/default.yml", "domains:\n  max: many\n");
         ConfigFiles broken = files();
         ConfigException problem = assertThrows(ConfigException.class, () -> tiers(broken));
         assertTrue(broken.fallBack(problem));
         assertEquals(7, tiers(broken).getFirst().limits("world").maxDomains());
         assertFalse(broken.fallBack(problem), "副本也有错时不能一直重试");
         broken.saveCopy();
-        assertEquals("domains:\n  max: many\n", text("limitations/default.yml"), "不改动服主的文件");
-        assertTrue(text("cache/config/limitations/default.yml").contains("7"), "写坏的不能存成副本");
+        assertEquals("domains:\n  max: many\n", text("rules/limitations/default.yml"), "不改动服主的文件");
+        assertTrue(text("data/cache/config/rules/limitations/default.yml").contains("7"), "写坏的不能存成副本");
     }
 
     /// 连错数据库比停下来更危险。
@@ -639,14 +619,14 @@ class ConfigFilesTest {
         main(good);
         StorageConfig.load(good);
         good.saveCopy();
-        assertFalse(Files.exists(directory.resolve("cache/config/storage.yml")));
+        assertFalse(Files.exists(directory.resolve("data/cache/config/storage.yml")));
         write("config.yml", "claim: [\n");
         write("storage.yml", "database:\n  type: MYSQL\n  host: db\n");
         ConfigFiles changed = files();
         assertTrue(changed.fallBack(assertThrows(ConfigException.class, () -> main(changed))));
         assertEquals(ClaimMode.FLAT, main(changed).claim().mode());
         assertEquals("db", StorageConfig.load(changed).database().host());
-        write("cache/config/storage.yml", "database: { type: SQLITE }\n");
+        write("data/cache/config/storage.yml", "database: { type: SQLITE }\n");
         for (String invalid : List.of("", "database: [", "database: { host: db }", "database: { type: ORACLE }",
                 "database: { type: MYSQL, pool-size: 0 }", "database: { type: MYSQL, port: 65536 }",
                 "database: { type: MYSQL }\nenabled: true\n", "database: { type: MYSQL }\nnetwork: invalid\n",
@@ -674,7 +654,7 @@ class ConfigFilesTest {
     @Test
     void refusesLegacySectionsEvenWithAWorkingCopy() throws Exception {
         for (String file : List.of("config.yml", "advanced/system.yml")) {
-            write("cache/config/" + file, "schema-version: 1\n");
+            write("data/cache/config/" + file, "schema-version: 1\n");
             write(file, "database: { type: MYSQL }\n");
             ConfigFiles config = files();
             var problem = assertThrows(ConfigException.class, () -> config.load(file));
@@ -730,7 +710,7 @@ class ConfigFilesTest {
         plan.apply();
         assertEquals(Files.readString(isolated.resolve("config.yml")), text("config.yml"));
         String backup;
-        try (var backups = Files.list(directory.resolve("backups"))) {
+        try (var backups = Files.list(directory.resolve("data/backups"))) {
             backup = backups.findFirst().orElseThrow().getFileName().toString();
         }
         assertThrows(IOException.class, () -> files().restore("../config.yml"));
@@ -738,7 +718,7 @@ class ConfigFilesTest {
         assertEquals(original, text("config.yml"));
         String originalStorage = "database: { type: SQLITE }\nnetwork: { server-id: current }\n";
         write("storage.yml", originalStorage);
-        String stored = "backups/" + backup + "/storage.yml";
+        String stored = "data/backups/" + backup + "/storage.yml";
         write(stored, originalStorage.replace("current", "old"));
         assertThrows(IOException.class, () -> files().restore(backup));
         write(stored, originalStorage.replace("SQLITE", "MYSQL"));
@@ -768,7 +748,7 @@ class ConfigFilesTest {
     @Test
     void upgradeRefusesAmbiguousAndFutureConfigurationsWithoutWritingThem() throws Exception {
         for (String source : List.of("claim:\n  flat: true\n  mode: CUBOID\n", "claim:\n  wand: STICK\n",
-                "claim:\n  flat: false\n", "schema-version: 2\n", "schema-version: 0\n", "schema-version: bad\n",
+                "claim:\n  flat: false\n", "admin: {log-denials: true}\n", "schema-version: 2\n", "schema-version: 0\n", "schema-version: bad\n",
                 "schema-version: 1\nschema-version: 2\n", "claim: &loop\n  wand: *loop\n", "# empty\n", "[invalid]\n")) {
             write("config.yml", source);
             assertThrows(ConfigException.class, () -> files().upgrade(true));
@@ -782,7 +762,7 @@ class ConfigFilesTest {
     void newOptionsAreAddedAfterABackup() throws Exception {
         String own = "database:\n  type: MYSQL\n  password: secret\n";
         write("storage.yml", own);
-        write("limitations/default.yml", "default: [\n");
+        write("rules/limitations/default.yml", "default: [\n");
         List<String> changes = files().addNewOptions();
         assertEquals(1, changes.size(), changes::toString);
         assertTrue(changes.getFirst().startsWith("storage.yml：") && changes.getFirst().contains("database.host")
@@ -790,8 +770,8 @@ class ConfigFilesTest {
         assertFalse(changes.getFirst().contains("password=secret"));
         assertEquals("secret", StorageConfig.load(files()).database().password());
         assertTrue(text("storage.yml").startsWith("schema-version: 1\n"));
-        assertEquals("default: [\n", text("limitations/default.yml"), "写坏的文件留给服主改");
-        try (var backups = Files.walk(directory.resolve("backups"))) {
+        assertEquals("default: [\n", text("rules/limitations/default.yml"), "写坏的文件留给服主改");
+        try (var backups = Files.walk(directory.resolve("data/backups"))) {
             Path backup = backups.filter(Files::isRegularFile).findFirst().orElseThrow();
             assertEquals("storage.yml", backup.getFileName().toString());
             assertEquals(own, Files.readString(backup));
@@ -802,8 +782,8 @@ class ConfigFilesTest {
     /// 世界里写的 > 这一组的 > 所有人的；世界里单独给一组写的最优先。
     @Test
     void worldLimitsApplyOnTopOfTheGroups() throws Exception {
-        write("limitations/default.yml", "domains:\n  max: 5\nsize:\n  x:\n    min: 4\n    max: 100\n");
-        write("limitations/vip.yml", """
+        write("rules/limitations/default.yml", "domains:\n  max: 5\nsize:\n  x:\n    min: 4\n    max: 100\n");
+        write("rules/limitations/vip.yml", """
                 permission: my.vip
                 priority: 10
                 domains:
@@ -812,8 +792,8 @@ class ConfigFilesTest {
                   x:
                     max: 500
                 """);
-        write("limitations/staff.yml", "permission: my.staff\npriority: 20\n");
-        write("worlds/world_nether.yml", """
+        write("rules/limitations/staff.yml", "permission: my.staff\npriority: 20\n");
+        write("rules/worlds/world_nether.yml", """
                 limits:
                   max-domains: 2
                   size:
@@ -823,7 +803,7 @@ class ConfigFilesTest {
                   vip:
                     max-domains: 4
                 """);
-        write("worlds/world_empty.yml", "");
+        write("rules/worlds/world_empty.yml", "");
         ConfigFiles files = files();
         List<Tier> tiers = tiers(files);
         assertEquals(List.of("staff", "vip", "default"), tiers.stream().map(Tier::name).toList());
@@ -841,20 +821,20 @@ class ConfigFilesTest {
         assertEquals(64, vip.limits("world_nether").sizeX().max());
         assertEquals(vip.limits("world"), vip.limits("world_empty"));
 
-        write("worlds/world_nether.yml", "limits:\n  size:\n    y:\n      min: 9\n      max: 4\n");
+        write("rules/worlds/world_nether.yml", "limits:\n  size:\n    y:\n      min: 9\n      max: 4\n");
         ConfigFiles wrong = files();
         String message = wrong.locate(assertThrows(ConfigException.class, () -> tiers(wrong))).getMessage();
-        assertTrue(message.startsWith("worlds/world_nether.yml 第 5 行 → limits.size.y.max"), message);
-        write("worlds/world_nether.yml", "");
-        write("limitations/vip.yml", "permission: ''\n");
+        assertTrue(message.startsWith("rules/worlds/world_nether.yml 第 5 行 → limits.size.y.max"), message);
+        write("rules/worlds/world_nether.yml", "");
+        write("rules/limitations/vip.yml", "permission: ''\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("permission"));
     }
 
     @Test
     void profilesInheritValuesButNotTheirMatchingRules() throws Exception {
-        write("limitations/vip.yml", "priority: 7\npermissions:\n  - group.vip\n  - my.vip\ndomains:\n  max: -1\n  max-total-area: -1\n");
-        write("limitations/elite.yml", "extends: vip\nsize:\n  y-range:\n    min: -1\n    max: 123\n");
-        write("worlds/pair.yml", "worlds:\n  - end\n  - end2\nlimits:\n  max-domains: 0\n");
+        write("rules/limitations/vip.yml", "priority: 7\npermissions:\n  - group.vip\n  - my.vip\ndomains:\n  max: -1\n  max-total-area: -1\n");
+        write("rules/limitations/elite.yml", "extends: vip\nsize:\n  y-range:\n    min: -1\n    max: 123\n");
+        write("rules/worlds/pair.yml", "worlds:\n  - end\n  - end2\nlimits:\n  max-domains: 0\n");
         List<Tier> tiers = tiers(files());
         Tier elite = tiers.get(1);
         TierIndex index = new TierIndex(tiers);
@@ -870,17 +850,17 @@ class ConfigFilesTest {
         assertEquals(Integer.MAX_VALUE, elite.base().maxDomains());
         assertEquals(Long.MAX_VALUE, elite.base().areaBudget());
         assertEquals(-1, elite.base().minY());
-        assertEquals("limitations/vip.yml", elite.sources().get(":domains.max"));
-        write("worlds/end.yml", "limits:\n  max-domains: 1\n");
+        assertEquals("rules/limitations/vip.yml", elite.sources().get(":domains.max"));
+        write("rules/worlds/end.yml", "limits:\n  max-domains: 1\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("pair.yml"));
     }
 
     @Test
     void plusProfilesWorkWithPermissionsInheritanceAndOverrides() throws Exception {
-        write("limitations/vip.yml", "domains: {max: 12}\n");
-        write("limitations/vip+.yml", "extends: vip\npriority: 10\n");
-        write("limitations/vip++.yml", "extends: VIP+\n");
-        write("worlds/Realm.yml", "profiles: {VIP+: {max-domains: 3}}\n");
+        write("rules/limitations/vip.yml", "domains: {max: 12}\n");
+        write("rules/limitations/vip+.yml", "extends: vip\npriority: 10\n");
+        write("rules/limitations/vip++.yml", "extends: VIP+\n");
+        write("rules/worlds/Realm.yml", "profiles: {VIP+: {max-domains: 3}}\n");
         write("economy.yml", "profiles: {vip+: {claim-multiplier: 0.8}}\n");
         var files = files();
         var tiers = tiers(files);
@@ -897,9 +877,9 @@ class ConfigFilesTest {
 
     @Test
     void profileReferencesIgnoreCaseWithoutChangingWorldNamesPermissionsOrSources() throws Exception {
-        write("limitations/Vip.yml", "extends: DEFAULT\ndomains: {max: 12}\n");
-        write("limitations/svip.yml", "extends: vIP\npermission: MyServer.SVIP\n");
-        write("worlds/NetherZone.yml", "profiles: {SvIp: {max-domains: 3}}\n");
+        write("rules/limitations/Vip.yml", "extends: DEFAULT\ndomains: {max: 12}\n");
+        write("rules/limitations/svip.yml", "extends: vIP\npermission: MyServer.SVIP\n");
+        write("rules/worlds/NetherZone.yml", "profiles: {SvIp: {max-domains: 3}}\n");
         write("economy.yml", """
                 profiles:
                   DEFAULT:
@@ -918,7 +898,7 @@ class ConfigFilesTest {
         assertEquals(List.of("default", "vip", "svip"), child.ancestry());
         assertEquals(List.of("MyServer.SVIP"), child.permissions());
         assertEquals(12, child.base().maxDomains());
-        assertEquals("limitations/Vip.yml", child.sources().get(":domains.max"));
+        assertEquals("rules/limitations/Vip.yml", child.sources().get(":domains.max"));
         assertEquals(3, child.limits("NetherZone").maxDomainsInWorld());
         assertEquals(Integer.MAX_VALUE, child.limits("netherzone").maxDomainsInWorld());
         var resolver = EconomyConfig.load(files, tiers).resolver();
@@ -934,44 +914,30 @@ class ConfigFilesTest {
 
     @Test
     void rejectsAmbiguousProfileFilesAndOverridesInsteadOfPickingOne() throws Exception {
-        write("limitations/vip.yml", "priority: 1\n");
-        write("worlds/Realm.yml", "profiles: {VIP: {max-domains: 2}, vip: {max-domains: 3}}\n");
+        write("rules/limitations/vip.yml", "priority: 1\n");
+        write("rules/worlds/Realm.yml", "profiles: {VIP: {max-domains: 2}, vip: {max-domains: 3}}\n");
         var groups = assertThrows(ConfigException.class, () -> tiers(files()));
         assertTrue(groups.getMessage().contains("profiles.VIP") && groups.getMessage().contains("profiles.vip"), groups::getMessage);
-        write("worlds/Realm.yml", "profiles: {}\n");
+        write("rules/worlds/Realm.yml", "profiles: {}\n");
         write("economy.yml", "profiles: {Vip: {claim-multiplier: 0.1}, VIP: {claim-multiplier: 0.2}}\n");
         var prices = assertThrows(ConfigException.class, () -> EconomyConfig.load(files(), tiers(files())));
         assertTrue(prices.getMessage().contains("profiles.Vip") && prices.getMessage().contains("profiles.VIP"), prices::getMessage);
-        if (Files.notExists(directory.resolve("limitations/VIP.yml"))) {
-            write("limitations/VIP.yml", "priority: 2\n");
+        if (Files.notExists(directory.resolve("rules/limitations/VIP.yml"))) {
+            write("rules/limitations/VIP.yml", "priority: 2\n");
             var duplicate = assertThrows(ConfigException.class, () -> tiers(files()));
             assertTrue(duplicate.getMessage().contains("VIP.yml") && duplicate.getMessage().contains("vip.yml"), duplicate::getMessage);
         }
     }
 
     @Test
-    void migrationMergesMixedCaseReferencesIntoTheExistingProfile() throws Exception {
-        write("limitations/VIP.yml", "economy: {claim-rate: 0.8}\n");
-        write("economy.yml", "profiles: {ViP: {teleport-cost: 0}, DEFAULT: {upkeep-multiplier: 0.9}}\n");
-        files().addNewOptions();
-        var tiers = tiers(files());
-        var profile = EconomyConfig.load(files(), tiers).resolver().profile(new TierIndex(tiers).named("VIP"));
-        assertTrue(profile.teleportCost().isZero());
-        assertEquals(new BigDecimal("0.8"), profile.claimMultiplier());
-        assertEquals(new BigDecimal("0.9"), profile.upkeepMultiplier());
-        assertEquals("profiles.ViP.claim-multiplier", profile.sources().get("claim-multiplier"));
-        assertEquals(List.of(), files().addNewOptions());
-    }
-
-    @Test
     void rejectsBadInheritanceAndNegativeOrExcessiveValues() throws Exception {
-        write("limitations/vip.yml", "extends: ELITE\n");
+        write("rules/limitations/vip.yml", "extends: ELITE\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("父档案"));
-        write("limitations/elite.yml", "extends: Vip\n");
+        write("rules/limitations/elite.yml", "extends: Vip\n");
         assertTrue(assertThrows(ConfigException.class, () -> tiers(files())).getMessage().contains("循环继承"));
         for (String invalid : List.of("domains: 5", "size:\n  x: 1", "size:\n  x:\n    min: -1", "domains:\n  max: -2", "teleport:\n  cooldown: -1",
                 "size:\n  y-range: -1", "economy:\n  claim-rate: 1.01", "permission: my.vip\npermissions:\n  - my.other")) {
-            write("limitations/vip.yml", invalid + "\n");
+            write("rules/limitations/vip.yml", invalid + "\n");
             assertThrows(ConfigException.class, () -> tiers(files()), invalid);
         }
     }
@@ -987,36 +953,36 @@ class ConfigFilesTest {
         var original = PermissionsConfig.resolve(files(), Fixtures::builtinFlags).flags();
         assertFalse(original.grantsOwner(grant));
         assertEquals(FlagVisibility.ADMIN, original.spec(grant).visibility());
-        write("flags/privilege/movement.yml", "flags:\n  movement.grant_flight:\n    grant-owner: true\n    admin-only: false\n");
+        write("rules/flags/privilege/movement.yml", "flags:\n  movement.grant_flight:\n    grant-owner: true\n    admin-only: false\n");
         var updated = PermissionsConfig.resolve(files(), original::withOverrides).flags();
         assertTrue(updated.grantsOwner(grant));
         assertTrue(updated.spec(grant).grant());
         assertEquals(FlagVisibility.ADVANCED, updated.spec(grant).visibility());
         assertFalse(updated.defaultValue(grant));
-        write("flags/privilege/movement.yml", "flags:\n  movement.fly:\n    grant-owner: true\n");
+        write("rules/flags/privilege/movement.yml", "flags:\n  movement.fly:\n    grant-owner: true\n");
         assertThrows(ConfigException.class, () -> PermissionsConfig.resolve(files(), updated::withOverrides));
     }
 
     @Test
     void permissionsAreReadFromAllThreePlaces() throws Exception {
-        write("flags/privilege/container.yml", "flags:\n  container.chest: {default: allow, admin-only: true}\n");
-        write("flags/privilege/vehicle.yml", "flags:\n  vehicle.ride: {enabled: false}\n");
-        write("flags/environment/explosion.yml", "flags:\n  explosion.tnt: {admin-only: true}\n");
+        write("rules/flags/privilege/container.yml", "flags:\n  container.chest: {default: allow, admin-only: true}\n");
+        write("rules/flags/privilege/vehicle.yml", "flags:\n  vehicle.ride: {enabled: false}\n");
+        write("rules/flags/environment/explosion.yml", "flags:\n  explosion.tnt: {admin-only: true}\n");
         ConfigFiles files = files();
         FlagTable flags = PermissionsConfig.resolve(files, Fixtures::builtinFlags).flags();
         assertTrue(flags.defaultValue(flags.requireId(BuiltinFlags.CONTAINER_CHEST)));
         assertEquals(FlagVisibility.ADMIN, flags.spec(flags.requireId(BuiltinFlags.CONTAINER_CHEST)).visibility());
         assertEquals(FlagVisibility.ADMIN, flags.spec(flags.requireId(BuiltinFlags.EXPLOSION_TNT)).visibility());
         assertTrue(flags.isDisabled(flags.requireId(FlagKey.builtin("vehicle.ride"))));
-        write("worlds/default.yml", "wilderness:\n  build.place: deny\n");
-        write("worlds/nether.yml", "wilderness:\n  build: allow\n");
+        write("rules/worlds/default.yml", "wilderness:\n  build.place: deny\n");
+        write("rules/worlds/nether.yml", "wilderness:\n  build: allow\n");
         RuleSet nether = ConfigSample.load(files, flags).wilderness("nether");
         assertEquals(TriState.ALLOW, nether.get(BuiltinFlags.BUILD_PLACE));
-        write("flags/privilege/build.yml", "flags:\n  build.place:\n    default: false\n");
+        write("rules/flags/privilege/build.yml", "flags:\n  build.place:\n    default: false\n");
         ConfigFiles wrong = files();
         String message = wrong.locate(assertThrows(ConfigException.class,
                 () -> PermissionsConfig.resolve(wrong, Fixtures::builtinFlags))).getMessage();
-        assertTrue(message.startsWith("flags/privilege/build.yml 第 3 行 → flags.build.place.default") && message.contains("deny"), message);
+        assertTrue(message.startsWith("rules/flags/privilege/build.yml 第 3 行 → flags.build.place.default") && message.contains("deny"), message);
     }
 
     /// 每项权限都列在文件里，默认值和中文名都和代码里的一样。加了新权限而忘了写进文件时，这里会失败。
@@ -1029,7 +995,7 @@ class ConfigFilesTest {
         FlagTable flags = registry.freeze(Map.of());
         var source = files();
         StringBuilder combined = new StringBuilder();
-        for (String name : source.bundled("flags/categories.txt")) { combined.append(source.bundledText(name)).append('\n'); }
+        for (String name : source.bundled("rules/flags/categories.txt")) { combined.append(source.bundledText(name)).append('\n'); }
         Matcher listed = Pattern.compile("(?m)^  # (.+)\n  ([a-z_.]+):\n    enabled: true\n    default: (allow|deny)$").matcher(combined);
         Map<String, String> found = new TreeMap<>();
         while (listed.find()) {
@@ -1061,9 +1027,9 @@ class ConfigFilesTest {
         assertThrows(UnsupportedOperationException.class, () -> menus.byKey().clear());
         assertFalse(menus.groups().stream().anyMatch(group -> group.id().equals("other")));
         assertEquals(menus.icons().size(), menus.groups().stream().mapToInt(group -> group.flags().size()).sum());
-        write("flags/settings.yml", "flag-display: STATE\n");
-        write("flags/privilege/build.yml", "flags:\n  build.break: {enabled: true}\n");
-        write("flags/privilege/custom.yml", """
+        write("rules/flags/settings.yml", "flag-display: STATE\n");
+        write("rules/flags/privilege/build.yml", "flags:\n  build.break: {enabled: true}\n");
+        write("rules/flags/privilege/custom.yml", """
                 category: {name: 自定义, order: 1, batch-edit: false}
                 flags:
                   build.place: {material: DIAMOND, force: deny, name: 放置, description: [提示]}
@@ -1081,26 +1047,26 @@ class ConfigFilesTest {
         var first = custom.groups().iterator().next();
         assertFalse(first.batchEdit());
         assertEquals(List.of(BuiltinFlags.BUILD_PLACE, BuiltinFlags.CONTAINER_CHEST), first.flags());
-        assertFalse(text("flags/privilege/build.yml").contains("build.place:"));
-        assertTrue(text("flags/privilege/build.yml").contains("build.ignite:"));
-        write("flags/privilege/copy.yml", "flags:\n  build.place: {default: allow}\n");
+        assertFalse(text("rules/flags/privilege/build.yml").contains("build.place:"));
+        assertTrue(text("rules/flags/privilege/build.yml").contains("build.ignite:"));
+        write("rules/flags/privilege/copy.yml", "flags:\n  build.place: {default: allow}\n");
         var duplicate = assertThrows(ConfigException.class, () -> PermissionsConfig.resolve(files(), initial::withOverrides));
         assertTrue(duplicate.getMessage().contains("custom.yml") && duplicate.getMessage().contains("copy.yml"));
     }
 
     @Test
     void customFlagsAreStableAcrossMovesAndStartupRecoveryIsDirectoryWide() throws Exception {
-        write("flags/privilege/tools.yml", "flags:\n  'custom:machine': {default: deny}\n");
+        write("rules/flags/privilege/tools.yml", "flags:\n  'custom:machine': {default: deny}\n");
         var files = files();
         var first = PermissionsConfig.resolve(files, Fixtures::builtinFlags).flags();
         files.saveCopy();
         FlagKey machine = FlagKey.of("custom", "machine");
         assertFalse(first.defaultValue(first.requireId(machine)));
-        write("flags/privilege/tools.yml", "flags:\n  'custom:machine': {default: allow}\n");
+        write("rules/flags/privilege/tools.yml", "flags:\n  'custom:machine': {default: allow}\n");
         var second = PermissionsConfig.resolve(files(), first::withOverrides).flags();
         assertTrue(first.sameDefinitions(second));
         assertTrue(second.defaultValue(first.requireId(machine)));
-        write("flags/privilege/invalid.yml", "flags: [broken\n");
+        write("rules/flags/privilege/invalid.yml", "flags: [broken\n");
         var broken = files();
         var problem = assertThrows(ConfigException.class, () -> PermissionsConfig.resolve(broken, Fixtures::builtinFlags));
         assertTrue(broken.fallBack(problem));
@@ -1109,18 +1075,18 @@ class ConfigFilesTest {
 
     @Test
     void hiddenCategoriesDoNotLeakIntoOtherAndGenerationCanBeDisabled() throws Exception {
-        write("flags/settings.yml", "updates: {append-missing-flags: false, generate-missing-categories: false}\n");
+        write("rules/flags/settings.yml", "updates: {append-missing-flags: false, generate-missing-categories: false}\n");
         String original = "category: {visible: false}\nflags:\n  build.place: {default: allow}\n";
-        write("flags/privilege/build.yml", original);
+        write("rules/flags/privilege/build.yml", original);
         FlagRegistry registry = new FlagRegistry();
         BuiltinFlags.registerAll(registry);
         FlagKey addon = FlagKey.of("magic", "cast");
         registry.register(FlagSpec.privilege(addon).build());
         var resolved = PermissionsConfig.resolve(files(), registry::freeze);
-        assertFalse(Files.exists(directory.resolve("flags/addons/magic/privilege-default.yml")));
+        assertFalse(Files.exists(directory.resolve("rules/flags/addons/magic/privilege-default.yml")));
         assertTrue(resolved.flagMenus().groups().stream().anyMatch(group -> group.flags().contains(addon)));
-        assertEquals(original, text("flags/privilege/build.yml"));
-        assertFalse(Files.exists(directory.resolve("flags/environment/trigger.yml")));
+        assertEquals(original, text("rules/flags/privilege/build.yml"));
+        assertFalse(Files.exists(directory.resolve("rules/flags/environment/trigger.yml")));
         assertTrue(resolved.flags().defaultValue(resolved.flags().requireId(BuiltinFlags.BUILD_PLACE)));
         var groups = resolved.flagMenus().groups();
         assertTrue(groups.stream().allMatch(group -> group.id().equals("other")));
@@ -1151,7 +1117,7 @@ class ConfigFilesTest {
         registry.register(FlagSpec.privilege(FlagKey.of("magic", "cast.ice")).category(group).build());
         var initial = PermissionsConfig.resolve(files(), registry::freeze);
         int index = initial.flags().requireId(key);
-        String file = "flags/addons/magic/privilege-spells.yml";
+        String file = "rules/flags/addons/magic/privilege-spells.yml";
         assertTrue(text(file).contains("magic:cast.ice"));
         assertEquals("minecraft:book", initial.flagMenus().icons().get(key).item());
         assertEquals("法术", initial.flagMenus().groups().iterator().next().name());
@@ -1166,12 +1132,12 @@ class ConfigFilesTest {
 
     @Test
     void badReferencesDoNotWriteAnyPendingDefaults() throws Exception {
-        String path = "flags/privilege/build.yml";
+        String path = "rules/flags/privilege/build.yml";
         String original = "flags:\n  build.place: {default: allow}\ninclude: [fluid.flow.water]\n";
         write(path, original);
         assertThrows(ConfigException.class, () -> PermissionsConfig.resolve(files(), Fixtures::builtinFlags));
         assertEquals(original, text(path));
-        assertFalse(Files.exists(directory.resolve("flags/environment/trigger.yml")));
+        assertFalse(Files.exists(directory.resolve("rules/flags/environment/trigger.yml")));
     }
 
     @Test
@@ -1218,8 +1184,8 @@ class ConfigFilesTest {
 
     @Test
     void economyReusesTierAncestryAndBindsPricesIndependentlyOfWorldRules() throws Exception {
-        write("limitations/vip.yml", "priority: 1\n");
-        write("limitations/elite.yml", "extends: vip\npriority: 2\n");
+        write("rules/limitations/vip.yml", "priority: 1\n");
+        write("rules/limitations/elite.yml", "extends: vip\npriority: 2\n");
         write("economy.yml", """
                 claim: {price-per-block: 2}
                 teleport: {cost: 10}
@@ -1262,88 +1228,10 @@ class ConfigFilesTest {
     }
 
     @Test
-    void migrationPreviewsAndBacksUpAllLegacyPricesAndExpandsWorldGroupsOnce() throws Exception {
-        String old = """
-                schema-version: 1
-                price:
-                  per-block: 1
-                  tiers: [{up-to: 1000, rate: 1.5}]
-                  extra-per-domain: 0.2
-                  subdomain-rate: 0.25
-                upkeep: {per-block: 0.003}
-                trade: {fee-rate: 0.02}
-                promotion: {enabled: true, rate: 0.6, name: '周年庆 #1'}
-                """;
-        write("economy.yml", old);
-        write("limitations/default.yml", "schema-version: 1\neconomy: {claim-rate: 1, upkeep-rate: 1, trade-fee-rate: 1}\nteleport:\n  cost: 4\n  cooldown: 7\n");
-        String vip = "priority: 10 # keep\r\neconomy:\r\n  claim-rate: 0.8\r\n  upkeep-rate: 0.75\r\nteleport:\r\n  cost: 0\r\n";
-        write("limitations/vip.yml", vip);
-        write("worlds/default.yml", "schema-version: 1\neconomy: {price-per-block: 3}\n");
-        write("worlds/shared.yml", "worlds: [nether, end]\neconomy: {price-per-block: 5, upkeep-per-block: 0}\n");
-        var plan = files().upgrade(true);
-        assertEquals(old, text("economy.yml"));
-        assertEquals(vip, text("limitations/vip.yml"));
-        assertTrue(plan.matches(files().upgrade(true)));
-        plan.apply();
-        var tiers = tiers(files());
-        var settings = new TierIndex(tiers);
-        var economy = EconomyConfig.load(files(), tiers);
-        assertEquals(new BigDecimal("3"), economy.price().unitPrice());
-        assertEquals(new BigDecimal("0.25"), economy.price().subdomainRate());
-        assertEquals(new BigDecimal("0.2"), economy.price().perDomain());
-        assertEquals(new BigDecimal("1.5"), economy.price().tiers().getFirst().rate());
-        assertEquals(new BigDecimal("0.003"), economy.upkeep().unitPrice());
-        assertEquals(new BigDecimal("0.02"), economy.trade().feeRate());
-        assertEquals(new BigDecimal("0.6"), economy.promotion().rate());
-        assertEquals("周年庆 #1", economy.promotion().name());
-        assertEquals(7, settings.named("default").teleport().cooldownSeconds());
-        assertEquals(new BigDecimal("4"), economy.resolver().profile(settings.named("default")).teleportCost().amount());
-        var profile = economy.resolver().profile(settings.named("vip"));
-        assertEquals(new BigDecimal("0.8"), profile.claimMultiplier());
-        assertEquals(new BigDecimal("0.75"), profile.upkeepMultiplier());
-        assertTrue(profile.teleportCost().isZero());
-        var worlds = economy.resolver().worlds();
-        assertEquals(new BigDecimal("5"), worlds.get("nether").claim());
-        assertEquals(BigDecimal.ZERO, worlds.get("end").upkeep());
-        assertEquals(worlds.get("nether"), worlds.get("end"));
-        assertTrue(text("limitations/vip.yml").contains("priority: 10 # keep\r\n"));
-        assertFalse(text("limitations/vip.yml").contains("economy:"));
-        assertFalse(text("worlds/shared.yml").contains("economy:"));
-        assertTrue(text("economy.yml").contains("/yd admin economy check"));
-        assertEquals(List.of(), files().addNewOptions());
-        try (var backups = Files.list(directory.resolve("backups"))) {
-            Path backup = backups.findFirst().orElseThrow();
-            assertEquals(old, Files.readString(backup.resolve("economy.yml")));
-            assertEquals(vip, Files.readString(backup.resolve("limitations/vip.yml")));
-        }
-    }
-
-    @Test
-    void migrationHandlesAProfileWithoutAnyOtherSettingsOrExistingEconomyFile() throws Exception {
-        write("limitations/vip.yml", "economy: {claim-rate: 0.8}\n");
-        files().addNewOptions();
-        var tiers = tiers(files());
-        var economy = EconomyConfig.load(files(), tiers);
-        assertEquals(new BigDecimal("0.8"), economy.resolver().profile(new TierIndex(tiers).named("vip")).claimMultiplier());
-        assertEquals(List.of(), files().addNewOptions());
-    }
-
-    @Test
-    void emptyLegacyTiersAndNonPricingValuesSurviveMigrationAndChecksDoNotWrite() throws Exception {
-        write("economy.yml", "schema-version: 1\nprice:\n  per-block: 0\n  tiers:\n  extra-per-domain: 0\n  subdomain-rate: 0\n"
-                + "upkeep:\n  per-block: 0.001\npromotion:\n  rate: 0.7\n");
-        write("limitations/default.yml", "teleport: {cost: 5, cooldown: 4}\neconomy: {claim-rate: 0.8}\n");
-        write("worlds/default.yml", "claim: {mode: FLAT}\neconomy: {upkeep-per-block: 0.2}\n");
-        files().addNewOptions();
-        var tiers = tiers(files());
-        var economy = EconomyConfig.load(files(), tiers);
-        assertEquals(List.of(), economy.price().tiers());
-        assertEquals(new BigDecimal("0.2"), economy.upkeep().unitPrice());
-        assertEquals(4, tiers.getLast().teleport().cooldownSeconds());
-        assertEquals(new BigDecimal("5"), economy.resolver().profile(tiers.getLast()).teleportCost().amount());
-        assertEquals(ClaimMode.FLAT, WorldConfig.sources(files()).get("").load(files(), Fixtures.flags(), null).mode());
-        assertEquals(List.of(), files().addNewOptions());
+    void economyChecksDoNotWriteLiveFiles() throws Exception {
         assertEquals(List.of(), files().checkEconomy());
+        assertFalse(Files.exists(directory.resolve("economy.yml")));
+        assertFalse(Files.exists(directory.resolve("rules")));
         String invalid = "profiles:\n  missing:\n    claim-multiplier: 0.75\n";
         write("economy.yml", invalid);
         var error = assertThrows(ConfigException.class, () -> files().checkEconomy());
@@ -1352,20 +1240,20 @@ class ConfigFilesTest {
     }
 
     @Test
-    void invalidOrConflictingPricesNeverPartiallyMigrate() throws Exception {
-        String old = "price: {per-block: 2}\nprofiles: {vip: {claim-multiplier: 0.7}}\n";
-        write("economy.yml", old);
-        String vip = "economy: {claim-rate: 0.8}\n";
-        write("limitations/vip.yml", vip);
-        assertTrue(assertThrows(ConfigException.class, () -> files().addNewOptions()).getMessage().contains("profiles.vip.claim-multiplier"));
-        assertEquals(old, text("economy.yml"));
-        assertEquals(vip, text("limitations/vip.yml"));
-        write("economy.yml", "price: {per-block: 2}\n");
-        write("limitations/vip.yml", "economy: {claim-rate: 2}\n");
-        assertThrows(ConfigException.class, () -> files().addNewOptions());
-        assertEquals("price: {per-block: 2}\n", text("economy.yml"));
-        assertEquals("economy: {claim-rate: 2}\n", text("limitations/vip.yml"));
-        assertFalse(Files.exists(directory.resolve("backups")));
+    void obsoletePricesAreRejectedWithoutChangingFilesOrGuessingValues() throws Exception {
+        for (var entry : Map.of("economy.yml", "price: {per-block: 2}\n",
+                "rules/limitations/default.yml", "teleport: {cost: 2}\n",
+                "rules/limitations/vip.yml", "economy: {claim-rate: 0.8}\n",
+                "rules/worlds/nether.yml", "economy: {price-per-block: 5}\n").entrySet()) {
+            write(entry.getKey(), entry.getValue());
+            var error = assertThrows(ConfigException.class, () -> files().checkEconomy());
+            assertTrue(error.getMessage().contains(entry.getKey()), error::getMessage);
+            assertTrue(error.getMessage().contains("economy.yml"), error::getMessage);
+            assertTrue(files().addNewOptions().isEmpty());
+            assertEquals(entry.getValue(), text(entry.getKey()));
+            Files.delete(directory.resolve(entry.getKey()));
+        }
+        assertFalse(Files.exists(directory.resolve("data/backups")));
     }
 
     @Test

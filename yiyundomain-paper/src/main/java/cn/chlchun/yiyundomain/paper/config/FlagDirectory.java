@@ -53,14 +53,14 @@ final class FlagDirectory {
             ConfigFiles.map(SETTINGS, settings.node("updates", field), Boolean.class);
         }
         for (FlagKind kind : FlagKind.values()) {
-            for (String file : files.categories("flags/" + kind.name().toLowerCase(Locale.ROOT))) {
+            for (String file : files.categories("rules/flags/" + kind.name().toLowerCase(Locale.ROOT))) {
                 read(file, kind, table);
             }
         }
-        for (String file : files.categories("flags/addons")) {
+        for (String file : files.categories("rules/flags/addons")) {
             String[] parts = file.split("/");
-            if (parts.length != 4 || table.keys().stream().noneMatch(key -> key.namespace().equals(parts[2]) && addon(key))) { continue; }
-            read(file, parts[3].startsWith("environment-") ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE, table);
+            if (parts.length != 5 || table.keys().stream().noneMatch(key -> key.namespace().equals(parts[3]) && addon(key))) { continue; }
+            read(file, parts[4].startsWith("environment-") ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE, table);
         }
         if (!files.restoringFlags()) {
             defaults(settings, table);
@@ -91,8 +91,8 @@ final class FlagDirectory {
         for (var item : root.node("flags").childrenMap().entrySet()) {
             ConfigurationNode node = item.getValue();
             FlagKey key = parse(file, node, item.getKey().toString());
-            if (file.startsWith("flags/addons/")) {
-                Settings.require(addon(key) && key.namespace().equals(file.split("/")[2]), file, ConfigFiles.path(node), "附属权限命名空间与目录不一致");
+            if (file.startsWith("rules/flags/addons/")) {
+                Settings.require(addon(key) && key.namespace().equals(file.split("/")[3]), file, ConfigFiles.path(node), "附属权限命名空间与目录不一致");
             }
             String first = owners.putIfAbsent(key, file);
             Settings.require(first == null || first.equals(file) && !members.contains(key), file, ConfigFiles.path(node),
@@ -134,9 +134,9 @@ final class FlagDirectory {
     }
 
     private void defaults(ConfigurationNode settings, FlagTable table) throws ConfigException {
-        for (String bundled : files.bundled("flags/categories.txt")) {
+        for (String bundled : files.bundled("rules/flags/categories.txt")) {
             String text = files.bundledText(bundled);
-            FlagKind kind = bundled.startsWith("flags/privilege/") ? FlagKind.PRIVILEGE : FlagKind.ENVIRONMENT;
+            FlagKind kind = bundled.startsWith("rules/flags/privilege/") ? FlagKind.PRIVILEGE : FlagKind.ENVIRONMENT;
             String id = bundled.substring(bundled.lastIndexOf('/') + 1, bundled.length() - 4);
             String target = sources.getOrDefault(kind + ":" + id, bundled);
             ConfigText.FlagTemplate template = ConfigText.flagTemplate(bundled, text);
@@ -173,7 +173,7 @@ final class FlagDirectory {
             if (!addon(key) || table.isCategory(index) || owners.containsKey(key)) { continue; }
             Settings.require(key.namespace().matches("[a-z0-9_-][a-z0-9_.-]*[a-z0-9_-]|[a-z0-9_-]"), SETTINGS, "addons", "无效命名空间 " + key);
             String id = spec.category() == null ? "default" : spec.category().id();
-            String file = "flags/addons/" + key.namespace() + "/" + spec.kind().name().toLowerCase(Locale.ROOT) + "-" + id + ".yml";
+            String file = "rules/flags/addons/" + key.namespace() + "/" + spec.kind().name().toLowerCase(Locale.ROOT) + "-" + id + ".yml";
             groups.computeIfAbsent(file, ignored -> new ArrayList<>()).add(spec);
         }
         for (var entry : groups.entrySet()) {
@@ -221,7 +221,7 @@ final class FlagDirectory {
                 if (valid(section.file(), key, section.kind(), table)) { members.add(key); }
             }
             assigned.addAll(members);
-            if (members.isEmpty() && section.file().startsWith("flags/addons/")) { continue; }
+            if (members.isEmpty() && section.file().startsWith("rules/flags/addons/")) { continue; }
             group(groups, section.file(), section.id(), section.kind(), section.root().node("category"),
                     new ArrayList<>(members), settings, sortFlags);
         }

@@ -15,6 +15,16 @@ body:
     lines: ["<info>"]
 
 inputs:
+  selection:
+    type: CHOICE
+    label: "Selection"
+    width: 270
+    options: {}
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Filter by group, domain or template name"
+    width: 270
   name:
     type: TEXT
     label: "Group name"
@@ -26,6 +36,52 @@ inputs:
     width: 270
 
 buttons:
+  apply_selection:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Use selection"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  pick:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Choose domains"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  select_page:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Select this page"
+    tooltip: ["Skip locked domains and stop at the capacity limit", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_page:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Clear this page"
+    tooltip: ["Deselect editable domains on this page only", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   create:
     type: BUTTON
     position: BEFORE_LIST
@@ -127,6 +183,12 @@ navigation:
   close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
 
 variants:
+  picker:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  detail:
+    title: "<title>"
+    layout: { columns: 1, button-width: 285 }
   create:
     title: "<title>"
     layout: { columns: 2, button-width: 150 }
@@ -142,6 +204,25 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.groups.manage: "Manage group"
+  ui.selection.yes: "<green>✔ Selected</green>"
+  ui.selection.no: "<gray>◇ Not selected</gray>"
+  ui.selection.draft: "Apply to update the draft, or go back to discard changes"
+  ui.selection.toggle: "Click to toggle selection"
+  ui.selection.shortcut: "Left ▸ <gray>Toggle</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Details</gray>"
+  ui.groups.select_page.desc: "Select available entries on this page up to your limit"
+  ui.groups.clear_page.desc: "Keep selections on other pages and outside this filter"
+  ui.groups.pick: "Choose domains"
+  ui.groups.preview_name: "Name  <aqua><name></aqua>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.groups.selection.outside: "Unselected"
+  ui.groups.selection.inside: "Selected"
+  ui.groups.selection.all: "All"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   # Page states and messages
   ui.groups.joining: "<green>+ <name></green> · <count> ongoing grants"
   ui.groups.leaving: "<red>− <name></red> · <count> ongoing grants"

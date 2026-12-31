@@ -48,6 +48,7 @@ final class GroupMembershipPage extends Page {
         int removed = 0;
         long affected = 0;
         screen.info(Texts.domain(target)).info(text("ui.groups.membership_hint"));
+        String query = searchList(view, screen);
         for (var group : authority.groups().stream().sorted(Comparator.comparing(Authority.Estate::name)).toList()) {
             boolean changed = toggled.contains(group.id());
             boolean inside = before.contains(group.id()) != changed;
@@ -61,6 +62,7 @@ final class GroupMembershipPage extends Page {
                 }
                 if (full) { return screen.info(text("ui.groups.error")).build(); }
             }
+            if (!FlagChoices.matches(view, query, group.name())) { continue; }
             screen.entry("group_" + group.id(), Icons.MAP, Component.text(group.name()))
                     .state(inside ? "selected" : "").line(text(inside ? "ui.groups.inside" : "ui.groups.outside"))
                     .line(text("ui.groups.live", arg("count", live)))

@@ -6,10 +6,23 @@ title: "New role"
 frame: default
 
 items:
+  accent:
+    type: DECORATION
+    slots: [12, 14, 30, 32]
+    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  header:
+    type: DECORATION
+    slot: 4
+    material: "BOOKSHELF"
+    name: "<aqua><title></aqua>"
+    lore: ["Name your role and optionally copy permissions."]
   name:
     type: BUTTON
-    slot: 21
-    material: "FEATHER"
+    slot: 20
+    material: "NAME_TAG"
     name: "Name"
     lore: ["For example: mason", "<options>", "<facts>", "<hints>"]
     states:
@@ -17,28 +30,35 @@ items:
     actions: { any: "action:self" }
   base:
     type: BUTTON
-    slot: 23
+    slot: 22
     material: "BOOKSHELF"
     name: "<label>"
     lore: ["Copies its permissions, adjust them afterwards", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  icon:
+    type: BUTTON
+    slot: 24
+    material: "@icon"
+    name: "Role icon"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  info:
+    type: INFO
+    slot: 40
+    material: "WRITTEN_BOOK"
+    name: "<aqua>✦ Preview</aqua>"
+    lore: ["<lines>"]
   create:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
-    name: "Create"
-    lore: ["Fill in the name first", "<facts>", "<hints>"]
+    name: "Create role"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
-  info:
-    type: INFO
-    slot: 4
-    material: "@icon"
-    name: "<title>"
-    lore: ["<lines>"]
   back:
     type: BACK
     slot: 46
@@ -48,7 +68,7 @@ items:
     actions: { any: "back", right: "home" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -63,6 +83,17 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.create_role.icon.desc: "Choose an item or inherit the base role icon"
+  ui.hint.click: "Left ▸ <gray>Choose icon</gray>"
+  ui.flight.summary: "<white>Flight</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   # Page states and messages
   ui.create_role.base: "Start from"

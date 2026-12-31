@@ -17,23 +17,23 @@ public final class ConfigSnapshot {
                     || file.equals(ConfigFiles.PROTECTION) && path.startsWith("protection.modules.");
         }
         boolean risk() {
-            return file.equals(ConfigFiles.ADDONS) || file.equals(ConfigFiles.ECONOMY) || file.equals("access.yml")
-                    || file.equals("roles.yml") || file.equals(ConfigFiles.INTERACTIONS) || file.equals(ConfigFiles.PROTECTION)
-                    || file.startsWith("flags/") && (path.endsWith(".enabled") || path.endsWith(".force") || path.endsWith(".default"))
-                    || file.startsWith("worlds/") || file.startsWith("limitations/") || path.startsWith("privacy.") || path.startsWith("inactive.");
+            return path.startsWith("grants.") || file.equals(ConfigFiles.ADDONS) || file.equals(ConfigFiles.ECONOMY) || file.equals("rules/access.yml")
+                    || file.equals("rules/roles.yml") || file.equals(ConfigFiles.INTERACTIONS) || file.equals(ConfigFiles.PROTECTION)
+                    || file.startsWith("rules/flags/") && (path.endsWith(".enabled") || path.endsWith(".force") || path.endsWith(".default"))
+                    || file.startsWith("rules/worlds/") || file.startsWith("rules/limitations/") || path.startsWith("privacy.") || path.startsWith("inactive.");
         }
         boolean weakensProtection() {
             return file.equals(ConfigFiles.PROTECTION) && (path.equals("protection.observe-only") && value.equals("true")
                     || path.startsWith("protection.modules.") && value.equals("false"))
                     || file.equals(ConfigFiles.INTERACTIONS) && value.equals("none")
-                    || file.startsWith("flags/") && path.endsWith(".enabled") && value.equals("false")
-                    || file.equals("access.yml") && path.equals("bypass.default-enabled") && value.equals("true");
+                    || file.startsWith("rules/flags/") && path.endsWith(".enabled") && value.equals("false")
+                    || file.equals("rules/access.yml") && path.equals("bypass.default-enabled") && value.equals("true");
         }
         String label() {
             if (restart()) { return "【重启】"; }
             if (file.equals(ConfigFiles.ECONOMY)) { return "【收费】"; }
-            if (file.equals("roles.yml") || file.equals("access.yml") || file.equals(ConfigFiles.ADDONS)) { return "【授权】"; }
-            if (file.startsWith("limitations/") || path.startsWith("caps.")) { return "【额度】"; }
+            if (path.startsWith("grants.") || file.equals("rules/roles.yml") || file.equals("rules/access.yml") || file.equals(ConfigFiles.ADDONS)) { return "【授权】"; }
+            if (file.startsWith("rules/limitations/") || path.startsWith("caps.")) { return "【额度】"; }
             return risk() ? "【核对】" : "【重载】";
         }
         String printable() {
@@ -77,8 +77,11 @@ public final class ConfigSnapshot {
         refreshed.keySet().removeIf(name -> name.startsWith(prefix));
         refreshed.putAll(other.texts);
         var next = new HashMap<>(values);
-        if (prefix.equals("lang/")) { next.values().removeIf(value -> value.file.equals("presentation.yml")); }
-        next.putAll(other.values);
+        if (prefix.equals("lang/")) {
+            String section = ConfigFiles.MAIN + ":presentation.";
+            next.keySet().removeIf(key -> key.startsWith(section));
+            other.values.forEach((key, value) -> { if (key.startsWith(section)) { next.put(key, value); } });
+        }
         return new ConfigSnapshot(next, refreshed);
     }
 

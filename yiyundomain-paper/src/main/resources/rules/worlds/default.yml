@@ -1,4 +1,4 @@
-# 所有世界通用的设置。单独设置下界时，新建 worlds/world_nether.yml，只写不同的项。
+# 所有世界通用的设置。单独设置下界时，新建 rules/worlds/world_nether.yml，只写不同的项。
 # 不需要为每个世界都建文件。改完执行 /yd admin reload。
 # 文件名默认是世界名；也可以在非默认文件里明确列出共用这份设置的世界：
 # worlds:
@@ -16,8 +16,8 @@ claim:
 # 世界单价统一在 economy.yml 的 worlds 设置，按实际世界名填写，不使用本文件的分组名。
 
 # 普通覆盖：先看本世界 profiles 的当前档案、父档案，再看 limits；未配置就依次检查
-# default.yml 的 profiles、limits 和 limitations/ 档案继承链。总数、总面积上限仍然有效。
-# 还可设置 size、subdomains 和 members.max-members，写法见 limitations/default.yml。
+# default.yml 的 profiles、limits 和 rules/limitations/ 档案继承链。总数、总面积上限仍然有效。
+# 还可设置 size、subdomains 和 members.max-members，写法见 rules/limitations/default.yml。
 # limits:
 #   max-domains: 2
 #   size:
@@ -40,11 +40,11 @@ claim:
 #   members: {max-members: 20}
 # 用 /yd admin config explain max-domains 玩家名 世界名 查看生效位置。
 #
-# 荒野里没写的普通行为默认允许，授予型权限默认不授予。权限名见 flags/。
+# 荒野里没写的普通行为默认允许，授予型权限默认不授予。权限名见 rules/flags/。
 # wilderness:
 #   build: deny
 #   explosion: deny
 #
-# 领地里的默认值，优先于 flags/ 的 default，低于领地自己的设置。
+# 领地里的默认值，优先于 rules/flags/ 的 default，低于领地自己的设置。
 # permissions:
 #   interact.door: allow

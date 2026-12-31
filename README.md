@@ -4,9 +4,9 @@
 
 <h1 align="center">逸云领地 · YiyunDomain</h1>
 
-> **`1.0.0-beta.9` 重构版：** 原同名发行包已撤回。新基线 `yiyundomain-v1` 不兼容旧目录、旧库或旧 JSON，不提供迁移。请先停服备份，使用全新目录和空库，全网统一构建。不要手改标识或清除原数据。
+> **`1.0.0-beta.10` 是破坏性配置更新。** 后端不再读取或迁移 Beta.9 及更早版本的目录、菜单和托管 ZIP。请停服完整备份，使用空目录生成新配置。不要清库或手改基线。
 >
-> 测试阶段可能频繁出现破坏性更新，感谢各位服主和玩家的理解与反馈。正式稳定版发布后，我们将保证旧版本有受支持的无损升级路径，必要时提供数据与配置迁移、兼容过渡，不会再要求清库或重新圈地。 [安装与回退](docs/UPGRADE.md#升级窗口)
+> 本版是正式版候选，仍按 Beta 测试。重构版 Beta.9 的数据库结构仍为 V1，但不能直接覆盖安装。[保留数据、验证与回退](docs/UPGRADE.md#升级窗口)
 
 管理权限与游戏行为分别设置。从 `/yd access` 进入「成员与授权」：玩家团队管人，领地分组管地，权限角色定义行为。可以快速授权、查询原因、预览撤销结果；在 `ui/chest/` 逐页配置槽位、名称和 Lore，在 `ui/dialog/` 编排正文、表单、按钮、悬停提示和多步向导。两套界面共用条件、安全动作和业务校验。详见[命令](docs/COMMANDS.md)与[界面定制](docs/UI.md)。
 
@@ -34,7 +34,7 @@
 
 <table>
   <tr>
-    <td align="center" width="220"><strong>196 项</strong><br><a href="yiyundomain-paper/src/main/resources/flags">可配置保护规则</a></td>
+    <td align="center" width="220"><strong>196 项</strong><br><a href="yiyundomain-paper/src/main/resources/rules/flags">可配置保护规则</a></td>
     <td align="center" width="220"><strong>32 层</strong><br><a href="docs/REGIONS.md#子领地与楼层">单次分层上限</a></td>
     <td align="center" width="220"><strong>256 块</strong><br><a href="docs/REGIONS.md#修改已有领地">每组领地上限</a></td>
     <td align="center" width="220"><strong>4 款</strong><br><a href="docs/MAPS.md">内置地图适配</a></td>
@@ -85,7 +85,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.9.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.0-beta.10.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

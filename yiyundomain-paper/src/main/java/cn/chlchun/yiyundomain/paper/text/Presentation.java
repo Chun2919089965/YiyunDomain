@@ -30,7 +30,7 @@ final class Presentation {
     record Rule(boolean enabled, Set<Channel> channels, @Nullable Boolean prefix, long cooldown,
                 int stay, Title.Times times, @Nullable Sound sound) { }
 
-    private static final String FILE = "presentation.yml";
+    private static final String FILE = "config.yml";
     private static final KnownKeys RULE = KnownKeys.of("style", "enabled", "channel", "channels", "prefix", "cooldown-ms",
             "stay-ticks", "fade-in-ticks", "fade-out-ticks", "sound", "volume", "pitch");
     private final Rule defaults;
@@ -39,17 +39,19 @@ final class Presentation {
     private final Map<UUID, Map<String, Long>> cooldowns = new ConcurrentHashMap<>();
 
     static Presentation load(ConfigFiles files) throws ConfigException {
-        return new Presentation(files.load(FILE, KnownKeys.of().with("defaults", RULE)
-                .with("styles", KnownKeys.each(RULE)).with("groups", KnownKeys.each(RULE)).with("messages", KnownKeys.each(RULE))));
+        var section = files.mainSection("presentation");
+        files.validateSection(section, KnownKeys.of().with("defaults", RULE)
+                .with("styles", KnownKeys.each(RULE)).with("groups", KnownKeys.each(RULE)).with("messages", KnownKeys.each(RULE)));
+        return new Presentation(section);
     }
 
     Presentation(ConfigurationNode root) throws ConfigException {
         for (String section : java.util.List.of("defaults", "groups", "messages")) {
-            if (!root.node(section).isMap()) { throw new ConfigException(FILE, section, "必须是映射"); }
+            if (!root.node(section).isMap()) { throw new ConfigException(FILE, "presentation." + section, "必须是映射"); }
         }
         var base = root.node("defaults");
         var styles = root.node("styles");
-        if (!styles.virtual() && !styles.isMap()) { throw new ConfigException(FILE, "styles", "须按样式名分行填写"); }
+        if (!styles.virtual() && !styles.isMap()) { throw new ConfigException(FILE, "presentation.styles", "须按样式名分行填写"); }
         for (var style : styles.childrenMap().values()) {
             if (!style.node("style").virtual()) { throw new ConfigException(FILE, ConfigFiles.path(style), "样式不能嵌套引用"); }
             var sample = style.copy();

@@ -726,7 +726,7 @@ final class AdminCommands {
         YiyunDomainPlatform platform = call.platform();
         platform.schedulers().io("备份数据库", () -> {
             try {
-                Path directory = Files.createDirectories(platform.plugin().getDataPath().resolve("backups"));
+                Path directory = Files.createDirectories(platform.plugin().getDataPath().resolve("data/backups"));
                 Path file = directory.resolve("data-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS").format(LocalDateTime.now()) + ".db");
                 platform.database().backup(file);
                 respond(call, () -> call.send("admin.backup_done", arg("path", file)));

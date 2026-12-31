@@ -49,13 +49,13 @@ class FlagMaintenanceTest {
         FlagKey other = FlagKey.of("magic_extra", "cast.fire");
         FlagKey builtin = FlagKey.builtin("obsolete");
         FlagKey configOnly = FlagKey.of("magic", "never_used");
-        Path addons = Files.createDirectories(directory.resolve("flags/addons/magic"));
+        Path addons = Files.createDirectories(directory.resolve("rules/flags/addons/magic"));
         Path mixed = addons.resolve("privilege-spells.yml");
         String original = "flags:\n  'magic:cast.fire':\n    default: deny\n  'magic:cast.water':\n    default: allow\n";
         Files.writeString(mixed, original);
         Path extra = Files.writeString(addons.resolve("privilege-extra.yml"), "flags:\n  'magic:never_used': {default: deny}\n");
         Files.writeString(addons.resolve("notes.yml"), "keep");
-        Path cache = Files.createDirectories(directory.resolve("cache/config/flags/addons/magic")).resolve("privilege-spells.yml");
+        Path cache = Files.createDirectories(directory.resolve("data/cache/config/rules/flags/addons/magic")).resolve("privilege-spells.yml");
         Files.writeString(cache, "flags:\n  'magic:cast.fire': {default: deny}\n");
         var files = FlagFiles.read(directory, flags, "magic");
         assertEquals(Set.of(GONE, configOnly), files.keys());
@@ -85,8 +85,8 @@ class FlagMaintenanceTest {
 
     @Test
     void previewIsScopedAndAnUnavailableBackupDoesNotTouchConfigs() throws Exception {
-        Files.createDirectories(directory.resolve("flags/addons/magic"));
-        Path config = Files.writeString(directory.resolve("flags/addons/magic/privilege-spells.yml"), "flags:\n  'magic:cast.fire': {default: allow}\n");
+        Files.createDirectories(directory.resolve("rules/flags/addons/magic"));
+        Path config = Files.writeString(directory.resolve("rules/flags/addons/magic/privilege-spells.yml"), "flags:\n  'magic:cast.fire': {default: allow}\n");
         var files = FlagFiles.read(directory, Fixtures.flags(), "magic");
         var review = FlagCleanup.inspect(Fixtures.empty(), new Mailbox(), files.keys(), "magic");
         Actor admin = Actor.player(ALICE, "Alice");
@@ -95,7 +95,8 @@ class FlagMaintenanceTest {
         assertFalse(preview.accepts(Actor.player(BOB, "Bob"), "magic", NOW));
         assertFalse(preview.accepts(admin, "other", NOW));
         assertFalse(preview.accepts(admin, "magic", NOW.plusSeconds(600)));
-        Files.writeString(directory.resolve("backups"), "blocked");
+        Files.createDirectories(directory.resolve("data"));
+        Files.writeString(directory.resolve("data/backups"), "blocked");
         assertThrows(IOException.class, () -> files.backup(review));
         assertEquals("flags:\n  'magic:cast.fire': {default: allow}\n", Files.readString(config));
     }

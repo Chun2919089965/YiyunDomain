@@ -58,6 +58,9 @@ public final class TextCatalog {
         var values = new LinkedHashMap<String, String>();
         String prefix = "ui." + page + ".";
         inline(values, prefix + "title", root.node("title"));
+        root.node("variants").childrenMap().values().forEach(variant -> {
+            if (!variant.node("items").virtual()) { controls(page, variant).forEach(values::putIfAbsent); }
+        });
         for (String section : List.of("items", "buttons", "inputs", "navigation")) {
             boolean chest = section.equals("items");
             root.node(section).childrenMap().forEach((id, control) -> {

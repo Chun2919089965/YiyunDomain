@@ -15,7 +15,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 public record AccessSettings(Map<String, Display> sources, Map<String, Preset> presets, boolean enabled,
                              boolean onLogin, int minutes, int maximum, String scope, boolean permanent,
                              boolean custom, int grantMinutes, java.util.List<Integer> durations) {
-    private static final String FILE = "access.yml";
+    private static final String FILE = "rules/access.yml";
     public static final Set<String> CATEGORIES = Set.of("build", "interact", "entity", "movement", "container", "combat",
             "vehicle", "farming", "item", "projectile", "redstone", "management", "limit", "economy", "protected-area");
     private static final Set<String> SERVER = Set.of("economy", "limit", "protected-area");
@@ -50,7 +50,6 @@ public record AccessSettings(Map<String, Display> sources, Map<String, Preset> p
         var scheme = display.with("categories", KnownKeys.ANY).with("default-duration", KnownKeys.ANY)
                 .with("default-scope", KnownKeys.ANY).with("allowed-scopes", KnownKeys.ANY).with("require-confirmation", KnownKeys.ANY);
         var keys = KnownKeys.ANY.with("identities", KnownKeys.each(display.with("source", KnownKeys.ANY).with("enabled", KnownKeys.ANY)))
-                .with("grants", KnownKeys.of("allow-permanent", "allow-custom-duration", "max-duration", "durations"))
                 .with("bypass", KnownKeys.of("enabled", "default-enabled", "default-duration", "max-duration", "default-scope")
                         .with("presets", KnownKeys.each(scheme)));
         var root = files.load(FILE, keys);
@@ -85,7 +84,7 @@ public record AccessSettings(Map<String, Display> sources, Map<String, Preset> p
             presets.put(id, new Preset(display(node), categories, allowed, selected, node.node("default-duration").virtual() ? minutes
                     : duration(node.node("default-duration"), max), !node.node("require-confirmation").virtual() && bool(node.node("require-confirmation"))));
         }
-        var grants = root.node("grants");
+        var grants = files.mainSection("grants");
         int limit = duration(grants.node("max-duration"), 43200);
         boolean permanent = bool(grants.node("allow-permanent"));
         boolean custom = bool(grants.node("allow-custom-duration"));
@@ -114,9 +113,12 @@ public record AccessSettings(Map<String, Display> sources, Map<String, Preset> p
         check(node.isList(), node, "必须填写列表");
         return node.childrenList().stream().map(item -> item.getString("")).toList();
     }
-    private static boolean bool(ConfigurationNode node) throws ConfigException { return ConfigFiles.map(FILE, node, Boolean.class); }
+    private static String source(ConfigurationNode node) {
+        return ConfigFiles.path(node).startsWith("grants") ? "config.yml" : FILE;
+    }
+    private static boolean bool(ConfigurationNode node) throws ConfigException { return ConfigFiles.map(source(node), node, Boolean.class); }
     private static int duration(ConfigurationNode node, int max) throws ConfigException {
-        return cn.chlchun.yiyundomain.paper.config.Durations.read(FILE, node, 60000, 1, max);
+        return cn.chlchun.yiyundomain.paper.config.Durations.read(source(node), node, 60000, 1, max);
     }
     private static String scope(ConfigurationNode node, String fallback) throws ConfigException {
         String value = node.getString(fallback).toLowerCase(java.util.Locale.ROOT);
@@ -124,7 +126,7 @@ public record AccessSettings(Map<String, Display> sources, Map<String, Preset> p
         return value;
     }
     private static void check(boolean valid, ConfigurationNode node, String reason) throws ConfigException {
-        if (!valid) { throw new ConfigException(FILE, ConfigFiles.path(node), reason); }
+        if (!valid) { throw new ConfigException(source(node), ConfigFiles.path(node), reason); }
     }
 
     public Map<String, Boolean> sample(Player player) {

@@ -120,7 +120,7 @@
 | `%yiyundomain_env_raw_explosion.tnt%` | `<yiyundomain_env_raw:explosion.tnt>` | 同一环境规则，布尔 |
 | `%yiyundomain_addon_magic_level%` | `<yiyundomain_addon:magic_level>` | 附属注册的文本，示例命名空间 `magic`、键 `level` |
 
-按需替换[玩家行为](../yiyundomain-paper/src/main/resources/flags/privilege)或[环境规则](../yiyundomain-paper/src/main/resources/flags/environment)的具体键。荒野也会判断当地规则。未知键、分类或类别不匹配不解析。规则结果不含管理员绕过、其他插件和具体事件限制，**不能代替操作时的权限检查**。附属开发见[扩展接口](api/integration.md)。
+按需替换[玩家行为](../yiyundomain-paper/src/main/resources/rules/flags/privilege)或[环境规则](../yiyundomain-paper/src/main/resources/rules/flags/environment)的具体键。荒野也会判断当地规则。未知键、分类或类别不匹配不解析。规则结果不含管理员绕过、其他插件和具体事件限制，**不能代替操作时的权限检查**。附属开发见[扩展接口](api/integration.md)。
 
 ## 显示设置与模板
 

@@ -14,7 +14,33 @@ body:
     icon: true
     lines: ["<info>"]
 
+inputs:
+  duration:
+    type: CHOICE
+    label: "Grant duration"
+    width: 270
+    options: {}
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Search players, teams, domains, groups, roles or permissions"
+    width: 270
+
 buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   add:
     type: BUTTON
     position: BEFORE_LIST
@@ -78,6 +104,18 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.grants.duration.active: "Active"
+  ui.flight.permission_only: "Flight <dark_gray>·</dark_gray> <yellow>Allow only, no new ability</yellow>"
+  ui.teams.no_grants: "Team grants are disabled"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.grants.duration.expired: "Expired"
+  ui.grants.duration.soon: "Expires within 24 hours"
+  ui.grants.duration.timed: "Active temporary"
+  ui.grants.duration.permanent: "Permanent"
+  ui.grants.duration.all: "All"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   # Page states and messages
   ui.grants.grants: "Existing grants"
   ui.grants.inspect: "Check access · Choose a domain"

@@ -15,13 +15,32 @@ body:
     lines: ["<info>"]
 
 inputs:
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Search audiences, domains, roles or actions"
+    width: 270
   minutes:
     type: NUMBER
-    label: "Custom minutes"
-    description: "Enter minutes within the server limit"
+    label: "<label>"
+    description: "<about>"
     width: 270
 
 buttons:
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   teams:
     type: BUTTON
     position: BEFORE_LIST
@@ -96,17 +115,42 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.duration.range: "<min>–<max> minutes · Accepts 30m, 2h, 7d"
+  ui.duration.cycle: "Left ▸ <gray>Next duration</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous duration</gray>"
+  ui.duration.custom: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>Custom duration</gray>"
+  ui.grant.minutes: "Custom duration"
+  ui.grant.minutes.desc: "Choose a duration allowed by this server"
+  ui.choice.above: "↑ <count> more"
+  ui.choice.below: "↓ <count> more"
+  ui.flight.summary: "<white>Flight</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
+  ui.flight.name: "Flight"
+  ui.flight.permission_only: "Flight <dark_gray>·</dark_gray> <yellow>Allow only, no new ability</yellow>"
+  ui.grant.progress: "<aqua>Step <step>/4</aqua>  ·  <stage>"
+  ui.hint.category: "Browse actions"
+  ui.pick.count: "<white><count></white> available actions"
+  ui.rules.other: "Other"
+  ui.input.too_long: "<field> can have at most <max> characters"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   risk.break: "<yellow>This grant allows breaking blocks.</yellow>"
   risk.container: "<yellow>This grant allows access to some or all containers.</yellow>"
   risk.manage: "<red>This role also grants management powers.</red>"
   # Page states and messages
   ui.grant.example: "Example: give Builders access to Town. Changes to the team or domain group take effect automatically"
-  ui.grant.who: "1 · Who gets access?"
+  ui.grant.who: "Who gets access?"
   ui.grant.auto: "Automatic grants"
-  ui.grant.where: "2 · Choose the scope"
-  ui.grant.what: "3 · What can they do?"
-  ui.grant.flag: "Allow one action"
-  ui.grant.when: "4 · How long?"
+  ui.grant.where: "Choose the scope"
+  ui.grant.what: "What can they do?"
+  ui.grant.flag: "Choose one permission"
+  ui.grant.when: "How long?"
   ui.grant.empty: "No eligible options"
   ui.grant.player: "One player"
   ui.grant.direct: "Gameplay only. Does not add a direct member"

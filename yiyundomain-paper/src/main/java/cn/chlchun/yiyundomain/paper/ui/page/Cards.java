@@ -14,6 +14,7 @@ import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.api.flag.FlagKind;
 import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
 import cn.chlchun.yiyundomain.api.flag.TriState;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Rental;
@@ -170,7 +171,7 @@ final class Cards {
         FlagTable flags = view.snapshot().flags();
         return flags.keys().stream().filter(key -> {
             int id = flags.requireId(key);
-            return flags.parent(id) < 0 && flags.kind(id) == kind && !flags.isDisabled(id)
+            return flags.parent(id) < 0 && flags.kind(id) == kind && !flags.isDisabled(id) && !key.equals(BuiltinFlags.GRANT_FLIGHT)
                     && isVisible(view, flags, id);
         }).toList();
     }
@@ -204,9 +205,11 @@ final class Cards {
     /// 规则的内容，每条一行：`✔ 打开箱子`；整个分类都一样时只写分类名。
     static List<Component> rules(View view, RuleSet rules) {
         FlagTable flags = view.snapshot().flags();
-        return flags.compact(flags.registered(rules)).values().entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.comparing(FlagKey::asString)))
-                .map(rule -> rule.getValue() == TriState.ALLOW ? text("ui.rule.allow", arg("flag", Texts.flag(rule.getKey())))
-                        : text("ui.rule.deny", arg("flag", Texts.flag(rule.getKey())))).map(Component.class::cast).toList();
+        RuleSet compact = flags.compact(flags.registered(rules));
+        return compact.values().entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.comparing(FlagKey::asString)))
+                .filter(rule -> !FlightEntry.duplicate(rule.getKey(), compact))
+                .map(rule -> FlightEntry.preview(rule.getKey(), compact, text(rule.getValue() == TriState.ALLOW
+                        ? "ui.rule.allow" : "ui.rule.deny", arg("flag", Texts.flag(rule.getKey()))))).toList();
     }
 
     /// 从 `before` 变成 `after` 时有哪些变化。
@@ -225,6 +228,15 @@ final class Cards {
                 lines.add(text("ui.rule.change", arg("flag", Texts.flag(category)), arg("from", value(from)), arg("to", value(to))));
             }
         });
+        if (keys.contains(BuiltinFlags.FLY) || keys.contains(BuiltinFlags.GRANT_FLIGHT)) {
+            keys.remove(BuiltinFlags.FLY);
+            keys.remove(BuiltinFlags.GRANT_FLIGHT);
+            if (before.get(BuiltinFlags.FLY) != after.get(BuiltinFlags.FLY)
+                    || before.get(BuiltinFlags.GRANT_FLIGHT) != after.get(BuiltinFlags.GRANT_FLIGHT)) {
+                lines.add(text("ui.rule.change", arg("flag", text("ui.flight.name")),
+                        arg("from", FlightEntry.stored(before)), arg("to", FlightEntry.stored(after))));
+            }
+        }
         for (FlagKey key : keys) {
             TriState from = before.get(key);
             TriState to = after.get(key);
@@ -240,7 +252,7 @@ final class Cards {
         return flags.expand(flags.registered(rules)).values().keySet().stream().filter(key -> {
             int index = flags.requireId(key);
             return !flags.isDisabled(index) && isVisible(view, flags, index);
-        }).count();
+        }).map(key -> key.equals(BuiltinFlags.GRANT_FLIGHT) ? BuiltinFlags.FLY : key).distinct().count();
     }
 
     static Component value(TriState value) {

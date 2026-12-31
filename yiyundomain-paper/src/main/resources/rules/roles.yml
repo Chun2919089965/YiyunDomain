@@ -7,7 +7,7 @@ default-role: construction
 
 # 每项可写 name、icon、order、extends、permissions。内置 ID 不写 name 使用玩家语言。
 # 新 ID 使用小写英文、数字、下划线、减号，必须写 name；order 越小越靠前。
-# extends 仅限同一节，子项覆盖父项。权限见 flags/privilege/；allow 允许，deny 拒绝。
+# extends 仅限同一节，子项覆盖父项。权限见 rules/flags/privilege/；allow 允许，deny 拒绝。
 # 未写的权限不修改。不能授予管理权、特殊能力或管理员专用项。
 roles:
   neighbor:

@@ -86,7 +86,12 @@ public final class Form {
                     return Messages.text("ui.input.too_long", arg("field", field.label()), arg("max", maxLength));
                 }
             }
-            case Input.Number(long min, long max, _) -> {
+            case Input.Number(long min, long max, _, var durations) when !durations.isEmpty() -> {
+                var minutes = cn.chlchun.yiyundomain.paper.config.Durations.parse(value, 60_000, (int) min, (int) max);
+                if (minutes.isEmpty()) { return Messages.text("ui.duration.range", arg("min", min), arg("max", max)); }
+                value = Integer.toString(minutes.getAsInt());
+            }
+            case Input.Number(long min, long max, _, _) -> {
                 try {
                     long number = parse(value).setScale(0, RoundingMode.HALF_UP).longValueExact();
                     if (number < min || number > max) {
@@ -123,7 +128,11 @@ public final class Form {
     /// 箱子里点击表单项：数字加减、选项循环、开关翻转。文本不在这里处理。
     void adjust(Element.Field field, Click click) {
         switch (field.input()) {
-            case Input.Number(long min, long max, long step) ->
+            case Input.Number(_, _, _, var durations) when !durations.isEmpty() -> {
+                int next = OptionWindow.next(durations.indexOf((int) number(field.id())), durations.size(), click);
+                set(field.id(), Integer.toString(durations.get(next)));
+            }
+            case Input.Number(long min, long max, long step, _) ->
                     set(field.id(), Long.toString(Math.clamp(number(field.id()) + step * click.step(), min, max)));
             case Input.Amount(Money max, long step) -> {
                 BigDecimal amount = money(field.id()).amount().add(BigDecimal.valueOf(step * click.step()));
@@ -143,6 +152,7 @@ public final class Form {
     Component display(Element.Field field) {
         String value = text(field.id());
         return switch (field.input()) {
+            case Input.Number(_, _, _, var durations) when !durations.isEmpty() -> Input.Number.duration(number(field.id()));
             case Input.Choice(List<Input.Option> options) -> options.stream().filter(option -> option.value().equals(value))
                     .map(Input.Option::label).findFirst().orElse(Messages.text("ui.no_choice"));
             case Input.Toggle _ -> Messages.text(on(field.id()) ? "ui.on" : "ui.off");

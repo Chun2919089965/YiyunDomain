@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 final class CraftEngineHook implements CraftEngineBridge, Listener {
 
     /// 上次生成的资源包的位置。CraftEngine 默认不在启动时重新生成，重启后要靠它找回来。
-    private static final String LAST_PACK = "cache/craftengine-pack.txt";
+    private static final String LAST_PACK = "data/cache/craftengine-pack.txt";
 
     /// 只影响外观的组件。各个版本的服务端有的组件不完全一样，所以按名称查找，没有的跳过。
     private static final Set<DataComponentType> APPEARANCE = Stream.of("item_model", "custom_model_data", "dyed_color", "profile",

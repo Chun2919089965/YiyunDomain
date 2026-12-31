@@ -5,8 +5,17 @@ schema-version: 1
 size: 54
 title: "<title>"
 frame: default
+center-rows: [2, 3, 4, 5]
 
 items:
+  mine:
+    type: BUTTON
+    slot: 15
+    priority: 1
+    material: "WRITABLE_BOOK"
+    name: "我在此处的权限"
+    lore: ["只查看我能做什么，不会更改权限", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   teleport:
     type: BUTTON
     slot: 11
@@ -106,8 +115,21 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  visitor_offer:
+    source: offer
+    visible-when: "!managing"
+    type: BUTTON
+    slot: 31
+    priority: 3
+    material: "@icon"
+    name: "查看报价"
+    lore: ["查看价格和条件", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
   offer:
     type: BUTTON
+    visible-when: managing
     slot: 39
     priority: 2
     material: "@icon"
@@ -116,8 +138,21 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  visitor_lease:
+    source: lease
+    visible-when: "!managing"
+    type: BUTTON
+    slot: 31
+    priority: 4
+    material: "EMERALD"
+    name: "租约管理"
+    lore: ["到期时间、续租、收回", "<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
   lease:
     type: BUTTON
+    visible-when: managing
     slot: 40
     priority: 2
     material: "EMERALD"

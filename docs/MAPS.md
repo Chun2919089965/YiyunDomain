@@ -8,8 +8,8 @@
 
 如需接入网站或自建可视化工具，请使用[公开地图 Java API](api/maps.md)读取快照、分页或订阅变化。本体只提供数据与地图插件适配，不启动 HTTP 服务。
 
-1. 将 `build/libs/YiyunDomain-1.0.0-beta.9.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
-2. 启动后检查 `plugins/YiyunDomain/maps.yml`。默认 `enabled: true`，自动对接已启用的四款地图，范围为本服。正式公开前请核对 `display`。只想使用第三方适配器，可将各适配器的 `adapters.<名称>.enabled` 单独设为 `false`。顶层 `enabled: false` 会让 Java 查询和订阅也只得到空的领地集。
+1. 将 `build/libs/YiyunDomain-1.0.0-beta.10.jar` 放入 Paper / Folia 的 `plugins/`。按目标服务器版本选择并配置地图插件，先确认其自身可以显示世界。适配器已经打入本体，不要另外安装 `yiyundomain-map` 或 SDK。群组服的后端和代理统一使用协议 1，升级前阅读[存储说明](STORAGE.md)。
+2. 启动后检查 `plugins/YiyunDomain/advanced/maps.yml`。默认 `enabled: true`，自动对接已启用的四款地图，范围为本服。正式公开前请核对 `display`。只想使用第三方适配器，可将各适配器的 `adapters.<名称>.enabled` 单独设为 `false`。顶层 `enabled: false` 会让 Java 查询和订阅也只得到空的领地集。
 3. 使用 `/yd admin map adapters` 查看已注册适配器及能力。在有公开领地的世界检查图层和提示。打开默认折叠的子领地、标注图层；没有对应领地时不一定创建图层。地图自己的标记刷新间隔会带来额外延迟。
 
 | 适配器 ID | 地图标识 | 绘制方式 |
@@ -27,7 +27,7 @@ BlueMap 的 `adapters.bluemap.mode` 新配置默认 `AUTO`：按领地自身维�
 
 ## 区域分界
 
-同一领地默认只画整体轮廓。需要在网页端展示内部分区时，在 `maps.yml` 顶层设置以下内容，再执行 `/yd admin map reload`：
+同一领地默认只画整体轮廓。需要在网页端展示内部分区时，在 `advanced/maps.yml` 顶层设置以下内容，再执行 `/yd admin map reload`：
 
 ```yaml
 region-divider:
@@ -36,13 +36,13 @@ region-divider:
   width: 1
 ```
 
-此开关默认关闭，独立于 `borders.yml`。启用后网页访客均可看到，线宽范围为 1～32 像素。BlueMap 立体模式使用真实棱线，不描出分层填充产生的切片边。平面地图只投影竖直共享面，相同位置的多层分界合为一条线；上下堆叠的楼层不会凭空多出一圈。标注图层不会重复描线。
+此开关默认关闭，独立于 `advanced/borders.yml`。启用后网页访客均可看到，线宽范围为 1～32 像素。BlueMap 立体模式使用真实棱线，不描出分层填充产生的切片边。平面地图只投影竖直共享面，相同位置的多层分界合为一条线；上下堆叠的楼层不会凭空多出一圈。标注图层不会重复描线。
 
 关闭分界只改变显示样式，不会隐藏组成该领地的各区域坐标。适配器实现见[三维渲染与接缝](api/maps.md#三维渲染与接缝)。
 
 ## 图层和隐私
 
-`maps.yml` 的 `privacy.mode` 在公开查询、订阅和内置适配器之前统一执行。用 `/yd admin map reload` 应用，并核对旧标记已移除。第三方缓存需要订阅重置通知并清理旧数据。
+`advanced/maps.yml` 的 `privacy.mode` 在公开查询、订阅和内置适配器之前统一执行。用 `/yd admin map reload` 应用，并核对旧标记已移除。第三方缓存需要订阅重置通知并清理旧数据。
 
 | 模式 | 发布行为 |
 | --- | --- |
@@ -88,7 +88,7 @@ mappings:
 
 ## 运维与验证
 
-`/yd admin map status`（或 `stats`）显示总开关、适配器、订阅数量、缓存领地和区域数、待处理数量、版本、重建计数、失败次数和上批投影耗时。没有订阅者时不维持全量缓存，`features=0` 不表示数据库为空。`refresh` / `rebuild` 请求一次全量重建；`reload` 重载本体全部配置。热重载失败保留原配置；冷启动 `maps.yml` 有误时停止发布，领地保护照常运行。修复后重载。
+`/yd admin map status`（或 `stats`）显示总开关、适配器、订阅数量、缓存领地和区域数、待处理数量、版本、重建计数、失败次数和上批投影耗时。没有订阅者时不维持全量缓存，`features=0` 不表示数据库为空。`refresh` / `rebuild` 请求一次全量重建；`reload` 重载本体全部配置。热重载失败保留原配置；冷启动 `advanced/maps.yml` 有误时停止发布，领地保护照常运行。修复后重载。
 
 默认每 500 毫秒合并同一 ID 的变更，增量每批最多 256 块，队列上限 16384 个 ID。主队列溢出后全量重建，某个订阅积压只重建该订阅。回调异常后约 10 秒重试，目标地图就绪状态约每 5 秒检查一次。图层 ID 以 `yiyundomain_` 开头，遇到同名冲突请先检查旧桥接插件，不要同时安装重复桥接。
 

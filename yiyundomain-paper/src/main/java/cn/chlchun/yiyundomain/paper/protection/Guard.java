@@ -261,7 +261,7 @@ public final class Guard {
             return;
         }
         Domain at = snapshot.at(world.getUID(), x, y, z);
-        if (platform.settings().main().admin().logDenials() && session.tryUse("audit:denied", 1000)) {
+        if (platform.settings().main().audit().logDenials() && session.tryUse("audit:denied", 1000)) {
             platform.journal().record(player.getUniqueId().toString(), "denied." + key.asString(), at == null ? "wilderness" : at.id().toString());
         }
         Component denied = Texts.denied(platform.titles(), at, key, decision);

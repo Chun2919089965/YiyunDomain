@@ -2,7 +2,7 @@
 
 [文档中心](README.md) · [第一个插件](api/getting-started.md) · [可编译示例](examples) · [接口源码](../yiyundomain-api/src/main/java/cn/chlchun/yiyundomain/api) · [MIT](../yiyundomain-api/LICENSE)
 
-适用于 `1.0.0-beta.9`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
+适用于 `1.0.0-beta.10`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
 
 **兼容基线**：本版使用重新建立的 V1 基线，附属请按目标版本重新编译。除 API 级别 1 外，还应核对 `baseline()` 为 `yiyundomain-v1`。使用 `permissions().management(player, domain, Management.INVITE)` 查询管理判定和来源，游戏行为仍使用 `check` / `decision`；它们不附加管理员临时旁路，查询也不能代替提交时的校验。
 
@@ -10,7 +10,7 @@
 
 `bind` 针对单块领地；`bindGroup(actor, version, groupId, source, role, expiryMillis)` 跟随领地分组。来源为 `team:<UUID>`、`player:<UUID>` 或白名单条件；传 `null` 角色仅解除此范围的角色授权。快照中 `domain` 与 `group` 二选一，`role` 与 `flag` 二选一。`groups().apply` 仍是一次性操作；分组变化与授权共用角色版本。`permissions().decision(...).sources()` 供受信诊断使用，不应向玩家公开原始条件和标识。
 
-动态身份提供者实现 `cn.chlchun.yiyundomain.api.paper.IdentityProvider`，向 Bukkit 服务管理器注册。命名空间和主题需要在后端 `access.yml` 的 `identities` 中明确允许。插件在玩家区域线程取样，`includes` 只能读取已就绪的本地数据，不能阻塞、访问数据库或联网。卸载附属时注销服务。
+动态身份提供者实现 `cn.chlchun.yiyundomain.api.paper.IdentityProvider`，向 Bukkit 服务管理器注册。命名空间和主题需要在后端 `rules/access.yml` 的 `identities` 中明确允许。插件在玩家区域线程取样，`includes` 只能读取已就绪的本地数据，不能阻塞、访问数据库或联网。卸载附属时注销服务。
 
 ## 引入 API
 

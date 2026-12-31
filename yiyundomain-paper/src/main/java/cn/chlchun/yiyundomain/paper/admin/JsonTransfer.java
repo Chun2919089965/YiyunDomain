@@ -67,7 +67,7 @@ public final class JsonTransfer {
     }
 
     public Path directory() {
-        return platform.plugin().getDataPath().resolve("exports");
+        return platform.plugin().getDataPath().resolve("data/exports");
     }
 
     /// 导出目录里的文件名，用于补全。

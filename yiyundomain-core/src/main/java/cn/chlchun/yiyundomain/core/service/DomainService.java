@@ -8,6 +8,7 @@ package cn.chlchun.yiyundomain.core.service;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.DomainEdit;
+import cn.chlchun.yiyundomain.api.DomainFlight;
 import cn.chlchun.yiyundomain.api.Management;
 import cn.chlchun.yiyundomain.core.permission.ManagementAccess;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
@@ -21,6 +22,7 @@ import cn.chlchun.yiyundomain.api.result.Result;
 import cn.chlchun.yiyundomain.core.economy.Payment;
 import cn.chlchun.yiyundomain.core.economy.Policies;
 import cn.chlchun.yiyundomain.core.economy.PricePolicy;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
 import cn.chlchun.yiyundomain.core.flag.FlagTable;
 import cn.chlchun.yiyundomain.core.id.UuidV7;
 import cn.chlchun.yiyundomain.core.lifecycle.ArchivePlan;
@@ -802,8 +804,8 @@ public final class DomainService {
             RuleSet guests = domain.guestRules();
             for (DomainEdit.Rule rule : patch.rules()) {
                 Set<FlagKey> targets = open(snapshot.flags(), actor, List.of(rule.flag()));
-                failures.addAll(flagFailures(snapshot.flags(), actor, targets,
-                        rule.environment() ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE, id));
+                failures.addAll(flagFailures(snapshot.flags(), actor.bypassChecks(), targets,
+                        rule.environment() ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE));
                 for (FlagKey target : targets) {
                     if (rule.environment()) { environment = environment.with(target, rule.value()); }
                     else { guests = guests.with(target, rule.value()); }
@@ -1005,7 +1007,8 @@ public final class DomainService {
         return at(id, actor, new DomainAction.SetRules(id, subject, targets, value), Domain.class, () -> {
             FlagTable flags = writer.snapshot().flags();
             Set<FlagKey> changed = open(flags, actor, targets);
-            return changeRules(actor, id, "rule", subject, changed, current -> {
+            boolean scoped = targets.size() == 1 && changed.equals(Set.of(targets.getFirst())) && actor.scope().covers(server);
+            return changeRules(actor, id, "rule", subject, changed, scoped || actor.bypassChecks(), current -> {
                 RuleSet updated = current;
                 for (FlagKey leaf : changed) {
                     updated = updated.with(leaf, value);
@@ -1013,6 +1016,16 @@ public final class DomainService {
                 return updated;
             });
         });
+    }
+
+    public CompletableFuture<Result<Domain, List<Failure>>> setFlight(Actor actor, DomainId id, RuleSubject subject,
+                                                                      DomainFlight.@Nullable Policy policy) {
+        TriState permission = policy == null ? TriState.INHERIT : TriState.of(policy != DomainFlight.Policy.DENY);
+        TriState grant = policy == null ? TriState.INHERIT : TriState.of(policy == DomainFlight.Policy.GRANT);
+        return at(id, actor, new DomainAction.SetFlight(id, subject, policy), Domain.class, () ->
+                changeRules(actor, id, "rule", subject, Set.of(BuiltinFlags.FLY, BuiltinFlags.GRANT_FLIGHT),
+                        actor.scope().covers(server) || actor.bypassChecks(), current -> current
+                                .with(BuiltinFlags.FLY, permission).with(BuiltinFlags.GRANT_FLIGHT, grant)));
     }
 
     /// 展开分类，去掉没有资格修改的管理员专用项。
@@ -1031,7 +1044,7 @@ public final class DomainService {
     }
 
     /// 能不能把这些项设到 `expected` 这一类规则里。
-    static List<Failure> flagFailures(FlagTable flags, Actor actor, Set<FlagKey> touched, FlagKind expected, DomainId id) {
+    static List<Failure> flagFailures(FlagTable flags, boolean admin, Set<FlagKey> touched, FlagKind expected) {
         List<Failure> failures = new ArrayList<>();
         for (FlagKey flag : touched) {
             int flagId = flags.id(flag);
@@ -1041,8 +1054,8 @@ public final class DomainService {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.wrong_flag_kind"));
             } else if (flags.locked(flagId)) {
                 failures.add(new Failure.InvalidRequest("yiyundomain.failure.flag_locked"));
-            } else if (flags.spec(flagId).visibility() == FlagVisibility.ADMIN && !actor.bypassChecks()) {
-                failures.add(new Failure.NoPermission(id, true));
+            } else if (flags.spec(flagId).visibility() == FlagVisibility.ADMIN && !admin) {
+                failures.add(new Failure.InvalidRequest("yiyundomain.failure.flag_admin_only"));
             }
         }
         // 一次改多项时，同样的原因只说一次。
@@ -1058,7 +1071,7 @@ public final class DomainService {
             Set<FlagKey> touched = new LinkedHashSet<>(flags.expand(replacement).values().keySet());
             touched.removeIf(key -> flags.id(key) >= 0 && (flags.locked(flags.requireId(key))
                     || flags.spec(flags.requireId(key)).visibility() == FlagVisibility.ADMIN));
-            return changeRules(actor, id, "preset", subject, touched, current -> replace(flags, current, replacement));
+            return changeRules(actor, id, "preset", subject, touched, false, current -> replace(flags, current, replacement));
         });
     }
 
@@ -1081,7 +1094,7 @@ public final class DomainService {
     }
 
     private CompletableFuture<Result<Domain, List<Failure>>> changeRules(Actor actor, DomainId id, String action,
-            RuleSubject subject, Set<FlagKey> touched, UnaryOperator<RuleSet> change) {
+            RuleSubject subject, Set<FlagKey> touched, boolean adminRule, UnaryOperator<RuleSet> change) {
         Management power = switch (subject) {
             case RuleSubject.Environment _ -> Management.RULE_ENVIRONMENT;
             case RuleSubject.Guest _ -> Management.RULE_GUEST;
@@ -1089,8 +1102,8 @@ public final class DomainService {
         };
         return edit(actor, id, action, power, (snapshot, domain) -> {
             List<Failure> failures = rules.checkEditable(snapshot, id);
-            failures.addAll(flagFailures(snapshot.flags(), actor, touched,
-                    subject instanceof RuleSubject.Environment ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE, id));
+            failures.addAll(flagFailures(snapshot.flags(), adminRule, touched,
+                    subject instanceof RuleSubject.Environment ? FlagKind.ENVIRONMENT : FlagKind.PRIVILEGE));
             failures.addAll(subjectFailures(snapshot, actor, domain, subject));
             return failures;
         }, (record, now) -> {
@@ -1191,7 +1204,7 @@ public final class DomainService {
                 return List.of(new Failure.InvalidRequest("yiyundomain.failure.already_member"));
             }
             var flags = snapshot.flags();
-            var failures = flagFailures(flags, actor, Set.of(flag), FlagKind.PRIVILEGE, id);
+            var failures = flagFailures(flags, actor.bypassChecks(), Set.of(flag), FlagKind.PRIVILEGE);
             if (!failures.isEmpty()) { return failures; }
             int index = flags.requireId(flag);
             if (flags.isCategory(index) || flags.isDisabled(index) || flags.forced(index) != null) {

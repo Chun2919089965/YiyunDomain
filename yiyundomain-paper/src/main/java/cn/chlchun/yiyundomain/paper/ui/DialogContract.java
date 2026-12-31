@@ -73,7 +73,8 @@ record DialogContract(String page, boolean custom, Set<String> buttons, Map<Stri
             String expected = fields.get(pair.getKey());
             String actual = pair.getValue().type().name();
             if (expected == null) { throw new ConfigException(file, key, "未知表单项"); }
-            if (!actual.equals("AUTO") && !actual.equals(expected) && !(Set.of("NUMBER", "SLIDER").contains(expected)
+            if (!actual.equals("AUTO") && !actual.equals(expected) && !(page.equals("teams") && pair.getKey().equals("minutes")
+                    && Set.of("NUMBER", "SLIDER").contains(actual)) && !(Set.of("NUMBER", "SLIDER").contains(expected)
                     && Set.of("NUMBER", "SLIDER").contains(actual)) && !(expected.equals("MULTILINE") && actual.equals("TEXT"))) {
                 throw new ConfigException(file, key + ".type", "控件与业务类型不符，需要 " + expected + " 或 AUTO");
             }
@@ -105,12 +106,19 @@ record DialogContract(String page, boolean custom, Set<String> buttons, Map<Stri
 
     private boolean required(String variant, String id) {
         if (id.equals("query") || Set.of("market", "domains", "nearby").contains(page)) { return false; }
+        if (page.equals("teams") && id.equals("selection")) { return false; }
         if (variant.isEmpty()) { return true; }
         return switch (page) {
             case "grant" -> variant.equals("when");
             case "create" -> id.equals("radius") ? variant.equals("start") : variant.equals("review");
-            case "teams" -> id.equals("role") ? variant.equals("bindings") : Set.of("create", "members").contains(variant);
-            case "groups" -> variant.equals("edit") || id.equals("name") && variant.equals("create");
+            case "teams" -> switch (id) {
+                case "role" -> variant.equals("bindings");
+                case "operation" -> variant.equals("members");
+                case "name" -> Set.of("create", "rename").contains(variant);
+                default -> Set.of("create", "members").contains(variant);
+            };
+            case "groups" -> variant.equals("edit") || id.equals("name") && variant.equals("create")
+                    || id.equals("selection") && variant.equals("picker");
             default -> true;
         };
     }

@@ -105,6 +105,7 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.flight.permission_only: "飞行 <dark_gray>·</dark_gray> <yellow>仅放行，不额外授飞</yellow>"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   # 页面状态与提示
   ui.request.domain: "领地"

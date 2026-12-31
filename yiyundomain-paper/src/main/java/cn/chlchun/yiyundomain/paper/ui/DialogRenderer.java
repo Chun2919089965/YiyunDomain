@@ -211,7 +211,7 @@ final class DialogRenderer {
                 yield (multiline && style.type() != DialogLayout.Widget.TEXT
                         ? input.multiline(TextDialogInput.MultilineOptions.create(style.rows(), style.height())) : input).build();
             }
-            case Input.Number(long min, long max, long step) when style.type() != DialogLayout.Widget.NUMBER && max > min
+            case Input.Number(long min, long max, long step, var durations) when durations.isEmpty() && style.type() != DialogLayout.Widget.NUMBER && max > min
                     && min >= -16777216 && max <= 16777216 && (max - min) / step <= 1000 && (max - min) % step == 0
                     && (form.number(field.id()) - min) % step == 0 ->
                     DialogInput.numberRange(field.id(), label, min, max).step((float) step).initial((float) form.number(field.id())).width(width).build();

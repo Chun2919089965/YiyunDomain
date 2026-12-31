@@ -138,8 +138,10 @@ public final class OfferPage extends DomainPage {
         if (!rules.isEmpty()) {
             screen.info("ui.rent_out.permissions", Component.join(net.kyori.adventure.text.JoinConfiguration.separator(text("ui.separator")),
                     rules.values().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey())
-                            .map(entry -> Component.text(entry.getValue() == cn.chlchun.yiyundomain.api.flag.TriState.ALLOW ? "+" : "−")
-                                    .append(Texts.flag(entry.getKey()))).toList()));
+                            .filter(entry -> !FlightEntry.duplicate(entry.getKey(), rules))
+                            .map(entry -> FlightEntry.preview(entry.getKey(), rules,
+                                    Component.text(entry.getValue() == cn.chlchun.yiyundomain.api.flag.TriState.ALLOW ? "+" : "−")
+                                            .append(Texts.flag(entry.getKey())))).toList()));
         }
         screen.number("periods", Icons.TIME, plan.minimum(), plan.minimum(), rental.maxPeriods(), 1).desc(arg("period", Texts.duration(rental.period())));
         if (rental.autoRenewAllowed()) {

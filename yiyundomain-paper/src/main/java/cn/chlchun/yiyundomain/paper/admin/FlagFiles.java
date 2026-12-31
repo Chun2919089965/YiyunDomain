@@ -38,8 +38,8 @@ record FlagFiles(Path root, Map<Config, String> configs) {
 
     static FlagFiles read(Path root, FlagTable flags, @Nullable String namespace) throws IOException {
         Map<Config, String> configs = new HashMap<>();
-        read(root, Path.of("flags/addons"), flags, namespace, configs);
-        read(root, Path.of("cache/config/flags/addons"), flags, namespace, configs);
+        read(root, Path.of("rules/flags/addons"), flags, namespace, configs);
+        read(root, Path.of("data/cache/config/rules/flags/addons"), flags, namespace, configs);
         return new FlagFiles(root, Map.copyOf(configs));
     }
 
@@ -75,7 +75,7 @@ record FlagFiles(Path root, Map<Config, String> configs) {
     }
 
     Path backup(Review review) throws IOException {
-        Path backups = Files.createDirectories(root.resolve("backups"));
+        Path backups = Files.createDirectories(root.resolve("data/backups"));
         if (!Files.isDirectory(backups, LinkOption.NOFOLLOW_LINKS)) { throw new IOException(backups.toString()); }
         Path directory = Files.createTempDirectory(backups, "flags-" + review.namespace() + "-");
         try (var json = new JsonWriter(Files.newBufferedWriter(directory.resolve("rules.json"), StandardOpenOption.CREATE_NEW))) {

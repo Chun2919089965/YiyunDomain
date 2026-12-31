@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
-import org.spongepowered.configurate.ConfigurationNode;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -199,71 +198,6 @@ final class ConfigText {
     }
 
     record FlagTemplate(String header, Map<String, String> entries) {}
-
-    /// 迁移单独的经济节时只删对应行。行内映射无法逐行编辑，仅在核对语义一致后才接受重排的结果。
-    static String withoutEconomy(String file, String original, ConfigurationNode remaining) throws ConfigException {
-        ConfigText parsed = parse(file, original);
-        List<String> lines = new ArrayList<>(parsed.lines);
-        for (Entry entry : new ArrayList<>(parsed.entries.values()).reversed()) {
-            if (entry.indent() != 0) { continue; }
-            if (entry.key().equals("economy") || entry.key().equals("teleport") && remaining.node("teleport").virtual()) {
-                lines.subList(entry.line(), entry.end()).clear();
-            } else if (entry.key().equals("teleport") && entry.open() && entry.children() != null) {
-                Entry cost = entry.children().get("cost");
-                if (cost != null) {
-                    int start = cost.line();
-                    if (start > 0 && lines.get(start - 1).strip().equals("# 每次花费，0 免费。")) { start--; }
-                    lines.subList(start, cost.end()).clear();
-                }
-            }
-        }
-        String text = String.join("\n", lines) + "\n";
-        if (!Objects.equals(ConfigFiles.parse(file, text).raw(), remaining.raw())) { text = dumper().dump(remaining.raw()); }
-        return verified(file, original, text, remaining);
-    }
-
-    /// 将迁移结果填入带有最新说明的模板。原文由 ConfigUpgrade 统一备份。
-    static String economyTemplate(String original, String template, ConfigurationNode values) throws ConfigException {
-        ConfigText parsed = parse(ConfigFiles.ECONOMY, template);
-        List<String> lines = new ArrayList<>(parsed.lines);
-        ConfigurationNode defaults = ConfigFiles.parse(ConfigFiles.ECONOMY, template);
-        fillTemplate(lines, parsed.entries, defaults, values, 0, lines.size(), dumper());
-        return verified(ConfigFiles.ECONOMY, original, String.join("\n", lines) + "\n", values);
-    }
-
-    private static void fillTemplate(List<String> lines, Map<String, Entry> entries, ConfigurationNode defaults,
-                                     ConfigurationNode values, int indent, int end, Yaml yaml) {
-        Map<Object, Object> extra = new LinkedHashMap<>();
-        values.childrenMap().forEach((key, value) -> {
-            if (!entries.containsKey(key)) { extra.put(key, value.raw()); }
-        });
-        if (!extra.isEmpty()) { lines.addAll(end, yaml.dump(extra).lines().map(line -> shift(line, indent)).toList()); }
-        for (Entry entry : new ArrayList<>(entries.values()).reversed()) {
-            ConfigurationNode value = values.node(entry.key());
-            ConfigurationNode standard = defaults.node(entry.key());
-            if (Objects.equals(value.raw(), standard.raw())) { continue; }
-            if (entry.open() && entry.children() != null && value.isMap()) {
-                fillTemplate(lines, entry.children(), standard, value, entry.indent() + 2, entry.end(), yaml);
-            } else {
-                lines.subList(entry.line(), entry.end()).clear();
-                lines.addAll(entry.line(), yaml.dump(Map.of(entry.key(), value.raw())).lines().map(line -> shift(line, entry.indent())).toList());
-            }
-        }
-    }
-
-    private static Yaml dumper() {
-        DumperOptions options = new DumperOptions();
-        options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
-        options.setSplitLines(false);
-        return new Yaml(options);
-    }
-
-    private static String verified(String file, String original, String text, ConfigurationNode expected) throws ConfigException {
-        if (!Objects.equals(ConfigFiles.parse(file, text).raw(), expected.raw())) {
-            throw new ConfigException(file, "", "迁移后核对失败，已保留原文件，请手动整理经济配置");
-        }
-        return original.contains("\r\n") ? text.replace("\n", "\r\n") : text;
-    }
 
     static FlagTemplate flagTemplate(String file, String text) throws ConfigException {
         ConfigText parsed = parse(file, text);

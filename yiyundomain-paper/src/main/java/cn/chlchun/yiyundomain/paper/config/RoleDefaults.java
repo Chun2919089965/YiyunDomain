@@ -19,7 +19,7 @@ import java.util.Set;
 import org.spongepowered.configurate.ConfigurationNode;
 
 public record RoleDefaults(RoleId newcomer, List<MemberRole> stock, Preset tenant, List<Preset> presets, Map<String, String> names) {
-    private static final String FILE = "roles.yml";
+    private static final String FILE = "rules/roles.yml";
     public static final RoleDefaults BUILTIN = new RoleDefaults(new RoleId("builder"), Presets.STOCK, Presets.TENANT, Presets.all(), Map.of());
 
     static RoleDefaults load(ConfigFiles files, FlagTable flags) throws ConfigException {

@@ -76,8 +76,20 @@ public record UiConfig(ChestTheme chestTheme, DialogTheme dialogTheme, Map<Local
                 packs(files, problems, locales, "chest", ChestLayout.KEYS, (file, page, node, pages) -> {
                     UiTemplates.check(files, file, node);
                     UiTemplates.inherit(file, node.node("items"), chest.components());
+                    for (var variant : node.node("variants").childrenMap().values()) {
+                        UiTemplates.inherit(file, variant.node("items"), chest.components());
+                    }
                     var layout = ChestLayout.load(file, node, chest.value());
-                    layout.validateActions(file, pages);
+                    validateChest(file, page, layout, pages);
+                    if (!layout.variants().isEmpty()) {
+                        if (!contracts.containsKey(page)) { contracts.put(page, DialogContract.of(files, page)); }
+                        for (var entry : layout.variants().entrySet()) {
+                            String path = "variants." + entry.getKey();
+                            if (!contracts.get(page).variants().contains(entry.getKey())) { throw new ConfigException(file, path, "未知页面形态"); }
+                            try { validateChest(file, page, entry.getValue(), pages); }
+                            catch (ConfigException error) { throw error.under(path); }
+                        }
+                    }
                     return layout;
                 }),
                 packs(files, problems, locales, "dialog", DialogLayout.KEYS, (file, page, node, pages) -> {
@@ -117,16 +129,19 @@ public record UiConfig(ChestTheme chestTheme, DialogTheme dialogTheme, Map<Local
         T read(String file, String page, ConfigurationNode node, Set<String> pages) throws ConfigException;
     }
 
+    private static void validateChest(String file, String page, ChestLayout chest, Set<String> pages) throws ConfigException {
+        chest.validateActions(file, pages);
+        if (Screen.requiresSummary(page) && !chest.contains(ChestLayout.Type.INFO, "")) {
+            throw new ConfigException(file, "layout", "涉及费用或确认的页面必须保留无条件显示的 INFO 信息格");
+        }
+        if (page.equals("confirm") && (chest.hidden().contains("confirm") || !chest.contains(ChestLayout.Type.BUTTON, "confirm"))) {
+            throw new ConfigException(file, "hidden", "不能隐藏确认按钮");
+        }
+    }
+
     private static <T> Definition<T> definition(String file, String page, ConfigurationNode root, Set<String> pages,
                                                 LayoutReader<T> parser) throws ConfigException {
         T layout = parser.read(file, page, root, pages);
-        if (Screen.requiresSummary(page) && layout instanceof ChestLayout chest && !chest.contains(ChestLayout.Type.INFO, "")) {
-            throw new ConfigException(file, "layout", "涉及费用或确认的页面必须保留无条件显示的 INFO 信息格");
-        }
-        if (page.equals("confirm") && (ChestLayout.hidden(root).contains("confirm")
-                || layout instanceof ChestLayout chest && !chest.contains(ChestLayout.Type.BUTTON, "confirm"))) {
-            throw new ConfigException(file, "hidden", "不能隐藏确认按钮");
-        }
         return new Definition<>(layout, root, TextCatalog.page(file, page, root));
     }
 
@@ -263,14 +278,19 @@ public record UiConfig(ChestTheme chestTheme, DialogTheme dialogTheme, Map<Local
 
     public List<String> variants(String page, Locale locale) {
         var layout = dialog(locale).layouts().get(page);
-        return layout == null ? List.of() : List.copyOf(layout.variants().keySet());
+        var names = new java.util.LinkedHashSet<String>();
+        if (layout != null) { names.addAll(layout.variants().keySet()); }
+        var box = chest(locale).layouts().get(page);
+        if (box != null) { names.addAll(box.variants().keySet()); }
+        return List.copyOf(names);
     }
 
     public List<String> inspect(String page, Locale locale, boolean chest) {
         if (chest) {
             var layout = chest(locale).layouts().get(page);
             return layout == null ? List.of() : List.of("chest/" + page + " · size=" + layout.size() + " · frame=" + layout.frame(),
-                    "items: " + String.join(", ", new TreeSet<>(layout.items().keySet())), "list: " + layout.listSlots());
+                    "items: " + String.join(", ", new TreeSet<>(layout.items().keySet())), "list: " + layout.listSlots(),
+                    "variants: " + String.join(", ", new TreeSet<>(layout.variants().keySet())));
         }
         var layout = dialog(locale).layouts().get(page);
         if (layout == null) { return List.of(); }

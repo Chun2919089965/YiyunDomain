@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
+import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
+import cn.chlchun.yiyundomain.api.flag.TriState;
 import cn.chlchun.yiyundomain.api.result.Failure;
 import cn.chlchun.yiyundomain.api.result.Result;
 import cn.chlchun.yiyundomain.core.economy.InactivityPolicy;
@@ -22,6 +24,9 @@ import cn.chlchun.yiyundomain.core.economy.UpkeepPolicy;
 import cn.chlchun.yiyundomain.core.edit.EditSession;
 import cn.chlchun.yiyundomain.core.edit.FaceLimits;
 import cn.chlchun.yiyundomain.core.edit.RegionDraft;
+import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
+import cn.chlchun.yiyundomain.core.flag.FlagOverride;
+import cn.chlchun.yiyundomain.core.permission.WorldRules;
 import cn.chlchun.yiyundomain.core.model.ClaimModes;
 import cn.chlchun.yiyundomain.core.mail.MailPolicy;
 import cn.chlchun.yiyundomain.core.rules.DomainRules;
@@ -30,6 +35,7 @@ import cn.chlchun.yiyundomain.core.service.DomainService;
 import cn.chlchun.yiyundomain.core.service.DomainStore;
 import cn.chlchun.yiyundomain.core.service.DomainWriter;
 import cn.chlchun.yiyundomain.core.service.Services;
+import cn.chlchun.yiyundomain.core.service.RuleSubject;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.core.testing.Fixtures;
@@ -42,6 +48,7 @@ import cn.chlchun.yiyundomain.paper.ui.page.DomainsPage;
 import cn.chlchun.yiyundomain.paper.ui.page.CreatePage;
 import cn.chlchun.yiyundomain.paper.ui.page.EditPage;
 import cn.chlchun.yiyundomain.paper.ui.page.RegionsPage;
+import cn.chlchun.yiyundomain.paper.ui.page.RulesPage;
 import cn.chlchun.yiyundomain.paper.ui.page.Pages;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -173,6 +180,13 @@ class PagesTest {
             press(where, "group_" + authority.groups().getFirst().id(), Click.LEFT, navigation);
             var what = navigation.opened.render(navigation);
             screens.add(what);
+            press(what, "flag", Click.LEFT, navigation);
+            var categories = navigation.opened.render(navigation);
+            screens.add(categories);
+            press(categories, "category_container", Click.LEFT, navigation);
+            screens.add(navigation.opened.render(navigation));
+            navigation.opened.form().set("query", "harvest");
+            screens.add(navigation.opened.render(navigation));
             press(what, "role_builder", Click.LEFT, navigation);
             var when = navigation.opened.render(navigation);
             screens.add(when);
@@ -198,6 +212,9 @@ class PagesTest {
             assertEquals(1, navigation.submissions);
             var stranger = new FakeView(Samples.FRIEND, samples, false, null, owner.services);
             assertTrue(Pages.of("simulation", domain).render(stranger).entries() == null);
+            var visitor = new Navigation(dialog, new UUID(7, 7));
+            press(Pages.of("domain", domain).render(visitor), "mine", Click.LEFT, visitor);
+            screens.add(visitor.opened.render(visitor));
         }
         if (entry.id().equals("grants")) {
             var navigation = new Navigation(dialog);
@@ -215,6 +232,9 @@ class PagesTest {
             assertNull(overview.find("name"));
             press(overview, "create", Click.LEFT, navigation);
             screens.add(navigation.opened.render(navigation));
+            press(navigation.opened.render(navigation), "pick", Click.LEFT, navigation);
+            screens.add(navigation.opened.render(navigation));
+            screens.add(Pages.preview(entry, samples.subject(entry.id()), "detail", navigation).render(navigation));
             if (entry.id().equals("groups")) {
                 press(Pages.of("domain", samples.subject("domain").domain()).render(navigation), "groups", Click.LEFT, navigation);
                 screens.add(navigation.opened.render(navigation));
@@ -233,7 +253,9 @@ class PagesTest {
             press(main, "team_" + team.id(), Click.LEFT, navigation);
             var details = navigation.opened.render(navigation);
             screens.add(details);
-            press(details, "bindings", Click.LEFT, navigation);
+            press(details, "profile", Click.RIGHT, navigation);
+            screens.add(navigation.opened.render(navigation));
+            press(details, dialog ? "bindings" : "grant", dialog ? Click.LEFT : Click.RIGHT, navigation);
             var bindings = navigation.opened.render(navigation);
             screens.add(bindings);
             press(bindings, "domain_" + samples.subject("domain").domain(), Click.LEFT, navigation);
@@ -318,7 +340,11 @@ class PagesTest {
         @Override public cn.chlchun.yiyundomain.core.rules.AccessLimits accessLimits() { return quotas; }
 
         Navigation(boolean dialog) {
-            super(owner.player, owner.samples, false, null, owner.services);
+            this(dialog, owner.player);
+        }
+
+        Navigation(boolean dialog, UUID player) {
+            super(player, owner.samples, false, null, owner.services);
             translations = menus.texts(!dialog, "_default", Locale.US);
             this.dialog = dialog;
             config = owner.config;
@@ -413,9 +439,15 @@ class PagesTest {
                 var services = Services.create(new DomainService(storage, Fixtures.SERVER, DomainRules.defaults()), Fixtures.NOW);
                 var navigation = new FakeView(owner.player, owner.samples, false, null, services) {
                     Page current = Pages.of("main");
+                    final java.util.Deque<Page> parents = new java.util.ArrayDeque<>();
                     @Override public boolean dialog() { return dialog; }
                     @Override public DomainSnapshot snapshot() { return storage.snapshot(); }
-                    @Override public void open(Page page) { current = page; }
+                    @Override public void open(Page page) { parents.push(current); current = page; }
+                    @Override public void back() { current = parents.pop(); }
+                    @Override public void backFrom(Page page) {
+                        while (current != page) { back(); }
+                        back();
+                    }
                     @Override public void replace(Page page) { current = page; }
                     @Override public void fail(Component problem) { throw new AssertionError(problem); }
                     @Override public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
@@ -432,6 +464,15 @@ class PagesTest {
                 navigation.click("submit");
                 assertEquals("members", navigation.current.render(navigation).variant());
                 assertNotNull(storage.snapshot().roles(owner.player).authority().team("建筑组"));
+                navigation.click("add");
+                navigation.current.pageSize(28);
+                navigation.click("select_page");
+                navigation.click("apply_selection");
+                assertEquals("confirm", navigation.current.id());
+                assertTrue(storage.snapshot().roles(owner.player).authority().team("建筑组").members().isEmpty());
+                navigation.click("confirm");
+                assertEquals("members", navigation.current.render(navigation).variant());
+                assertEquals(Set.copyOf(navigation.online()), storage.snapshot().roles(owner.player).authority().team("建筑组").members().keySet());
                 navigation.current = Pages.of("grant");
                 navigation.click("teams");
                 navigation.current.form().set("name", "工程组");
@@ -440,13 +481,343 @@ class PagesTest {
                 navigation.click("groups");
                 var domain = owner.samples.subject("domain").domain();
                 navigation.current.form().set("name", "主城分组");
+                navigation.click("pick");
                 navigation.click("domain_" + domain);
+                navigation.click("apply_selection");
+                assertEquals("主城分组", navigation.current.form().text("name"));
                 navigation.click("submit");
                 assertEquals("what", navigation.current.render(navigation).variant());
                 var groups = storage.snapshot().roles(owner.player).authority().groups();
                 assertEquals("主城分组", groups.getLast().name());
                 assertEquals(domain, groups.getLast().plots().iterator().next().id());
             } finally { storage.stop(Duration.ofSeconds(1)); }
+        }
+    }
+
+    @Test
+    void adminOwnerCanEditGrantFlightFromMemberRulesWithoutEnablingBypass() throws InterruptedException {
+        var domain = owner.samples.subject("domain").domain();
+        var storage = new DomainWriter(new NoStore(), owner.snapshot(), Clock.systemUTC(), 4);
+        storage.start();
+        try {
+            var services = Services.create(new DomainService(storage, Fixtures.SERVER, DomainRules.defaults()), Fixtures.NOW);
+            var admin = new FakeView(owner.player, owner.samples, true, null, services) {
+                boolean privileged = true;
+                @Override public boolean administers(cn.chlchun.yiyundomain.core.model.Domain current) { return privileged; }
+                @Override public boolean isAdmin() { return privileged; }
+                @Override public DomainSnapshot snapshot() { return storage.snapshot(); }
+                @Override public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
+                    var result = change.get().join();
+                    assertTrue(result.isOk(), result::toString);
+                    success.accept(result.value());
+                }
+            };
+            admin.translations = menus.texts(true, "rules", Locale.US);
+            admin.config = owner.config;
+            var page = new RulesPage(domain, new RuleSubject.OfMember(Samples.FRIEND));
+            var overview = page.render(admin);
+            var farming = overview.find("flag_farming");
+            assertTrue(farming.facts().stream().map(admin::plain).anyMatch(line -> line.contains("✔") && line.contains("harvest")));
+            var movement = overview.find("flag_movement");
+            assertEquals(1, movement.facts().stream().map(admin::plain).filter(line -> line.contains("Flight ·")).count());
+            assertNull(overview.find("flag_movement.grant_flight"));
+            page.form().set("query", "grant_flight");
+            assertTrue(page.render(owner).entries().isEmpty());
+            var screen = page.render(admin);
+            assertEquals(1, screen.entries().size());
+            var flight = (Element.Button) screen.entries().getFirst();
+            assertNull(flight.blocked());
+            assertEquals("flag_movement.fly", flight.id());
+            assertEquals("Flight", admin.plain(flight.label()));
+            assertEquals("inherit", flight.state());
+            assertTrue(flight.facts().stream().map(admin::plain).anyMatch(line -> line.contains("Existing ability only")));
+            press(screen, flight.id(), Click.LEFT, admin);
+            assertEquals(TriState.ALLOW, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.FLY));
+            assertEquals(TriState.ALLOW, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.GRANT_FLIGHT));
+            assertEquals("allow", page.render(admin).find(flight.id()).state());
+            page.form().set("query", "flight");
+            assertEquals(1, page.render(admin).entries().size());
+            admin.privileged = false;
+            press(page.render(admin), flight.id(), Click.LEFT, admin);
+            assertEquals("deny", page.render(admin).find(flight.id()).state());
+            assertEquals(TriState.ALLOW, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.GRANT_FLIGHT));
+            press(page.render(admin), flight.id(), Click.SHIFT_LEFT, admin);
+            var inherited = page.render(admin).find(flight.id());
+            assertEquals("inherit", inherited.state());
+            assertTrue(inherited.facts().stream().map(admin::plain).anyMatch(line -> line.contains("Grant flight")));
+            assertEquals(TriState.INHERIT, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.FLY));
+            assertEquals(TriState.ALLOW, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.GRANT_FLIGHT));
+            admin.privileged = true;
+            press(page.render(admin), flight.id(), Click.LEFT, admin);
+            assertEquals("existing", page.render(admin).find(flight.id()).state());
+            assertEquals(TriState.DENY, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.GRANT_FLIGHT));
+            press(page.render(admin), flight.id(), Click.RIGHT, admin);
+            assertEquals("allow", page.render(admin).find(flight.id()).state());
+            press(page.render(admin), flight.id(), Click.SHIFT_LEFT, admin);
+            assertEquals(TriState.INHERIT, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.GRANT_FLIGHT));
+            assertEquals(TriState.INHERIT, storage.snapshot().member(domain, Samples.FRIEND).overrides().get(BuiltinFlags.FLY));
+            assertTrue(!admin.actor().bypassChecks());
+        } finally { storage.stop(Duration.ofSeconds(1)); }
+    }
+
+    @Test
+    void flightRespectsRoleRestrictionsServerOverridesAndGuestInheritance() throws InterruptedException {
+        var domain = owner.samples.subject("domain").domain();
+        var storage = new DomainWriter(new NoStore(), owner.snapshot(), Clock.systemUTC(), 4);
+        storage.start();
+        try {
+            var services = Services.create(new DomainService(storage, Fixtures.SERVER, DomainRules.defaults()), Fixtures.NOW);
+            var editor = new FakeView(owner.player, owner.samples, false, null, services) {
+                Page opened;
+                @Override public boolean dialog() { return true; }
+                @Override public DomainSnapshot snapshot() { return storage.snapshot(); }
+                @Override public void open(Page page) { opened = page; }
+                @Override public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
+                    var result = change.get().join();
+                    assertTrue(result.isOk(), result::toString);
+                    success.accept(result.value());
+                }
+            };
+            editor.config = owner.config;
+            editor.translations = menus.texts(false, "rules", Locale.US);
+            var guest = new RulesPage(domain, new RuleSubject.Guest());
+            guest.form().set("query", "飞行");
+            var flags = storage.snapshot().flags();
+            var publicGrant = new FlagOverride(true, false, FlagVisibility.ADVANCED);
+            var key = "flag_movement.fly";
+            assertTrue(storage.reconfigure(snapshot -> snapshot.reconfigure(flags.withOverrides(Map.of(BuiltinFlags.GRANT_FLIGHT, publicGrant)),
+                    WorldRules.NONE, Map.of())).join());
+            press(guest.render(editor), key, Click.LEFT, editor);
+            var friend = new RulesPage(domain, new RuleSubject.OfMember(Samples.FRIEND));
+            friend.form().set("query", "movement.fly");
+            var inherited = friend.render(editor).find(key);
+            assertEquals("inherit", inherited.state());
+            assertTrue(inherited.facts().stream().map(editor::plain).anyMatch(line -> line.contains("Grant flight")));
+            var role = Pages.all().stream().filter(entry -> entry.id().equals("role")).findFirst().orElseThrow()
+                    .factory().apply(owner.samples.subject("role"));
+            press(role.render(editor), "flag_movement", Click.LEFT, editor);
+            editor.translations = menus.texts(false, "category", Locale.US);
+            for (var state : List.of("existing", "deny", "inherit")) {
+                press(editor.opened.render(editor), key, Click.LEFT, editor);
+                assertEquals(state, editor.opened.render(editor).find(key).state());
+            }
+            for (boolean permit : List.of(true, false)) {
+                assertTrue(storage.reconfigure(snapshot -> snapshot.reconfigure(flags.withOverrides(Map.of(BuiltinFlags.GRANT_FLIGHT, publicGrant,
+                        BuiltinFlags.FLY, new FlagOverride(true, true, null, permit))), WorldRules.NONE, Map.of())).join());
+                var screen = friend.render(editor);
+                var button = (Element.Button) screen.find(key);
+                if (!permit) {
+                    assertEquals("locked", button.state());
+                    assertNotNull(button.blocked());
+                    assertNull(button.action());
+                } else {
+                    press(screen, key, Click.LEFT, editor);
+                    var rules = storage.snapshot().member(domain, Samples.FRIEND).overrides();
+                    assertEquals(TriState.INHERIT, rules.get(BuiltinFlags.FLY));
+                    assertEquals(TriState.ALLOW, rules.get(BuiltinFlags.GRANT_FLIGHT));
+                }
+            }
+        } finally { storage.stop(Duration.ofSeconds(1)); }
+    }
+
+    @Test
+    void grantAndRequestPickersSearchAcrossCategoriesButNeverExposeFlightGrants() {
+        var domain = owner.samples.subject("domain").domain();
+        for (boolean dialog : List.of(false, true)) {
+            var navigation = new Navigation(dialog);
+            var authority = navigation.snapshot().roles(navigation.player()).authority();
+            press(Pages.of("grant").render(navigation), "team_" + authority.teams().getFirst().id(), Click.LEFT, navigation);
+            press(navigation.opened.render(navigation), "group_" + authority.groups().getFirst().id(), Click.LEFT, navigation);
+            press(navigation.opened.render(navigation), "flag", Click.LEFT, navigation);
+            press(navigation.opened.render(navigation), "category_container", Click.LEFT, navigation);
+            Page picker = navigation.opened;
+            for (String query : List.of("收割作物", "HARVEST CROPS", "farming.harvest")) {
+                picker.form().set("query", query);
+                var result = picker.render(navigation);
+                assertEquals(1, result.entries().size(), query);
+                assertNotNull(result.entries().getFirst().icon().item());
+                press(result, result.entries().getFirst().id(), Click.LEFT, navigation);
+                assertEquals("when", navigation.opened.render(navigation).variant());
+            }
+            picker.form().set("query", "grant_flight");
+            assertTrue(picker.render(navigation).entries().isEmpty());
+            assertEquals(0, navigation.submissions);
+            var visitor = new Navigation(dialog, new UUID(7, 7));
+            var ask = Pages.of("ask", domain).render(visitor);
+            press(ask, "category_container", Click.LEFT, visitor);
+            assertEquals(0, visitor.submissions);
+            visitor.opened.form().set("query", "container.chest");
+            var result = visitor.opened.render(visitor);
+            assertEquals(1, result.entries().size());
+            press(result, result.entries().getFirst().id(), Click.LEFT, visitor);
+            assertEquals(1, visitor.submissions);
+        }
+    }
+
+    @Test
+    void visitorsGetCenteredActionsAndCanOnlyInspectTheirOwnPermissions() {
+        var domain = owner.samples.subject("domain").domain();
+        var visitor = new Navigation(false, new UUID(7, 7));
+        var screen = Pages.of("domain", domain).render(visitor);
+        var arrangement = ChestArrangement.arrange(menus.chest(Locale.ROOT).layout("domain"), screen, 0);
+        for (int slot : List.of(11, 13, 15, 21, 23)) { assertTrue(arrangement.slots().get(slot) instanceof ChestArrangement.Slot.Of); }
+        press(screen, "mine", Click.LEFT, visitor);
+        var check = visitor.opened.render(visitor);
+        assertEquals(List.of("query"), check.elements().stream().map(Element::id).toList());
+        assertTrue(check.entries().stream().allMatch(row -> row instanceof Element.Button button && button.action() == null && button.facts().size() == 1));
+        visitor.opened.form().set("query", "grant_flight");
+        assertTrue(visitor.opened.render(visitor).entries().isEmpty());
+        var member = Pages.of("domain", domain).render(new Navigation(false, Samples.FRIEND));
+        assertNotNull(member.find("leave"));
+        assertNull(member.find("members"));
+        assertNull(member.find("join"));
+    }
+
+    @Test
+    void teamRecordsFilterAndShortcutsOnlyOpenReviewScreens() {
+        var navigation = new Navigation(false);
+        var team = owner.snapshot().roles(owner.player).authority().teams().getFirst();
+        var teams = Pages.of("teams");
+        teams.form().set("query", "garden");
+        press(teams.render(navigation), "team_" + team.id(), Click.LEFT, navigation);
+        var details = navigation.opened;
+        details.form().set("query", "steve");
+        var screen = details.render(navigation);
+        assertEquals(1, screen.entries().size());
+        for (var click : List.of(Click.LEFT, Click.RIGHT)) {
+            press(screen, "player_" + Samples.FRIEND, click, navigation);
+            assertEquals("confirm", navigation.opened.id());
+        }
+        press(screen, "records", Click.LEFT, navigation);
+        var grants = navigation.opened;
+        navigation.translations = menus.texts(true, "grants", Locale.US);
+        for (String query : List.of("gardeners", "castle", "gardener")) {
+            grants.form().set("query", query);
+            assertEquals(1, grants.render(navigation).entries().size(), query);
+        }
+        grants.form().set("duration", "soon");
+        assertTrue(grants.render(navigation).entries().isEmpty());
+        grants.form().set("duration", "permanent");
+        press(grants.render(navigation), "grant_0", Click.RIGHT, navigation);
+        assertEquals("players", navigation.opened.id());
+        assertEquals(0, navigation.submissions);
+    }
+
+    @Test
+    void creationUsesSixRowsAndKeepsTheConfirmationInTheSameSlot() {
+        for (var locale : List.of(Locale.ROOT, Locale.US)) {
+            for (String id : List.of("teams", "groups", "create_role", "save_template")) {
+                var navigation = new Navigation(false);
+                var page = Pages.of(id);
+                if (id.equals("teams") || id.equals("groups")) {
+                    press(page.render(navigation), "create", Click.LEFT, navigation);
+                    page = navigation.opened;
+                }
+                var screen = page.render(navigation);
+                var layout = menus.chest(locale).layout(id).variant(screen.variant());
+                assertEquals(54, layout.size());
+                var initial = ChestArrangement.arrange(layout, screen, 0);
+                assertTrue(initial.slots().get(46) instanceof ChestArrangement.Slot.Back);
+                assertTrue(initial.slots().get(40) instanceof ChestArrangement.Slot.Info);
+                var confirm = (Element.Button) ((ChestArrangement.Slot.Of) initial.slots().get(49)).element();
+                assertNotNull(confirm.blocked());
+                assertEquals(org.bukkit.Material.GRAY_DYE, ChestRenderer.look(layout, menus.chestTheme(), confirm, confirm.state()).material().material());
+                page.form().set("name", "Builders");
+                var ready = (Element.Button) page.render(navigation).find(confirm.id());
+                assertNull(ready.blocked());
+                assertEquals(org.bukkit.Material.EMERALD_BLOCK, ChestRenderer.look(layout, menus.chestTheme(), ready, ready.state()).material().material());
+            }
+        }
+    }
+
+    @Test
+    void rosterPickerCommitsOnlyOnApplyAndPreservesFieldsAcrossFiltersAndDetails() {
+        for (boolean dialog : List.of(false, true)) {
+            for (String id : List.of("teams", "groups")) {
+                var navigation = new Navigation(dialog);
+                press(Pages.of(id).render(navigation), "create", Click.LEFT, navigation);
+                var draft = navigation.opened;
+                draft.form().set("name", "Builders");
+                if (id.equals("teams")) { draft.form().set("minutes", "120"); }
+                press(draft.render(navigation), "pick", Click.LEFT, navigation);
+                var picker = navigation.opened;
+                var list = picker.render(navigation);
+                var row = list.entries().stream().filter(entry -> ((Element.Button) entry).blocked() == null).findFirst().orElseThrow();
+                press(list, row.id(), Click.RIGHT, navigation);
+                assertEquals("detail", navigation.opened.render(navigation).variant());
+                assertEquals("", picker.render(navigation).find(row.id()).state());
+                press(list, row.id(), Click.LEFT, navigation);
+                picker.form().set("query", "missing_xyz");
+                assertTrue(picker.render(navigation).entries().isEmpty());
+                picker.clearSearch(navigation);
+                picker.form().set("selection", "inside");
+                assertEquals("selected", picker.render(navigation).find(row.id()).state());
+                press(picker.render(navigation), "apply_selection", Click.LEFT, navigation);
+                assertTrue(navigation.returned);
+                assertEquals("Builders", draft.form().text("name"));
+                if (id.equals("teams")) { assertEquals(120, draft.form().number("minutes")); }
+                press(draft.render(navigation), "pick", Click.LEFT, navigation);
+                var cancelled = navigation.opened;
+                press(cancelled.render(navigation), row.id(), Click.LEFT, navigation);
+                navigation.back();
+                press(draft.render(navigation), "pick", Click.LEFT, navigation);
+                assertEquals("selected", navigation.opened.render(navigation).find(row.id()).state());
+                assertEquals(0, navigation.submissions);
+            }
+        }
+    }
+
+    @Test
+    void teamDurationCyclesParsesUnitsAndRejectsInvalidOrDisallowedValues() {
+        var navigation = new Navigation(false);
+        press(Pages.of("teams").render(navigation), "create", Click.LEFT, navigation);
+        var draft = navigation.opened;
+        var field = (Element.Field) draft.render(navigation).find("minutes");
+        var form = draft.form();
+        assertEquals(0, form.number("minutes"));
+        form.adjust(field, Click.LEFT);
+        assertEquals(30, form.number("minutes"));
+        form.adjust(field, Click.RIGHT);
+        assertEquals(0, form.number("minutes"));
+        assertNull(form.accept(field, "2h"));
+        assertEquals(120, form.number("minutes"));
+        assertNull(form.accept(field, "7d"));
+        assertEquals(10080, form.number("minutes"));
+        for (String invalid : List.of("31d", "-1", "1s", "", "999999999999999w")) {
+            assertNotNull(form.accept(field, invalid));
+            assertEquals(10080, form.number("minutes"));
+        }
+        navigation.quotas = new cn.chlchun.yiyundomain.core.rules.AccessLimits(3, 5, 3, 5, 5, 5, true, true, false, 60);
+        field = (Element.Field) draft.render(navigation).find("minutes");
+        assertEquals(List.of(30, 60), ((Input.Number) field.input()).durations());
+        assertNotNull(form.accept(field, "0"));
+        assertNotNull(form.accept(field, "2h"));
+        assertNull(form.accept(field, "30m"));
+    }
+
+    @Test
+    void groupPageSelectionFollowsTheRenderedPageAndRetainsFilteredChoices() {
+        for (boolean dialog : List.of(false, true)) {
+            var navigation = new Navigation(dialog);
+            press(Pages.of("groups").render(navigation), "create", Click.LEFT, navigation);
+            press(navigation.opened.render(navigation), "pick", Click.LEFT, navigation);
+            var page = navigation.opened;
+            page.pageSize(1);
+            var list = page.render(navigation);
+            var available = list.entries().stream().filter(row -> ((Element.Button) row).blocked() == null).toList();
+            assertTrue(available.size() >= 2);
+            page.index(list.entries().indexOf(available.getLast()));
+            press(list, "select_page", Click.LEFT, navigation);
+            page.form().set("selection", "inside");
+            page.changed(navigation, "selection");
+            assertEquals(0, page.index());
+            assertEquals(List.of(available.getLast().id()), page.render(navigation).entries().stream().map(Element::id).toList());
+            page.form().set("query", "not-a-domain");
+            assertTrue(page.render(navigation).entries().isEmpty());
+            page.clearSearch(navigation);
+            press(page.render(navigation), "clear_page", Click.LEFT, navigation);
+            assertTrue(page.render(navigation).entries().isEmpty());
+            assertEquals(0, navigation.submissions);
         }
     }
 
@@ -742,7 +1113,8 @@ class PagesTest {
             if (!page.equals("_default")) {
                 Set<String> known = new TreeSet<>(elements(page));
                 known.addAll(UNSEEN.getOrDefault(page, Set.of()));
-                Set<String> mentioned = layout.positions().values().stream().flatMap(List::stream)
+                Set<String> mentioned = java.util.stream.Stream.concat(java.util.stream.Stream.of(layout), layout.variants().values().stream())
+                        .flatMap(variant -> variant.positions().values().stream()).flatMap(List::stream)
                         .filter(position -> position.type() == ChestLayout.Type.BUTTON).map(ChestLayout.Placement::source)
                         .collect(Collectors.toCollection(TreeSet::new));
                 mentioned.addAll(layout.hidden());
@@ -796,7 +1168,7 @@ class PagesTest {
             layouts.put(page, ChestLayout.load(page, load("ui/chest/" + page + ".yml"), theme()));
         }
         SCREENS.forEach((id, screens) -> screens.forEach(screen -> {
-            ChestLayout layout = layouts.getOrDefault(id, layouts.get("_default"));
+            ChestLayout layout = layouts.getOrDefault(id, layouts.get("_default")).variant(screen.variant());
             ChestArrangement arrangement = ChestArrangement.arrange(layout, screen, 0);
             List<String> shown = arrangement.slots().values().stream()
                     .map(slot -> slot instanceof ChestArrangement.Slot.Of(Element element) ? element.id() : null)

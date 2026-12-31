@@ -206,6 +206,18 @@ public record Screen(String id, Component title, Icon icon, List<Line> info, Lis
             return field(id, icon, Long.toString(initial), new Input.Number(min, max, step));
         }
 
+        public Item duration(Icon icon, int minimum, int maximum) {
+            var presets = List.of(0, 30, 60, 360, 1440, 10080, 43200).stream()
+                    .filter(minutes -> minutes >= minimum && minutes <= maximum).toList();
+            if (presets.isEmpty() || presets.getLast() == 0 && maximum > 0) { presets = List.of(minimum, maximum).stream().distinct().toList(); }
+            int initial = presets.getFirst();
+            if (!page.form().text("minutes").isEmpty() && (page.form().number("minutes") < minimum || page.form().number("minutes") > maximum)) {
+                page.form().set("minutes", Integer.toString(initial));
+            }
+            return field("minutes", icon, Integer.toString(initial), new Input.Number(minimum, maximum, 1, presets))
+                    .about(text("ui.duration.range", arg("min", minimum), arg("max", maximum)));
+        }
+
         public Item amount(String id, Icon icon, Money initial, Money max, long step) {
             return field(id, icon, initial.amount().toPlainString(), new Input.Amount(max, step));
         }

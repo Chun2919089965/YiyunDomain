@@ -1,5 +1,5 @@
-# 自动授权、快捷时限与管理员绕过。/yd admin config check 检查，/yd admin reload 生效。
-# 不会自动授予管理权或飞行能力。降低上限不缩短已签发的授权。
+# 自动授权与管理员绕过。快捷时限见 config.yml 的 grants。/yd admin config check 检查，/yd admin reload 生效。
+# 不会自动授予管理权或飞行能力。
 schema-version: 1
 
 # 允许领主选择的身份，默认不开放。把 identities: {} 替换成下方示例：
@@ -15,14 +15,6 @@ schema-version: 1
 # 最多 128 项。授权保存实际 source；改显示名不影响授权，换来源前先解除旧绑定。
 # 停用或提供者不可用时不据此放行，已有拒绝规则保守生效。
 identities: {}
-
-# 时长必须是整分钟，1m～30d；m 分钟、h 小时、d 天、w 周。档案可进一步禁止永久授权。
-grants:
-  allow-permanent: true
-  allow-custom-duration: true
-  max-duration: 30d
-  # 顺序即菜单顺序。permanent 表示永久。可设 [] 只允许手填。
-  durations: [1h, 1d, 7d, permanent]
 
 # 类别仍逐项校验管理员权限。关闭后无法新开绕过，在线会话在复查时撤销。
 bypass:

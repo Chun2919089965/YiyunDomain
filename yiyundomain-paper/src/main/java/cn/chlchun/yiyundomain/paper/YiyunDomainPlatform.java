@@ -190,7 +190,7 @@ public final class YiyunDomainPlatform implements Listener {
         this.treasury = new VaultTreasury(plugin.getSLF4JLogger());
         this.writer = new DomainWriter(store, loaded, Clock.systemUTC(), WRITE_QUEUE_CAPACITY,
                 treasury, mailbox);
-        this.journal = new cn.chlchun.yiyundomain.paper.admin.OperationsJournal(plugin.getDataPath(), schedulers::executeIo);
+        this.journal = new cn.chlchun.yiyundomain.paper.admin.OperationsJournal(plugin.getDataPath(), schedulers::executeIo, () -> this.settings.main().audit());
         writer.onIncident(journal::lock);
         writer.addListener((DomainWriter.CommitListener) (before, after, commit) -> {
             var historyEntry = commit.history();
@@ -278,7 +278,7 @@ public final class YiyunDomainPlatform implements Listener {
             saveCopy(plugin, files);
             if (!broken.isEmpty()) {
                 plugin.getSLF4JLogger().error("""
-                        配置文件有错误。maps.yml 出错时停用地图发布，其他出错的文件使用上次可用的内容。改好之后执行 /yd admin reload。
+                        配置文件有错误。advanced/maps.yml 出错时停用地图发布，其他出错的文件使用上次可用的内容。改好之后执行 /yd admin reload。
                           {}""", lines(broken));
                 platform.broken = List.copyOf(broken);
             }
@@ -294,7 +294,7 @@ public final class YiyunDomainPlatform implements Listener {
         try {
             List<String> changes = files.addNewOptions();
             if (!changes.isEmpty()) {
-                plugin.getSLF4JLogger().info("已自动更新 {} 项配置，原文件备份见 backups/", changes.size());
+                plugin.getSLF4JLogger().info("已自动更新 {} 项配置，原文件备份见 data/backups/", changes.size());
             }
             return changes;
         } catch (ConfigException | IOException e) {
@@ -388,6 +388,7 @@ public final class YiyunDomainPlatform implements Listener {
         Bukkit.getOnlinePlayers().forEach(sessions::open);
         scheduleUpdates();
         schedulers.asyncRepeat(Duration.ofMinutes(1), this::sweep);
+        schedulers.io("整理审计日志", journal::maintain);
         schedulers.asyncRepeat(Duration.ofHours(1), this::purgeHistory);
         metrics.configure(settings.main().bstats().enabled());
         List<String> hooks = new ArrayList<>();
@@ -497,6 +498,7 @@ public final class YiyunDomainPlatform implements Listener {
 
     /// 删除过期的历史记录。群组里的服务器共用一张表，谁先删都一样。
     private void purgeHistory() {
+        schedulers.io("整理审计日志", journal::maintain);
         var retention = settings.advanced().history();
         if (retention.retentionDays() > 0 || retention.paymentDays() > 0 || retention.contractDays() > 0) {
             Instant now = Instant.now();
@@ -621,7 +623,7 @@ public final class YiyunDomainPlatform implements Listener {
         ConfigFiles files = new ConfigFiles(plugin.getDataPath(), plugin.getClass().getClassLoader());
         Settings loaded = Settings.load(files, settings.flags()::withOverrides);
         if (!settings.flags().sameDefinitions(loaded.flags())) {
-            throw new ConfigException("flags/", "custom", "增删自定义权限或改变其种类需要重启服务器");
+            throw new ConfigException("rules/flags/", "custom", "增删自定义权限或改变其种类需要重启服务器");
         }
         settings.storage().requireUnchanged(loaded.storage());
         settings.advanced().requireSameModules(loaded.advanced());
@@ -646,6 +648,7 @@ public final class YiyunDomainPlatform implements Listener {
             return updated;
         }).thenApply(applied -> {
             if (applied) {
+                schedulers.io("整理审计日志", journal::maintain);
                 if (updates.configure(loaded.updates())) { scheduleUpdates(); }
                 maps.configure(loaded.maps());
                 Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
@@ -671,7 +674,7 @@ public final class YiyunDomainPlatform implements Listener {
                         settings.economy().resolver().worlds().keySet().stream())
                 .distinct().filter(name -> Bukkit.getWorld(name) == null).sorted().toList();
         if (!missing.isEmpty()) {
-            plugin.getSLF4JLogger().warn("worlds/ 或 economy.yml 里写了 {}，但现在没有这个世界。请检查名字，之后才加载的世界不用管。现在有：{}",
+            plugin.getSLF4JLogger().warn("rules/worlds/ 或 economy.yml 里写了 {}，但现在没有这个世界。请检查名字，之后才加载的世界不用管。现在有：{}",
                     String.join("、", missing), Bukkit.getWorlds().stream().map(World::getName).collect(Collectors.joining("、")));
         }
     }

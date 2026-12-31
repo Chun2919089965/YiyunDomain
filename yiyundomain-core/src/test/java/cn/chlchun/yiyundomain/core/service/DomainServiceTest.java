@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.DomainEdit;
+import cn.chlchun.yiyundomain.api.DomainFlight;
 import cn.chlchun.yiyundomain.api.flag.Flags;
 import cn.chlchun.yiyundomain.core.snapshot.SnapshotQueries;
 import cn.chlchun.yiyundomain.api.domain.DomainState;
@@ -510,6 +511,70 @@ class DomainServiceTest {
         assertTrue(service.snapshot().member(town.id(), CAROL).manager(), "更换游戏身份不能隐式撤销管理权限");
         ok(service.setMemberManager(actor(ALICE), town.id(), CAROL, false));
         assertFalse(service.snapshot().member(town.id(), CAROL).manager());
+    }
+
+    @Test
+    void adminRulesRequireTheRightServerAndDoNotBypassMembershipOrEditingChecks() {
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        ok(service.addMember(actor(ALICE), town.id(), BOB, null, LimitProfile.UNLIMITED));
+        var member = new RuleSubject.OfMember(BOB);
+        var flag = BuiltinFlags.GRANT_FLIGHT;
+        var scope = new AdminScope(false, java.util.Set.of(SERVER));
+        var local = actor(ALICE).withScope(scope);
+        var other = new AdminScope(false, java.util.Set.of(new cn.chlchun.yiyundomain.core.model.ServerId("other")));
+        for (var denied : List.of(actor(ALICE), actor(ALICE).withScope(other),
+                actor(ALICE).limited(java.util.Set.of("management"), Long.MAX_VALUE))) {
+            assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.flag_admin_only")),
+                    err(service.setRule(denied, town.id(), member, flag, TriState.ALLOW)));
+        }
+        assertFalse(local.bypassChecks());
+        assertInstanceOf(Failure.NoPermission.class, err(service.setRule(actor(CAROL).withScope(scope), town.id(), member, flag, TriState.ALLOW)).getFirst());
+        ok(service.setRule(local, town.id(), member, flag, TriState.ALLOW));
+        assertEquals(TriState.ALLOW, service.snapshot().member(town.id(), BOB).overrides().get(flag));
+        ok(service.setRule(local, town.id(), member, flag, TriState.INHERIT));
+        assertEquals(TriState.INHERIT, service.snapshot().member(town.id(), BOB).overrides().get(flag));
+        var original = service.snapshot().flags();
+        assertTrue(writer.reconfigure(snapshot -> snapshot.reconfigure(original.withOverrides(Map.of(flag, FlagOverride.disabled())),
+                WorldRules.NONE, Map.of())).join());
+        assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.flag_locked")),
+                err(service.setRule(local, town.id(), member, flag, TriState.ALLOW)));
+        assertTrue(writer.reconfigure(snapshot -> snapshot.reconfigure(original, WorldRules.NONE, Map.of())).join());
+        ok(service.freeze(ADMIN, town.id()));
+        assertFalse(err(service.setRule(local, town.id(), member, flag, TriState.ALLOW)).isEmpty());
+    }
+
+    @Test
+    void flightPolicyIsOneCheckedChangeAndNeverOverwritesOtherRules() {
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        var guest = new RuleSubject.Guest();
+        var local = actor(ALICE).withScope(new AdminScope(false, java.util.Set.of(SERVER)));
+        var original = ok(service.setRule(actor(ALICE), town.id(), guest, BuiltinFlags.CONTAINER_CHEST, TriState.ALLOW)).guestRules();
+        var before = ok(service.setRule(actor(ALICE), town.id(), guest, BuiltinFlags.FLY, TriState.DENY)).guestRules();
+        int records = store.history.size();
+        assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.flag_admin_only")),
+                err(service.setFlight(actor(ALICE), town.id(), guest, DomainFlight.Policy.GRANT)));
+        assertEquals(before, service.snapshot().domain(town.id()).guestRules());
+        var granted = ok(service.setFlight(local, town.id(), guest, DomainFlight.Policy.GRANT)).guestRules();
+        assertEquals(records + 1, store.history.size());
+        assertEquals(TriState.ALLOW, granted.get(BuiltinFlags.GRANT_FLIGHT));
+        assertEquals(TriState.ALLOW, granted.get(BuiltinFlags.FLY));
+        assertFalse(err(service.setFlight(actor(ALICE), town.id(), guest, null)).isEmpty());
+        assertEquals(granted, service.snapshot().domain(town.id()).guestRules());
+        var pass = ok(service.setFlight(local, town.id(), guest, DomainFlight.Policy.PASS_THROUGH)).guestRules();
+        assertEquals(TriState.ALLOW, pass.get(BuiltinFlags.FLY));
+        assertEquals(TriState.DENY, pass.get(BuiltinFlags.GRANT_FLIGHT));
+        var deny = ok(service.setFlight(local, town.id(), guest, DomainFlight.Policy.DENY)).guestRules();
+        assertEquals(TriState.DENY, deny.get(BuiltinFlags.FLY));
+        assertEquals(TriState.DENY, deny.get(BuiltinFlags.GRANT_FLIGHT));
+        assertEquals(original, ok(service.setFlight(local, town.id(), guest, null)).guestRules());
+        var flags = service.snapshot().flags();
+        for (var key : List.of(BuiltinFlags.FLY, BuiltinFlags.GRANT_FLIGHT)) {
+            assertTrue(writer.reconfigure(snapshot -> snapshot.reconfigure(flags.withOverrides(Map.of(key, FlagOverride.disabled())),
+                    WorldRules.NONE, Map.of())).join());
+            assertEquals(List.of(new Failure.InvalidRequest("yiyundomain.failure.flag_locked")),
+                    err(service.setFlight(local, town.id(), guest, DomainFlight.Policy.GRANT)));
+            assertEquals(original, service.snapshot().domain(town.id()).guestRules());
+        }
     }
 
     @Test

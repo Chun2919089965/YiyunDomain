@@ -4,6 +4,20 @@ title: "<title>"
 frame: default
 
 items:
+  duration:
+    type: BUTTON
+    slot: 2
+    material: "CLOCK"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  query:
+    type: BUTTON
+    slot: 6
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["搜索玩家、团队、领地、分组、角色或权限", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   add:
     type: BUTTON
     slot: 11
@@ -70,7 +84,7 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 49, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -85,6 +99,30 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.grants.duration.active: "生效中"
+  ui.flight.permission_only: "飞行 <dark_gray>·</dark_gray> <yellow>仅放行，不额外授飞</yellow>"
+  ui.grants.shortcut: "左键 ▸ <gray>授权详情</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>撤销预览</gray>"
+  ui.teams.no_grants: "服务器未开放团队授权"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.hint.options: "<#C4B5FD>Shift+左键 ▸ </#C4B5FD><gray>查看全部</gray>"
+  ui.hint.cycle: "左键 ▸ <gray>下一项</gray>  <#5EEAD4>右键 ▸ </#5EEAD4><gray>上一项</gray>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.choice.below: "↓ 还有 <count> 项"
+  ui.choice.above: "↑ 还有 <count> 项"
+  ui.grants.duration: "授权时限"
+  ui.grants.duration.expired: "已到期"
+  ui.grants.duration.soon: "24 小时内到期"
+  ui.grants.duration.timed: "限时生效中"
+  ui.grants.duration.permanent: "永久"
+  ui.grants.duration.all: "全部"
+  ui.input.too_long: "<field>最多 <max> 个字"
+  ui.hint.search_edit: "左键 ▸ <gray>修改关键词</gray>"
+  ui.hint.search_clear: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>清除搜索</gray>"
+  ui.hint.search: "左键 ▸ <gray>输入关键词</gray>"
+  ui.search.results: "匹配结果：<white><count></white> 项"
+  ui.grants.query: "搜索"
+  ui.search.empty: "没有匹配项，请更换关键词或清除搜索"
+  ui.search.clear: "清除搜索"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
   ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"

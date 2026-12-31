@@ -15,13 +15,13 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/// 上一次能用的配置，保存在 `cache/config/`。服主把文件写坏后重启，先用它顶上，领地不会失去保护。
+/// 上一次能用的配置，保存在 `data/cache/config/`。服主把文件写坏后重启，先用它顶上，领地不会失去保护。
 public final class WorkingCopy {
 
     private final Path directory;
 
     public WorkingCopy(Path data) {
-        this.directory = data.resolve("cache").resolve("config");
+        this.directory = data.resolve("data/cache").resolve("config");
     }
 
     /// @return 没有保存过时为空

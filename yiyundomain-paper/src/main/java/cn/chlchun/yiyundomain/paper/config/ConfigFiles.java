@@ -39,16 +39,16 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 public final class ConfigFiles {
 
     static final String MAIN = "config.yml";
-    static final String LIMITS = "limitations/default.yml";
+    static final String LIMITS = "rules/limitations/default.yml";
     static final String ECONOMY = "economy.yml";
-    static final String PERMISSIONS = "flags/settings.yml";
-    static final String WORLDS = "worlds/default.yml";
+    static final String PERMISSIONS = "rules/flags/settings.yml";
+    static final String WORLDS = "rules/worlds/default.yml";
     static final String STORAGE = StorageLayout.FILE;
     static final String ADVANCED = "advanced/system.yml";
     static final String PROTECTION = "advanced/protection.yml";
     static final String ADDONS = "advanced/addons.yml";
-    static final String BORDERS = "borders.yml";
-    static final String MAPS = "maps.yml";
+    static final String BORDERS = "advanced/borders.yml";
+    static final String MAPS = "advanced/maps.yml";
     static final String INTERACTIONS = "advanced/interactions.yml";
 
     private final Map<String, String> stagedCategories = new LinkedHashMap<>();
@@ -96,7 +96,7 @@ public final class ConfigFiles {
                 throw new IOException("加载期间配置已变化");
             }
             if (original != null) {
-                Path backup = directory.resolve("backups/config-" + LocalDateTime.now().format(STAMP) + "-" + System.nanoTime()).resolve(name);
+                Path backup = directory.resolve("data/backups/config-" + LocalDateTime.now().format(STAMP) + "-" + System.nanoTime()).resolve(name);
                 Files.createDirectories(backup.getParent());
                 Files.copy(file, backup);
             }
@@ -107,8 +107,8 @@ public final class ConfigFiles {
     }
 
     /// 新版本多出来的选项会加进这些文件。
-    private static final List<String> UPDATED = List.of(MAIN, LIMITS, WORLDS, ECONOMY, PERMISSIONS, STORAGE, BORDERS, MAPS, ADVANCED, PROTECTION, ADDONS, "backup.yml",
-            "presentation.yml", "ui/chest/theme.yml", "ui/dialog/theme.yml");
+    private static final List<String> UPDATED = List.of(MAIN, LIMITS, WORLDS, ECONOMY, PERMISSIONS, STORAGE, BORDERS, MAPS, ADVANCED, PROTECTION, ADDONS,
+            "ui/chest/theme.yml", "ui/dialog/theme.yml");
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
@@ -117,6 +117,7 @@ public final class ConfigFiles {
     private final WorkingCopy copy;
     /// 这次读到的文件，全部能用时存成副本。
     private final Map<String, String> loaded = new LinkedHashMap<>();
+    private @Nullable ConfigurationNode main;
     private @Nullable String indexedText;
     private @Nullable ConfigText indexedLines;
     /// 写坏了、改用副本的文件。
@@ -138,14 +139,14 @@ public final class ConfigFiles {
             return stream.filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     .map(path -> path.getFileName().toString())
                     .filter(name -> !name.startsWith(".") && name.endsWith(".yml") && !name.equals("default.yml"))
-                    .sorted().map(name -> standard.substring(0, standard.indexOf('/') + 1) + name).toList();
+                    .sorted().map(name -> standard.substring(0, standard.lastIndexOf('/') + 1) + name).toList();
         } catch (IOException error) {
             throw new ConfigException(standard, "", "不能列出档案：" + error.getMessage());
         }
     }
 
     static String profileName(String file) {
-        return file.substring(file.indexOf('/') + 1, file.length() - 4);
+        return file.substring(file.lastIndexOf('/') + 1, file.length() - 4);
     }
 
     public Path directory() {
@@ -231,7 +232,20 @@ public final class ConfigFiles {
             defaults.node("enabled").raw(false);
             return defaults;
         }
-        return load(name, KnownKeys.of(loadBundled(name)));
+        var keys = KnownKeys.of(loadBundled(name));
+        return load(name, name.equals(MAIN) ? keys.with("presentation", KnownKeys.ANY) : keys);
+    }
+
+    public ConfigurationNode mainSection(String section) throws ConfigException {
+        var current = main;
+        return (current == null ? load(MAIN) : current).node(section);
+    }
+
+    public void validateSection(ConfigurationNode node, KnownKeys keys) throws ConfigException {
+        keys.validateSections(MAIN, node);
+        var errors = new ArrayList<String>();
+        keys.check(node, (unknown, hint) -> errors.add(path(unknown)));
+        if (!errors.isEmpty()) { throw new ConfigException(MAIN, errors.getFirst(), "未知的配置项，请核对名称与缩进"); }
     }
 
     /// @param keys 可以写哪些选项
@@ -261,7 +275,6 @@ public final class ConfigFiles {
         }
         try {
             ConfigUpgrade.validate(name, node);
-            EconomyMigration.rejectLegacy(name, node);
         } catch (ConfigException invalid) {
             throw invalid.at(lines);
         }
@@ -269,22 +282,23 @@ public final class ConfigFiles {
         indexedText = text;
         indexedLines = lines;
         for (String duplicate : lines.duplicates()) {
-            if (menuPage(name) || name.equals(STORAGE) || name.equals(INTERACTIONS) || name.equals(PROTECTION) || name.equals(MAPS) || name.equals(ECONOMY) || name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.startsWith("flags/") || isPresentation(name)
+            if (menuPage(name) || name.equals(STORAGE) || name.equals(INTERACTIONS) || name.equals(PROTECTION) || name.equals(MAPS) || name.equals(ECONOMY) || name.equals("rules/access.yml") || name.equals("rules/roles.yml") || name.equals(ADDONS) || name.startsWith("rules/flags/") || isPresentation(name)
                     || name.equals(MAIN) && (duplicate.equals("updates") || duplicate.startsWith("updates.")
                     || duplicate.equals("placeholders") || duplicate.startsWith("placeholders.")
+                    || duplicate.matches("(grants|presentation|backup|audit)([.].*)?")
                     || duplicate.equals("bstats") || duplicate.startsWith("bstats."))) {
                 throw new ConfigException(name, duplicate, "重复的权限或配置项").at(lines);
             }
         }
         lines.duplicates().forEach(path -> warn(name, lines.line(path), path + " 写了两次，只有后面的有效"));
-        if (name.equals("access.yml") || name.equals("roles.yml") || name.equals(ADDONS) || name.equals(MAPS) || name.equals(PROTECTION)) {
+        if (name.equals("rules/access.yml") || name.equals("rules/roles.yml") || name.equals(ADDONS) || name.equals(MAPS) || name.equals(PROTECTION)) {
             var unknownPaths = new ArrayList<String>();
             keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> unknownPaths.add(path(unknown)));
             if (!unknownPaths.isEmpty()) { throw new ConfigException(name, unknownPaths.getFirst(), "未知的配置项，请核对名称与缩进").at(lines); }
         }
         keys.with("schema-version", KnownKeys.ANY).check(node, (unknown, hint) -> warn(name, lines.line(path(unknown)),
                 "没有 " + path(unknown) + " 这个选项，已经忽略" + (hint.isEmpty() ? "" : "。" + hint)));
-        if ((!name.startsWith("flags/") || name.equals(PERMISSIONS)) && isBundled(name)) {
+        if ((!name.startsWith("rules/flags/") || name.equals(PERMISSIONS)) && isBundled(name)) {
             var defaults = name.equals(ECONOMY) ? parse(name, EconomyResolver.template(node, bundledText(name))) : loadBundled(name);
             if (name.equals(INTERACTIONS)) { Interactions.expandBatches(node, defaults, lines); }
             if (name.startsWith("ui/") || name.startsWith("lang/")) {
@@ -295,12 +309,15 @@ public final class ConfigFiles {
             if (menuPage(name)) {
                 if (!defaults.node("texts").virtual()) { fill(node.node("texts"), defaults.node("texts")); }
                 if (!text.equals(bundledText(name))) { TextCatalog.restoreLabels(name, node, defaults); }
-            } else if (!name.equals("roles.yml")) {
-                if (name.equals("access.yml")) { defaults.node("bypass", "presets").raw(Map.of()); }
+            } else if (!name.equals("rules/roles.yml")) {
+                if (name.equals("rules/access.yml")) { defaults.node("bypass", "presets").raw(Map.of()); }
                 fill(node, defaults);
             }
         }
         if (name.equals(MAIN)) {
+            for (String section : List.of("audit", "backup", "grants")) {
+                validateSection(node.node(section), keys.named().get(section));
+            }
             var greeting = node.node("greetings");
             for (String key : List.of("cooldown", "fade-in", "stay", "fade-out")) {
                 var time = greeting.node(key);
@@ -311,6 +328,7 @@ public final class ConfigFiles {
         if (name.equals(MAIN) && replaced.contains(MAIN)) {
             node.node("bstats", "enabled").raw(false);
         }
+        if (name.equals(MAIN)) { main = node; }
         return node;
     }
 
@@ -363,17 +381,17 @@ public final class ConfigFiles {
         if (name.equals(STORAGE) || replaced.contains(name) || problem.path().equals("database")) {
             return false;
         }
-        if (name.startsWith("flags/")) {
+        if (name.startsWith("rules/flags/")) {
             if (restoreFlags) { return false; }
             try {
-                String manifest = copy.read("flags/snapshot.txt");
+                String manifest = copy.read("rules/flags/snapshot.txt");
                 if (manifest == null) { return false; }
-                restoredCategories = manifest.lines().filter(line -> line.matches("flags/(privilege|environment|addons)/[^/]+(/[^/]+)?[.]yml")
+                restoredCategories = manifest.lines().filter(line -> line.matches("rules/flags/(privilege|environment|addons)/[^/]+(/[^/]+)?[.]yml")
                         && !line.contains("..") && !line.contains("\\")).toList();
                 List<String> available = new ArrayList<>();
                 for (String path : restoredCategories) {
                     if (copy.read(path) != null) { available.add(path); }
-                    else if (!path.startsWith("flags/addons/")) { return false; }
+                    else if (!path.startsWith("rules/flags/addons/")) { return false; }
                 }
                 restoredCategories = List.copyOf(available);
                 if (copy.read(PERMISSIONS) == null) { return false; }
@@ -381,7 +399,7 @@ public final class ConfigFiles {
                 restoreFlags = true;
                 replaced.addAll(restoredCategories);
                 replaced.add(PERMISSIONS);
-                loaded.keySet().removeIf(key -> key.startsWith("flags/"));
+                loaded.keySet().removeIf(key -> key.startsWith("rules/flags/"));
                 warnings.clear();
                 return true;
             } catch (IOException failure) { return false; }
@@ -400,13 +418,13 @@ public final class ConfigFiles {
     }
 
     private static boolean isPresentation(String name) {
-        return name.startsWith("ui/") || name.startsWith("lang/") || name.equals("presentation.yml");
+        return name.startsWith("ui/") || name.startsWith("lang/");
     }
 
     /// 全部配置都能用之后，把这次读到的存成副本。
     public void saveCopy() throws IOException {
         if (!restoreFlags && loaded.containsKey(PERMISSIONS)) {
-            loaded.put("flags/snapshot.txt", loaded.keySet().stream().filter(name -> name.startsWith("flags/")
+            loaded.put("rules/flags/snapshot.txt", loaded.keySet().stream().filter(name -> name.startsWith("rules/flags/")
                     && !name.equals(PERMISSIONS) && name.endsWith(".yml")).sorted().collect(Collectors.joining("\n")));
         }
         for (Map.Entry<String, String> file : loaded.entrySet()) {
@@ -420,18 +438,13 @@ public final class ConfigFiles {
     ///
     /// @return 每个改过的文件加了什么
     public List<String> addNewOptions() throws ConfigException, IOException {
-        checkStorageLayout();
-        List<String> changes = new ArrayList<>(UpdateConfig.migrate(this));
-        changes.addAll(upgrade(false).apply());
-        return List.copyOf(changes);
+        return upgrade(false).apply();
     }
 
     public ConfigUpgrade upgrade(boolean strict) throws ConfigException {
         checkStorageLayout();
         ConfigUpgrade plan = new ConfigUpgrade(directory);
-        EconomyMigration.plan(this, plan);
         for (String name : updatedFiles()) {
-            if (plan.contains(name)) { continue; }
             Path file = directory.resolve(name);
             if (Files.notExists(file)) { continue; }
             try {
@@ -461,14 +474,14 @@ public final class ConfigFiles {
 
     public ConfigUpgrade restore(String backup) throws IOException, ConfigException {
         if (!backup.matches("config-[0-9a-f-]{36}")) { throw new IOException("无效的配置备份名称"); }
-        var path = directory.resolve("backups").resolve(backup);
+        var path = directory.resolve("data/backups").resolve(backup);
         if (Files.isSymbolicLink(path.getParent()) || !Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("无效的备份目录");
         }
         var plan = new ConfigUpgrade(directory);
         var source = new ConfigFiles(path, resources);
         var names = new java.util.LinkedHashSet<>(updatedFiles());
-        names.addAll(List.of("access.yml", "roles.yml", INTERACTIONS));
+        names.addAll(List.of("rules/access.yml", "rules/roles.yml", INTERACTIONS));
         for (String kind : List.of("chest", "dialog")) {
             for (String page : bundled("ui/" + kind + "/index.txt")) {
                 String layout = kind + "/" + page + ".yml";
@@ -476,8 +489,8 @@ public final class ConfigFiles {
                 if (isBundled("ui/locales/en_US/" + layout)) { names.add("ui/locales/en_US/" + layout); }
             }
         }
-        names.addAll(source.categories("limitations"));
-        names.addAll(source.categories("worlds"));
+        names.addAll(source.categories("rules/limitations"));
+        names.addAll(source.categories("rules/worlds"));
         for (String name : names) {
             if (Files.isRegularFile(path.resolve(name), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 String old = source.readOwn(name);
@@ -493,12 +506,8 @@ public final class ConfigFiles {
 
     /// 在隔离副本中检查价格、档案引用与世界分组，不释放或改写线上配置。
     public List<String> checkEconomy() throws ConfigException {
-        return checkEconomy(new ConfigUpgrade(directory));
-    }
-
-    List<String> checkEconomy(ConfigUpgrade plan) throws ConfigException {
         try {
-            return withCopy(List.of(ECONOMY, "limitations", "worlds"), plan, staged -> {
+            return withCopy(List.of(ECONOMY, "rules/limitations", "rules/worlds"), new ConfigUpgrade(directory), staged -> {
                 try {
                     EconomyConfig.load(staged, Limits.load(staged, WorldConfig.sources(staged)));
                     return staged.warnings();
@@ -518,7 +527,7 @@ public final class ConfigFiles {
 
     public List<String> check(cn.chlchun.yiyundomain.core.flag.FlagTable flags, ConfigUpgrade plan) throws ConfigException, IOException {
         checkStorageLayout();
-        return withCopy(List.of("", "advanced", "flags", "worlds", "limitations", "ui", "lang"), plan, staged -> {
+        return withCopy(List.of("", "advanced", "rules", "ui", "lang"), plan, staged -> {
             staged.upgrade(true).apply();
             var settings = Settings.load(staged, flags::withOverrides);
             cn.chlchun.yiyundomain.paper.session.AccessSettings.load(staged);
@@ -531,7 +540,7 @@ public final class ConfigFiles {
     public List<String> preview(Settings current, ConfigSnapshot active, cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot domains,
                                 java.util.function.Function<java.util.UUID, @Nullable String> profile) throws ConfigException, IOException {
         checkStorageLayout();
-        return withCopy(List.of("", "advanced", "flags", "worlds", "limitations", "ui", "lang"), new ConfigUpgrade(directory), staged -> {
+        return withCopy(List.of("", "advanced", "rules", "ui", "lang"), new ConfigUpgrade(directory), staged -> {
             var next = Settings.load(staged, current.flags()::withOverrides);
             cn.chlchun.yiyundomain.paper.session.AccessSettings.load(staged);
             cn.chlchun.yiyundomain.paper.text.Messages.prepare(next.language(), staged, null);

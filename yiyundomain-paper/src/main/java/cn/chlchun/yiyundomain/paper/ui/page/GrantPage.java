@@ -5,8 +5,6 @@ import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
-import cn.chlchun.yiyundomain.api.flag.FlagKind;
-import cn.chlchun.yiyundomain.api.flag.FlagVisibility;
 import cn.chlchun.yiyundomain.core.model.Authority;
 import cn.chlchun.yiyundomain.core.model.Authority.Binding;
 import cn.chlchun.yiyundomain.core.model.Domain;
@@ -84,19 +82,37 @@ final class GrantPage extends Page {
             if (!GrantsPage.available(view, book.authority(), source)) { return screen.info(text("ui.gone.text")).build(); }
             screen.info(GrantsPage.audience(view, book.authority(), source));
         }
+        String query = stage == Stage.WHEN ? "" : searchList(view, screen);
+        screen.info(text("ui.grant.progress", arg("step", switch (stage) {
+            case WHO, AUTO -> 1;
+            case WHERE -> 2;
+            case WHAT, FLAG -> 3;
+            case WHEN -> 4;
+        }), arg("stage", title)));
         switch (stage) {
             case WHO -> {
                 if (view.accessLimits().teamGrants()) { screen.info(text("ui.grant.example")); }
-                screen.entry("player", Icons.MEMBERS, text("ui.grant.player")).line(text("ui.grant.direct"))
+                if (FlagChoices.matches(view, query, text("ui.grant.player"))) {
+                    screen.entry("player", Icons.MEMBERS, text("ui.grant.player")).line(text("ui.grant.direct"))
                         .opens(() -> new PlayerPicker(title, _ -> true, (next, player) -> next.replace(who("player:" + player))));
+                }
+                if (!query.isEmpty()) {
+                    var players = java.util.stream.Stream.concat(view.online().stream(), view.names(query, 45).stream()
+                            .map(view::find).filter(Objects::nonNull)).distinct().filter(player -> !player.equals(view.player())
+                            && FlagChoices.matches(view, query, view.name(player))).limit(45);
+                    players.forEach(player -> screen.entry("player_" + player, cn.chlchun.yiyundomain.paper.ui.Icon.head(player), Component.text(view.name(player)))
+                            .line(text("ui.grant.direct")).opens(() -> who("player:" + player)));
+                }
                 for (var team : book.authority().teams()) {
-                    if (!view.accessLimits().teamGrants()) { continue; }
+                    if (!view.accessLimits().teamGrants() || !FlagChoices.matches(view, query, team.name(), team.key())) { continue; }
                     screen.entry("team_" + team.id(), Icons.MEMBERS, GrantsPage.audience(view, book.authority(), team.key()))
                             .line(text("ui.grant.roster")).opens(() -> who(team.key()));
                 }
-                screen.entry("auto", Icons.SERVER, text("ui.grant.auto"))
-                        .blocked(!view.accessLimits().identities() || view.accessSettings().identities().isEmpty() ? text("ui.grant.no_auto") : null)
-                        .opens(() -> advance(new GrantPage(Stage.AUTO, null, scope, null, null, preferred)));
+                if (FlagChoices.matches(view, query, text("ui.grant.auto"))) {
+                    screen.entry("auto", Icons.SERVER, text("ui.grant.auto"))
+                            .blocked(!view.accessLimits().identities() || view.accessSettings().identities().isEmpty() ? text("ui.grant.no_auto") : null)
+                            .opens(() -> advance(new GrantPage(Stage.AUTO, null, scope, null, null, preferred)));
+                }
                 if (view.accessLimits().teamGrants()) {
                     screen.button("teams", Icons.ADD).blocked(RosterSummary.full("teams", book.authority().teams().size(), view.accessLimits().teams()))
                             .opens(() -> new TeamsPage.Create((next, team) -> next.replace(who(team.key()))));
@@ -108,43 +124,40 @@ final class GrantPage extends Page {
                 for (String identity : sources.keySet().stream().sorted(java.util.Comparator.<String>comparingInt(key -> sources.get(key).order())
                         .thenComparing(key -> key)).toList()) {
                     var item = sources.get(identity);
+                    if (!FlagChoices.matches(view, query, identity, view.accessSettings().label(identity))) { continue; }
                     var row = screen.entry("identity_" + index++, item.icon().isEmpty() ? Icons.SERVER : cn.chlchun.yiyundomain.paper.ui.Icon.of(item.icon()),
                             GrantsPage.audience(view, book.authority(), identity));
                     item.description().forEach(line -> row.line(Component.text(line)));
                     row.line(text("ui.grant.dynamic")).opens(() -> who(identity));
                 }
             }
-            case WHERE -> where(view, book, screen);
+            case WHERE -> where(view, book, screen, query);
             case WHAT -> {
                 screen.info(text("ui.grant.safe"));
                 for (var item : book.roles()) {
+                    if (!FlagChoices.matches(view, query, item.id().value(), Roles.name(item))) { continue; }
                     var row = screen.entry("role_" + item.id().value(), Roles.icon(item), Roles.name(item))
                             .opens(() -> advance(new GrantPage(Stage.WHEN, source, scope, item.id(), null, null)));
                     Roles.describe(view, item, row);
                 }
-                screen.entry("flag", Icons.RULES, text("ui.grant.flag")).opens(() -> advance(new GrantPage(Stage.FLAG, source, scope, null, null, null)));
-                screen.entry("create", Icons.ADD, text("ui.grant.create")).opens(CreateRolePage::new);
-            }
-            case FLAG -> {
-                var flags = view.snapshot().flags();
-                for (var key : flags.keys()) {
-                    int index = flags.requireId(key);
-                    if (flags.isCategory(index) || flags.locked(index) || flags.kind(index) != FlagKind.PRIVILEGE
-                            || flags.spec(index).grant() || flags.spec(index).visibility() == FlagVisibility.ADMIN) { continue; }
-                    screen.entry("flag_" + index, Icons.RULES, Texts.flag(key)).line(Component.text(key.asString()))
-                            .opens(() -> advance(new GrantPage(Stage.WHEN, source, scope, null, key, null)));
+                if (query.isEmpty()) {
+                    screen.entry("flag", Icons.RULES, text("ui.grant.flag")).opens(() -> advance(new GrantPage(Stage.FLAG, source, scope, null, null, null)));
+                    screen.entry("create", Icons.ADD, text("ui.grant.create")).opens(CreateRolePage::new);
+                } else {
+                    flags(view, screen, query);
                 }
             }
+            case FLAG -> flags(view, screen, query);
             case WHEN -> {
                 if (role != null && book.find(role) == null) { return screen.info(text("ui.gone.text")).build(); }
                 screen.info(GrantsPage.permission(book, role, flag));
                 var settings = view.accessSettings();
                 if (settings.custom()) {
-                    screen.number("minutes", Icons.TIME, Math.min(30, settings.grantMinutes()), 1, settings.grantMinutes(), 1).desc();
+                    screen.duration(Icons.TIME, 1, Math.min(settings.grantMinutes(), view.accessLimits().minutes()));
                     screen.entry("custom", Icons.EDIT, text("ui.grant.custom")).on((next, _) -> confirm(next, book, Long.parseLong(form().text("minutes"))));
                 }
                 for (int minutes : settings.durations()) {
-                    if (minutes == 0 && !view.accessLimits().permanent()) { continue; }
+                    if (minutes > view.accessLimits().minutes() || minutes == 0 && !view.accessLimits().permanent()) { continue; }
                     var label = switch (minutes) {
                         case 0, 60, 1440, 10080 -> text("ui.grant.time." + minutes);
                         default -> Texts.duration(java.time.Duration.ofMinutes(minutes));
@@ -167,29 +180,37 @@ final class GrantPage extends Page {
 
     private GrantPage what(Scope chosen) { return advance(new GrantPage(Stage.WHAT, source, chosen, null, null, null)); }
 
-    private void where(View view, RoleBook book, Screen.Builder screen) {
+    private void flags(View view, Screen.Builder screen, String query) {
+        FlagChoices.show(view, screen, flag, query, _ -> true,
+                category -> advance(new GrantPage(Stage.FLAG, source, scope, null, category, null)),
+                (key, row) -> row.opens(() -> advance(new GrantPage(Stage.WHEN, source, scope, null, key, null))));
+    }
+
+    private void where(View view, RoleBook book, Screen.Builder screen, String query) {
         var snapshot = view.snapshot();
         var rules = view.services().domains().rules();
         var domains = snapshot.ownedBy(view.player()).stream().filter(domain -> rules.checkEditable(snapshot, domain.id()).isEmpty()).toList();
         var spot = view.here();
         var current = preferred == null ? snapshot.at(spot.world(), spot.x(), spot.y(), spot.z()) : snapshot.domain(preferred);
-        if (current != null && domains.contains(current)) {
+        if (current != null && domains.contains(current) && query.isEmpty()) {
             screen.entry("here", Icons.HERE, text("ui.grant.here", arg("domain", Texts.domain(current))))
                     .opens(() -> what(Scope.single(current)));
         }
         screen.button("groups", Icons.CREATE).blocked(RosterSummary.full("groups", book.authority().groups().size(), view.accessLimits().groups()))
                 .opens(() -> GroupsPage.forGrant((next, group) -> next.replace(what(new Scope(group, List.of())))));
         for (var group : book.authority().groups()) {
+            if (!FlagChoices.matches(view, query, group.name())) { continue; }
             var selected = new Scope(group, List.of());
             screen.entry("group_" + group.id(), Icons.HOME, selected.label()).line(text("ui.grant.follow"))
                     .blocked(group.plots().stream().anyMatch(plot -> !rules.checkEditable(snapshot, plot.id()).isEmpty()) ? text("ui.grant.locked") : null)
                     .opens(() -> what(selected));
         }
-        if (!domains.isEmpty()) {
+        if (!domains.isEmpty() && query.isEmpty()) {
             screen.entry("all", Icons.MAP, text("ui.grant.all", arg("count", domains.size()))).line(text("ui.grant.snapshot"))
                     .opens(() -> what(new Scope(null, domains)));
         }
         for (Domain target : domains) {
+            if (!FlagChoices.matches(view, query, target.name(), view.server(target.server()), target.id())) { continue; }
             screen.entry("domain_" + target.id(), Icons.of(target), Texts.domain(target)).line(Cards.place(view, target))
                     .opens(() -> what(Scope.single(target)));
         }

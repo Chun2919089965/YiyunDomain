@@ -60,6 +60,15 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.flight.summary: "<white>Flight</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
   # Page states and messages
   ui.presets.subject: "For"
   ui.presets.info: "You will see what changes before it is applied"
@@ -116,8 +125,6 @@ texts:
   ui.card.position: "<world>  <x>, <z>"
   ui.card.remote_position: "<server> · <position>"
   ui.card.unknown_world: "?"
-  ui.flight.grant: "Double-tap jump to fly until you leave. Deny takes priority. Not changed by bulk actions"
-  ui.flight.permission: "Allows existing flight without granting it. Deny blocks external flight too"
   ui.gone.text: "This domain has been deleted"
   ui.gone.title: "Domain not found"
   ui.need.manager: "Only the owner and managers can do this"

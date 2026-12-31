@@ -114,8 +114,8 @@ final class DocumentationTest {
             assertFalse(attributes.getValue("Build-Run").isBlank());
             for (String name : List.of("paper-plugin.yml", "velocity-plugin.json", "cn/chlchun/yiyundomain/libs/libraries.txt",
                     "META-INF/LICENSE", "META-INF/LICENSE-API-MIT", "META-INF/LICENSE-bStats-MIT",
-                    "backup.yml", "config.yml", "storage.yml", "velocity/config.yml",
-                    "presentation.yml", "ui/chest/main.yml", "ui/chest/regions.yml", "ui/dialog/regions.yml", "ui/locales/en_US/chest/regions.yml",
+                    "rules/access.yml", "rules/roles.yml", "config.yml", "economy.yml", "storage.yml", "velocity/config.yml",
+                    "advanced/maps.yml", "advanced/borders.yml", "ui/chest/main.yml", "ui/chest/regions.yml", "ui/dialog/regions.yml", "ui/locales/en_US/chest/regions.yml",
                     "ui/locales/en_US/dialog/regions.yml", "lang/index.txt", "lang/zh_CN/common.yml", "lang/en_US/common.yml",
                     "velocity/zh_CN.yml", "velocity/en_US.yml")) {
                 var entry = jar.getJarEntry(name);
@@ -126,8 +126,9 @@ final class DocumentationTest {
                         assertEquals(List.of("schema-version: 1"), text.lines().filter(line -> line.startsWith("schema-version:")).toList());
                     }
                     if (name.equals("config.yml")) {
-                        assertTrue(text.contains("\nupdates:"));
-                        assertTrue(text.contains("\nbstats:"));
+                        for (String key : List.of("updates", "bstats", "grants", "audit", "backup", "presentation")) {
+                            assertTrue(text.contains("\n" + key + ":"), key);
+                        }
                     }
                     if (name.equals("velocity/config.yml")) { assertFalse(text.contains("bstats:")); }
                     if (name.equals("paper-plugin.yml")) { assertTrue(text.contains("version: '" + version + "'")); }
@@ -136,7 +137,10 @@ final class DocumentationTest {
                     }
                 }
             }
-            assertTrue(jar.getJarEntry("updates.yml") == null);
+            for (String obsolete : List.of("updates.yml", "backup.yml", "presentation.yml", "access.yml", "roles.yml",
+                    "maps.yml", "borders.yml", "ui/beta9-defaults.txt")) {
+                assertTrue(jar.getJarEntry(obsolete) == null, obsolete);
+            }
             assertTrue(jar.getJarEntry("cn/chlchun/yiyundomain/libs/bstats/bukkit/Metrics.class") != null);
             assertTrue(jar.getJarEntry("cn/chlchun/yiyundomain/libs/bstats/MetricsBase.class") != null);
             assertFalse(jar.stream().anyMatch(entry -> entry.getName().startsWith("org/bstats/")));

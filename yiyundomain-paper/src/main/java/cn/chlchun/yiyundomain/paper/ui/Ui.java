@@ -288,6 +288,7 @@ public final class Ui implements Listener {
             } else {
                 DialogLayout layout = snapshot.dialog(paint.locale()).layout(screen.id()).variant(screen.variant());
                 int pages = DialogArrangement.pages(layout, screen);
+                page.pageSize(layout.list() == null ? 1 : layout.list().pageSize());
                 page.index(Math.min(page.index(), pages - 1));
                 paint = paint.page(screen, page.index(), pages);
                 window.token = UUID.randomUUID().toString();
@@ -313,8 +314,9 @@ public final class Ui implements Listener {
     }
 
     private void showChest(Window window, Page page, Screen screen, Paint paint, UiConfig snapshot) {
-        ChestLayout layout = snapshot.chest(paint.locale()).layout(screen.id());
+        ChestLayout layout = snapshot.chest(paint.locale()).layout(screen.id()).variant(screen.variant());
         ChestArrangement arrangement = ChestArrangement.arrange(layout, screen, page.index(), window.view::has);
+        page.pageSize(layout.listSlots().size());
         page.index(arrangement.page());
         paint = paint.page(screen, arrangement.page(), arrangement.pages());
         ChestRenderer renderer = new ChestRenderer(paint, snapshot.chestTheme(), layout, screen, page.form(), window.notice, window.failed,
@@ -400,7 +402,8 @@ public final class Ui implements Listener {
                     if (button.blocked() != null) {
                         window.view.fail(button.blocked());
                     } else if (button.action() != null) {
-                        Look look = window.chest ? ChestRenderer.look(config.chest(platform.messages().locale(window.player)).layout(page.id()),
+                        Look look = window.chest ? ChestRenderer.look(config.chest(platform.messages().locale(window.player)).layout(page.id())
+                                .variant(Objects.requireNonNull(window.screen).variant()),
                                 config.chestTheme(), button, button.state()) : null;
                         if (look != null && look.sound() != null) {
                             window.player.playSound(Sound.sound(look.sound(), Sound.Source.MASTER, config.theme(true).volume(), 1),
@@ -417,6 +420,9 @@ public final class Ui implements Listener {
                         page.clearSearch(window.view);
                     }
                 }
+                case Element.Field field when click == Click.SHIFT_LEFT && field.input() instanceof Input.Number number && !number.durations().isEmpty() ->
+                        prompts.ask(window.player, paint(window), new Prompts.Prompt(field.label(), page.form().text(field.id()), 24,
+                                answer -> answered(window, page, field, answer), () -> windows.remove(window.player.getUniqueId(), window)));
                 case Element.Field field when field.input() instanceof Input.Text(int maxLength, _, _) ->
                         prompts.ask(window.player, paint(window), new Prompts.Prompt(field.label(),
                                 page.form().text(field.id()), maxLength, answer -> answered(window, page, field, answer),

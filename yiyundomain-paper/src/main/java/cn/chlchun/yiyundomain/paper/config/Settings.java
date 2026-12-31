@@ -30,7 +30,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 /// 全部配置的不可变快照。要么整体加载成功，要么抛出 [ConfigException]，调用方继续使用旧配置。
 ///
 /// @param standard 没有单独设置的世界使用的规则
-/// @param worlds     `worlds/` 里各个世界的设置，键是世界名
+/// @param worlds     `rules/worlds/` 里各个世界的设置，键是世界名
 public record Settings(
         MainConfig main,
         DateTimeFormatter placeholderDate,
@@ -110,7 +110,7 @@ public record Settings(
         return Locale.forLanguageTag(main.language().replace('_', '-'));
     }
 
-    /// @param flagTable 用 `flags/` 的改动生成 flag 表：启动时关闭注册窗口，热重载时更换改动
+    /// @param flagTable 用 `rules/flags/` 的改动生成 flag 表：启动时关闭注册窗口，热重载时更换改动
     public static Settings load(ConfigFiles files, Function<Map<FlagKey, FlagOverride>, FlagTable> flagTable) throws ConfigException {
         try {
             return read(files, flagTable);
@@ -157,6 +157,9 @@ public record Settings(
     private static void validate(MainConfig main) throws ConfigException {
         String file = ConfigFiles.MAIN;
         main.updates().validate(file, "updates.");
+        between(file, "audit.retention-days", main.audit().retentionDays(), 0, 36500);
+        try { main.audit().zone(); }
+        catch (java.time.DateTimeException invalid) { throw new ConfigException(file, "audit.time-zone", "请填写有效时区或留空"); }
         require(ItemSource.parse(main.claim().tool().material()) != null, file, "claim.tool.material", "没有这种物品: " + main.claim().tool().material());
         require(main.greetings().style() != MainConfig.GreetingStyle.DEFAULT, file, "greetings.style", "请选择 TITLE、ACTION_BAR 或 NONE");
         require(main.ui().standard() != Preferences.Ui.AUTO, file, "ui.default", "只能写 DIALOG 或 CHEST");

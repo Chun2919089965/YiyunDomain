@@ -6,107 +6,12 @@ title: "<title>"
 frame: default
 
 items:
-  name:
+  query:
     type: BUTTON
     slot: 2
-    material: "FEATHER"
-    name: "Group name"
-    lore: ["1–64 characters, no control characters or blank names", "<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  member:
-    type: BUTTON
-    slot: 6
-    material: "TOTEM_OF_UNDYING"
-    name: "Player name"
-    lore: ["<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  create:
-    type: BUTTON
-    slot: 37
-    priority: 2
-    material: "GOLDEN_SHOVEL"
-    name: "Create group"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  submit:
-    type: BUTTON
-    slot: 42
-    material: "EMERALD_BLOCK"
-    name: "Create group"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  apply:
-    type: BUTTON
-    slot: 43
-    priority: 2
-    material: "EMERALD_BLOCK"
-    name: "Save membership"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  save:
-    type: BUTTON
-    slot: 37
-    priority: 1
-    material: "EMERALD_BLOCK"
-    name: "Save group"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  invite:
-    type: BUTTON
-    slot: 38
-    material: "LIME_DYE"
-    name: "Add members once"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  remove:
-    type: BUTTON
-    slot: 39
-    material: "RED_DYE"
-    name: "Remove members once"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  templates:
-    type: BUTTON
-    slot: 41
-    material: "BOOK"
-    name: "Apply guest template once"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  delete:
-    type: BUTTON
-    slot: 43
-    material: "LAVA_BUCKET"
-    name: "Delete group"
-    lore: ["<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
-  grant:
-    type: BUTTON
-    slot: 40
-    material: "NAME_TAG"
-    name: "Ongoing grant"
-    lore: ["Link a player, team or condition to this group", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
+    material: "SPYGLASS"
+    name: "<label>"
+    lore: ["Filter by group, domain or template name", "<options>", "<facts>", "<hints>"]
     actions: { any: "action:self" }
   info:
     type: INFO
@@ -114,15 +19,24 @@ items:
     material: "@icon"
     name: "<title>"
     lore: ["<lines>"]
+  create:
+    type: BUTTON
+    slot: 6
+    material: "GOLDEN_SHOVEL"
+    name: "Create group"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
   entry:
     type: LIST
-    slots: ["10-16", "19-25", "28-34"]
+    slots: ["10-16", "19-25", "28-34", "37-43"]
     source: groups
     material: "@icon"
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      selected: { glint: true, name: "<green>✓ <label>" }
+      selected: { name: "<green>✔ <label></green>", glint: true }
       blocked: { glint: false }
     actions: { any: "action:self" }
   back:
@@ -148,7 +62,7 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: [1, 3, 5, 7, 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 49, 51, 52]
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -161,8 +75,465 @@ items:
     lore: []
     hide-tooltip: true
 
+variants:
+  create:
+    size: 54
+    items:
+      accent:
+        type: DECORATION
+        slots: [12, 14, 30, 32]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      header:
+        type: DECORATION
+        slot: 4
+        material: "MAP"
+        name: "<aqua><title></aqua>"
+        lore: ["Only a name is required. You can edit the rest later."]
+      name:
+        type: BUTTON
+        slot: 21
+        material: "NAME_TAG"
+        name: "Group name"
+        lore: ["1–64 characters, no control characters or blank names", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      pick:
+        type: BUTTON
+        slot: 23
+        material: "FILLED_MAP"
+        name: "Choose domains"
+        lore: ["Optional · Search or select in bulk", "<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 40
+        material: "WRITTEN_BOOK"
+        name: "<aqua>✦ Preview</aqua>"
+        lore: ["<lines>"]
+      submit:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "Create group"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      border:
+        type: DECORATION
+        slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  picker:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 2
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["Filter by group, domain or template name", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      selection:
+        type: BUTTON
+        slot: 6
+        material: "HOPPER"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["10-16", "19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      select_page:
+        type: BUTTON
+        slot: 47
+        material: "LIME_DYE"
+        name: "Select page"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      apply_selection:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "Use selection"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      clear_page:
+        type: BUTTON
+        slot: 51
+        material: "RED_DYE"
+        name: "Clear page"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "Cancel and return"
+        lore: ["Discard these changes and keep the previous draft"]
+        actions: { any: "back" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "Previous page"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "Next page"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  detail:
+    size: 54
+    items:
+      info:
+        type: INFO
+        slot: 22
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      border:
+        type: DECORATION
+        slots: [1, 2, 3, 4, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 49, 50, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  membership:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 2
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["Filter by group, domain or template name", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      create:
+        type: BUTTON
+        slot: 6
+        material: "GOLDEN_SHOVEL"
+        name: "Create group"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["10-16", "19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      apply:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "Save group membership"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "Previous page"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "Next page"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [1, 3, 5, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 51, 52]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+  edit:
+    size: 54
+    items:
+      query:
+        type: BUTTON
+        slot: 1
+        material: "SPYGLASS"
+        name: "<label>"
+        lore: ["Filter by group, domain or template name", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      selection:
+        type: BUTTON
+        slot: 2
+        material: "HOPPER"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      info:
+        type: INFO
+        slot: 4
+        material: "@icon"
+        name: "<title>"
+        lore: ["<lines>"]
+      name:
+        type: BUTTON
+        slot: 6
+        material: "NAME_TAG"
+        name: "Group name"
+        lore: ["1–64 characters, no control characters or blank names", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      member:
+        type: BUTTON
+        slot: 7
+        material: "TOTEM_OF_UNDYING"
+        name: "Player name"
+        lore: ["<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      invite:
+        type: BUTTON
+        slot: 10
+        material: "LIME_DYE"
+        name: "Add members once"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      remove:
+        type: BUTTON
+        slot: 11
+        material: "RED_DYE"
+        name: "Remove members once"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      grant:
+        type: BUTTON
+        slot: 13
+        material: "NAME_TAG"
+        name: "Ongoing grant"
+        lore: ["Link a player, team or condition to this group", "<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      templates:
+        type: BUTTON
+        slot: 15
+        material: "BOOK"
+        name: "Apply guest template once"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      entry:
+        type: LIST
+        slots: ["19-25", "28-34", "37-43"]
+        source: groups
+        material: "@icon"
+        name: "<label>"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          selected: { name: "<green>✔ <label></green>", glint: true }
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      select_page:
+        type: BUTTON
+        slot: 47
+        material: "LIME_DYE"
+        name: "Select this page"
+        lore: ["Skip locked domains and stop at the capacity limit", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      save:
+        type: BUTTON
+        slot: 49
+        material: "EMERALD_BLOCK"
+        name: "Save group"
+        lore: ["<about>", "<options>", "<facts>", "<hints>"]
+        states:
+          blocked: { material: "GRAY_DYE", glint: false }
+        actions: { any: "action:self" }
+      clear_page:
+        type: BUTTON
+        slot: 51
+        material: "RED_DYE"
+        name: "Clear this page"
+        lore: ["Deselect editable domains on this page only", "<options>", "<facts>", "<hints>"]
+        actions: { any: "action:self" }
+      delete:
+        type: BUTTON
+        slot: 52
+        material: "LAVA_BUCKET"
+        name: "Delete group"
+        lore: ["<facts>", "<hints>"]
+        states:
+          blocked: { glint: false }
+        actions: { any: "action:self" }
+      back:
+        type: BACK
+        slot: 46
+        material: "@icon"
+        name: "<label>"
+        lore: ["<lines>"]
+        actions: { any: "back", right: "home" }
+      previous:
+        type: PREVIOUS
+        slot: 48
+        material: "ARROW"
+        name: "Previous page"
+        lore: ["<lines>"]
+        actions: { any: "previous", right: "first" }
+      next:
+        type: NEXT
+        slot: 50
+        material: "ARROW"
+        name: "Next page"
+        lore: ["<lines>"]
+        actions: { any: "next", right: "last" }
+      border:
+        type: DECORATION
+        slots: [3, 5, 9, 17, 18, 26, 27, 35, 36, 44]
+        material: "CYAN_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+      corner:
+        type: DECORATION
+        slots: [0, 8, 45, 53]
+        material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        name: " "
+        lore: []
+        hide-tooltip: true
+
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.groups.manage: "Manage group"
+  ui.selection.yes: "<green>✔ Selected</green>"
+  ui.selection.no: "<gray>◇ Not selected</gray>"
+  ui.selection.draft: "Apply to update the draft, or go back to discard changes"
+  ui.selection.toggle: "Click to toggle selection"
+  ui.selection.shortcut: "Left ▸ <gray>Toggle</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Details</gray>"
+  ui.groups.select_page.desc: "Select available entries on this page up to your limit"
+  ui.groups.clear_page.desc: "Keep selections on other pages and outside this filter"
+  ui.groups.pick: "Choose domains"
+  ui.groups.preview_name: "Name  <aqua><name></aqua>"
+  ui.card.position: "<world>  <x>, <z>"
+  ui.card.remote_position: "<server> · <position>"
+  ui.card.unknown_world: "?"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.hint.options: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>All options</gray>"
+  ui.hint.cycle: "Left ▸ <gray>Next</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous</gray>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.choice.below: "↓ <count> more below"
+  ui.choice.above: "↑ <count> more above"
+  ui.groups.selection: "Selection"
+  ui.groups.selection.outside: "Unselected"
+  ui.groups.selection.inside: "Selected"
+  ui.groups.selection.all: "All"
+  ui.hint.search_edit: "Left ▸ <gray>Edit search</gray>"
+  ui.hint.search_clear: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Clear search</gray>"
+  ui.hint.search: "Left ▸ <gray>Search</gray>"
+  ui.search.results: "Matches: <white><count></white>"
+  ui.groups.query: "Search"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
   ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"

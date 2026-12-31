@@ -80,6 +80,7 @@ messages:
   failure.world_missing: "Its world is not loaded right now"
   failure.no_revision: "Not possible: no such record, or the owner or world changed since"
   failure.flag_locked: "This permission is locked by the server"
+  failure.flag_admin_only: "Only an administrator for this domain's server can change this permission"
   failure.claim_disabled: "Claiming or expanding is disabled in this world"
   failure.structure_blocked: "Cannot safely restructure: check ownership, listings, leases, members, teleport point, debt and attached data"
   failure.region_limit: "Region limit exceeded"

@@ -73,6 +73,15 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.flight.summary: "<white>飞行</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ 继承设置</gray>"
+  ui.flight.mode.grant: "<green>✔ 授予飞行</green>"
+  ui.flight.mode.existing: "<yellow>◆ 仅限已有能力</yellow>"
+  ui.flight.mode.deny: "<red>✘ 禁止飞行</red>"
+  ui.flight.conditional: "<green>授予飞行，禁飞时除外</green>"
+  ui.flight.no_grant: "<yellow>不授飞，是否可飞按继承规则</yellow>"
+  ui.flight.suspended: "<red>禁止飞行，保留已有授权</red>"
+  ui.flight.release: "<yellow>放行，不额外授飞</yellow>"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   risk.break: "<yellow>注意：角色允许破坏方块。</yellow>"
   risk.container: "<yellow>注意：角色允许使用部分或全部容器。</yellow>"

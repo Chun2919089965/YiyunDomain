@@ -108,7 +108,7 @@ final class LimitCommands {
         }
         call.platform().schedulers().io("创建限制档案", () -> {
             try {
-                creation.write(call.platform().plugin().getDataPath().resolve("limitations"));
+                creation.write(call.platform().plugin().getDataPath().resolve("rules/limitations"));
                 call.send("limits.created", arg("name", creation.name()));
             } catch (FileAlreadyExistsException exists) {
                 call.send("limits.exists", arg("name", creation.name()));

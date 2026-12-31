@@ -15,14 +15,29 @@ body:
     lines: ["<info>"]
 
 inputs:
+  selection:
+    type: CHOICE
+    label: "Selection"
+    width: 270
+    options: {}
+  operation:
+    type: CHOICE
+    label: "When selecting a member"
+    width: 270
+    options: {}
+  query:
+    type: TEXT
+    label: "Search"
+    description: "Filter by team, player or domain name"
+    width: 270
   name:
     type: TEXT
     label: "Team name"
     description: "1–32 letters, numbers or _ + - without spaces"
     width: 270
   minutes:
-    type: NUMBER
-    label: "Duration in minutes"
+    type: AUTO
+    label: "Membership duration"
     description: "<about>"
     width: 270
   role:
@@ -32,6 +47,63 @@ inputs:
     options: {}
 
 buttons:
+  apply_selection:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Use selection"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  select_page:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Select page"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  clear_page:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Clear page"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  profile:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Rename team"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  records:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Team grants"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  search:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Search"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  clear_query:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
   create:
     type: BUTTON
     position: BEFORE_LIST
@@ -79,7 +151,7 @@ buttons:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
-    label: "Add or renew"
+    label: "Add members"
     tooltip: ["<facts>", "<hints>"]
     actions: { click: "action:self" }
   bindings:
@@ -113,7 +185,7 @@ list:
     label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      selected: { label: "<green><label>" }
+      selected: { label: "<green>✔ <label></green>" }
       blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
 
@@ -124,6 +196,15 @@ navigation:
   close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
 
 variants:
+  picker:
+    title: "<title>"
+    layout: { columns: 2, button-width: 150 }
+  detail:
+    title: "<title>"
+    layout: { columns: 1, button-width: 285 }
+  rename:
+    title: "<title>"
+    layout: { columns: 1, button-width: 285 }
   create:
     title: "<title>"
     layout: { columns: 2, button-width: 150 }
@@ -139,6 +220,44 @@ variants:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.teams.zero: "Enter 0 for permanent membership"
+  ui.teams.manage: "Manage team"
+  ui.selection.yes: "<green>✔ Selected</green>"
+  ui.selection.no: "<gray>◇ Not selected</gray>"
+  ui.selection.draft: "Apply to update the draft, or go back to discard changes"
+  ui.selection.toggle: "Click to toggle selection"
+  ui.selection.shortcut: "Left ▸ <gray>Toggle</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Details</gray>"
+  ui.teams.select_page.desc: "Select available entries on this page up to your limit"
+  ui.teams.clear_page.desc: "Keep selections on other pages and outside this filter"
+  ui.teams.pick: "Choose starting members"
+  ui.teams.preview_name: "Name  <aqua><name></aqua>"
+  ui.teams.selection: "Selection"
+  ui.teams.selection.all: "All"
+  ui.teams.selection.inside: "Selected"
+  ui.teams.selection.outside: "Not selected"
+  ui.teams.selected: "Selected players <aqua><count>/<max></aqua>"
+  ui.teams.online: "<green>Online</green>"
+  ui.teams.offline: "<gray>Offline</gray>"
+  ui.teams.no_players: "No players available. Search by name to include offline players"
+  ui.teams.none_selected: "Select at least one player"
+  ui.teams.review_add: "Review the duration and linked grants before adding"
+  ui.teams.more: "And <count> more players"
+  ui.teams.no_automatic_grants: "Creating a team saves the roster without granting domain access"
+  ui.teams.profile_hint: "Left ▸ <gray>Domain roles</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Rename</gray>"
+  ui.teams.rename: "Rename team"
+  ui.teams.minutes: "Membership duration"
+  ui.teams.shortcut: "Left ▸ <gray>Apply duration</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Remove</gray>"
+  ui.shortcut.grant_team: "Left ▸ <gray>Quick grant</gray>"
+  ui.shortcut.bind_team: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Role on one domain</gray>"
+  ui.shortcut.active_grants: "Left ▸ <gray>Active grants</gray>"
+  ui.shortcut.all_grants: "<#5EEAD4>Right ▸ </#5EEAD4><gray>All grant records</gray>"
+  ui.duration.range: "<min>–<max> minutes · Accepts 30m, 2h, 7d"
+  ui.duration.cycle: "Left ▸ <gray>Next duration</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous duration</gray>"
+  ui.duration.custom: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>Custom duration</gray>"
+  ui.teams.choose: "Review the selected action and duration"
+  ui.teams.renew: "Change membership duration"
+  ui.search.empty: "No matches. Try another keyword or clear the search"
+  ui.search.clear: "Clear search"
   # Page states and messages
   ui.teams.title: "Player teams"
   ui.teams.empty: "No teams yet. Choose Create team to start"
@@ -166,7 +285,7 @@ texts:
   ui.teams.limited: "Temporary members only: 1–<max> minutes"
   ui.teams.created: "Team created: <name>"
   ui.teams.no_grants: "Your profile does not allow team grants"
-  ui.teams.no_members: "No members yet. Choose Add or renew to add players"
+  ui.teams.no_members: "No members yet. Choose Add members to select players"
   ui.teams.no_domains: "No domains to bind"
   # Details and action results
   preset.builder: "Builder"

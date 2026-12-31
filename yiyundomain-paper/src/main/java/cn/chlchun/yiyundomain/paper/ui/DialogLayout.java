@@ -99,7 +99,7 @@ record DialogLayout(int columns, int buttonWidth, int bodyWidth, boolean iconsOn
     static DialogLayout load(String file, ConfigurationNode root, ConfigurationNode components) throws ConfigException {
         KEYS.validateSections(file, root);
         for (String key : List.of("first", "hidden", "extras", "columns", "button-width", "body-width", "page-size", "icons-only", "info-icon", "close-with-escape")) {
-            if (!root.node(key).virtual()) { throw new ConfigException(file, key, "旧对话框布局不兼容，请重新导出 beta.9 页面"); }
+            if (!root.node(key).virtual()) { throw new ConfigException(file, key, "旧对话框布局不兼容，请重新导出当前版本的页面"); }
         }
         var variantNodes = root.node("variants").childrenMap();
         Map<String, DialogLayout> variants = new LinkedHashMap<>();

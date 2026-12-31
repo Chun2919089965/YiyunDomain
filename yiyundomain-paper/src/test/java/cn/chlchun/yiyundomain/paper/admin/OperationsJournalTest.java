@@ -1,48 +1,47 @@
 package cn.chlchun.yiyundomain.paper.admin;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
+import cn.chlchun.yiyundomain.paper.config.MainConfig.AuditSection;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class OperationsJournalTest {
-    @Test
-    void recordsInSubmissionOrderEvenWhenTheExecutorWouldRunNewestFirst(@TempDir Path root) throws IOException {
-        var workers = new java.util.ArrayDeque<Runnable>();
-        var journal = new OperationsJournal(root, workers::addFirst);
-        journal.record("console", "backup", "started");
-        journal.record("console", "backup", "done");
-        assertEquals(1, workers.size());
-        workers.removeFirst().run();
-        journal.record("console", "backup", "verified");
-        workers.removeFirst().run();
-        var rows = journal.recent(LocalDate.now(ZoneOffset.UTC), "backup");
-        assertEquals(List.of("verified", "done", "started"), rows.stream().map(line -> line.substring(line.lastIndexOf(' ') + 1)).toList());
-    }
-
-    @Test
-    void persistsIncidentsUntilAnExplicitReviewAndBoundsAuditQueries(@TempDir Path root) throws IOException {
-        var first = new OperationsJournal(root, Runnable::run);
+    @Test void retentionAndCompressionNeverTouchIncidentEvidence(@TempDir Path root) throws Exception {
+        var policy = new AtomicReference<>(new AuditSection(false, 0, false, "Asia/Shanghai"));
+        var journal = new OperationsJournal(root, Runnable::run, policy::get);
         var operation = UUID.randomUUID();
-        first.lock(operation);
-        first.lock(operation);
-        var restarted = new OperationsJournal(root, Runnable::run);
-        assertEquals(List.of(operation.toString()), restarted.pending());
-        assertThrows(IOException.class, () -> restarted.acknowledge(operation, "\ninjected"));
-        restarted.acknowledge(operation, "receipt-123");
-        assertThrows(IOException.class, () -> restarted.acknowledge(operation, "receipt-123"));
-        assertTrue(first.pending().isEmpty());
-        for (int index = 0; index < 70; index++) { first.record("name\nfake", "test", Integer.toString(index)); }
-        var day = LocalDate.now(ZoneOffset.UTC);
-        assertEquals(1, restarted.recent(day, operation.toString()).size());
-        var rows = restarted.recent(day, "test");
-        assertEquals(50, rows.size());
-        assertTrue(rows.getFirst().endsWith("name_fake test 69"));
+        journal.lock(operation);
+        journal.record("tester", "today", "ok");
+        assertTrue(journal.recent(journal.today(), "today").getFirst().contains("+08:00"));
+        var yesterday = journal.today().minusDays(1);
+        var logs = root.resolve("data/logs");
+        var previous = Files.writeString(logs.resolve("audit-" + yesterday + ".log"), "older\nignored\nnewer\n");
+        var expired = Files.writeString(logs.resolve("audit-" + yesterday.minusDays(1) + ".log"), "old");
+        var unrelated = Files.writeString(logs.resolve("other.log"), "keep");
+        journal.maintain();
+        assertTrue(Files.exists(previous));
+        assertTrue(Files.exists(expired));
+        policy.set(new AuditSection(false, 2, true, "Asia/Shanghai"));
+        journal.maintain();
+        assertFalse(Files.exists(previous));
+        assertFalse(Files.exists(expired));
+        assertTrue(Files.exists(unrelated));
+        assertEquals(List.of("newer", "older"), journal.recent(yesterday, "er"));
+        assertEquals(List.of(operation.toString()), journal.pending());
+        journal.acknowledge(operation, "evidence-123");
+        policy.set(new AuditSection(false, 1, true, "Asia/Shanghai"));
+        journal.maintain();
+        assertTrue(journal.recent(yesterday, "").isEmpty());
+        assertTrue(journal.pending().isEmpty());
+        assertTrue(Files.exists(root.resolve("data/recovery/reviewed/" + operation + ".reviewed")));
+        assertEquals(1, journal.recent(journal.today(), "evidence-123").size());
     }
 }

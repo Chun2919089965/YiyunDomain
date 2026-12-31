@@ -1,5 +1,5 @@
 # 实际拦截规则与飞行安全。普通开关重载生效，监听模块变化会拒绝整次重载，必须重启。
-# 访客默认权限请改 flags/；方块和实体映射请改 advanced/interactions.yml。
+# 访客默认权限请改 rules/flags/；方块和实体映射请改 advanced/interactions.yml。
 schema-version: 1
 
 # 保护

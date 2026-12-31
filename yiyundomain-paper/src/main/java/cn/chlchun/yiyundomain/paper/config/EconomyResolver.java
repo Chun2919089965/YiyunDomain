@@ -47,7 +47,7 @@ public record EconomyResolver(Map<String, EconomyProfile> profiles, Map<String, 
         for (var entry : overrides.entrySet()) {
             var node = entry.getValue();
             Settings.require(node.key() instanceof String && names.contains(entry.getKey()), FILE, ConfigFiles.path(node),
-                    "limitations/ 中没有这个档案，请先创建同名档案");
+                    "rules/limitations/ 中没有这个档案，请先创建同名档案");
         }
         var profiles = new HashMap<String, EconomyProfile>();
         for (Tier tier : tiers) {

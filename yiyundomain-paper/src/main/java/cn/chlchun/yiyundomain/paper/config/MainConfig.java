@@ -26,6 +26,7 @@ public record MainConfig(
         AdvancedConfig.MailSection mail,
         InactiveSection inactive,
         AdminSection admin,
+        AuditSection audit,
         BStatsSection bstats,
         UpdatePolicy updates) {
 
@@ -78,6 +79,10 @@ public record MainConfig(
 
     /// @param notifyOwner 管理员修改领地后是否通知主人
     @ConfigSerializable
-    public record AdminSection(boolean notifyOwner, boolean logDenials) {
+    public record AdminSection(boolean notifyOwner) { }
+
+    @ConfigSerializable
+    public record AuditSection(boolean logDenials, int retentionDays, boolean compress, String timeZone) {
+        public ZoneId zone() { return timeZone.isBlank() ? ZoneId.systemDefault() : ZoneId.of(timeZone); }
     }
 }

@@ -3,10 +3,7 @@ package cn.chlchun.yiyundomain.paper.config;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.yaml.snakeyaml.DumperOptions;
@@ -19,7 +16,6 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 
 public final class UpdateConfig {
     private static final String MAIN = ConfigFiles.MAIN;
-    private static final String LEGACY = "updates.yml";
 
     private UpdateConfig() { }
 
@@ -37,44 +33,6 @@ public final class UpdateConfig {
         }
     }
 
-    static List<String> migrate(ConfigFiles files) throws ConfigException, IOException {
-        var legacy = files.checkedPath(LEGACY);
-        if (Files.notExists(legacy)) { return List.of(); }
-        if (Files.exists(files.checkedPath(".config-upgrade-pending"))) {
-            throw new ConfigException(MAIN, "updates", "配置升级中断，请先恢复备份");
-        }
-        var main = files.checkedPath(MAIN);
-        String original = Files.exists(main) ? Files.readString(main) : null;
-        if (original != null && !checked(MAIN, original).node("updates").virtual()) { return List.of(); }
-        String old = Files.readString(legacy);
-        var node = checked(LEGACY, old);
-        validateSection(LEGACY, node, "");
-        if (node.node("channel").virtual()) { node.node("channel").raw("STABLE"); }
-        ConfigFiles.fill(node, files.loadBundled(MAIN).node("updates"));
-        var policy = ConfigFiles.map(LEGACY, node, UpdatePolicy.class);
-        policy.validate(LEGACY, "");
-        String defaults = replace(files.bundledText(MAIN), Map.of(
-                "enabled", Boolean.toString(policy.enabled()), "channel", policy.channel().name(),
-                "interval-hours", Integer.toString(policy.intervalHours()), "notify-admins", Boolean.toString(policy.notifyAdmins()),
-                "join-refresh-minutes", Integer.toString(policy.joinRefreshMinutes()), "remind-hours", Integer.toString(policy.remindHours()),
-                "startup-delay-seconds", Integer.toString(policy.startupDelaySeconds()), "ignore", list(policy)));
-        if (original == null) {
-            Files.writeString(main, defaults, StandardOpenOption.CREATE_NEW);
-        } else {
-            var plan = new ConfigUpgrade(files.directory());
-            plan.plan(MAIN, original, defaults);
-            plan.apply();
-        }
-        var merged = checked(MAIN, Files.readString(main));
-        if (!policy.equals(ConfigFiles.map(MAIN, merged.node("updates"), UpdatePolicy.class)) || !old.equals(Files.readString(legacy))) {
-            throw new ConfigException(LEGACY, "", "配置已变动，保留旧文件，请核对 config.yml 的 updates 节");
-        }
-        var backup = files.checkedPath("backups/updates-" + UUID.randomUUID() + ".yml.bak");
-        Files.createDirectories(backup.getParent());
-        Files.move(legacy, backup);
-        return List.of("updates.yml → config.yml：updates");
-    }
-
     public static void saveIgnore(ConfigFiles files, UpdatePolicy expected, UpdatePolicy updated) throws ConfigException, IOException {
         updated.validate(MAIN, "updates.");
         String original = Files.readString(files.checkedPath(MAIN));
@@ -90,7 +48,7 @@ public final class UpdateConfig {
             var merge = ConfigText.addMissing(original, "updates:\n  ignore: []\n");
             if (merge != null) { source = merge.text(); }
         }
-        String text = replace(source, Map.of("ignore", list(updated)));
+        String text = replaceIgnore(source, list(updated));
         var result = checked(MAIN, text);
         ConfigFiles.fill(result, defaults);
         node.node("updates", "ignore").raw(updated.ignore());
@@ -113,25 +71,22 @@ public final class UpdateConfig {
         return policy.ignore().stream().map(tag -> "\"" + tag + "\"").collect(Collectors.joining(", ", "[", "]"));
     }
 
-    private static String replace(String source, Map<String, String> values) throws ConfigException {
+    private static String replaceIgnore(String source, String replacement) throws ConfigException {
         Node root = new Yaml(new LoaderOptions()).compose(new StringReader(source));
         if (root instanceof MappingNode mapping) {
             for (var pair : mapping.getValue()) {
                 if (!(pair.getKeyNode() instanceof ScalarNode key) || !key.getValue().equals("updates")
                         || !(pair.getValueNode() instanceof MappingNode section)) { continue; }
-                StringBuilder result = new StringBuilder(source);
-                int count = 0;
-                for (var entry : section.getValue().reversed()) {
-                    if (!(entry.getKeyNode() instanceof ScalarNode name) || !values.containsKey(name.getValue())) { continue; }
+                for (var entry : section.getValue()) {
+                    if (!(entry.getKeyNode() instanceof ScalarNode name) || !name.getValue().equals("ignore")) { continue; }
                     Node value = entry.getValueNode();
                     int end = value.getEndMark().getIndex();
                     if (value instanceof SequenceNode sequence && sequence.getFlowStyle() == DumperOptions.FlowStyle.BLOCK) {
                         end = sequence.getValue().getLast().getEndMark().getIndex();
                     }
-                    result.replace(source.offsetByCodePoints(0, value.getStartMark().getIndex()), source.offsetByCodePoints(0, end), values.get(name.getValue()));
-                    count++;
+                    return new StringBuilder(source).replace(source.offsetByCodePoints(0, value.getStartMark().getIndex()),
+                            source.offsetByCodePoints(0, end), replacement).toString();
                 }
-                if (count == values.size()) { return result.toString(); }
             }
         }
         throw new ConfigException(MAIN, "updates", "请先补齐更新设置，再执行命令");

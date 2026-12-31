@@ -6,7 +6,7 @@
 
 ## 场景与配色
 
-`borders.yml` 中 `automatic` 管靠近提示，`manual` 管主动查看，`holding-tool` 单独控制手持工具时的周围领地、距离、数量和名称。关闭周围显示不会取消选区或冲突提示。`duration` 可写整数秒或 `30s`、`2m`，不能包含不足一秒的零头。
+`advanced/borders.yml` 中 `automatic` 管靠近提示，`manual` 管主动查看，`holding-tool` 单独控制手持工具时的周围领地、距离、数量和名称。关闭周围显示不会取消选区或冲突提示。`duration` 可写整数秒或 `30s`、`2m`，不能包含不足一秒的零头。
 
 `styles` 分别配置 `draft`、`own`、`joined`、`other`、`child`、`sale`、`blocked`、`limit`、`frozen`。自己的子领地使用 `child`，访客查看正在公开出售的领地时使用 `sale`；定向或到期挂牌不改变访客配色，冻结优先。新颜色不改变靠近提示和内部区域分界的可见性。例如把自己的领地改成蓝色，只需改 `styles.own.color` 为 `"#53BFFF"`。`head`、`tail` 是光点头尾色，`material` 使用可见方块，`width` 为 0.01～0.12 格。
 
@@ -14,7 +14,7 @@
 
 在 `/yd ui` 的「地形描边」中选择跟随服务器、始终开启或始终关闭。箱子菜单支持左键顺序切换、右键反向切换，对话框点击即可轮换。按钮分别显示手持工具、主动查看和编辑预览的实际状态。设置只影响本人，重连后保留，群组服共享偏好，各服按自己的配置决定是否采用。
 
-服主在 `borders.yml` 中设置，保存后执行 `/yd admin reload`。旧配置缺少的选项默认都为 `true`。例如，默认不描边，允许个人开启，但编辑时一律不描边：
+服主在 `advanced/borders.yml` 中设置，保存后执行 `/yd admin reload`。未填写的选项默认都为 `true`。例如，默认不描边，允许个人开启，但编辑时一律不描边：
 
 ```yaml
 terrain-outline:
@@ -34,7 +34,7 @@ terrain-outline:
 
 同一领地内两块区域贴在一起时，外侧连成一圈，内部只画一条紫色细线。只有一部分贴合时，只把接触的部分当成分界。平面模式默认贴地绘制；三维模式保留顶、底、凹角与错层外棱，上下相邻的楼层在接合高度显示分界。空洞不会被填平，飞地之间不连线，仅在棱或角上碰到不算共面。不同领地、父子领地仍分别显示。
 
-`borders.yml` → `region-divider` 控制游戏内显示，执行 `/yd admin reload` 生效：
+`advanced/borders.yml` → `region-divider` 控制游戏内显示，执行 `/yd admin reload` 生效：
 
 | 选项 | 默认值 | 含义 |
 |---|---|---|
@@ -45,7 +45,7 @@ terrain-outline:
 | `show-others` | `false` | 默认只有领主和成员能看见分界，访客只看外框 |
 | `show-region-names` | `true` | 编辑组合时标注区域编号与名称，优先显示最近的区域，数量受 `manual.max-names` 限制 |
 
-白色当前选区与红色冲突范围优先显示。仅改变画法，不会自动合并区域编号、修改保护规则、改变计价或新建子领地。网页地图另用 [maps.yml](MAPS.md#区域分界) 配置。
+白色当前选区与红色冲突范围优先显示。仅改变画法，不会自动合并区域编号、修改保护规则、改变计价或新建子领地。网页地图另用 [advanced/maps.yml](MAPS.md#区域分界) 配置。
 
 ## 移动时的线框
 
@@ -55,7 +55,7 @@ terrain-outline:
 
 ## 粒子预算与测量
 
-修改 `borders.yml` 后执行 `/yd admin reload`。`QUALITY` 用原接力长度，`BALANCED` 适合常规使用，`LOW` 会降低密度，`CUSTOM` 读取手填参数。关闭 `manual.show-particles` 只保留手动查看的实线和名字；关闭 `particles.enabled` 停止持续光点及一次性动画，不影响保护或不支持展示实体时的降级线框。
+修改 `advanced/borders.yml` 后执行 `/yd admin reload`。`QUALITY` 用原接力长度，`BALANCED` 适合常规使用，`LOW` 会降低密度，`CUSTOM` 读取手填参数。关闭 `manual.show-particles` 只保留手动查看的实线和名字；关闭 `particles.enabled` 停止持续光点及一次性动画，不影响保护或不支持展示实体时的降级线框。
 
 默认每名玩家每个固定秒窗口上限 330、每次刷新上限 96；全服共享上限默认关闭，开启后按批预留、刷新结束归还余量。拦截红光优先于穿越动画，降级线框优先于装饰流动，流动由近到远，成功环绕最后；预算不够直接省略，不堆到下一帧。预算是上限而不是必发数量；窗口交界处不保证任意滑动一秒都低于该值。降级线框按可见长度均匀取样、分帧轮转，默认每轮最多 300 点。
 

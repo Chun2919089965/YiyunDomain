@@ -28,11 +28,20 @@ inputs:
     options: {}
 
 buttons:
+  icon:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Role icon"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
   create:
     type: BUTTON
     icon: "@icon"
     label: "Create"
-    tooltip: ["Fill in the name first", "<facts>", "<hints>"]
+    tooltip: ["<facts>", "<hints>"]
     states:
       blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
@@ -49,6 +58,16 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.create_role.icon.desc: "Choose an item or inherit the base role icon"
+  ui.flight.summary: "<white>Flight</white> <dark_gray>·</dark_gray> <mode>"
+  ui.flight.mode.inherit: "<gray>◇ Inherit</gray>"
+  ui.flight.mode.grant: "<green>✔ Grant flight</green>"
+  ui.flight.mode.existing: "<yellow>◆ Existing ability only</yellow>"
+  ui.flight.mode.deny: "<red>✘ No flight</red>"
+  ui.flight.conditional: "<green>Grant flight unless denied</green>"
+  ui.flight.no_grant: "<yellow>No grant; inherit flight restrictions</yellow>"
+  ui.flight.suspended: "<red>No flight; existing grant suspended</red>"
+  ui.flight.release: "<yellow>Allow flight without adding the ability</yellow>"
   # Details and action results
   preset.builder: "Builder"
   preset.builder.desc: "Everything a friend can do, plus building"
@@ -100,7 +119,7 @@ texts:
   ui.blocked: "<reason>"
   ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.click: "Click to open"
+  ui.hint.click: "Left ▸ <gray>Choose icon</gray>"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.invalid_choice: "Please choose an available option for <field>"
   ui.input.too_long: "<field> can have at most <max> characters"

@@ -40,7 +40,7 @@ record StartupConfig(Dialect dialect, List<String> repositories) {
                 for (String name : List.of("config.yml", ADVANCED)) {
                     Path file = directory.resolve(name);
                     if (Files.isRegularFile(file) && parse(Files.readString(file)) instanceof Map<?, ?> config && config.containsKey("database")) {
-                        throw new IOException(name + " 中的 database 已移至 storage.yml，请先备份并手动迁移设置");
+                        throw new IOException(name + " 不支持 database，请停服备份并使用新版 storage.yml");
                     }
                 }
                 root = bundled(StorageLayout.FILE, resources);

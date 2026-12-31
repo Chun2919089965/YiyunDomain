@@ -63,7 +63,7 @@ public final class Limits {
 
     private record Layer(String file, ConfigurationNode node) {
         boolean appliesTo(String path) {
-            if (!file.startsWith("worlds/")) {
+            if (!file.startsWith("rules/worlds/")) {
                 return !path.equals("max-domains");
             }
             return path.equals("max-domains") || path.startsWith("size.") || path.startsWith("subdomains.")
@@ -202,7 +202,7 @@ public final class Limits {
         }
         for (WorldConfig.Source world : worlds.values()) {
             for (var group : world.groups().entrySet()) {
-                Settings.require(profiles.containsKey(group.getKey()), world.file(), ConfigFiles.path(group.getValue()), "limitations/ 中没有这个档案");
+                Settings.require(profiles.containsKey(group.getKey()), world.file(), ConfigFiles.path(group.getValue()), "rules/limitations/ 中没有这个档案");
             }
         }
         List<Tier> tiers = new ArrayList<>();

@@ -59,8 +59,8 @@ class StartupConfigTest {
     /// 要下载哪个驱动，和之后加载时用的数据库必须一致。
     @Test
     void brokenOrMissingStorageNeverUsesAnOldDriverOrWorkingCopy() throws IOException {
-        write("cache/config/config.yml", "language: zh_CN\n");
-        write("cache/config/storage.yml", "database:\n  type: MARIADB\n");
+        write("data/cache/config/config.yml", "language: zh_CN\n");
+        write("data/cache/config/storage.yml", "database:\n  type: MARIADB\n");
         assertThrows(IOException.class, this::read);
         for (String content : List.of("", "database: {}", "database: [", "database:\n  type: MYSQL\n  type: SQLITE\n")) {
             write("storage.yml", content);

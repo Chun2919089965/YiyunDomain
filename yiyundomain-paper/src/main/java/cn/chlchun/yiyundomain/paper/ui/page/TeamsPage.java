@@ -14,7 +14,6 @@ import cn.chlchun.yiyundomain.core.model.RoleId;
 import cn.chlchun.yiyundomain.paper.ui.Icon;
 import cn.chlchun.yiyundomain.paper.ui.Input;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
@@ -28,8 +27,11 @@ final class TeamsPage extends Page {
     static Page preview(View view, String variant) {
         if (variant.equals("create")) { return create(); }
         if (variant.equals("overview")) { return new TeamsPage(); }
-        String key = view.snapshot().roles(view.player()).authority().teams().getFirst().key();
-        return new TeamsPage(key, variant.equals("bindings"));
+        var team = view.snapshot().roles(view.player()).authority().teams().getFirst();
+        if (variant.equals("picker")) { return new TeamPicker(new LinkedHashSet<>()); }
+        if (variant.equals("rename")) { return new Rename(team); }
+        if (variant.equals("detail")) { return RosterPage.detail("teams", TeamPicker.player(view, view.player(), true)); }
+        return new TeamsPage(team.key(), variant.equals("bindings"));
     }
 
     TeamsPage() { this(null, false); }
@@ -38,9 +40,11 @@ final class TeamsPage extends Page {
 
     @Override public Screen render(View view) {
         var book = view.snapshot().roles(view.player());
-        var screen = Screen.of(this, text("ui.teams.title"), Icons.MEMBERS).list(text(source == null ? "ui.teams.empty" : bindings ? "ui.teams.no_domains" : "ui.teams.no_members"))
+        var title = source == null ? text("ui.teams.title") : bindings ? text("ui.teams.bindings") : text("ui.teams.manage");
+        var screen = Screen.of(this, title, Icons.MEMBERS).list(text(source == null ? "ui.teams.empty" : bindings ? "ui.teams.no_domains" : "ui.teams.no_members"))
                 .variant(source == null ? "overview" : bindings ? "bindings" : "members");
         long now = view.now().toEpochMilli();
+        String query = searchList(view, screen);
         if (source == null) {
             int used = book.authority().teams().size();
             int limit = view.accessLimits().teams();
@@ -48,6 +52,7 @@ final class TeamsPage extends Page {
             screen.info(usage).info(text("ui.teams.intro"));
             screen.button("create", Icons.ADD).primary().line(usage).blocked(RosterSummary.full("teams", used, limit)).opens(TeamsPage::create);
             for (var team : book.authority().teams()) {
+                if (!FlagChoices.matches(view, query, team.name(), team.key())) { continue; }
                 screen.entry("team_" + team.id(), Icons.MEMBERS, Component.text(team.name()))
                         .line(text("ui.teams.count", arg("count", team.members().values().stream().filter(until -> until > now).count()))).opens(() -> new TeamsPage(team.key(), false));
             }
@@ -62,6 +67,7 @@ final class TeamsPage extends Page {
             book.roles().forEach(role -> options.add(new Input.Option(role.id().value(), Roles.name(role))));
             screen.choice("role", Icons.ROLES, "-", options);
             for (var domain : view.snapshot().ownedBy(view.player())) {
+                if (!FlagChoices.matches(view, query, domain.name(), view.server(domain.server()), domain.id())) { continue; }
                 var bound = book.authority().bindings().stream().filter(binding -> binding.applies(domain) && binding.role() != null && binding.source().equals(source))
                         .findFirst().orElse(null);
                 Component previous = bound == null ? text("ui.teams.unbound") : Roles.name(book.find(bound.role()));
@@ -89,32 +95,56 @@ final class TeamsPage extends Page {
             screen.info(Component.text(team.name())).info(impact);
             long active = team.members().values().stream().filter(until -> until > now).count();
             screen.info(text("ui.teams.roster", arg("count", active), arg("max", view.accessLimits().members())));
-            screen.input("name", Icons.EDIT, team.name(), 32).desc();
-            screen.button("rename", Icons.SAVE).on((next, _) -> {
-                String name = form().text("name").strip();
-                if (valid(next, book.authority(), name, team.id())) {
-                    save(next, book, current -> current.update(new Authority.Team(team.id(), name, team.members()), false));
-                }
-            });
-            screen.button("grant", Icons.RULES).desc().blocked(view.accessLimits().teamGrants() ? null : text("ui.teams.no_grants")).opens(() -> GrantPage.source(team.key()));
-            screen.button("bindings", Icons.ROLES).desc().opens(() -> new TeamsPage(source, true));
-            duration(view, screen);
-            screen.button("add", Icons.ADD).on((next, _) -> next.open(new PlayerPicker(text("ui.teams.add"), _ -> true, (picker, player) -> {
-                if (active >= next.accessLimits().members() && team.members().getOrDefault(player, 0L) <= now) {
+            boolean modern = view.hasButton(id(), "profile");
+            if (modern) {
+                screen.button("profile", Icons.MEMBERS).label(Component.text(team.name())).line(impact)
+                        .line(text("ui.teams.roster", arg("count", active), arg("max", view.accessLimits().members())))
+                        .hint(text(view.dialog() ? "ui.teams.rename" : "ui.teams.profile_hint"))
+                        .on((next, click) -> {
+                            if (view.dialog() || click.isRight()) { next.open(new Rename(team)); }
+                            else { next.open(new TeamsPage(source, true)); }
+                        });
+            } else {
+                screen.input("name", Icons.EDIT, team.name(), 32).desc();
+                screen.button("rename", Icons.SAVE).on((next, _) -> rename(next, book, team, form().text("name"), false));
+            }
+            var grant = screen.button("grant", Icons.RULES).desc().blocked(view.accessLimits().teamGrants() ? null : text("ui.teams.no_grants"))
+                    .opens(() -> GrantPage.source(team.key()));
+            if (view.dialog() || !modern) {
+                screen.button("bindings", Icons.ROLES).desc().opens(() -> new TeamsPage(source, true));
+            } else { grant.shortcut(view, "grant_team", "bind_team", (next, _) -> next.open(new TeamsPage(source, true))); }
+            screen.button("records", Icon.of("minecraft:book")).line(impact).opens(() -> GrantsPage.team(team.key(), true))
+                    .shortcut(view, "active_grants", "all_grants", (next, _) -> next.open(GrantsPage.team(team.key(), false)));
+            if (view.dialog()) {
+                screen.choice("operation", Icons.EDIT, "renew", List.of(new Input.Option("renew", text("ui.teams.renew")),
+                        new Input.Option("kick", text("ui.teams.kick"))));
+            }
+            boolean available = duration(view, screen);
+            var add = screen.button("add", Icons.ADD).blocked(available ? null : text("failure.access_limit"));
+            if (available) { add.line(Input.Number.duration(form().number("minutes"))); }
+            if (view.hasButton(id(), "apply_selection")) {
+                add.blocked(active >= view.accessLimits().members() ? text("ui.teams.capacity", arg("max", view.accessLimits().members())) : null)
+                        .opens(() -> new TeamPicker(team, form().number("minutes")));
+            } else {
+                add.opens(() -> new PlayerPicker(text("ui.teams.add"), player -> active < view.accessLimits().members()
+                        || team.members().getOrDefault(player, 0L) > now, (picker, player) -> {
+                    long minutes = form().number("minutes");
+                    long until = minutes == 0 ? Long.MAX_VALUE : picker.now().toEpochMilli() + minutes * 60_000;
                     picker.back();
-                    next.fail(text("ui.teams.capacity", arg("max", next.accessLimits().members())));
-                    return;
-                }
-                long minutes = form().number("minutes");
-                long until = minutes == 0 ? Long.MAX_VALUE : picker.now().toEpochMilli() + minutes * 60000;
-                picker.back();
-                membership(next, book, team, player, until, grants, impact);
-            })));
+                    membership(picker, book, team, player, until, grants, impact);
+                }));
+            }
             team.members().forEach((player, until) -> {
-                if (until <= now) { return; }
+                if (until <= now || !FlagChoices.matches(view, query, view.name(player), player)) { return; }
                 screen.entry("player_" + player, Icon.head(player), Component.text(view.name(player)))
-                    .line(until == Long.MAX_VALUE ? text("ui.teams.permanent") : Component.text(java.time.Instant.ofEpochMilli(until).toString()))
-                    .hint(text("ui.teams.remove")).on((next, _) -> membership(next, book, team, player, 0, grants, impact));
+                    .line(GrantsPage.expiry(until)).state(until == Long.MAX_VALUE ? "permanent" : "timed")
+                    .hint(text(view.dialog() ? "ui.teams.choose" : "ui.teams.shortcut")).on((next, click) -> {
+                        boolean kick = view.dialog() ? form().text("operation").equals("kick") : click.isRight();
+                        if (!kick && !available) { next.fail(text("failure.access_limit")); return; }
+                        long minutes = form().number("minutes");
+                        long updated = minutes == 0 ? Long.MAX_VALUE : next.now().toEpochMilli() + minutes * 60_000;
+                        membership(next, book, team, player, kick ? 0 : updated, grants, impact);
+                    });
             });
             screen.button("delete", Icons.DELETE).danger().on((next, _) -> next.open(new ConfirmPage(text("ui.teams.delete"),
                     List.of(Component.text(team.name()), impact, text("ui.teams.warning")), text("ui.teams.delete"), confirm -> confirm.run(() ->
@@ -124,19 +154,51 @@ final class TeamsPage extends Page {
         return screen.build();
     }
 
-    private static void duration(View view, Screen.Builder screen) {
+    private static boolean duration(View view, Screen.Builder screen) {
         var limits = view.accessLimits();
-        int minimum = limits.permanent() ? 0 : 1;
-        screen.number("minutes", Icons.TIME, minimum, minimum, limits.minutes(), 1)
-                .about(text(limits.permanent() ? "ui.teams.minutes.desc" : "ui.teams.limited", arg("max", limits.minutes())));
+        var settings = view.accessSettings();
+        int minimum = limits.permanent() && settings.permanent() ? 0 : 1;
+        int maximum = Math.min(limits.minutes(), settings.grantMinutes());
+        if (settings.custom()) {
+            var duration = screen.duration(Icons.TIME, minimum, maximum);
+            if (minimum == 0) { duration.about(text("ui.teams.zero")); }
+        } else {
+            var options = settings.durations().stream().filter(value -> value >= minimum && value <= maximum)
+                    .map(value -> new Input.Option(value.toString(), Input.Number.duration(value))).toList();
+            if (options.isEmpty()) { screen.info(text("failure.access_limit")); return false; }
+            screen.choice("minutes", Icons.TIME, options.getFirst().value(), options);
+        }
+        return true;
     }
 
-    private static boolean valid(View view, Authority authority, String name, @Nullable UUID except) {
-        if (name.isBlank()) { view.fail(text("ui.teams.blank")); }
-        else if (!Authority.Team.validName(name)) { view.fail(text("ui.teams.name.desc")); }
-        else if (authority.teamNameTaken(name, except)) { view.fail(text("ui.teams.duplicate", arg("name", name))); }
-        else { return true; }
-        return false;
+    private static @Nullable Component problem(Authority authority, String name, @Nullable UUID except) {
+        if (name.isBlank()) { return text("ui.teams.blank"); }
+        if (!Authority.Team.validName(name)) { return text("ui.teams.name.desc"); }
+        return authority.teamNameTaken(name, except) ? text("ui.teams.duplicate", arg("name", name)) : null;
+    }
+
+    private static void rename(View view, RoleBook book, Authority.Team team, String name, boolean back) {
+        var problem = problem(book.authority(), name, team.id());
+        if (problem != null) { view.fail(problem); return; }
+        var changed = new Authority.Team(team.id(), name, team.members());
+        view.run(() -> view.services().roles().authority(view.actor(), book.version(), current -> current.update(changed, false)),
+                _ -> { if (back) { view.back(); } else { view.refresh(); } });
+    }
+
+    private static final class Rename extends Page {
+        private final Authority.Team team;
+        Rename(Authority.Team team) { this.team = team; }
+        @Override public String id() { return "teams"; }
+        @Override public Screen render(View view) {
+            var book = view.snapshot().roles(view.player());
+            var screen = Screen.of(this, text("ui.teams.rename"), Icons.EDIT).variant("rename");
+            if (!team.equals(book.authority().team(team.key()))) { return screen.info(text("ui.teams.error")).build(); }
+            screen.input("name", Icons.EDIT, team.name(), 32).desc();
+            screen.info(text("ui.management.change", arg("from", team.name()), arg("to", form().text("name"))));
+            screen.button("rename", Icons.SAVE).primary().blocked(view.dialog() ? null : problem(book.authority(), form().text("name"), team.id()))
+                    .on((next, _) -> rename(next, book, team, form().text("name"), true));
+            return screen.build();
+        }
     }
 
     static Page create() {
@@ -155,27 +217,40 @@ final class TeamsPage extends Page {
             var book = view.snapshot().roles(view.player());
             int used = book.authority().teams().size();
             var limits = view.accessLimits();
-            var screen = Screen.of(this, text("ui.teams.create"), Icons.MEMBERS).variant("create").list(text("ui.teams.optional"));
-            screen.info(RosterSummary.usage("teams", used, limits.teams())).info(text("ui.teams.optional"))
-                    .info(text("ui.teams.roster", arg("count", selected.size()), arg("max", limits.members())));
+            var screen = Screen.of(this, text("ui.teams.create"), Icons.MEMBERS).variant("create");
+            var roster = text("ui.teams.roster", arg("count", selected.size()), arg("max", limits.members()));
             screen.input("name", Icons.EDIT, "", 32).desc();
-            duration(view, screen);
-            screen.button("pick", Icons.ADD).blocked(selected.size() >= limits.members()
-                    ? text("ui.teams.capacity", arg("max", limits.members())) : null)
-                    .opens(() -> new PlayerPicker(text("ui.teams.pick"), player -> !selected.contains(player), (next, player) -> {
-                        selected.add(player);
-                        next.back();
-                    }));
-            for (var player : selected) {
-                screen.entry("player_" + player, Icon.head(player), Component.text(view.name(player)))
-                        .hint(text("ui.teams.remove")).on((next, _) -> {
-                            selected.remove(player);
-                            next.refresh();
-                        });
+            boolean available = duration(view, screen);
+            var time = Input.Number.duration(form().number("minutes"));
+            screen.info(RosterSummary.usage("teams", used, limits.teams())).info(text("ui.teams.optional"))
+                    .info(text("ui.teams.no_automatic_grants")).info(roster);
+            if (!form().text("name").isBlank()) { screen.fact(text("ui.teams.preview_name", arg("name", form().text("name")))); }
+            if (!selected.isEmpty()) { screen.fact(time); }
+            var pick = screen.button("pick", Icons.ADD).line(roster).blocked(available || !selected.isEmpty() ? null : text("failure.access_limit"));
+            selected.stream().limit(5).map(view::name).map(Component::text).forEach(pick::line);
+            if (view.hasButton(id(), "apply_selection")) {
+                pick.opens(() -> new TeamPicker(selected));
+            } else {
+                screen.list(text("ui.teams.optional"));
+                String query = searchList(view, screen);
+                pick.blocked(selected.size() >= limits.members() ? text("ui.teams.capacity", arg("max", limits.members())) : null)
+                        .opens(() -> new PlayerPicker(text("ui.teams.pick"), player -> !selected.contains(player), (next, player) -> {
+                            selected.add(player);
+                            next.back();
+                        }));
+                for (var player : selected) {
+                    if (!FlagChoices.matches(view, query, view.name(player), player)) { continue; }
+                    screen.entry("player_" + player, Icon.head(player), Component.text(view.name(player)))
+                            .hint(text("ui.teams.remove")).on((next, _) -> { selected.remove(player); next.refresh(); });
+                }
             }
-            screen.button("submit", Icons.CONFIRM).primary().blocked(RosterSummary.full("teams", used, limits.teams())).on((next, _) -> {
+            var submit = screen.button("submit", Icons.CONFIRM).primary().line(roster).blocked(RosterSummary.full("teams", used, limits.teams()));
+            if (!selected.isEmpty()) { submit.line(time).blocked(available ? null : text("failure.access_limit")); }
+            if (!view.dialog()) { submit.blocked(problem(book.authority(), form().text("name"), null)); }
+            submit.on((next, _) -> {
                 String name = form().text("name").strip();
-                if (!valid(next, book.authority(), name, null)) { return; }
+                var problem = problem(book.authority(), name, null);
+                if (problem != null) { next.fail(problem); return; }
                 if (selected.size() > limits.members()) { next.fail(text("ui.teams.capacity", arg("max", limits.members()))); return; }
                 long minutes = form().number("minutes");
                 long until = minutes == 0 ? Long.MAX_VALUE : next.now().toEpochMilli() + minutes * 60_000;
@@ -193,8 +268,9 @@ final class TeamsPage extends Page {
 
     private static void membership(View view, RoleBook book, Authority.Team team, UUID player, long until, long grants, Component impact) {
         UnaryOperator<Authority> change = current -> current.update(team.member(player, until), false);
-        if (grants == 0) { save(view, book, change); return; }
-        var action = text(until == 0 ? "ui.teams.kick" : "ui.teams.add");
+        boolean existing = team.members().containsKey(player);
+        if (grants == 0 && !existing) { save(view, book, change); return; }
+        var action = text(until == 0 ? "ui.teams.kick" : existing ? "ui.teams.renew" : "ui.teams.add");
         var summary = List.of(Component.text(team.name()), Component.text(view.name(player)), impact,
                 until == 0 ? text("ui.grants.keep") : GrantsPage.expiry(until));
         view.open(new ConfirmPage(action, summary, action, next -> next.run(() ->

@@ -6,7 +6,7 @@
 
 ## 上架和看房
 
-`economy.yml` 的 `rent.min-price`、`max-price` 限制每期租金，`max-deposit` 独立限制押金。`minimum-minutes` 和 `maximum-period` 均须为整分钟，可写 `1h` 或 `7d`。挂牌和签约时都会复核，免费租约和押金还需分别开启。新租约未选模板时使用 `roles.yml` 的 `tenant`，不追溯修改已签合约。
+`economy.yml` 的 `rent.min-price`、`max-price` 限制每期租金，`max-deposit` 独立限制押金。`minimum-minutes` 和 `maximum-period` 均须为整分钟，可写 `1h` 或 `7d`。挂牌和签约时都会复核，免费租约和押金还需分别开启。新租约未选模板时使用 `rules/roles.yml` 的 `tenant`，不追溯修改已签合约。
 
 从领地管理的「更多」进入出售或出租，同一块地不能同时发布两种挂牌。租赁只对独立子领地开放，挂牌时自动独立。每次发布或修改会生成新的挂牌 ID；公开出租自动重挂也生成新 ID。定向出租只向指定租客提供交易与看房入口，受邀请人可在收件箱查看条款或拒绝邀请。清空已读消息不会移除有效邀请；定向租约结束后不自动重挂。插件 API 是受信任的服务器侧接口，附属向玩家展示数据前也须检查指定对象。
 

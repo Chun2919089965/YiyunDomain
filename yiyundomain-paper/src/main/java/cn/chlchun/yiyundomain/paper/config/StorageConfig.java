@@ -9,7 +9,7 @@ public record StorageConfig(DatabaseSection database, NetworkConfig network) {
     @ConfigSerializable
     public record DatabaseSection(Dialect type, String host, int port, String name, String user, String password, int poolSize) {
         public DatabaseSettings connection(Path directory) {
-            return type == Dialect.SQLITE ? DatabaseSettings.sqlite(directory.resolve("data.db"))
+            return type == Dialect.SQLITE ? DatabaseSettings.sqlite(directory.resolve("data/data.db"))
                     : DatabaseSettings.server(type, host, port, name, user, password, poolSize);
         }
 

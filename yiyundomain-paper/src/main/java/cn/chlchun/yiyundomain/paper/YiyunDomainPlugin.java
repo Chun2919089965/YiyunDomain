@@ -38,7 +38,7 @@ public final class YiyunDomainPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         YiyunDomainPlatform created = null;
         try {
-            cn.chlchun.yiyundomain.core.Baseline.verify(getDataPath());
+            cn.chlchun.yiyundomain.paper.config.DataLayout.prepare(getDataPath(), getClass().getClassLoader());
             created = YiyunDomainPlatform.create(this, flags);
             created.start(started);
             platform = created;

@@ -49,7 +49,7 @@ class DominionFilesTest {
     void ignoresRulesAndRejectsMissingMultiServerId() throws Exception {
         write("config.yml", "database: {type: sqlite}\nmulti-server: {enable: true}\n");
         write("flags.yml", "invalid: [");
-        write("limitations/default.yml", "invalid: [");
+        write("rules/limitations/default.yml", "invalid: [");
         assertTrue(load().database().jdbcUrl().endsWith("dominion.db"));
         assertThrows(ConfigException.class, () -> load().serverId());
     }

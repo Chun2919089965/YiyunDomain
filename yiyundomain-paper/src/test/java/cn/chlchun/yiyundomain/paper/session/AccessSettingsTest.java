@@ -16,7 +16,7 @@ class AccessSettingsTest {
     void invalidIdentitiesAndPresetCollisionsAreRejected(@TempDir Path directory) throws Exception {
         var files = new ConfigFiles(directory, getClass().getClassLoader());
         assertTrue(AccessSettings.load(files).identities().isEmpty());
-        var file = directory.resolve("access.yml");
+        var file = directory.resolve("rules/access.yml");
         Files.writeString(file, "schema-version: 1\nidentities: {builder: {source: 'permission:server.builder', name: 'Builders'}}");
         var settings = AccessSettings.load(new ConfigFiles(directory, getClass().getClassLoader()));
         assertTrue(settings.label("permission:server.builder").equals("Builders"));
@@ -26,7 +26,8 @@ class AccessSettingsTest {
                 "bypass: {presets: {money: {categories: [economy], allowed-scopes: [world]}}}", "identities: {bad: {source: 'team:secret'}}", "identities: ['permission:vip', 'luckperms:vip']",
                 "identities: 'permission:vip'", "identities: ['team:someone']", "bypass:\n  presets: [invalid]",
                 "bypass:\n  presets: { off: [movement] }", "bypass:\n  presets: { build: [management] }", "bypass:\n  presets: { staff: [invalid] }")) {
-            Files.writeString(file, "schema-version: 1\n" + invalid);
+            Files.writeString(directory.resolve("config.yml"), invalid.startsWith("grants:") ? invalid : "schema-version: 1\n");
+            Files.writeString(file, "schema-version: 1\n" + (invalid.startsWith("grants:") ? "" : invalid));
             assertThrows(ConfigException.class, () -> AccessSettings.load(new ConfigFiles(directory, getClass().getClassLoader())), invalid);
         }
     }

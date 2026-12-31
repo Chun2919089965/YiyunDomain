@@ -30,7 +30,8 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 public final class BackupArchive {
-    private static final String INCIDENT = "operations/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\.lock";
+    private static final String INCIDENT = OperationsJournal.PENDING + "/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\.lock";
+    private static final String DATABASE = "data/data.db";
     private static final String NAME = "(?:daily|manual)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-f0-9-]{36}\\.zip";
     private final Path data;
     private final Path directory;
@@ -41,7 +42,7 @@ public final class BackupArchive {
 
     public BackupArchive(Path data, Database database, String build) {
         this.data = data;
-        this.directory = data.resolve("backups");
+        this.directory = data.resolve("data/backups");
         this.database = database;
         this.build = build;
     }
@@ -105,13 +106,13 @@ public final class BackupArchive {
                 manifest.setProperty("source", scheduled ? "daily" : "manual");
                 manifest.setProperty("schema", Integer.toString(Database.verifyBackup(snapshot)));
                 try (var output = new ZipOutputStream(Files.newOutputStream(pending))) {
-                    add(output, manifest, "data.db", snapshot);
-                    Path operations = data.resolve("operations");
+                    add(output, manifest, DATABASE, snapshot);
+                    Path operations = OperationsJournal.checked(data.resolve(OperationsJournal.PENDING));
                     if (!Files.notExists(operations, LinkOption.NOFOLLOW_LINKS)) {
                         if (!Files.isDirectory(operations, LinkOption.NOFOLLOW_LINKS)) { throw new IOException("无效运维目录"); }
                         try (var files = Files.list(operations)) {
                             for (Path lock : files.filter(path -> path.getFileName().toString().endsWith(".lock")).toList()) {
-                                String entry = "operations/" + lock.getFileName();
+                                String entry = OperationsJournal.PENDING + "/" + lock.getFileName();
                                 if (!entry.matches(INCIDENT)) { throw new IOException("未知故障锁"); }
                                 add(output, manifest, entry, lock);
                             }
@@ -124,7 +125,7 @@ public final class BackupArchive {
                             }
                         }
                     }
-                    for (String folder : List.of("advanced", "flags", "lang", "limitations", "ui", "worlds")) {
+                    for (String folder : List.of("advanced", "rules", "lang", "ui")) {
                         if (!(folder.equals("ui") ? policy.interfaces() : folder.equals("lang") ? policy.languages() : policy.includeSettings())) { continue; }
                         Path root = data.resolve(folder);
                         if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) { continue; }
@@ -195,14 +196,15 @@ public final class BackupArchive {
                 String name = entry.getName();
                 if (!names.add(name) || entry.isDirectory()) { throw new IOException("重复或无效的文件"); }
                 if (name.equals("manifest.properties")) { continue; }
+                boolean databaseEntry = name.equals(DATABASE);
                 if (name.contains("\\") || name.contains(":") || name.contains("..") || name.startsWith("/") || name.contains("//")
                         || name.startsWith("./") || name.contains("/./") || name.length() > 512 || name.chars().anyMatch(Character::isISOControl)
-                        || !(name.equals("data.db") || name.endsWith(".yml") || name.endsWith(".properties") || name.matches(INCIDENT))) {
+                        || !(databaseEntry || name.endsWith(".yml") || name.endsWith(".properties") || name.matches(INCIDENT))) {
                     throw new IOException("无效文件路径");
                 }
                 Path target = work.resolve(name).normalize();
                 if (!target.startsWith(work) || entry.getSize() < 0 || entry.getSize() > remaining
-                        || !name.equals("data.db") && entry.getSize() > 16_777_216L) {
+                        || !databaseEntry && entry.getSize() > 16_777_216L) {
                     throw new IOException("备份大小或路径无效");
                 }
                 remaining -= entry.getSize();
@@ -222,8 +224,8 @@ public final class BackupArchive {
                 }
                 count++;
             }
-            if (!names.contains("data.db") || manifest.stringPropertyNames().stream().filter(key -> key.startsWith("sha256.")).count() != count
-                    || !Integer.toString(Database.verifyBackup(work.resolve("data.db"))).equals(manifest.getProperty("schema"))) {
+            if (!names.contains(DATABASE) || manifest.stringPropertyNames().stream().filter(key -> key.startsWith("sha256.")).count() != count
+                    || !Integer.toString(Database.verifyBackup(work.resolve(DATABASE))).equals(manifest.getProperty("schema"))) {
                 throw new IOException("清单与备份不符");
             }
             keep = stage;

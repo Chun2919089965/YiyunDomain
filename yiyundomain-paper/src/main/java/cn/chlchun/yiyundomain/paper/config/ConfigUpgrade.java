@@ -7,13 +7,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 
 public final class ConfigUpgrade {
     private static final int SCHEMA = 1;
 
-    private record Change(String name, @Nullable String original, String updated, List<String> keys) { }
+    private record Change(String name, String original, String updated, List<String> keys) { }
 
     private final Path directory;
     private final List<Change> changes = new ArrayList<>();
@@ -32,7 +31,15 @@ public final class ConfigUpgrade {
             }
         }
         if ((name.equals(ConfigFiles.MAIN) || name.equals(ConfigFiles.ADVANCED)) && node.childrenMap().containsKey("database")) {
-            throw new ConfigException(name, "database", "数据库和连接池已移至 storage.yml，请停服备份并手动迁移设置，再移除旧节");
+            throw new ConfigException(name, "database", "不支持旧版连接设置，请停服备份并使用新版 storage.yml");
+        }
+        if (name.equals(ConfigFiles.ECONOMY)) {
+            rejectPrice(name, node.node("price"));
+            rejectPrice(name, node.node("upkeep", "per-block"));
+            rejectPrice(name, node.node("promotion", "rate"));
+        } else if (name.startsWith("rules/limitations/") || name.startsWith("rules/worlds/")) {
+            rejectPrice(name, node.node("economy"));
+            if (name.startsWith("rules/limitations/")) { rejectPrice(name, node.node("teleport", "cost")); }
         }
         if (name.equals(ConfigFiles.STORAGE)) {
             for (String key : List.of("enabled", "server-id", "display-name", "transport", "secret", "proxy", "redis", "timing")) {
@@ -48,6 +55,9 @@ public final class ConfigUpgrade {
             }
         }
         if (name.equals(ConfigFiles.MAIN)) {
+            if (!node.node("admin", "log-denials").virtual()) {
+                throw new ConfigException(name, "admin.log-denials", "不支持旧版审计设置，请使用 audit.log-denials");
+            }
             var placeholders = node.node("placeholders");
             if (!placeholders.virtual() && !placeholders.isMap()) {
                 throw new ConfigException(name, "placeholders", "占位符设置应为配置节");
@@ -66,6 +76,12 @@ public final class ConfigUpgrade {
             if (!claim.node("flat").virtual() || !claim.node("wand").virtual()) {
                 throw new ConfigException(name, "schema-version", "不支持开发版配置，请使用新配置并核对 claim.mode 和 claim.tool");
             }
+        }
+    }
+
+    private static void rejectPrice(String name, ConfigurationNode field) throws ConfigException {
+        if (!field.virtual()) {
+            throw new ConfigException(name, ConfigFiles.path(field), "不支持旧版价格设置，请按新版 economy.yml 重新配置");
         }
     }
 
@@ -104,11 +120,7 @@ public final class ConfigUpgrade {
         for (Change change : changes) { WorkingCopy.writeAtomically(work.resolve(change.name()), change.updated()); }
     }
 
-    boolean contains(String name) {
-        return changes.stream().anyMatch(change -> change.name().equals(name));
-    }
-
-    void replace(String name, @Nullable String original, String updated, String reason) throws ConfigException {
+    void replace(String name, String original, String updated, String reason) throws ConfigException {
         if (!ConfigText.parse(name, updated).duplicates().isEmpty()) { throw new ConfigException(name, "", "重复的配置项"); }
         var node = ConfigFiles.parse(name, updated);
         validate(name, node);
@@ -124,7 +136,7 @@ public final class ConfigUpgrade {
         for (Path current = file; !current.equals(directory); current = current.getParent()) {
             if (Files.isSymbolicLink(current)) { throw new IOException("配置路径包含链接"); }
         }
-        if (change.original() == null ? !Files.notExists(file) : !change.original().equals(Files.readString(file))) {
+        if (!change.original().equals(Files.readString(file))) {
             throw new IOException("预览后文件发生变化：" + change.name());
         }
         return file;
@@ -136,15 +148,13 @@ public final class ConfigUpgrade {
 
     private List<String> applyLocked() throws IOException {
         if (changes.isEmpty()) { return List.of(); }
-        Path backup = directory.resolve("backups").resolve("config-" + UUID.randomUUID());
+        Path backup = directory.resolve("data/backups").resolve("config-" + UUID.randomUUID());
         if (Files.isSymbolicLink(backup.getParent())) { throw new IOException("备份目录不能是链接"); }
         for (Change change : changes) {
             check(change);
-            if (change.original() != null) {
-                Path copy = backup.resolve(change.name());
-                WorkingCopy.writeAtomically(copy, change.original());
-                if (!change.original().equals(Files.readString(copy))) { throw new IOException("配置备份校验失败：" + change.name()); }
-            }
+            Path copy = backup.resolve(change.name());
+            WorkingCopy.writeAtomically(copy, change.original());
+            if (!change.original().equals(Files.readString(copy))) { throw new IOException("配置备份校验失败：" + change.name()); }
         }
         Path marker = directory.resolve(".config-upgrade-pending");
         Files.writeString(marker, backup.getFileName().toString(), java.nio.file.StandardOpenOption.CREATE_NEW);
@@ -152,8 +162,7 @@ public final class ConfigUpgrade {
         try {
             for (Change change : changes) {
                 Path file = check(change);
-                if (change.original() == null) { Files.writeString(file, change.updated(), java.nio.file.StandardOpenOption.CREATE_NEW); }
-                else { WorkingCopy.writeAtomically(file, change.updated()); }
+                WorkingCopy.writeAtomically(file, change.updated());
                 done.add(change);
                 if (!change.updated().equals(Files.readString(file))) { throw new IOException("配置写入校验失败：" + change.name()); }
             }
@@ -164,8 +173,7 @@ public final class ConfigUpgrade {
                 try {
                     Path file = directory.resolve(change.name());
                     if (!Files.readString(file).equals(change.updated())) { throw new IOException("回滚时文件已改变"); }
-                    if (change.original() == null) { Files.delete(file); }
-                    else { WorkingCopy.writeAtomically(file, change.original()); }
+                    WorkingCopy.writeAtomically(file, change.original());
                 } catch (IOException recovery) { failure.addSuppressed(recovery); }
             }
             if (failure.getSuppressed().length == 0) {
