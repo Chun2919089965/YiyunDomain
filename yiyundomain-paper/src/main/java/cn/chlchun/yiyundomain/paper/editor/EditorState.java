@@ -16,6 +16,7 @@ import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Draft;
 import cn.chlchun.yiyundomain.core.service.DomainService;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
+import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.nms.Overlay;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -73,15 +75,40 @@ public final class EditorState {
 
     @Nullable EditSession selection;
     @Nullable RegionDraft regions;
-    private @Nullable RegionDraft preview;
+    private record Preview(RegionDraft work, DomainShape shape, IntConsumer select) {}
+    private @Nullable Preview preview;
+    private int lockedRegion;
 
-    public void previewRegions(RegionDraft work) {
-        preview = work;
+    public void previewRegions(RegionDraft work, IntConsumer select) {
+        preview = new Preview(work, work.shape(), select);
+        lockedRegion = 0;
         rendered = null;
     }
 
     boolean previewing() { return preview != null; }
-    @Nullable RegionDraft visibleRegions() { return preview == null ? regions : preview; }
+    @Nullable RegionDraft visibleRegions() { return preview == null ? regions : preview.work(); }
+    int lockedRegion() { return lockedRegion; }
+
+    boolean previewCurrent(UUID world, DomainSnapshot snapshot) {
+        if (preview == null) { return false; }
+        RegionDraft work = preview.work();
+        if (!work.world().equals(world) || work.shape() != preview.shape() || work.operation() != null) { return false; }
+        if (work.domain() == null) { return regions == work; }
+        Domain current = snapshot.domain(work.domain());
+        return current != null && current.version() == work.version() && current.world().equals(world);
+    }
+
+    void pickRegion(int target, boolean lock) {
+        if (preview == null || target == 0) { return; }
+        if (lock) {
+            lockedRegion = lockedRegion == 0 ? target : 0;
+            rendered = null;
+            noticeUntil = 0;
+        } else if (left != null) {
+            preview.select().accept(target);
+            returnToPage();
+        }
+    }
     @Nullable Domain floorParent;
     List<DomainRecord> floors = List.of();
 
@@ -141,6 +168,7 @@ public final class EditorState {
     List<Overlay.Element> elements = List.of();
     Component status = Component.empty();
     long statusAt;
+    long labelsExpireAt = Long.MAX_VALUE;
 
     /// 正在调整的草稿：编辑优先，其次是选区。
     public @Nullable EditSession active() {
@@ -230,6 +258,7 @@ public final class EditorState {
     public void returned() {
         left = null;
         preview = null;
+        lockedRegion = 0;
         noticeUntil = 0;
         floorParent = null;
         floors = List.of();

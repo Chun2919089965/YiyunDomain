@@ -18,6 +18,7 @@ import cn.chlchun.yiyundomain.paper.text.Texts;
 import cn.chlchun.yiyundomain.paper.ui.Page;
 import cn.chlchun.yiyundomain.paper.ui.Screen;
 import cn.chlchun.yiyundomain.paper.ui.View;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -158,7 +159,10 @@ public final class RegionsPage extends Page implements Page.Editing {
             screen.button("preview", Icons.BORDER).desc().blocked(work.world().equals(view.here().world())
                     && (current == null || !view.isRemote(current)) ? null : text("network.on_site")).on((next, _) ->
                     next.act((platform, player) -> {
-                        platform.sessions().of(player).editor().previewRegions(work);
+                        platform.sessions().of(player).editor().previewRegions(work, region -> {
+                            selected = region;
+                            form().clear();
+                        });
                         next.leave();
                     }));
             if (current == null) {
@@ -172,13 +176,27 @@ public final class RegionsPage extends Page implements Page.Editing {
         }
         RegionView part = shape.region(selected);
         screen.info(text("ui.regions.selected", arg("region", label(part)), arg("size", shape.flat() ? Texts.footprint(part.bounds()) : Texts.size(part.bounds()))));
-        screen.input("name", Icons.EDIT, part.name(), 64);
-        screen.button("rename", Icons.EDIT).on((next, _) -> change(next, current, null, () -> shape.rename(part.id(), form().text("name"))));
+        var rename = screen.button("rename", Icons.EDIT).line(label(part)).on((next, click) -> {
+            if (click.isRight()) {
+                rename(next, current, shape, part, "");
+                return;
+            }
+            next.prompt(text("ui.regions.rename_prompt", arg("id", part.id())), part.name(), 64, name -> {
+                if (name.isBlank()) { next.fail(text("ui.regions.name_required")); return; }
+                rename(next, current, shape, part, name);
+            });
+        });
+        if (!view.dialog()) {
+            rename.hint(text("ui.regions.rename_hint")).hint(text("ui.regions.clear_hint"));
+        } else if (!part.name().isBlank()) {
+            screen.button("clear_name", Icons.RESET).on((next, _) -> rename(next, current, shape, part, ""));
+        }
         screen.button("resize", Icons.RESIZE).on((next, _) -> pick(next, work, RegionDraft.Operation.RESIZE, part.id()));
         screen.button("remove", Icons.DELETE).danger().on((next, _) -> change(next, current, text("ui.regions.remove"), () -> shape.remove(part.id())));
         screen.button("reset", Icons.RESET).on((next, _) -> { selected = 0; next.refresh(); });
         if (current != null) {
-            screen.button("separate", Icons.CREATE).on((next, _) -> separate(next, current, part));
+            screen.button("separate", Icons.CREATE).desc().on((next, _) ->
+                    next.prompt(text("ui.regions.separate_prompt", arg("id", part.id())), "", 64, name -> separate(next, current, part, name)));
             screen.button("child", Icons.SUBDOMAIN).on((next, _) -> child(next, current, part));
         }
         for (Axis axis : Axis.values()) {
@@ -200,7 +218,7 @@ public final class RegionsPage extends Page implements Page.Editing {
     }
 
     private static Component label(RegionView part) {
-        return text("ui.regions.part", arg("id", part.id()), arg("name", part.name()));
+        return text(part.name().isBlank() ? "ui.regions.part" : "ui.regions.named_part", arg("id", part.id()), arg("name", part.name()));
     }
 
     private static Component point(boolean flat, int east, int height, int south) {
@@ -227,12 +245,49 @@ public final class RegionsPage extends Page implements Page.Editing {
         } catch (IllegalArgumentException | ArithmeticException invalid) { view.fail(text("ui.regions.invalid")); }
     }
 
-    private void change(View view, @Nullable Domain current, @Nullable Component label, Supplier<DomainShape> change) {
+    private void rename(View view, @Nullable Domain current, DomainShape shape, RegionView part, String name) {
+        if (selected != part.id() || !work.shape().equals(shape) || work.operation() != null
+                || (current == null ? view.regions() != work : !current.equals(view.snapshot().domain(domain)))) {
+            view.fail(text("ui.regions.stale"));
+            return;
+        }
+        if (part.name().equals(name)) {
+            view.fail(text(name.isEmpty() ? "ui.regions.unnamed" : "ui.regions.name_unchanged"));
+            return;
+        }
+        DomainShape renamed;
+        try {
+            renamed = shape.rename(part.id(), name);
+        } catch (IllegalArgumentException invalid) {
+            view.fail(text("ui.regions.name_invalid"));
+            return;
+        }
+        Component notice = name.isEmpty() ? text("ui.regions.cleared", arg("name", part.name()))
+                : text("ui.regions.renamed", arg("id", part.id()), arg("name", name));
+        RegionDraft draft = work;
+        view.act((platform, player) -> {
+            if (current == null) {
+                if (!platform.editor().track(player, draft)) { view.fail(text("ui.regions.busy")); return; }
+                draft.stage(renamed);
+                view.notice(notice);
+                return;
+            }
+            var height = platform.network().height(current);
+            if (height == null) { view.fail(text("network.on_site")); return; }
+            view.run(() -> view.services().domains().reshape(view.resizeActor(current), current.id(), renamed, current.version(),
+                    view.limits(current), height, BigDecimal.ZERO), _ -> {
+                if (view.regions() == draft && draft.operation() == null) { platform.editor().endRegions(player, draft); }
+                view.notice(notice);
+            });
+        });
+    }
+
+    private void change(View view, @Nullable Domain current, Component label, Supplier<DomainShape> change) {
         try {
             DomainShape proposed = change.get();
             if (work.shape().equals(proposed)) { view.fail(text("edit.unchanged")); return; }
             if (current != null) {
-                RegionChange.review(view, current, proposed, label == null ? text("ui.regions.rename") : label, label != null, next -> {
+                RegionChange.review(view, current, proposed, label, next -> {
                     form().clear();
                     next.refresh();
                 });
@@ -316,8 +371,9 @@ public final class RegionsPage extends Page implements Page.Editing {
         });
     }
 
-    private void separate(View view, Domain current, RegionView part) {
-        String name = form().text("name").strip();
+    private void separate(View view, Domain current, RegionView part, String name) {
+        if (name.isBlank()) { view.fail(text("ui.regions.domain_required")); return; }
+        if (selected != part.id() || !current.equals(view.snapshot().domain(domain))) { view.fail(text("ui.regions.stale")); return; }
         view.act((platform, player) -> {
             var height = platform.network().height(current);
             if (height == null) { view.fail(text("network.on_site")); return; }

@@ -2,7 +2,11 @@
 
 [文档中心](README.md) · [第一个插件](api/getting-started.md) · [可编译示例](examples) · [接口源码](../yiyundomain-api/src/main/java/cn/chlchun/yiyundomain/api) · [MIT](../yiyundomain-api/LICENSE)
 
-适用于 `1.0.0-beta.10`，API 级别 1，JDK 25。只依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。
+| 目标版本 | API 级别 | 数据基线 | 编译环境 |
+| --- | --- | --- | --- |
+| `1.0.0` | `1` | `yiyundomain-v1` | JDK 25 |
+
+只在编译时依赖 `yiyundomain-api`，不要捆绑另一份接口，也不要调用本体的存储、平台或 NMS 实现。使用已发布的 Beta 服时，依赖版本应与实际安装的 JAR 一致。
 
 **兼容基线**：本版使用重新建立的 V1 基线，附属请按目标版本重新编译。除 API 级别 1 外，还应核对 `baseline()` 为 `yiyundomain-v1`。使用 `permissions().management(player, domain, Management.INVITE)` 查询管理判定和来源，游戏行为仍使用 `check` / `decision`；它们不附加管理员临时旁路，查询也不能代替提交时的校验。
 

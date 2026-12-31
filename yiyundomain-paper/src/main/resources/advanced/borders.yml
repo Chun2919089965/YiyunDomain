@@ -70,6 +70,8 @@ region-divider:
   show-others: false
   # 编辑组合草稿时，在区域内标注编号与名称。
   show-region-names: true
+  # 从近到远依次显示尺寸、名称和编号、单行简称；超出最大距离后隐藏，聚焦时优先显示。
+  label-distances: {detail: 12, normal: 32, maximum: 64}
 
 # 关闭地形描边后，三维领地只画真实棱线，平面领地在开始查看的高度画一圈水平线。
 # 不影响靠近、穿越边界时的自动提示。

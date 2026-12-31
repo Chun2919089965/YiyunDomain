@@ -16,14 +16,17 @@ public record AccessSettings(Map<String, Display> sources, Map<String, Preset> p
                              boolean onLogin, int minutes, int maximum, String scope, boolean permanent,
                              boolean custom, int grantMinutes, java.util.List<Integer> durations) {
     private static final String FILE = "rules/access.yml";
-    public static final Set<String> CATEGORIES = Set.of("build", "interact", "entity", "movement", "container", "combat",
+    public static final List<String> CATEGORY_ORDER = List.of("build", "interact", "entity", "movement", "container", "combat",
             "vehicle", "farming", "item", "projectile", "redstone", "management", "limit", "economy", "protected-area");
+    public static final Set<String> CATEGORIES = Set.copyOf(CATEGORY_ORDER);
     private static final Set<String> SERVER = Set.of("economy", "limit", "protected-area");
     private static final Set<String> SCOPES = Set.of("domain", "world", "server");
     public static final AccessSettings DEFAULT = new AccessSettings(Map.of(), Map.of(), true, false, 15, 120, "domain",
             true, true, 43200, List.of(60, 1440, 10080, 0));
     public record Display(String name, String icon, List<String> description, int order) { }
-    public record Preset(Display display, Set<String> categories, Set<String> scopes, String scope, int minutes, boolean confirm) { }
+    public record Preset(Display display, Set<String> categories, Set<String> scopes, String scope, int minutes, boolean confirm) {
+        public Preset { confirm = confirm || categories.stream().anyMatch(SERVER::contains); }
+    }
 
     public Set<String> identities() { return sources.keySet(); }
     public String label(String identity) {

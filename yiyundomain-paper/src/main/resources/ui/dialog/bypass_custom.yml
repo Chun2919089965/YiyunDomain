@@ -1,0 +1,141 @@
+schema-version: 1
+title: "自定义绕过"
+layout:
+  columns: 3
+  button-width: 116
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+inputs:
+  scope:
+    type: CHOICE
+    label: "生效范围"
+    width: 270
+    options: {}
+  minutes:
+    type: NUMBER
+    label: "有效分钟数（0 使用默认值）"
+    width: 270
+
+buttons:
+  clear:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "清空选择"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  apply:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "确认开启"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 15
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "下一页", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
+
+texts:
+  ui.bypass.category.build: "建造"
+  ui.bypass.category.interact: "方块交互"
+  ui.bypass.category.entity: "实体交互"
+  ui.bypass.category.movement: "移动"
+  ui.bypass.category.container: "容器"
+  ui.bypass.category.combat: "战斗"
+  ui.bypass.category.vehicle: "载具"
+  ui.bypass.category.farming: "农耕"
+  ui.bypass.category.item: "物品使用"
+  ui.bypass.category.projectile: "投射物"
+  ui.bypass.category.redstone: "红石"
+  ui.bypass.category.management: "领地管理"
+  ui.bypass.category.limit: "额度"
+  ui.bypass.category.economy: "费用"
+  ui.bypass.category.protected-area: "外部保护区"
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.no_choice: "-"
+  ui.blocked: "<reason>"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.empty_value: "<gray>（没有填写）</gray>"
+  ui.hint.click: "查看详情"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field>需要在 0 到 <max> 之间，最多两位小数"
+  ui.input.invalid_choice: "请为<field>选择可用选项"
+  ui.input.not_a_number: "<field>需要填写数字"
+  ui.input.range: "<field>必须在 <min> 到 <max> 之间"
+  ui.input_label: "<label> <description>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.bypass.pick: "点选多个类别，确认前不会生效"
+  ui.bypass.selected: "已选择 <count> 项"
+  ui.bypass.checked: "<green>已选择</green>"
+  ui.bypass.unchecked: "<red>未选择</red>"
+  ui.bypass.sensitive: "<yellow>仅限本服范围，需二次确认</yellow>"
+  ui.bypass.toggle: "点击切换选择"
+  ui.bypass.none: "请先选择至少一个类别"
+  ui.bypass.off: "<gray>● 已关闭 · 遵循正常保护规则</gray>"
+  ui.bypass.active: "<green>● 已开启 · 当前在生效范围内</green>"
+  ui.bypass.outside: "<yellow>● 已开启 · 当前不在生效范围</yellow>"
+  ui.bypass.full: "全部类别"
+  ui.bypass.custom: "自定义绕过"
+  ui.bypass.plan: "当前方案  <name>"
+  ui.bypass.domain_name: "领地  <name>"
+  ui.bypass.world_name: "世界  <name>"
+  ui.bypass.server: "当前服务器"
+  ui.bypass.remaining: "剩余 <minutes> 分 <seconds> 秒"
+  ui.bypass.disabled: "服务器已禁用绕过模式"
+  bypass.disabled: "<green>✔</green> 已关闭绕过模式，保护和限额恢复正常"
+  ui.bypass.default: "跟随方案"
+  ui.bypass.domain: "脚下领地"
+  ui.bypass.world: "当前世界"
+  ui.bypass.hint: "选择范围和时间，再选择方案或自定义类别"
+  ui.bypass.empty: "没有快捷方案，请使用自定义绕过"
+  ui.bypass.duration: "<scope> · <minutes> 分钟"
+  ui.bypass.replace: "<yellow>将替换当前绕过，不会叠加</yellow>"
+  ui.bypass.confirm: "<yellow>此操作涉及敏感权限，请核对范围与类别</yellow>"
+  ui.bypass.accept: "确认开启绕过"
+  ui.bypass.enable: "点击启用此方案"
+  ui.bypass.review: "点击预览并确认"
+  ui.bypass.server_only: "此方案只能在当前服务器范围启用"
+  ui.bypass.bad_scope: "此方案不允许所选范围，请切换范围或跟随方案"
+  ui.bypass.wilderness: "脚下没有领地，请进入目标领地或更改范围"
+  ui.bypass.bad_time: "有效时间应为 1 到 <max> 分钟"
+  ui.bypass.changed: "位置、方案或授权已变化，请重新确认"
+  ui.bypass.enabled: "<yellow>已开启 <name> · <target></yellow>"

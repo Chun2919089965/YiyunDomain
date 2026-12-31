@@ -8,15 +8,22 @@ import static cn.chlchun.yiyundomain.core.testing.Fixtures.column;
 import static cn.chlchun.yiyundomain.core.testing.Fixtures.top;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cn.chlchun.yiyundomain.core.model.Domain;
+import cn.chlchun.yiyundomain.core.model.DomainSettings;
+import cn.chlchun.yiyundomain.core.model.LeasePlan;
+import cn.chlchun.yiyundomain.core.model.MarketListing;
+import cn.chlchun.yiyundomain.core.model.Money;
+import cn.chlchun.yiyundomain.core.model.Rental;
 import cn.chlchun.yiyundomain.core.snapshot.ChangeSet;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.core.testing.Fixtures;
 import cn.chlchun.yiyundomain.paper.session.PlayerNames;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -39,6 +46,24 @@ class BorderSceneTest {
         assertEquals(Paint.OWN, Paint.of(Fixtures.snapshot(open), town, ALICE));
         assertEquals(Paint.OTHER, Paint.of(Fixtures.snapshot(direct), town, BOB));
         assertEquals(Paint.OTHER, Paint.of(Fixtures.snapshot(expired), town, BOB));
+        assertEquals(price, BorderScene.offer(open, BOB, NOW).price());
+        assertNull(BorderScene.offer(direct, BOB, NOW));
+        assertNull(BorderScene.offer(expired, BOB, NOW));
+    }
+
+    @Test
+    void publicRentalPriceStopsWhenTheMinimumTermNoLongerFits() {
+        var town = top("town", ALICE, column(0, 0, 63, 63));
+        var room = Fixtures.child("room", town, column(1, 1, 12, 12)).withSettings(DomainSettings.INDEPENDENT, NOW);
+        var rental = Rental.terms(room.id(), Money.of("35"), Duration.ofDays(1), 8, true, null, 4, false);
+        var plan = new LeasePlan(2, 8, NOW.plus(Duration.ofDays(3)), true, Duration.ZERO, Duration.ZERO, false);
+        var record = DomainRecord.of(room).withRental(rental.offered(MarketListing.open(NOW, Duration.ZERO, null), plan));
+        var offer = BorderScene.offer(record, BOB, NOW);
+        assertEquals(rental.period(), offer.period());
+        assertEquals(NOW.plus(Duration.ofDays(1)).toEpochMilli() + 1, offer.refreshAt());
+        assertNull(BorderScene.offer(record, BOB, NOW.plus(Duration.ofDays(2))));
+        var privateOffer = record.withRental(rental.offered(MarketListing.open(NOW, Duration.ZERO, BOB), plan));
+        assertNull(BorderScene.offer(privateOffer, BOB, NOW));
     }
 
     @Test

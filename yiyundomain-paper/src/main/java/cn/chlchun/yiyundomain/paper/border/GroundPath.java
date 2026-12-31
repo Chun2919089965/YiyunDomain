@@ -64,6 +64,11 @@ final class GroundPath {
         this.level = level;
     }
 
+    double surface(double east, double south) {
+        double height = ground.at((int) Math.floor(east), (int) Math.floor(south));
+        return Double.isFinite(height) ? height : level;
+    }
+
     void invalidate(int east, int south) {
         invalidate(true, east, south);
         invalidate(false, south, east);

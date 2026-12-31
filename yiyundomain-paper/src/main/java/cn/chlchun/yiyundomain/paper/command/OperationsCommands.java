@@ -21,6 +21,7 @@ import cn.chlchun.yiyundomain.storage.StorageDiagnostics;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
@@ -286,12 +287,17 @@ final class OperationsCommands {
                 AdminCommands.respond(call, result);
             } catch (Exception failure) {
                 call.platform().journal().record(owner, action, "failed." + failure.getClass().getSimpleName());
-                logger.warn("audit actor={} action={} failed", owner, action, failure);
+                if (action.equals("update.check") && (failure instanceof IOException || failure instanceof InterruptedException)) {
+                    logger.debug("audit actor={} action={} failed", owner, action, failure);
+                } else {
+                    logger.warn("audit actor={} action={} failed", owner, action, failure);
+                }
                 String reason = failure instanceof ConfigException ? failure.getMessage() : failure.getClass().getSimpleName();
                 AdminCommands.respond(call, () -> {
                     if (action.equals("update.check")) { ReleaseMessages.failure(call.messages(), call.sender(), call.platform().updates().status()); }
                     else { call.send("ops.failed", arg("error", reason)); }
                 });
+                if (failure instanceof InterruptedException) { Thread.currentThread().interrupt(); }
             }
         });
     }

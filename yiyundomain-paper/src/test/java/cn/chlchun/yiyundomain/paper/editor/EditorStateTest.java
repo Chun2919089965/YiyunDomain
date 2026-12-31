@@ -129,7 +129,7 @@ class EditorStateTest {
         var work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(bounds), null);
         work.stage(work.shape().rename(1, "first"));
         state.regions = work;
-        state.previewRegions(work);
+        state.previewRegions(work, _ -> {});
         state.leave(state::returned);
         assertEquals(UndoAction.BACK, state.undoAction());
         assertTrue(state.returnToPage());
@@ -138,7 +138,7 @@ class EditorStateTest {
         state.discard();
         state.selection = EditSession.selection(work.world(), bounds);
         var saved = state.drafts();
-        state.previewRegions(work);
+        state.previewRegions(work, _ -> {});
         assertSame(work, state.visibleRegions());
         assertEquals(saved, state.drafts());
         state.returned();

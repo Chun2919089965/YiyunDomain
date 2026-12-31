@@ -123,7 +123,7 @@ class LanguageTest {
     @Test
     void everyLiteralKeyInTheCodeExists() throws IOException {
         Properties chinese = load("zh_CN");
-        Pattern call = Pattern.compile("(?:(?<![.\\w])(?:text|button|suggest)|\\bsend)\\((?:call\\.sender\\(\\), |player, |receiver, )?\"([a-z_.]+[a-z_])\"");
+        Pattern call = Pattern.compile("(?:(?<![.\\w])(?:text|button|suggest)|\\bsend|\\brun\\.say)\\((?:call\\.sender\\(\\), |player, |receiver, )?\"([a-z_.]+[a-z_])\"");
         Pattern failure = Pattern.compile("\"yiyundomain\\.((?:failure|name)\\.[a-z_]+)\"");
         Set<String> missing = new TreeSet<>();
         for (String source : new String[] {"src/main/java", "../yiyundomain-core/src/main/java"}) {

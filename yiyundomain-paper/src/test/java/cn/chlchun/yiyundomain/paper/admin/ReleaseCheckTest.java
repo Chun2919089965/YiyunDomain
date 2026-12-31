@@ -2,24 +2,33 @@ package cn.chlchun.yiyundomain.paper.admin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import cn.chlchun.yiyundomain.paper.admin.ReleaseCheck.HttpFailure;
+import cn.chlchun.yiyundomain.paper.admin.ReleaseCheck.Problem;
 import cn.chlchun.yiyundomain.paper.admin.ReleaseCheck.Trigger;
 import cn.chlchun.yiyundomain.paper.config.ConfigException;
 import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
 import cn.chlchun.yiyundomain.paper.config.UpdatePolicy;
 import cn.chlchun.yiyundomain.paper.text.Messages;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
+import java.net.http.HttpHeaders;
 import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.cert.CertPathBuilderException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.net.ssl.SSLHandshakeException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentIteratorType;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -48,6 +57,104 @@ class ReleaseCheckTest {
     }
 
     private final Timer timer = new Timer();
+
+    @Test
+    void identifiesNestedTransportErrorsWithoutExposingRawMessages() {
+        var handshake = new SSLHandshakeException("handshake failed");
+        handshake.initCause(new CertPathBuilderException("internal certificate details"));
+        var certificate = new Problem("ops.update_certificate", "");
+        assertEquals(certificate, Problem.from(new IOException(handshake)));
+        assertEquals(certificate, Problem.from(new SSLHandshakeException("(certificate_unknown) PKIX path building failed")));
+        assertEquals("ops.update_tls", Problem.from(new SSLHandshakeException("protocol_version")).key());
+        var connection = new ConnectException();
+        connection.initCause(new UnknownHostException("api.github.com"));
+        assertEquals("ops.update_dns", Problem.from(connection).key());
+        assertEquals("ops.update_timeout", Problem.from(new IOException(new HttpTimeoutException("timeout"))).key());
+        assertEquals("ops.update_connect", Problem.from(new ConnectException()).key());
+        assertEquals(new Problem("ops.update_io", ""), Problem.from(new IOException("untrusted text")));
+    }
+
+    @Test
+    void rateLimitsRespectGitHubHeadersWithoutConfusingAccessDenials() throws Exception {
+        var none = HttpHeaders.of(Map.of(), (_, _) -> true);
+        assertEquals(new Problem("ops.update_http", "GitHub HTTP 403"), Problem.from(new HttpFailure(403, none, "Forbidden")));
+        assertTrue(Problem.from(new HttpFailure(403, none, "API rate limit exceeded")).rateLimited());
+        assertTrue(Problem.from(new HttpFailure(429, none, "")).rateLimited());
+        var headers = HttpHeaders.of(Map.of("x-ratelimit-remaining", List.of("0"),
+                "x-ratelimit-reset", List.of(Long.toString(timer.instant().getEpochSecond() + 1800))), (_, _) -> true);
+        var checker = new ReleaseCheck("1.0.0", AUTO, timer, () -> { throw new HttpFailure(403, headers, ""); });
+        assertThrows(HttpFailure.class, () -> checker.check(Trigger.MANUAL));
+        assertTrue(checker.status().problem().rateLimited());
+        assertEquals(timer.instant().plusSeconds(1800), checker.status().nextAttempt());
+        timer.advance(1799);
+        for (var trigger : Trigger.values()) { assertFalse(checker.due(trigger)); }
+        timer.advance(1);
+        for (var trigger : Trigger.values()) { assertTrue(checker.due(trigger)); }
+        var backoff = timer.instant().plusSeconds(300);
+        for (String header : List.of("invalid", "999999999999999999999", "30", "1200")) {
+            var retry = HttpHeaders.of(Map.of("Retry-After", List.of(header)), (_, _) -> true);
+            var failure = new HttpFailure(429, retry, "");
+            assertEquals(header.equals("1200") ? timer.instant().plusSeconds(1200) : backoff, failure.retryAt(timer.instant(), backoff));
+        }
+    }
+
+    @Test
+    void reportsOnlyChangedFailuresAndRecoversOnceEvenWithoutANewerVersion() throws Exception {
+        var calls = new AtomicInteger();
+        var checker = new ReleaseCheck("1.0.0", AUTO, timer, () -> switch (calls.incrementAndGet()) {
+            case 1, 2, 5 -> throw new SSLHandshakeException("PKIX failure " + calls.get());
+            case 3 -> throw new UnknownHostException();
+            default -> "[]";
+        });
+        assertTrue(checker.consoleChange().isEmpty());
+        timer.advance(30);
+        assertThrows(IOException.class, () -> checker.check(Trigger.SCHEDULED));
+        assertEquals("ops.update_certificate", checker.consoleChange().orElseThrow().problem().key());
+        timer.advance(300);
+        assertThrows(IOException.class, () -> checker.check(Trigger.ADMIN_JOIN));
+        assertTrue(checker.consoleChange().isEmpty());
+        assertEquals(2, checker.status().failures());
+        timer.advance(600);
+        assertThrows(IOException.class, () -> checker.check(Trigger.SCHEDULED));
+        assertEquals("ops.update_dns", checker.consoleChange().orElseThrow().problem().key());
+        timer.advance(60);
+        assertTrue(checker.check(Trigger.MANUAL).available().isEmpty());
+        assertNull(checker.consoleChange().orElseThrow().problem());
+        assertTrue(checker.consoleChange().isEmpty());
+        timer.advance(86400);
+        assertThrows(IOException.class, () -> checker.check(Trigger.SCHEDULED));
+        assertTrue(checker.consoleChange().isPresent());
+        checker.configure(new UpdatePolicy(false, UpdatePolicy.Channel.AUTO, 30, 6, false, 60, 12, List.of()));
+        assertTrue(checker.consoleChange().isEmpty());
+    }
+
+    @Test
+    void rendersLocalRetryTimeAndSafeConsoleAdviceInBothLanguages(@TempDir Path folder) throws Exception {
+        timer.now = Instant.parse("2026-12-31T12:53:23.030405200Z");
+        var checker = new ReleaseCheck("1.0.0", AUTO, timer, () -> { throw new SSLHandshakeException("PKIX path building failed"); });
+        assertThrows(IOException.class, () -> checker.check(Trigger.MANUAL));
+        var failed = checker.status();
+        var expected = timer.instant().plusSeconds(300).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss"));
+        var messages = new Messages(getClass().getClassLoader(), folder);
+        try {
+            for (var locale : List.of(Locale.CHINA, Locale.US)) {
+                messages.load(locale);
+                String warning = ReleaseMessages.console(messages, failed);
+                assertTrue(warning.contains(locale.equals(Locale.CHINA) ? "证书验证失败" : "certificate validation failed"), warning);
+                assertTrue(warning.contains(locale.equals(Locale.CHINA) ? "领地功能不受影响" : "unaffected"), warning);
+                assertTrue(warning.contains(expected) && warning.contains("Java"), warning);
+                assertFalse(warning.contains("PKIX") || warning.contains("UTC") || warning.contains("yiyundomain."), warning);
+                var manual = new ReleaseCheck("1.0.0", new UpdatePolicy(false, UpdatePolicy.Channel.AUTO, 10, 6, false, 60, 12, List.of()),
+                        timer, () -> { throw new UnknownHostException(); });
+                assertThrows(IOException.class, () -> manual.check(Trigger.MANUAL));
+                assertTrue(manual.consoleChange().isEmpty());
+                var reply = GlobalTranslator.render(ReleaseMessages.problem(manual.status(), "ops.update_problem"), locale);
+                String plain = PlainTextComponentSerializer.plainText().serialize(reply);
+                assertTrue(plain.contains(locale.equals(Locale.CHINA) ? "手动重试" : "retry manually"), plain);
+                assertFalse(plain.contains(expected), plain);
+            }
+        } finally { messages.unload(); }
+    }
 
     @Test
     void betaUpdatesUseDottedNumbersAndNumericOrdering() throws Exception {

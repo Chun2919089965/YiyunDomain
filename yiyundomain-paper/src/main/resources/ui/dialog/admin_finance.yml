@@ -1,0 +1,131 @@
+schema-version: 1
+title: "资金对账"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  pending:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "待处理事务"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  escrow:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "合约押金"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  locks:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "故障锁"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  newer:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "上一批流水"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  older:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "下一批流水"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "刷新对账"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 14
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "下一页", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.blocked: "<reason>"
+  ui.hint.click: "查看详情"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.report.finance: "正在读取待核对流水…"
+  ui.admin.review: "仅供核对，不会自动退款或修改账目"
+  ui.admin.escrow: "在租 <count> 份 · 合约押金 <amount>"
+  ui.finance.summary: "待核对 <count> 笔 · 第 <page> 批"
+  ui.finance.empty: "本批没有待核对的流水"
+  ui.finance.first: "已经是第一批"
+  ui.finance.last: "没有更多待核对流水"
+  ui.finance.locks: "当前故障锁 <count> 个"
+  ui.finance.line: "<state> · 金额 <amount>"
+  ui.finance.withdrawing: "正在扣款"
+  ui.finance.committed: "已提交待结算"
+  ui.finance.refund_pending: "等待退款"
+  ui.finance.uncertain: "<red>结果不确定</red>"
+  ui.finance.kind: "<kind> · 手续费 <fee>"
+  ui.finance.domain: "领地  <id>"
+  ui.finance.operation: "流水  <id> / <line>"
+  ui.finance.parties: "付款方 <payer> · 收款方 <payee>"
+  ui.report.busy: "正在处理，请稍候"
+  ui.report.failed: "<red>检查失败，请查看后台日志后重试</red>"
+  ui.report.idle: "尚未检查，请点击刷新"
+  ui.report.updated: "更新时间  <time>"
+  ui.report.previous: "以下为上次结果  <time>"
+  ui.report.cooldown: "请在 <seconds> 秒后重试"
+  ui.admin.pending: "<database> · 待结算 <count> · 待投递 <outbox> · 故障锁 <locks>"

@@ -13,6 +13,20 @@ import org.junit.jupiter.api.io.TempDir;
 
 class AccessSettingsTest {
     @Test
+    void serverOnlyCategoriesAlwaysRequireConfirmationIncludingMixedAndCustomPresets(@TempDir Path directory) throws Exception {
+        var files = new ConfigFiles(directory, getClass().getClassLoader());
+        var settings = AccessSettings.load(files);
+        for (String key : List.of("economy", "limit", "protected-area", "build,economy", "land", "billing")) {
+            var preset = settings.resolve(key);
+            assertTrue(preset.confirm(), key);
+            assertTrue(preset.scopes().equals(java.util.Set.of("server")), key);
+        }
+        Files.writeString(directory.resolve("rules/access.yml"), "schema-version: 1\nbypass:\n  presets:\n    cost: {categories: [economy], require-confirmation: false}");
+        var changed = AccessSettings.load(new ConfigFiles(directory, getClass().getClassLoader()));
+        assertTrue(changed.resolve("cost").confirm());
+    }
+
+    @Test
     void invalidIdentitiesAndPresetCollisionsAreRejected(@TempDir Path directory) throws Exception {
         var files = new ConfigFiles(directory, getClass().getClassLoader());
         assertTrue(AccessSettings.load(files).identities().isEmpty());

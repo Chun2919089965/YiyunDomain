@@ -98,6 +98,7 @@ texts:
   action.relocate: "迁移到其他服务器"
   action.remind: "发送催缴提醒"
   action.rename: "改名"
+  action.region.rename: "修改区域名"
   action.rent: "出租"
   action.rent.auto_renew: "调整自动续租"
   action.rent.decline: "拒绝租赁邀请"

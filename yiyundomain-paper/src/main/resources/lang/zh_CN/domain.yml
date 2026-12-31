@@ -35,6 +35,7 @@ messages:
   action.separate: "分离领地"
   action.resize: "调整范围"
   action.rename: "改名"
+  action.region.rename: "修改区域名"
   action.delete: "删除"
   action.purge: "永久清除"
   action.teleport: "修改传送点"

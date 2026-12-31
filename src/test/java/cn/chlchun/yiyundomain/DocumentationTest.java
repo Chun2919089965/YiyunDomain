@@ -4,13 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.chlchun.yiyundomain.api.YiyunDomainApi;
 import cn.chlchun.yiyundomain.network.EnvelopeCodec;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -177,6 +180,27 @@ final class DocumentationTest {
     private static Set<String> migrations(String directory) {
         return Set.of(directory + "sqlite/V1__domain_storage.sql", directory + "mysql/V1__domain_storage.sql",
                 directory + "postgresql/V1__domain_storage.sql");
+    }
+
+    @Test
+    void frozenV1ContractsAndPublishedMigrationsRemainIntact() throws Exception {
+        assertEquals("yiyundomain-v1", YiyunDomainApi.BASELINE);
+        assertEquals(1, YiyunDomainApi.API_LEVEL);
+        assertEquals(1, EnvelopeCodec.PROTOCOL);
+        var checksums = Map.of(
+                "mysql", "3af569f8236e412a1b4c06fa562fb1fdf3269a109e23940333b1c1e4c9440538",
+                "postgresql", "4110b7c77056e69853768778590fa00df73778fa5ddc34d8b073d257293d3c4c",
+                "sqlite", "3c19f87f0a41cd5bd09ad79cae63e4d1960b16b0069500f10594c8e81803a55d");
+        var digest = MessageDigest.getInstance("SHA-256");
+        try (var jar = new ZipFile(System.getProperty("universalJar"))) {
+            for (var entry : checksums.entrySet()) {
+                String script = "db/migration/" + entry.getKey() + "/V1__domain_storage.sql";
+                try (var input = jar.getInputStream(jar.getEntry(script))) {
+                    String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+                    assertEquals(entry.getValue(), HexFormat.of().formatHex(digest.digest(sql.getBytes(StandardCharsets.UTF_8))), script);
+                }
+            }
+        }
     }
 
     @Test

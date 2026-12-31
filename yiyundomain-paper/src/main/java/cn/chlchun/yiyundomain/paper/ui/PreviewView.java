@@ -106,6 +106,11 @@ final class PreviewView extends LiveView {
     }
 
     @Override
+    public void prompt(Component label, String initial, int maxLength, Consumer<String> answer) {
+        notice(text("ui.preview.not_applied"));
+    }
+
+    @Override
     public <T> void run(Supplier<CompletableFuture<Result<T, List<Failure>>>> change, Consumer<T> success) {
         notice(text("ui.preview.not_applied"));
     }

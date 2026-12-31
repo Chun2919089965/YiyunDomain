@@ -58,6 +58,9 @@ class LiveView implements View {
         record Refresh() implements Move {
         }
 
+        record Input(Component label, String initial, int maxLength, Consumer<String> answer) implements Move {
+        }
+
         record Close() implements Move {
         }
 
@@ -153,6 +156,13 @@ class LiveView implements View {
     @Override public boolean hasText(String page, String key) {
         return platform.ui().config().texts(!dialog, page, platform.messages().locale(bukkit)).contains(key);
     }
+    @Override public boolean automaticBackups() { return platform.settings().backup().enabled(); }
+
+    @Override public boolean queueWarning(AdminHealth health) {
+        var thresholds = platform.settings().advanced().monitoring();
+        return health.queue() >= thresholds.queueWarning() || health.commitMillis() >= thresholds.slowCommitMillis();
+    }
+
     @Override public AdminHealth adminHealth() {
         var disabled = platform.settings().advanced().protection().disabledModules().stream().sorted().toList();
         return new AdminHealth(platform.health(), platform.network().isEnabled(),
@@ -220,6 +230,10 @@ class LiveView implements View {
     @Override
     public boolean isBypassing() {
         return platform.sessions().isBypassing(player());
+    }
+
+    @Override public cn.chlchun.yiyundomain.paper.session.BypassState.@Nullable Grant bypassGrant() {
+        return platform.sessions().bypassGrant(player());
     }
 
     @Override
@@ -354,6 +368,11 @@ class LiveView implements View {
     @Override
     public void refresh() {
         navigator.accept(new Move.Refresh());
+    }
+
+    @Override
+    public void prompt(Component label, String initial, int maxLength, Consumer<String> answer) {
+        navigator.accept(new Move.Input(label, initial, maxLength, answer));
     }
 
     @Override

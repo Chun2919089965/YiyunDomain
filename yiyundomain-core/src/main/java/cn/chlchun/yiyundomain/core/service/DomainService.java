@@ -84,6 +84,7 @@ import org.jspecify.annotations.Nullable;
 /// 失败时返回全部原因，不发消息。发起者带 `bypassChecks` 时跳过权限、限额、保护区和冻结检查，
 /// 但不会跳过重叠、父子包含这类结构约束。
 public final class DomainService {
+    public static final String REGION_RENAME = "region.rename";
 
     private final DomainWriter writer;
     private final ServerId server;
@@ -671,6 +672,19 @@ public final class DomainService {
                 Structure.separate(rules, prices(), snapshot, actor, request, now)));
     }
 
+    private static boolean regionNamesOnly(DomainShape before, DomainShape after) {
+        if (before.flat() != after.flat() || before.nextId() != after.nextId()
+                || before.regions().size() != after.regions().size()) { return false; }
+        boolean renamed = false;
+        for (int index = 0; index < before.regions().size(); index++) {
+            var original = before.regions().get(index);
+            var proposed = after.regions().get(index);
+            if (original.id() != proposed.id() || !original.bounds().equals(proposed.bounds())) { return false; }
+            renamed |= !original.name().equals(proposed.name());
+        }
+        return renamed;
+    }
+
     public CompletableFuture<Result<Domain, List<Failure>>> reshape(Actor actor, DomainId id, DomainShape requested,
             long expectedVersion, LimitProfile limits, WorldBounds height, @Nullable BigDecimal expected) {
         return at(id, actor, new DomainAction.Reshape(id, requested, expectedVersion, limits, height, expected), Domain.class, () -> writer.submit((snapshot, now) -> {
@@ -694,6 +708,10 @@ public final class DomainService {
             BigDecimal price = checked.price;
             if (expected != null && expected.compareTo(price) != 0) {
                 return Result.err(List.of(new Failure.InvalidRequest("yiyundomain.failure.price_changed")));
+            }
+            if (regionNamesOnly(domain.shape(), bounds)) {
+                var renamed = record.withDomain(domain.update(now, editor -> editor.shape(bounds)));
+                return plan(ChangeSet.upsert(renamed), actor, id, REGION_RENAME, now);
             }
             // 退不退、退多少由比例决定，去掉的那部分花费都要划掉，否则之后删除时又会算一次。补的钱由写线程记上。
             Money released = isRefunded(actor, domain)
@@ -743,6 +761,9 @@ public final class DomainService {
         if (record.isLeased()) { return new Resize(bounds, BigDecimal.ZERO, List.of(new Failure.Leased(domain.id()))); }
         if (record.sale() != null || record.rental() != null) {
             return new Resize(bounds, BigDecimal.ZERO, List.of(new Failure.InvalidRequest("yiyundomain.failure.region_listed")));
+        }
+        if (regionNamesOnly(domain.shape(), bounds)) {
+            return new Resize(bounds, BigDecimal.ZERO, relax(actor, rules.checkRegionNames(snapshot, domain, bounds)));
         }
         if (bounds.nextId() < domain.shape().nextId() || bounds.nextId() - domain.shape().nextId() > DomainShape.MAX_REGIONS * 128
                 || bounds.regions().stream().anyMatch(part -> part.id() < domain.shape().nextId()

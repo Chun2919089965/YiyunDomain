@@ -89,6 +89,12 @@ public final class Sessions implements Listener {
         return session.bypass();
     }
 
+    public BypassState.@Nullable Grant bypassGrant(UUID player) {
+        if (!isBypassing(player)) { return null; }
+        var session = sessions.get(player);
+        return session == null ? null : session.bypass.grant();
+    }
+
     public boolean configure(Player player, String id, AccessSettings.Preset requested, int minutes, String scope) {
         var policy = platform.access();
         if (!policy.enabled() || !requested.scopes().contains(scope)) { return false; }
@@ -104,7 +110,8 @@ public final class Sessions implements Listener {
                 || !scope.equals("server") && categories.stream().anyMatch(Set.of("economy", "limit", "protected-area")::contains)) { return false; }
         PlayerSession session = of(player);
         session.bypass.enable(new BypassState.Grant(categories, scope.equals("server") ? null : player.getWorld().getUID(),
-                scope.equals("domain") ? here.id() : null, System.currentTimeMillis() + minutes * 60_000L), System.nanoTime());
+                scope.equals("domain") ? here.id() : null, System.currentTimeMillis() + minutes * 60_000L,
+                policy.presets().containsKey(id) ? requested.display().name() : null), System.nanoTime());
         auditBypass(session, "bypass.configure");
         platform.flight().refresh(session.player());
         return true;
@@ -350,6 +357,7 @@ public final class Sessions implements Listener {
         });
         platform.schedulers().repeat(player, SIGN_TICKS, () -> {
             if (sessions.get(id) == session) {
+                if (session.bypass.expiring(System.currentTimeMillis())) { platform.messages().send(player, "bypass.expiring"); }
                 sample(player);
                 String activeTier = platform.tier(player).name();
                 if (!activeTier.equals(tier(id))) {

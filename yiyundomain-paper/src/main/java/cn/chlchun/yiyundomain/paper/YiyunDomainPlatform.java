@@ -465,10 +465,23 @@ public final class YiyunDomainPlatform implements Listener {
             try {
                 checkUpdates(trigger, null);
             } catch (IOException failure) {
-                plugin.getSLF4JLogger().warn("检查发行版失败：{}，下次尝试：{}", failure.getMessage(), updates.status().nextAttempt());
+                reportUpdateChange();
+                plugin.getSLF4JLogger().debug("检查发行版失败", failure);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                reportUpdateChange();
             } finally {
                 updateQueued.set(false);
             }
+        });
+    }
+
+    private void reportUpdateChange() {
+        if (!plugin.isEnabled()) { return; }
+        updates.consoleChange().ifPresent(state -> {
+            String message = ReleaseMessages.console(messages, state);
+            if (state.problem() == null) { plugin.getSLF4JLogger().info("{}", message); }
+            else { plugin.getSLF4JLogger().warn("{}", message); }
         });
     }
 
@@ -478,6 +491,7 @@ public final class YiyunDomainPlatform implements Listener {
 
     private void checkUpdates(Trigger trigger, @Nullable CommandSender requester) throws IOException, InterruptedException {
         var result = updates.check(trigger);
+        if (result.failures() == 0) { reportUpdateChange(); }
         if (!result.policy().enabled() || result.available().isEmpty() || result.failures() > 0 || !plugin.isEnabled()) { return; }
         if (requester instanceof Player player) { updates.notification(player.getUniqueId().toString(), false); }
         else if (requester instanceof org.bukkit.command.ConsoleCommandSender) { updates.notification("console", true); }

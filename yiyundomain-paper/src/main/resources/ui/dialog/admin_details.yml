@@ -1,0 +1,54 @@
+schema-version: 1
+title: "检查详情"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "下一页", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.blocked: "<reason>"
+  ui.hint.click: "查看详情"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.admin_details.empty: "没有需要处理的异常"

@@ -4,12 +4,6 @@
 
 <h1 align="center">YiyunDomain · 逸云领地</h1>
 
-> **`1.0.0-beta.10` breaks backend configuration compatibility.** Stop all nodes, make a complete backup and generate fresh settings in an empty directory. Beta.9 folders, menus and managed ZIP archives are not migrated. Do not reset your database or edit baseline markers.
->
-> This is a candidate for the first stable release, not a stable build. The rebuilt Beta.9 uses the same V1 database schema, but an in-place upgrade is not supported. [Data checks and rollback](docs/UPGRADE.md#升级窗口)
-
-Management permissions are independent of gameplay. Use `/yd access` to grant access, inspect decisions or preview revocation. Teams organize players, groups organize domains and roles describe actions. Group grants track both rosters; batch edits run once. Each chest page owns its slots, names and lore. Each native dialog owns its body, form, button order, tooltips, list and step variants. Both menus share visibility conditions, safe actions and server-side validation.
-
 <p align="center">
   <strong>Open-source land protection for Minecraft on Paper and Folia, with Velocity network support.</strong><br>
   Fit claims to buildings, rent out individual floors and publish available properties on a web map.
@@ -21,6 +15,7 @@ Management permissions are independent of gameplay. Use `/yd access` to grant ac
 
 <p align="center">
   <a href="#installation"><img src="https://img.shields.io/badge/Minecraft-26.1.2%2B-227960" alt="Minecraft 26.1.2+" height="18"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Java-25-b75e24" alt="Java 25" height="18"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/plugin-GPLv3-31577d" alt="Plugin: GPLv3" height="18"></a>
   <a href="yiyundomain-api/LICENSE"><img src="https://img.shields.io/badge/API-MIT-31577d" alt="Public API: MIT" height="18"></a>
 </p>
@@ -30,7 +25,14 @@ Management permissions are independent of gameplay. Use `/yd access` to grant ac
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#developer-api">Developer API</a> · <a href="docs/README.md">Guides (中文)</a>
 </p>
 
-Server configuration: `config.yml` includes grant durations, message routing, backups and audit retention. Runtime files are stored under `data/`. `rules/roles.yml` defines default roles and presets, `rules/access.yml` controls identities and bypass, and `advanced/` separates system, protection, add-on and interaction settings. Use `/yd admin config check` and `/yd admin reload preview` before `/yd admin reload`.
+> [!IMPORTANT]
+> **1.0.0 is feature-frozen, not yet released.** Use the release list for downloads. Back up before upgrading. Do not reset the database, delete `data/` or edit baseline markers.
+
+| Starting point | What to do |
+| --- | --- |
+| New server | [Install the universal JAR](#installation), then use a non-member account to verify protection. |
+| Beta.10 server | Keep the data directory. Follow the [menu checklist (中文)](docs/UI.md#从-beta10-更新菜单) for both languages, even if you use defaults. Move unchanged old pages aside, merge custom ones, then run `/yd ui check`. |
+| Beta.9 or older | Do not replace the JAR in place. Identify the exact build and follow the [upgrade and rollback guide (中文)](docs/UPGRADE.md#升级窗口). |
 
 ## Features
 
@@ -39,6 +41,7 @@ Server configuration: `config.yml` includes grant durations, message routing, ba
 - **Multi-region claims.** Join boxes into an L-shaped building or cut out a public road. Save each change to an existing claim directly. Drafts for new claims support up to 100 undo and redo steps.
 - **Subclaims and groups.** Create up to 32 floors in one batch. Group up to 256 claims across worlds to manage members without merging ownership or leases.
 - **Protection.** Configure 108 player actions and 88 environmental rules. Give visitors access to doors but not storage, and control whether hoppers, pistons or fluids can cross borders. Furniture interaction requires CraftEngine.
+- **Access control.** Use `/yd access` to inspect permissions and preview revocations. Teams organize players, groups organize claims and roles define actions. Management rights are separate from gameplay permissions.
 - **Visual editing.** Sneak and scroll to move a selection face. Contiguous regions share an outline, with optional dividers and terrain tracing. Choose between chest menus and native dialogs.
 - **Property market.** Sell claims or rent out independent subclaims. Offer a private lease, set a renewal budget, and track deposits and refunds.
 - **Web maps.** BlueMap can render claims at their actual heights. squaremap, Dynmap and Pl3xMap show the footprint, including holes. These adapters ship with the plugin and respect map privacy settings.
@@ -50,8 +53,10 @@ Server configuration: `config.yml` includes grant durations, message routing, ba
 ## Installation
 
 1. **Download** the universal JAR from [Releases](https://github.com/Chun2919089965/YiyunDomain/releases). Review known issues and check the SHA-256 in the release notes. No compilation or separate API download is needed.
-2. **Install** the JAR in `plugins/` on Paper or Folia 26.1.2+ running Java 25. The first start downloads missing libraries. A standalone server uses SQLite by default. Before upgrading, back up your installation and review the [upgrade and recovery guide](docs/UPGRADE.md). Websites, bookmarks, recommendations and onboarding belong in [add-ons](docs/api/addons.md), not the core plugin.
-3. **Verify** that `/yd` opens the main menu, then follow the [first claim guide (中文)](docs/GETTING-STARTED.md#用金锄圈地).
+2. **Install** the JAR in `plugins/` with the server stopped. Use Paper or Folia 26.1.2+ and Java 25. The first start downloads missing libraries. A standalone server uses SQLite by default.
+3. **Verify** startup with `/yd admin doctor`. As a regular player, select opposite corners with a golden hoe (left-click, then right-click). Use `/yd create` to review and confirm. Ask a non-member to try a forbidden action.
+
+Use `config.yml` for general settings, `economy.yml` for pricing and `storage.yml` for database and network connections. Run `/yd admin config check` and `/yd admin reload preview` before `/yd admin reload`. Connection changes require a restart.
 
 For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and every backend. Backends share a MySQL, MariaDB or PostgreSQL database. Paid transactions require a compatible economy provider through Vault or VaultUnlocked and a shared balance across servers.
 
@@ -59,7 +64,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0-beta.10.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.0.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

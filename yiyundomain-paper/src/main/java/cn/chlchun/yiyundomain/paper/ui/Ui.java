@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.paper.ui;
 
+import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
 import cn.chlchun.yiyundomain.core.model.Preferences;
@@ -71,6 +72,7 @@ public final class Ui implements Listener {
         private @Nullable Component notice;
         private boolean failed;
         private boolean closing;
+        private boolean awaitingInput;
 
         private Window(Player player, boolean chest, boolean preview) {
             this.player = player;
@@ -121,6 +123,25 @@ public final class Ui implements Listener {
                     }
                 }
                 case LiveView.Move.Refresh _ -> show(this);
+                case LiveView.Move.Input input -> {
+                    Page page = stack.getFirst();
+                    token = "";
+                    awaitingInput = true;
+                    prompts.ask(player, paint(this), new Prompts.Prompt(input.label(), input.initial(), input.maxLength(), value -> {
+                        if (windows.get(player.getUniqueId()) != this || stack.peek() != page) { return; }
+                        if (value == null || snapshot != config) { show(this); return; }
+                        try {
+                            String answer = value.strip();
+                            if (answer.length() > input.maxLength()) {
+                                view.fail(text("ui.input.too_long", arg("field", input.label()), arg("max", input.maxLength())));
+                            } else {
+                                input.answer().accept(answer);
+                            }
+                        } catch (RuntimeException error) {
+                            broken(this, page, error);
+                        }
+                    }, () -> windows.remove(player.getUniqueId(), this)), !chest);
+                }
                 case LiveView.Move.Close _ -> dismiss(this);
                 case LiveView.Move.Leave(boolean keep) -> {
                     if (keep) { stack.pop(); }
@@ -270,6 +291,7 @@ public final class Ui implements Listener {
     }
 
     private void show(Window window) {
+        window.awaitingInput = false;
         Player player = window.player;
         Page page = Objects.requireNonNull(window.stack.peek());
         try {
@@ -348,13 +370,13 @@ public final class Ui implements Listener {
     /// 每秒检查一次：别人修改了领地时，更新箱子里的内容。对话框不刷新，避免打断正在输入的内容。
     public void tick(Player player) {
         Window window = windows.get(player.getUniqueId());
-        if (window == null || !window.chest || window.closing || prompts.isOpen(player.getUniqueId())) {
+        if (window == null || !window.chest || window.closing || window.awaitingInput || prompts.isOpen(player.getUniqueId())) {
             return;
         }
         if (!isVisible(window)) {
             // 传送、受伤或别的插件关掉了菜单：不能因为别人改了领地又弹出来。
             windows.remove(player.getUniqueId(), window);
-        } else if (window.view.snapshot() != window.rendered) {
+        } else if (window.view.snapshot() != window.rendered || window.stack.getFirst().refreshOnTick(window.view)) {
             show(window);
         }
     }
@@ -657,8 +679,8 @@ public final class Ui implements Listener {
 
     private void dialogClick(Player player, DialogResponseView response) {
         String token = response.getText(DialogRenderer.TOKEN);
-        if ("prompt".equals(token)) {
-            prompts.dialogAnswer(player, response);
+        if (token != null && token.startsWith("prompt:")) {
+            prompts.dialogAnswer(player, token, response);
             return;
         }
         Window window = windows.get(player.getUniqueId());
@@ -670,7 +692,7 @@ public final class Ui implements Listener {
         // 编号不对说明是连点的第二下，新的一页已经发出去了。
         var dialog = window.dialog;
         var layout = window.layout;
-        if (dialog == null || layout == null || !window.token.equals(token)) { return; }
+        if (window.awaitingInput || dialog == null || layout == null || !window.token.equals(token)) { return; }
         if (window.snapshot != config) { show(window); return; }
         String key = Objects.requireNonNullElse(response.getText(DialogRenderer.BUTTON), "");
         boolean exit = key.equals(DialogRenderer.BACK);

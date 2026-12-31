@@ -51,7 +51,9 @@ final class Prompts {
     }
 
     private final YiyunDomainPlatform platform;
-    private final Map<UUID, Prompt> open = new ConcurrentHashMap<>();
+    private record Pending(Prompt prompt, AdvancedConfig.TextInput style, String token) {}
+
+    private final Map<UUID, Pending> open = new ConcurrentHashMap<>();
 
     Prompts(YiyunDomainPlatform platform) {
         this.platform = platform;
@@ -66,16 +68,21 @@ final class Prompts {
     }
 
     void ask(Player player, Paint paint, Prompt prompt) {
-        AdvancedConfig.TextInput style = platform.settings().main().ui().textInput();
+        ask(player, paint, prompt, false);
+    }
+
+    void ask(Player player, Paint paint, Prompt prompt, boolean nativeDialog) {
+        AdvancedConfig.TextInput style = nativeDialog ? AdvancedConfig.TextInput.DIALOG : platform.settings().main().ui().textInput();
         player.closeInventory();
-        open.put(player.getUniqueId(), prompt);
+        Pending pending = new Pending(prompt, style, "prompt:" + UUID.randomUUID());
+        open.put(player.getUniqueId(), pending);
         switch (style) {
-            case DIALOG -> dialog(player, paint, prompt);
+            case DIALOG -> dialog(player, paint, prompt, pending.token());
             case ANVIL -> anvil(player, paint, prompt);
             case CHAT -> {
                 platform.messages().send(player, "ui.prompt.chat", arg("field", paint.translate(prompt.label())), arg("cancel", CANCEL));
                 platform.schedulers().entityLater(player, CHAT_TICKS, () -> {
-                    if (open.remove(player.getUniqueId(), prompt)) {
+                    if (open.remove(player.getUniqueId(), pending)) {
                         prompt.expired().run();
                         platform.messages().send(player, "ui.prompt.expired");
                     }
@@ -84,22 +91,25 @@ final class Prompts {
         }
     }
 
-    private void dialog(Player player, Paint paint, Prompt prompt) {
+    private void dialog(Player player, Paint paint, Prompt prompt, String token) {
         DialogBase base = DialogBase.builder(paint.line(prompt.label(), "title")).canCloseWithEscape(true).pause(false)
                 .afterAction(DialogBase.DialogAfterAction.CLOSE).inputs(List.of(DialogInput.text(VALUE, paint.line(prompt.label(), "label"))
                         .labelVisible(false).width(260).initial(prompt.initial()).maxLength(prompt.maxLength()).build())).build();
-        ActionButton confirm = ActionButton.create(paint.line(text("ui.confirm"), "primary"), null, 100, answer("ok"));
-        ActionButton cancel = ActionButton.create(paint.line(text("ui.cancel"), "label"), null, 100, answer(CANCEL));
+        ActionButton confirm = ActionButton.create(paint.line(text("ui.confirm"), "primary"), null, 100, answer(token, "ok"));
+        ActionButton cancel = ActionButton.create(paint.line(text("ui.cancel"), "label"), null, 100, answer(token, CANCEL));
         player.showDialog(Dialog.create(factory -> factory.empty().base(base).type(DialogType.confirmation(confirm, cancel))));
     }
 
-    private static DialogAction answer(String button) {
+    private static DialogAction answer(String token, String button) {
         return DialogAction.customClick(DialogRenderer.CALLBACK, BinaryTagHolder.binaryTagHolder(
-                "{" + DialogRenderer.TOKEN + ":\"prompt\"," + DialogRenderer.BUTTON + ":\"" + button + "\"}"));
+                "{" + DialogRenderer.TOKEN + ":\"" + token + "\"," + DialogRenderer.BUTTON + ":\"" + button + "\"}"));
     }
 
-    void dialogAnswer(Player player, DialogResponseView response) {
-        finish(player, "ok".equals(response.getText(DialogRenderer.BUTTON)) ? response.getText(VALUE) : null);
+    void dialogAnswer(Player player, String token, DialogResponseView response) {
+        Pending pending = open.get(player.getUniqueId());
+        if (pending != null && pending.style() == AdvancedConfig.TextInput.DIALOG && pending.token().equals(token)) {
+            finish(player, pending, "ok".equals(response.getText(DialogRenderer.BUTTON)) ? response.getText(VALUE) : null);
+        }
     }
 
     private void anvil(Player player, Paint paint, Prompt prompt) {
@@ -116,7 +126,8 @@ final class Prompts {
 
     /// 铁砧的结果格：始终可以点，不需要经验。
     void prepare(PrepareAnvilEvent event) {
-        if (isOpen(event.getView().getPlayer().getUniqueId())) {
+        Pending pending = open.get(event.getView().getPlayer().getUniqueId());
+        if (pending != null && pending.style() == AdvancedConfig.TextInput.ANVIL) {
             event.getView().setRepairCost(0);
             event.setResult(named(Objects.requireNonNullElse(event.getView().getRenameText(), "")));
         }
@@ -124,40 +135,42 @@ final class Prompts {
 
     /// @return 是否是输入用的铁砧
     boolean anvilClick(InventoryClickEvent event) {
-        if (!(event.getView() instanceof AnvilView view) || !(event.getWhoClicked() instanceof Player player)
-                || !isOpen(player.getUniqueId())) {
+        if (!(event.getView() instanceof AnvilView view) || !(event.getWhoClicked() instanceof Player player)) {
             return false;
         }
+        Pending pending = open.get(player.getUniqueId());
+        if (pending == null || pending.style() != AdvancedConfig.TextInput.ANVIL) { return false; }
         event.setCancelled(true);
         if (event.getRawSlot() == 2) {
             String text = view.getRenameText();
             view.getTopInventory().clear();
-            finish(player, text == null ? "" : text.strip());
+            finish(player, pending, text == null ? "" : text.strip());
         }
         return true;
     }
 
     void anvilClosed(Player player, InventoryView view) {
-        if (view instanceof AnvilView anvil && isOpen(player.getUniqueId())) {
+        Pending pending = open.get(player.getUniqueId());
+        if (view instanceof AnvilView anvil && pending != null && pending.style() == AdvancedConfig.TextInput.ANVIL) {
             anvil.getTopInventory().clear();
             // 关闭事件里不能马上打开别的界面。
-            platform.schedulers().entityLater(player, 1, () -> finish(player, null));
+            platform.schedulers().entityLater(player, 1, () -> finish(player, pending, null));
         }
     }
 
     /// @return 这条聊天消息是不是输入内容
     boolean chat(Player player, String message) {
-        if (!isOpen(player.getUniqueId()) || platform.settings().main().ui().textInput() != AdvancedConfig.TextInput.CHAT) {
+        Pending pending = open.get(player.getUniqueId());
+        if (pending == null || pending.style() != AdvancedConfig.TextInput.CHAT) {
             return false;
         }
-        platform.schedulers().entity(player, () -> finish(player, message.equalsIgnoreCase(CANCEL) ? null : message));
+        platform.schedulers().entity(player, () -> finish(player, pending, message.equalsIgnoreCase(CANCEL) ? null : message));
         return true;
     }
 
-    private void finish(Player player, @Nullable String value) {
-        Prompt prompt = open.remove(player.getUniqueId());
-        if (prompt != null) {
-            prompt.answer().accept(value);
+    private void finish(Player player, Pending pending, @Nullable String value) {
+        if (open.remove(player.getUniqueId(), pending)) {
+            pending.prompt().answer().accept(value);
         }
     }
 }

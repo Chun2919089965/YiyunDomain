@@ -1,0 +1,85 @@
+schema-version: 1
+title: "备份管理"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  latest:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "验证最新备份"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "刷新列表"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "上一页", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "下一页", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.blocked: "<reason>"
+  ui.hint.click: "查看详情"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.report.archives: "正在读取备份列表…"
+  ui.report.verify: "正在验证 ZIP 备份，不会还原数据…"
+  ui.admin.no_backup: "没有可验证的本地 ZIP 备份"
+  ui.admin.verified: "<green>验证通过：<file> · <time></green>"
+  ui.backups.count: "找到 <count> 份本地备份"
+  ui.backups.read_only: "仅验证备份，不会还原或覆盖数据"
+  ui.backups.verify: "点击验证此备份"
+  ui.admin.sqlite_only: "本地 ZIP 备份仅适用于 SQLite"
+  ui.report.busy: "正在处理，请稍候"
+  ui.report.failed: "<red>检查失败，请查看后台日志后重试</red>"
+  ui.report.idle: "尚未检查，请点击刷新"
+  ui.report.updated: "更新时间  <time>"
+  ui.report.previous: "以下为上次结果  <time>"
+  ui.report.cooldown: "请在 <seconds> 秒后重试"

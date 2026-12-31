@@ -19,11 +19,6 @@ inputs:
     type: TEXT
     label: "Source domain name"
     width: 270
-  name:
-    type: TEXT
-    label: "Region or new domain name"
-    description: "<about>"
-    width: 270
 
 buttons:
   undo:
@@ -44,8 +39,8 @@ buttons:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
-    label: "Preview regions"
-    tooltip: ["View all regions in the world. Sneak + right-click or sneak + Q with the tool to return without editing", "<facts>", "<hints>"]
+    label: "Select a region in the world"
+    tooltip: ["Aim with your tool to preview. Left-click to lock or unlock, right-click for details", "Sneak + right-click or sneak + Q to return without editing", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   save:
     type: BUTTON
@@ -102,7 +97,7 @@ buttons:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
-    label: "Keep selecting"
+    label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   rename:
@@ -112,11 +107,18 @@ buttons:
     label: "Rename region"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  clear_name:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Clear region name"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
   apply:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
-    label: "Apply selection to draft"
+    label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   resize:
@@ -197,6 +199,29 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.regions.apply: "Apply selection to draft"
+  ui.regions.resume: "Keep selecting"
+  ui.regions.resize: "Adjust region"
+  ui.regions.stop: "Cancel this selection"
+  ui.regions.add: "Add selection"
+  ui.regions.cut: "Subtract selection"
+  ui.regions.optimize: "Organize regions"
+  ui.regions.rename: "Rename region"
+  ui.regions.rename_prompt: "Name for region #<id>"
+  ui.regions.name_required: "Enter a region name"
+  ui.regions.name_invalid: "Use up to 64 characters without control characters"
+  ui.regions.name_unchanged: "The region name has not changed"
+  ui.regions.unnamed: "This region has no name to clear"
+  ui.regions.renamed: "Renamed region <#C084FC>#<id></#C084FC> to <aqua><name></aqua>"
+  ui.regions.cleared: "Cleared the region name <aqua><name></aqua>"
+  ui.regions.separate_prompt: "New domain name for region #<id>"
+  ui.regions.separate.desc: "Enter a new domain name, then review the split"
+  ui.regions.domain_required: "Enter a name for the new domain"
+  ui.confirm: "Confirm"
+  ui.cancel: "Cancel"
+  ui.regions.remove: "Remove region"
+  ui.regions.combine: "Merge domains"
+  ui.regions.separate: "Separate region"
   # Page states and messages
   ui.regions.title: "Regions: <domain>"
   ui.regions.summary: "<count> regions · area <area> · volume <volume>"
@@ -215,6 +240,7 @@ texts:
   ui.regions.done: "Return to creation"
   ui.regions.busy: "Return to the original world and finish or discard your current edit. Sneak + right-click to resume"
   ui.regions.part: "#<id> <name>"
+  ui.regions.named_part: "<name> <#C084FC>#<id></#C084FC>"
   ui.regions.selected: "<region> · <size>"
   ui.regions.point: "<x>, <y>, <z>"
   ui.regions.point_flat: "<x>, <z>"

@@ -33,6 +33,8 @@ public final class PreferencesPage extends Page {
         else { screen.button("ui", Icons.APPEARANCE).blocked(text("ui.need.permission")); }
         screen.toggle("borders", Icons.BORDER, now.borders()).desc();
         terrain(screen, view.terrainOutline(), now.terrain());
+        screen.choice("labels", Icons.BORDER, now.labels(), List.of(Preferences.Labels.values()),
+                value -> text("ui.preferences.labels." + value.name().toLowerCase(Locale.ROOT))).desc();
         screen.toggle("greetings", Icons.SOUND, now.greetings()).desc();
         if (view.dialog()) {
             screen.button("apply", Icons.CONFIRM).label(text("ui.choice.apply")).primary().on((current, _) -> save(current));
@@ -66,7 +68,9 @@ public final class PreferencesPage extends Page {
             if (platform.settings().borders().terrainOutline().allowPlayerOverride() && !form().text("terrain").isEmpty()) {
                 terrain = Preferences.Terrain.valueOf(form().text("terrain"));
             }
-            Preferences next = new Preferences(view.allowUiSwitch() ? Preferences.Ui.valueOf(form().text("ui")) : current.ui(), form().on("borders"), form().on("greetings"), terrain, current.language());
+            Preferences.Labels labels = form().text("labels").isEmpty() ? current.labels() : Preferences.Labels.valueOf(form().text("labels"));
+            Preferences next = new Preferences(view.allowUiSwitch() ? Preferences.Ui.valueOf(form().text("ui")) : current.ui(),
+                    form().on("borders"), form().on("greetings"), terrain, current.language(), labels);
             if (!current.equals(next)) { platform.sessions().preferences(player, next); }
             form().clear();
             if (current.ui() != next.ui()) { platform.ui().reopen(player); }

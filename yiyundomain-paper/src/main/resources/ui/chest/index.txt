@@ -46,6 +46,10 @@ rent_out
 lease
 upkeep
 admin
+admin_health
+admin_finance
+admin_backups
+admin_details
 admin_domain
 servers
 history
@@ -53,3 +57,4 @@ confirm
 teams
 management
 bypass
+bypass_custom

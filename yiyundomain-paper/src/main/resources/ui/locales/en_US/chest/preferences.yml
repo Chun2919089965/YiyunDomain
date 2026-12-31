@@ -33,6 +33,13 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  labels:
+    type: BUTTON
+    slot: 31
+    material: "NAME_TAG"
+    name: "<label>"
+    lore: ["Domain and region labels only. Selection sizes and warnings stay visible", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   greetings:
     type: BUTTON
     slot: 25
@@ -80,6 +87,10 @@ texts:
   ui.preferences.ui.chest: "Chest menu"
   ui.preferences.ui.dialog: "Dialog"
   ui.preferences.chosen: "<green>Interface: <ui>"
+  ui.preferences.labels: "Floating labels"
+  ui.preferences.labels.full: "Detailed"
+  ui.preferences.labels.compact: "Compact"
+  ui.preferences.labels.off: "Off"
   ui.preferences.terrain: "Terrain outline"
   ui.preferences.terrain.auto: "Server default"
   ui.preferences.terrain.on: "Always on"

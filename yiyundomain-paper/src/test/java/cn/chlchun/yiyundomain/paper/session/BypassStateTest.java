@@ -36,6 +36,22 @@ final class BypassStateTest {
     }
 
     @Test
+    void expiryReminderIsOncePerGrantAndNeverSentAfterRevocation() {
+        var state = new BypassState();
+        var grant = new BypassState.Grant(java.util.Set.of("build"), null, null, 100_000);
+        state.enable(grant, 0);
+        assertFalse(state.expiring(39_999));
+        assertTrue(state.expiring(40_000));
+        assertFalse(state.expiring(40_001));
+        state.enable(grant, 1);
+        assertTrue(state.expiring(99_999));
+        state.enable(grant, 2);
+        assertFalse(state.expiring(100_000));
+        state.set(false, false, 3);
+        assertFalse(state.expiring(99_999));
+    }
+
+    @Test
     void staleRegionalReadCannotPreserveBypass() {
         var state = new BypassState();
         state.set(true, true, 0);

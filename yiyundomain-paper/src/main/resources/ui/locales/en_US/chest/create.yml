@@ -6,6 +6,28 @@ title: "Create a domain"
 frame: default
 
 items:
+  resume:
+    type: BUTTON
+    slot: 21
+    material: "GOLDEN_HOE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  apply:
+    type: BUTTON
+    slot: 22
+    priority: 2
+    material: "LIME_DYE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  stop:
+    type: BUTTON
+    slot: 23
+    material: "RED_DYE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
   radius:
     type: BUTTON
     slot: 20
@@ -29,6 +51,7 @@ items:
   use:
     type: BUTTON
     slot: 22
+    priority: 1
     material: "BOOKSHELF"
     name: "<label>"
     lore: ["Decides what guests can do at first", "<options>", "<facts>", "<hints>"]
@@ -215,6 +238,10 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.regions.apply: "Apply selection to draft"
+  ui.regions.resume: "Keep selecting"
+  ui.regions.resize: "Adjust region"
+  ui.regions.stop: "Cancel this selection"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.create.map.off: "<gray>Public map: this domain type is not published.</gray>"
   ui.create.map.private: "<green>Hidden by default. Publish under Appearance if desired.</green>"

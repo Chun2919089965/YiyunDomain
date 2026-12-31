@@ -81,6 +81,7 @@ final class RecordJson {
         json.addProperty("borders", preferences.borders());
         json.addProperty("greetings", preferences.greetings());
         json.addProperty("terrain", preferences.terrain().name());
+        json.addProperty("labels", preferences.labels().name());
         json.addProperty("language", preferences.language());
         return json.toString();
     }
@@ -89,8 +90,10 @@ final class RecordJson {
         JsonObject json = parse(text);
         String ui = string(json, "ui");
         String terrain = string(json, "terrain");
+        String labels = string(json, "labels");
         return new Preferences(ui == null ? Preferences.Ui.AUTO : Preferences.Ui.valueOf(ui), bool(json, "borders"),
-                bool(json, "greetings"), terrain == null ? Preferences.Terrain.AUTO : Preferences.Terrain.valueOf(terrain), string(json, "language"));
+                bool(json, "greetings"), terrain == null ? Preferences.Terrain.AUTO : Preferences.Terrain.valueOf(terrain), string(json, "language"),
+                labels == null ? Preferences.Labels.FULL : Preferences.Labels.valueOf(labels));
     }
 
     private static JsonObject parse(@Nullable String text) {

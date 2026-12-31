@@ -58,23 +58,19 @@ record RegionChange(Domain before, DomainShape after, WorldBounds height, BigDec
         if (draft == null || draft.staged() || draft.session().domain() != null || view.isRemote(current)
                 || !draft.session().world().equals(current.world())) { view.fail(text("ui.regions.selection")); return; }
         var box = draft.session().draft();
-        review(view, current, shape, label, true, next -> {
+        review(view, current, shape, label, next -> {
             next.act((platform, player) -> platform.editor().consumeSelection(player, draft.session(), box));
             saved.accept(next);
         });
     }
 
-    static void review(View view, Domain current, DomainShape shape, Component label, boolean confirm, Consumer<View> saved) {
+    static void review(View view, Domain current, DomainShape shape, Component label, Consumer<View> saved) {
         view.act((platform, player) -> {
             var height = platform.network().height(current);
             if (height == null) { view.fail(text("network.on_site")); return; }
             RegionChange change = assess(view, current, shape, height, view::fail);
             if (change == null) { return; }
             if (current.shape().equals(change.after)) { view.fail(text("edit.unchanged")); return; }
-            if (!confirm && change.price.signum() == 0) {
-                change.submit(view, _ -> saved.accept(view));
-                return;
-            }
             view.open(new ConfirmPage(label, change.summary(view), label, next -> change.submit(next, _ -> {
                 next.back();
                 saved.accept(next);

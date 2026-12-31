@@ -208,13 +208,13 @@ public final class AdminDomainCommand {
         DomainSnapshot snapshot = platform.snapshot();
         DomainRecord record = Objects.requireNonNull(snapshot.record(domain.id()));
         Cuboid b = domain.bounds();
-        run.say("info.header", arg("domain", Texts.domain(domain)));
+        run.say("info.header", arg("domain", Texts.domain(domain)),
+                arg("whose", text("ui.card.of", arg("owner", platform.names().name(domain.owner())))));
         Component remote = platform.network().label(domain, true);
         if (remote != null) {
             run.out.accept(remote);
         }
         run.say("admin.domain.id", arg("id", domain.id()), arg("version", domain.version()));
-        run.say("info.owner", arg("owner", platform.names().name(domain.owner())));
         String world = platform.network().worldName(domain.world());
         run.say("admin.domain.place", arg("server", platform.network().displayName(domain.server())), arg("world", world == null ? "?" : world),
                 arg("from", b.minX() + ", " + (domain.isFlat() ? "−∞" : b.minY()) + ", " + b.minZ()),

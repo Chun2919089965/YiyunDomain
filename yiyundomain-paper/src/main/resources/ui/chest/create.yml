@@ -7,6 +7,28 @@ title: "创建领地"
 frame: default
 
 items:
+  resume:
+    type: BUTTON
+    slot: 21
+    material: "GOLDEN_HOE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  apply:
+    type: BUTTON
+    slot: 22
+    priority: 2
+    material: "LIME_DYE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
+  stop:
+    type: BUTTON
+    slot: 23
+    material: "RED_DYE"
+    name: "<label>"
+    lore: ["<facts>", "<hints>"]
+    actions: { any: "action:self" }
   radius:
     type: BUTTON
     slot: 20
@@ -30,6 +52,7 @@ items:
   use:
     type: BUTTON
     slot: 22
+    priority: 1
     material: "BOOKSHELF"
     name: "<label>"
     lore: ["决定访客一开始能做什么", "<options>", "<facts>", "<hints>"]
@@ -216,6 +239,10 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.regions.apply: "应用选区到草稿"
+  ui.regions.resume: "继续选点"
+  ui.regions.resize: "调整区域范围"
+  ui.regions.stop: "取消本次选区"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.create.map.off: "<gray>公开地图：当前设置不发布此类领地。</gray>"
   ui.create.map.private: "<green>公开地图：默认隐藏，可在外观中主动公开。</green>"

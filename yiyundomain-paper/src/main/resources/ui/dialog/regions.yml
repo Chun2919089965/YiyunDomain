@@ -19,11 +19,6 @@ inputs:
     type: TEXT
     label: "要并入的来源领地名"
     width: 270
-  name:
-    type: TEXT
-    label: "区域名 / 分离后的新领地名"
-    description: "<about>"
-    width: 270
 
 buttons:
   undo:
@@ -44,8 +39,8 @@ buttons:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
-    label: "预览区域"
-    tooltip: ["在世界中查看完整范围。手持圈地工具潜行 + 右键或潜行 + Q 返回，不会修改范围", "<facts>", "<hints>"]
+    label: "在世界中选择区域"
+    tooltip: ["手持圈地工具瞄准区域，左键锁定或解锁，右键查看详情", "潜行 + 右键或潜行 + Q 返回，不修改范围", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   save:
     type: BUTTON
@@ -102,7 +97,7 @@ buttons:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
-    label: "继续选点"
+    label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   rename:
@@ -112,11 +107,18 @@ buttons:
     label: "修改区域名"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
+  clear_name:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "清除区域名称"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
   apply:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
-    label: "将选区应用到草稿"
+    label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     actions: { click: "action:self" }
   resize:
@@ -197,6 +199,29 @@ navigation:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.regions.apply: "应用选区到草稿"
+  ui.regions.resume: "继续选点"
+  ui.regions.resize: "调整区域范围"
+  ui.regions.stop: "取消本次选区"
+  ui.regions.add: "添加当前选区"
+  ui.regions.cut: "切除当前选区"
+  ui.regions.optimize: "整理区域"
+  ui.regions.rename: "重命名区域"
+  ui.regions.rename_prompt: "区域 #<id> 的新名称"
+  ui.regions.name_required: "请输入区域名称"
+  ui.regions.name_invalid: "区域名称最多 64 个字，不能含控制字符"
+  ui.regions.name_unchanged: "区域名称没有变化"
+  ui.regions.unnamed: "该区域尚未设置名称"
+  ui.regions.renamed: "已将区域 <#C084FC>#<id></#C084FC> 重命名为「<aqua><name></aqua>」"
+  ui.regions.cleared: "已清除区域「<aqua><name></aqua>」的名称"
+  ui.regions.separate_prompt: "区域 #<id> 分离后的新领地名"
+  ui.regions.separate.desc: "单独输入新领地名，核对后再分离"
+  ui.regions.domain_required: "请输入新领地名称"
+  ui.confirm: "确认"
+  ui.cancel: "取消"
+  ui.regions.remove: "移除区域"
+  ui.regions.combine: "合并领地"
+  ui.regions.separate: "分离区域"
   # 页面状态与提示
   ui.regions.title: "区域管理：<domain>"
   ui.regions.summary: "<count> 个区域 · 占地 <area> · 体积 <volume>"
@@ -215,6 +240,7 @@ texts:
   ui.regions.done: "返回创建确认"
   ui.regions.busy: "请回到原世界，先完成或放弃当前编辑。潜行 + 右键继续编辑"
   ui.regions.part: "#<id> <name>"
+  ui.regions.named_part: "<name> <#C084FC>#<id></#C084FC>"
   ui.regions.selected: "<region> · <size>"
   ui.regions.point: "<x>, <y>, <z>"
   ui.regions.point_flat: "<x>, <z>"

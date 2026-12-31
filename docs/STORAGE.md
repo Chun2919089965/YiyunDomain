@@ -1,8 +1,12 @@
 # 存储、备份与迁移
 
-> **`1.0.0-beta.10` 是破坏性配置更新。** 后端不再读取或迁移 Beta.9 及更早版本的目录、菜单和托管 ZIP。请停服完整备份，使用空目录生成新配置。不要清库或手改基线。 [已有领地如何处理](UPGRADE.md#升级窗口)
-
 [文档中心](README.md) · [快速开始](GETTING-STARTED.md) · [常见问题](FAQ.md)
+
+| 场景 | 入口 |
+| --- | --- |
+| 升级插件或恢复备份 | [先确认来源版本](UPGRADE.md#升级窗口) · [SQLite 校验与恢复](UPGRADE.md#sqlite-备份) |
+| 更换数据库或导入其他插件 | [离线整库复制](UPGRADE.md#离线整库复制) · [Dominion / Residence](#从-dominion-或-residence-导入) |
+| 排查数据异常 | [表与关系](#表与关系) · [写入与审计](#写入与审计) · [资金流水](#资金流水) |
 
 后端在 [storage.yml](../yiyundomain-paper/src/main/resources/storage.yml) 中配置 `database.type`、连接参数及 `database.pool-size`。默认使用 SQLite，文件为 `data/data.db`，连接池固定为 1。更换连接需要重启，不会自动搬迁数据。群组服改用共享 MySQL、MariaDB 或 PostgreSQL，见[部署指南](NETWORK.md)。数据库结构版本为 V1，与跨服协议和领地 JSON 格式分别管理。先看[升级、离线迁服与故障恢复](UPGRADE.md)。
 
@@ -128,4 +132,9 @@ SELECT status, COUNT(*) AS entries FROM yiyundomain_payment GROUP BY status;
 
 ## 玩家显示偏好
 
-[地形描边](BORDERS.md#地形描边)保存在玩家偏好 JSON 的 `terrain` 字段，可取 `AUTO`、`ON` 或 `OFF`；缺少此字段时使用 `AUTO`。禁用个人覆盖不会将服务器默认值写回玩家资料。
+| 偏好 JSON 字段 | 取值 | 旧记录缺少字段时 |
+| --- | --- | --- |
+| `terrain` · [地形描边](BORDERS.md#地形描边) | `AUTO`、`ON`、`OFF` | `AUTO`，跟随服务器 |
+| `labels` · [悬浮文字](BORDERS.md#悬浮文字) | `FULL`、`COMPACT`、`OFF` | `FULL`，详细模式 |
+
+禁用个人覆盖不会将服务器默认值写回玩家资料。新增显示偏好不需要手动修改数据库表。

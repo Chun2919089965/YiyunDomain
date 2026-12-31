@@ -6,7 +6,9 @@
 package cn.chlchun.yiyundomain.paper.editor;
 
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
+import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
+import cn.chlchun.yiyundomain.api.domain.RegionView;
 import cn.chlchun.yiyundomain.core.edit.EditSession;
 import cn.chlchun.yiyundomain.core.edit.Ray;
 import org.bukkit.FluidCollisionMode;
@@ -30,6 +32,21 @@ public final class Pointer {
     ///
     /// @param length 到指着的方块为止；没有指着方块时是能看的最远距离
     record Sight(Ray ray, double length) {
+        int region(DomainShape shape) {
+            int inside = 0;
+            int nearest = 0;
+            double limit = length + 0.01;
+            for (RegionView part : shape.regions()) {
+                double distance = ray.distance(part.bounds(), shape.flat());
+                if (distance == 0) {
+                    inside = part.id();
+                } else if (distance < limit) {
+                    nearest = part.id();
+                    limit = distance;
+                }
+            }
+            return nearest == 0 ? inside : nearest;
+        }
 
         /// 视线经过的范围。
         Cuboid reach() {
@@ -46,6 +63,17 @@ public final class Pointer {
         RayTraceResult hit = trace(player, range);
         Location eye = player.getEyeLocation();
         return new Sight(ray(eye), hit == null ? range : hit.getHitPosition().distance(eye.toVector()));
+    }
+
+    static int region(Player player, int range, DomainShape shape) {
+        RayTraceResult hit = trace(player, range);
+        Block block = hit == null ? null : hit.getHitBlock();
+        if (block != null) {
+            var pointed = shape.at(block.getX(), block.getY(), block.getZ());
+            if (pointed.isPresent()) { return pointed.get().id(); }
+        }
+        Location eye = player.getEyeLocation();
+        return new Sight(ray(eye), hit == null ? range : hit.getHitPosition().distance(eye.toVector())).region(shape);
     }
 
     /// 准星指着的方块；太远、指向天空时为空。

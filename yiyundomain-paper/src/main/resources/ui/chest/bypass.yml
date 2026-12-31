@@ -1,12 +1,15 @@
-# /yd ui preview bypass chest  ·  /yd ui reload
-# 槽位从 0 开始，每行 9 格。物品和完整说明在本页设置，删除节点不会自动补回。
-# 直接修改 name、lore；<label> 代表动态名称，<facts> 为实时数据，<hints> 为操作提示。
 schema-version: 1
 size: 54
-title: "临时分类旁路"
-frame: default
+title: "绕过模式"
+frame: admin
 
 items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
   scope:
     type: BUTTON
     slot: 11
@@ -14,42 +17,51 @@ items:
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
   minutes:
     type: BUTTON
     slot: 13
     material: "RECOVERY_COMPASS"
-    name: "有效分钟数（0 跟随方案）"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
   disable:
     type: BUTTON
     slot: 15
     material: "RED_DYE"
-    name: "关闭所有旁路"
-    lore: ["<about>", "<facts>", "<hints>"]
+    name: "关闭绕过"
+    lore: ["<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
-  info:
-    type: INFO
-    slot: 4
-    material: "@icon"
-    name: "<title>"
-    lore: ["<lines>"]
+  custom:
+    type: BUTTON
+    slot: 49
+    material: "COMPARATOR"
+    name: "自定义绕过"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
   entry:
     type: LIST
-    slots: ["19-25", "28-34", "37-43"]
+    slots: [29,31,33,38,40,42]
     source: bypass
     material: "@icon"
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
+  presets:
+    type: DECORATION
+    slot: 22
+    material: "BOOK"
+    name: "快捷方案"
+    lore: ["选择下方方案，或在底部自定义类别"]
   back:
     type: BACK
     slot: 46
@@ -73,27 +85,23 @@ items:
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
-    material: "CYAN_STAINED_GLASS_PANE"
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
     slots: [0, 8, 45, 53]
-    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
 
-# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
   ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
-  # 页面状态与提示
-  ui.bypass.hint: "选择范围及时限，再点击一个类别或绕过方案。经济、限额、保护区只能按本服启用"
-  ui.bypass.default: "跟随方案"
   ui.bypass.category.build: "建造"
   ui.bypass.category.interact: "方块交互"
   ui.bypass.category.entity: "实体交互"
@@ -109,24 +117,8 @@ texts:
   ui.bypass.category.limit: "额度"
   ui.bypass.category.economy: "费用"
   ui.bypass.category.protected-area: "外部保护区"
-  ui.bypass.scope: "有效范围"
-  ui.bypass.domain: "脚下领地"
-  ui.bypass.world: "当前世界"
-  ui.bypass.server: "当前服务器"
-  # 详情与操作反馈
-  access.help.bypass: "无法启用旁路，请检查范围、时长和所需权限"
-  bypass.enabled: "<yellow>⚠</yellow> 已临时启用选定类别的旁路"
-  ui.need.permission: "服务器没有开放给你"
+  ui.need.permission: "你没有执行此操作的权限"
   ui.no_choice: "-"
-  # 交互提示与数值格式
-  time.ago: "<time>前"
-  time.days: "<days> 天"
-  time.days_hours: "<days> 天 <hours> 小时"
-  time.hours: "<hours> 小时"
-  time.hours_minutes: "<hours> 小时 <minutes> 分钟"
-  time.later: "<time>后"
-  time.minutes: "<minutes> 分钟"
-  time.now: "刚刚"
   ui.back: "返回"
   ui.blocked: "<reason>"
   ui.choice.above: "↑ 还有 <count> 项"
@@ -147,5 +139,36 @@ texts:
   ui.page: "第 <page> 页，共 <pages> 页"
   ui.page_of: " (<page>/<pages>)"
   ui.preview.not_applied: "预览模式，操作不会生效"
-  # 校验与失败原因
   failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.bypass.off: "<gray>● 已关闭 · 遵循正常保护规则</gray>"
+  ui.bypass.active: "<green>● 已开启 · 当前在生效范围内</green>"
+  ui.bypass.outside: "<yellow>● 已开启 · 当前不在生效范围</yellow>"
+  ui.bypass.full: "全部类别"
+  ui.bypass.custom: "自定义绕过"
+  ui.bypass.plan: "当前方案  <name>"
+  ui.bypass.domain_name: "领地  <name>"
+  ui.bypass.world_name: "世界  <name>"
+  ui.bypass.server: "当前服务器"
+  ui.bypass.remaining: "剩余 <minutes> 分 <seconds> 秒"
+  ui.bypass.disabled: "服务器已禁用绕过模式"
+  bypass.disabled: "<green>✔</green> 已关闭绕过模式，保护和限额恢复正常"
+  ui.bypass.default: "跟随方案"
+  ui.bypass.domain: "脚下领地"
+  ui.bypass.world: "当前世界"
+  ui.bypass.hint: "选择范围和时间，再选择方案或自定义类别"
+  ui.bypass.empty: "没有快捷方案，请使用自定义绕过"
+  ui.bypass.duration: "<scope> · <minutes> 分钟"
+  ui.bypass.replace: "<yellow>将替换当前绕过，不会叠加</yellow>"
+  ui.bypass.confirm: "<yellow>此操作涉及敏感权限，请核对范围与类别</yellow>"
+  ui.bypass.accept: "确认开启绕过"
+  ui.bypass.enable: "点击启用此方案"
+  ui.bypass.review: "点击预览并确认"
+  ui.bypass.server_only: "此方案只能在当前服务器范围启用"
+  ui.bypass.bad_scope: "此方案不允许所选范围，请切换范围或跟随方案"
+  ui.bypass.wilderness: "脚下没有领地，请进入目标领地或更改范围"
+  ui.bypass.bad_time: "有效时间应为 1 到 <max> 分钟"
+  ui.bypass.changed: "位置、方案或授权已变化，请重新确认"
+  ui.bypass.enabled: "<yellow>已开启 <name> · <target></yellow>"
+  ui.bypass.scope: "生效范围"
+  ui.bypass.minutes: "有效分钟数（0 跟随方案）"

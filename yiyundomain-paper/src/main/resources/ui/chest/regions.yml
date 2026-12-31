@@ -17,22 +17,12 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
-  name:
-    type: BUTTON
-    slot: 10
-    priority: 2
-    material: "FEATHER"
-    name: "区域名 / 分离后的新领地名"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
   resume:
     type: BUTTON
     slot: 10
     priority: 1
     material: "PISTON"
-    name: "继续选点"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
@@ -62,7 +52,7 @@ items:
     slot: 11
     priority: 1
     material: "EMERALD_BLOCK"
-    name: "将选区应用到草稿"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
@@ -199,8 +189,8 @@ items:
     type: BUTTON
     slot: 49
     material: "GLOWSTONE_DUST"
-    name: "预览区域"
-    lore: ["在世界中查看完整范围。手持圈地工具潜行 + 右键或潜行 + Q 返回，不会修改范围", "<facts>", "<hints>"]
+    name: "在世界中选择区域"
+    lore: ["手持圈地工具瞄准区域，左键锁定或解锁，右键查看详情", "潜行 + 右键或潜行 + Q 返回，不修改范围", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
@@ -276,6 +266,29 @@ items:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.regions.apply: "应用选区到草稿"
+  ui.regions.resume: "继续选点"
+  ui.regions.resize: "调整区域范围"
+  ui.regions.stop: "取消本次选区"
+  ui.regions.add: "添加当前选区"
+  ui.regions.cut: "切除当前选区"
+  ui.regions.optimize: "整理区域"
+  ui.regions.rename: "重命名区域"
+  ui.regions.rename_prompt: "区域 #<id> 的新名称"
+  ui.regions.name_required: "请输入区域名称"
+  ui.regions.name_invalid: "区域名称最多 64 个字，不能含控制字符"
+  ui.regions.name_unchanged: "区域名称没有变化"
+  ui.regions.unnamed: "该区域尚未设置名称"
+  ui.regions.renamed: "已将区域 <#C084FC>#<id></#C084FC> 重命名为「<aqua><name></aqua>」"
+  ui.regions.cleared: "已清除区域「<aqua><name></aqua>」的名称"
+  ui.regions.separate_prompt: "区域 #<id> 分离后的新领地名"
+  ui.regions.separate.desc: "单独输入新领地名，核对后再分离"
+  ui.regions.domain_required: "请输入新领地名称"
+  ui.regions.rename_hint: "左键 ▸ <gray>输入新名称</gray>"
+  ui.regions.clear_hint: "右键 ▸ <gray>清除名称</gray>"
+  ui.regions.remove: "移除区域"
+  ui.regions.combine: "合并领地"
+  ui.regions.separate: "分离区域"
   ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
   ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
   ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
@@ -297,6 +310,7 @@ texts:
   ui.regions.done: "返回创建确认"
   ui.regions.busy: "请回到原世界，先完成或放弃当前编辑。潜行 + 右键继续编辑"
   ui.regions.part: "#<id> <name>"
+  ui.regions.named_part: "<name> <#C084FC>#<id></#C084FC>"
   ui.regions.selected: "<region> · <size>"
   ui.regions.point: "<x>, <y>, <z>"
   ui.regions.point_flat: "<x>, <z>"

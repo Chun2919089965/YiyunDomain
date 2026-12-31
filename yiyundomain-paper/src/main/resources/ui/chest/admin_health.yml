@@ -1,0 +1,189 @@
+schema-version: 1
+size: 54
+title: "服务器健康监测"
+frame: admin
+
+items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  service:
+    type: BUTTON
+    slot: 11
+    material: "@icon"
+    name: "服务状态"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  database:
+    type: BUTTON
+    slot: 13
+    material: "@icon"
+    name: "数据库"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  queue:
+    type: BUTTON
+    slot: 15
+    material: "@icon"
+    name: "写入队列"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  domains:
+    type: BUTTON
+    slot: 20
+    material: "@icon"
+    name: "领地数据"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  worlds:
+    type: BUTTON
+    slot: 22
+    material: "@icon"
+    name: "世界状态"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  teleports:
+    type: BUTTON
+    slot: 24
+    material: "@icon"
+    name: "传送点"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  payments:
+    type: BUTTON
+    slot: 29
+    material: "@icon"
+    name: "经济事务"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  backup:
+    type: BUTTON
+    slot: 31
+    material: "@icon"
+    name: "自动备份"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  protection:
+    type: BUTTON
+    slot: 33
+    material: "@icon"
+    name: "保护模块"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  issues:
+    type: BUTTON
+    slot: 39
+    material: "WRITABLE_BOOK"
+    name: "异常详情"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  refresh:
+    type: BUTTON
+    slot: 41
+    material: "@icon"
+    name: "重新检查"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+texts:
+  ui.hint.home: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>返回主菜单</gray>"
+  ui.hint.first: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>第一页</gray>"
+  ui.hint.last: "<#5EEAD4>右键 ▸ </#5EEAD4><gray>最后一页</gray>"
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.back: "返回"
+  ui.blocked: "<reason>"
+  ui.close: "关闭"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.click: "左键 ▸ <gray>查看详情</gray>"
+  ui.report.diagnose: "正在检查服务器健康状态…"
+  ui.health.ok: "<green>● 正常</green>"
+  ui.health.warning: "<yellow>● 需要关注</yellow>"
+  ui.health.error: "<red>● 异常</red>"
+  ui.health.unknown: "<gray>● 未检查</gray>"
+  ui.health.busy: "<aqua>● 检查中</aqua>"
+  ui.health.clean: "<green>检查完成，未发现异常</green>"
+  ui.health.alert: "<yellow>检查完成 · 警告 <warnings> 项 · 异常 <errors> 项</yellow>"
+  ui.health.queue: "待写入 <count> · 上次提交 <ms> ms"
+  ui.health.enforcing: "正在执行保护规则"
+  ui.health.modules: "所有保护模块均已启用"
+  ui.health.backup_enabled: "自动备份已启用，文件完整性请在备份管理中验证"
+  ui.health.backup_off: "自动备份未启用"
+  ui.health.database: "<type> · 历史记录 <history> 条"
+  ui.health.cursors: "同步游标异常 <count> 项"
+  ui.health.no_fk: "当前数据库未执行外键检查"
+  ui.health.foreign: "外键异常 <count> 项"
+  ui.health.records: "数据库领地 <domains> · 成员记录 <members>"
+  ui.health.errors: "层级或范围 <hierarchy> · 挂牌 <listings> · 授权 <grants>"
+  ui.health.unloaded: "世界未加载的本服领地 <count> 个"
+  ui.health.teleports: "传送点告警 <count> 项"
+  ui.admin.invalid: "<red>结构异常，请执行 /yd admin integrity check full</red>"
+  ui.admin.valid: "未发现结构错误"
+  ui.shortcut.details: "左键 ▸ 查看详情"
+  ui.shortcut.scan: "右键 ▸ 重新检查全部"
+  ui.admin.status: "<state> · 写队列 <queue> · 上次提交 <ms> ms"
+  ui.admin.state.running: "<green>正常</green>"
+  ui.admin.state.read_only: "<red>只读，修改已暂停</red>"
+  ui.admin.state.observe_only: "<red>仅观察，不拦截</red>"
+  ui.admin.state.degraded: "<yellow>降级运行</yellow>"
+  ui.admin.disabled: "<yellow>已关闭保护：<list></yellow>"
+  ui.admin.alerts: "配置告警 <warnings> · 回退 <fallback> · 离线节点 <offline>"
+  ui.admin.backup_failed: "<red>自动备份失败，请检查日志与磁盘空间</red>"
+  ui.admin.sqlite_only: "本地 ZIP 备份仅适用于 SQLite"
+  ui.report.busy: "正在处理，请稍候"
+  ui.report.failed: "<red>检查失败，请查看后台日志后重试</red>"
+  ui.report.idle: "尚未检查，请点击刷新"
+  ui.report.updated: "更新时间  <time>"
+  ui.report.previous: "以下为上次结果  <time>"
+  ui.report.cooldown: "请在 <seconds> 秒后重试"
+  ui.admin.pending: "<database> · 待结算 <count> · 待投递 <outbox> · 故障锁 <locks>"

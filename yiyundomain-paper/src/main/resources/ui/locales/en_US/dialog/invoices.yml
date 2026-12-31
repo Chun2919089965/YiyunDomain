@@ -100,6 +100,7 @@ texts:
   action.relocate: "moved to another server"
   action.remind: "sent a payment reminder"
   action.rename: "renamed"
+  action.region.rename: "Renamed a region"
   action.rent: "rented out"
   action.rent.auto_renew: "changed automatic renewal"
   action.rent.decline: "Rental invitation declined"

@@ -1,11 +1,9 @@
 schema-version: 1
-
-# /yd ui preview bypass dialog · Buttons and fields use file order.
-title: "Temporary bypass"
+title: "Bypass mode"
 layout:
-  columns: 2
-  button-width: 150
-  body-width: 320
+  columns: 3
+  button-width: 116
+  body-width: 360
   icons-only: false
   close-with-escape: true
 
@@ -15,27 +13,37 @@ body:
     lines: ["<info>"]
 
 inputs:
-  minutes:
-    type: NUMBER
-    label: "Minutes (0 = preset)"
-    width: 270
   scope:
     type: CHOICE
     label: "Scope"
     width: 270
     options: {}
+  minutes:
+    type: NUMBER
+    label: "Minutes (0 uses preset)"
+    width: 270
 
 buttons:
   disable:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
-    label: "Disable all bypasses"
-    tooltip: ["<about>", "<facts>", "<hints>"]
+    label: "Disable bypass"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  custom:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Custom bypass"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   extensions:
     type: EXTENSIONS
-    position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
@@ -43,28 +51,24 @@ buttons:
 
 list:
   source: entries
-  page-size: 10
+  page-size: 6
   empty: ["<label>"]
   entry:
     icon: "@icon"
     label: "<label>"
     tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      selected: { label: "<green><label>" }
+      'on': { label: "<green><label>" }
       blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous: { icon: "@previous", label: "Previous", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "Next", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
 
-# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  # Page states and messages
-  ui.bypass.hint: "Choose scope and duration, then a category or preset. Billing, quota and protected areas require server scope"
-  ui.bypass.default: "Use preset"
   ui.bypass.category.build: "build"
   ui.bypass.category.interact: "interact"
   ui.bypass.category.entity: "entity"
@@ -80,27 +84,12 @@ texts:
   ui.bypass.category.limit: "limit"
   ui.bypass.category.economy: "economy"
   ui.bypass.category.protected-area: "protected area"
-  ui.bypass.domain: "Current domain"
-  ui.bypass.world: "Current world"
-  ui.bypass.server: "Current server"
-  # Details and action results
-  access.help.bypass: "Cannot enable bypass. Check the scope, duration and your permissions"
-  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
-  ui.need.permission: "You don't have access to this"
+  ui.need.permission: "You do not have permission for this action"
   ui.no_choice: "-"
-  # Interaction and formatting
-  time.ago: "<time> ago"
-  time.days: "<days>d"
-  time.days_hours: "<days>d <hours>h"
-  time.hours: "<hours>h"
-  time.hours_minutes: "<hours>h <minutes>m"
-  time.later: "in <time>"
-  time.minutes: "<minutes>m"
-  time.now: "just now"
   ui.blocked: "<reason>"
   ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
   ui.empty_value: "<gray>(empty)</gray>"
-  ui.hint.click: "Click to open"
+  ui.hint.click: "View details"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
   ui.input.invalid_choice: "Please choose an available option for <field>"
@@ -111,5 +100,35 @@ texts:
   ui.notice.failed: "✘ <message>"
   ui.page_of: " (<page>/<pages>)"
   ui.preview.not_applied: "Preview only, nothing is changed"
-  # Validation and failures
   failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.page: "Page <page> of <pages>"
+  ui.bypass.off: "<gray>● Off · Standard protection applies</gray>"
+  ui.bypass.active: "<green>● On · In scope here</green>"
+  ui.bypass.outside: "<yellow>● On · Outside the active scope</yellow>"
+  ui.bypass.full: "All categories"
+  ui.bypass.custom: "Custom bypass"
+  ui.bypass.plan: "Active plan  <name>"
+  ui.bypass.domain_name: "Domain  <name>"
+  ui.bypass.world_name: "World  <name>"
+  ui.bypass.server: "Local server"
+  ui.bypass.remaining: "Remaining <minutes> min <seconds> s"
+  ui.bypass.disabled: "Bypass mode is disabled on this server"
+  bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply again"
+  ui.bypass.default: "Use preset"
+  ui.bypass.domain: "Current domain"
+  ui.bypass.world: "Current world"
+  ui.bypass.hint: "Choose scope and duration, then a preset or custom categories"
+  ui.bypass.empty: "No presets, use custom bypass"
+  ui.bypass.duration: "<scope> · <minutes> min"
+  ui.bypass.replace: "<yellow>Replaces the current bypass instead of adding to it</yellow>"
+  ui.bypass.confirm: "<yellow>Sensitive permissions, check scope and categories</yellow>"
+  ui.bypass.accept: "Confirm bypass"
+  ui.bypass.enable: "Enable this preset"
+  ui.bypass.review: "Review and confirm"
+  ui.bypass.server_only: "Select local server scope for this plan"
+  ui.bypass.bad_scope: "Unsupported scope, change it or use the preset default"
+  ui.bypass.wilderness: "Stand inside a domain or change the scope"
+  ui.bypass.bad_time: "Duration must be between 1 and <max> minutes"
+  ui.bypass.changed: "Location, preset or authorization changed, please review again"
+  ui.bypass.enabled: "<yellow>Enabled <name> · <target></yellow>"

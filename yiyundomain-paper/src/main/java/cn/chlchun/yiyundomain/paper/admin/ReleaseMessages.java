@@ -3,11 +3,14 @@ package cn.chlchun.yiyundomain.paper.admin;
 import static cn.chlchun.yiyundomain.paper.text.Messages.arg;
 import static cn.chlchun.yiyundomain.paper.text.Messages.text;
 
+import cn.chlchun.yiyundomain.paper.config.UpdatePolicy;
 import cn.chlchun.yiyundomain.paper.text.Messages;
 import cn.chlchun.yiyundomain.paper.text.Texts;
-import cn.chlchun.yiyundomain.paper.config.UpdatePolicy;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -16,6 +19,9 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 public final class ReleaseMessages {
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
+            .withZone(ZoneId.systemDefault());
+
     private ReleaseMessages() { }
 
     public static void announce(Messages messages, CommandSender to, ReleaseCheck updates, ReleaseCheck.Release release) {
@@ -58,21 +64,32 @@ public final class ReleaseMessages {
                 arg("interval", policy.intervalHours()), arg("version", state.available().map(ReleaseCheck.Release::tag).orElse("—")));
         messages.line(to, text("ops.update_policy", arg("notify", text(policy.notifyAdmins() ? "ops.update_enabled" : "ops.update_disabled")),
                 arg("refresh", policy.joinRefreshMinutes()), arg("remind", policy.remindHours())));
-        messages.line(to, text("ops.update_times", arg("attempt", time(state.lastAttempt())), arg("success", time(state.lastSuccess())),
+        messages.line(to, text("ops.update_local_times", arg("attempt", time(state.lastAttempt())), arg("success", time(state.lastSuccess())),
                 arg("next", policy.enabled() ? time(state.nextAttempt()) : "—"), arg("failures", state.failures())));
         messages.line(to, text("ops.update_ignored_list", arg("versions", policy.ignore().isEmpty() ? "—" : String.join(", ", policy.ignore()))));
         if (state.problem() != null) { failure(messages, to, state); }
     }
 
     public static void failure(Messages messages, CommandSender to, ReleaseCheck.Status state) {
+        messages.send(to, problem(state, "ops.update_problem"));
+    }
+
+    public static String console(Messages messages, ReleaseCheck.Status state) {
+        return messages.plain(Audience.empty(), state.problem() == null ? text("ops.update_recovered") : problem(state, "ops.update_warning"));
+    }
+
+    static Component problem(ReleaseCheck.Status state, String template) {
         var problem = state.problem();
-        if (problem == null) { messages.send(to, "ops.update_failed"); return; }
-        messages.send(to, "ops.update_problem", arg("reason", text(problem.key(), arg("detail", problem.detail()))),
-                arg("retry", state.policy().enabled() ? text("ops.update_retry", arg("time", time(state.nextAttempt()))) : text("ops.update_manual")));
+        if (problem == null) { return text("ops.update_failed"); }
+        Component retry;
+        if (state.policy().enabled()) { retry = text("ops.update_local_retry", arg("time", time(state.nextAttempt()))); }
+        else if (problem.rateLimited()) { retry = text("ops.update_manual_limit", arg("time", time(state.nextAttempt()))); }
+        else { retry = text("ops.update_manual"); }
+        return text(template, arg("reason", text(problem.key(), arg("detail", problem.detail()))), arg("retry", retry));
     }
 
     private static String time(@Nullable Instant instant) {
-        return instant == null ? "—" : instant.truncatedTo(ChronoUnit.SECONDS).toString();
+        return instant == null ? "—" : TIME.format(instant);
     }
 
     public static void result(Messages messages, CommandSender to, ReleaseCheck updates, boolean notes) {

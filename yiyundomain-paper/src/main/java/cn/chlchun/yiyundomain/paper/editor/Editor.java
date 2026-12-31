@@ -179,7 +179,8 @@ public final class Editor {
         if (player.hasPermission(Permissions.WAND) && !platform.wand().isCarriedBy(player)) {
             giveWand(player);
         } else {
-            platform.messages().send(player, text("wand.needed", arg("wand", platform.wand().name(player))));
+            platform.messages().send(player, text(session.editor().previewing() ? "wand.pick.needed" : "wand.needed",
+                    arg("wand", platform.wand().name(player))));
         }
     }
 

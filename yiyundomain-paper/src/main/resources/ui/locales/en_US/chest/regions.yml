@@ -16,22 +16,12 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
-  name:
-    type: BUTTON
-    slot: 10
-    priority: 2
-    material: "FEATHER"
-    name: "Region or new domain name"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
-    states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
   resume:
     type: BUTTON
     slot: 10
     priority: 1
     material: "PISTON"
-    name: "Keep selecting"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
@@ -61,7 +51,7 @@ items:
     slot: 11
     priority: 1
     material: "EMERALD_BLOCK"
-    name: "Apply selection to draft"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
@@ -198,8 +188,8 @@ items:
     type: BUTTON
     slot: 49
     material: "GLOWSTONE_DUST"
-    name: "Preview regions"
-    lore: ["View all regions in the world. Sneak + right-click or sneak + Q with the tool to return without editing", "<facts>", "<hints>"]
+    name: "Select a region in the world"
+    lore: ["Aim with your tool to preview. Left-click to lock or unlock, right-click for details", "Sneak + right-click or sneak + Q to return without editing", "<facts>", "<hints>"]
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
@@ -275,6 +265,29 @@ items:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.regions.apply: "Apply selection to draft"
+  ui.regions.resume: "Keep selecting"
+  ui.regions.resize: "Adjust region"
+  ui.regions.stop: "Cancel this selection"
+  ui.regions.add: "Add selection"
+  ui.regions.cut: "Subtract selection"
+  ui.regions.optimize: "Organize regions"
+  ui.regions.rename: "Rename region"
+  ui.regions.rename_prompt: "Name for region #<id>"
+  ui.regions.name_required: "Enter a region name"
+  ui.regions.name_invalid: "Use up to 64 characters without control characters"
+  ui.regions.name_unchanged: "The region name has not changed"
+  ui.regions.unnamed: "This region has no name to clear"
+  ui.regions.renamed: "Renamed region <#C084FC>#<id></#C084FC> to <aqua><name></aqua>"
+  ui.regions.cleared: "Cleared the region name <aqua><name></aqua>"
+  ui.regions.separate_prompt: "New domain name for region #<id>"
+  ui.regions.separate.desc: "Enter a new domain name, then review the split"
+  ui.regions.domain_required: "Enter a name for the new domain"
+  ui.regions.rename_hint: "Left ▸ <gray>Enter a new name</gray>"
+  ui.regions.clear_hint: "Right ▸ <gray>Clear the name</gray>"
+  ui.regions.remove: "Remove region"
+  ui.regions.combine: "Merge domains"
+  ui.regions.separate: "Separate region"
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
   ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
@@ -296,6 +309,7 @@ texts:
   ui.regions.done: "Return to creation"
   ui.regions.busy: "Return to the original world and finish or discard your current edit. Sneak + right-click to resume"
   ui.regions.part: "#<id> <name>"
+  ui.regions.named_part: "<name> <#C084FC>#<id></#C084FC>"
   ui.regions.selected: "<region> · <size>"
   ui.regions.point: "<x>, <y>, <z>"
   ui.regions.point_flat: "<x>, <z>"

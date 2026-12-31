@@ -41,6 +41,9 @@ class SqliteStoreTest extends StoreContract {
                 """);
         assertEquals(new Preferences(Preferences.Ui.DIALOG, false, true, Preferences.Terrain.AUTO), preferences);
         assertEquals("auto", preferences.language());
+        assertEquals(Preferences.Labels.FULL, preferences.labels());
+        var compact = preferences.withLabels(Preferences.Labels.COMPACT).withLanguage("en_US").withTerrain(Preferences.Terrain.ON);
+        assertEquals(Preferences.Labels.COMPACT, RecordJson.preferences(RecordJson.preferences(compact)).labels());
         assertEquals("ja_JP", RecordJson.preferences(RecordJson.preferences(preferences.withLanguage("ja_JP").withBorders(true))).language());
         var changed = preferences.withTerrain(Preferences.Terrain.ON).withUi(Preferences.Ui.CHEST).withBorders(true).withGreetings(false);
         assertEquals(new Preferences(Preferences.Ui.CHEST, true, false, Preferences.Terrain.ON),

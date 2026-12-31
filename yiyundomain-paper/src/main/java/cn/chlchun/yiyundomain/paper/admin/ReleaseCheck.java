@@ -8,16 +8,22 @@ import cn.chlchun.yiyundomain.paper.config.UpdatePolicy.Channel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.io.Serial;
 import java.net.ConnectException;
 import java.net.ProtocolException;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.channels.UnresolvedAddressException;
 import java.nio.charset.StandardCharsets;
+import java.security.cert.CertPathBuilderException;
+import java.security.cert.CertPathValidatorException;
+import java.security.cert.CertificateException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,8 +33,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 import org.jspecify.annotations.Nullable;
 
 public final class ReleaseCheck {
@@ -49,22 +57,63 @@ public final class ReleaseCheck {
         public String url() { return "https://github.com/" + REPOSITORY + "/releases/tag/" + tag; }
     }
 
+    static final class HttpFailure extends IOException {
+        @Serial private static final long serialVersionUID = 1L;
+        private final boolean limited;
+        private final long retryAfter;
+        private final long reset;
+
+        HttpFailure(int code, HttpHeaders headers, String body) {
+            super("GitHub HTTP " + code);
+            boolean exhausted = headers.firstValue("X-RateLimit-Remaining").filter("0"::equals).isPresent();
+            retryAfter = number(headers, "Retry-After");
+            reset = exhausted ? number(headers, "X-RateLimit-Reset") : 0;
+            limited = code == 429 || code == 403 && (exhausted || retryAfter > 0 || body.contains("rate limit"));
+        }
+
+        private static long number(HttpHeaders headers, String key) {
+            return headers.firstValue(key).filter(value -> value.matches("[0-9]{1,12}")).map(Long::parseLong).orElse(0L);
+        }
+
+        Instant retryAt(Instant now, Instant backoff) {
+            if (!limited) { return backoff; }
+            long seconds = Math.max(retryAfter, reset - now.getEpochSecond());
+            if (seconds <= 0 || seconds > 86400) { return backoff; }
+            Instant requested = now.plusSeconds(seconds);
+            return requested.isAfter(backoff) ? requested : backoff;
+        }
+    }
+
     public record Problem(String key, String detail) {
+        boolean rateLimited() { return key.equals("ops.update_rate_limit"); }
+
         static Problem from(Exception failure) {
+            String key = "ops.update_io";
             for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+                if (cause instanceof HttpFailure http) {
+                    return http.limited ? new Problem("ops.update_rate_limit", "") : new Problem("ops.update_http", http.getMessage());
+                }
+                if (cause instanceof CertificateException || cause instanceof CertPathBuilderException
+                        || cause instanceof CertPathValidatorException || cause instanceof SSLPeerUnverifiedException) {
+                    return new Problem("ops.update_certificate", "");
+                }
                 if (cause instanceof UnknownHostException || cause instanceof UnresolvedAddressException) {
                     return new Problem("ops.update_dns", "");
                 }
+                if (cause instanceof HttpTimeoutException || cause instanceof SocketTimeoutException) {
+                    return new Problem("ops.update_timeout", "");
+                }
+                if (cause instanceof SSLException ssl) {
+                    String message = Objects.toString(ssl.getMessage(), "");
+                    if (message.contains("PKIX") || message.contains("certificate_unknown")) {
+                        return new Problem("ops.update_certificate", "");
+                    }
+                    key = "ops.update_tls";
+                } else if (cause instanceof ConnectException) { key = "ops.update_connect"; }
+                else if (cause instanceof ProtocolException) { key = "ops.update_invalid"; }
+                else if (cause instanceof InterruptedException) { key = "ops.update_interrupted"; }
             }
-            return switch (failure) {
-                case HttpTimeoutException _ -> new Problem("ops.update_timeout", "");
-                case SSLException _ -> new Problem("ops.update_tls", "");
-                case ConnectException _ -> new Problem("ops.update_connect", "");
-                case ProtocolException _ -> new Problem("ops.update_invalid", "");
-                case InterruptedException _ -> new Problem("ops.update_interrupted", "");
-                default -> failure.getMessage() != null && failure.getMessage().matches("GitHub HTTP [0-9]{3}")
-                        ? new Problem("ops.update_http", failure.getMessage()) : new Problem("ops.update_io", "");
-            };
+            return new Problem(key, "");
         }
     }
 
@@ -77,6 +126,7 @@ public final class ReleaseCheck {
     private final Object requests = new Object();
     private final Map<String, Instant> reminders = new HashMap<>();
     private List<Candidate> candidates = List.of();
+    private @Nullable Problem reportedProblem;
     private volatile Status status;
 
     public ReleaseCheck(String current, UpdatePolicy policy) {
@@ -105,6 +155,7 @@ public final class ReleaseCheck {
     public synchronized boolean configure(UpdatePolicy policy) {
         if (status.policy().equals(policy)) { return false; }
         candidates = List.of();
+        reportedProblem = null;
         status = initial(policy);
         return true;
     }
@@ -116,6 +167,7 @@ public final class ReleaseCheck {
     private static boolean due(Status snapshot, Trigger trigger, Instant now) {
         var policy = snapshot.policy();
         if (trigger == Trigger.MANUAL) {
+            if (snapshot.problem() != null && snapshot.problem().rateLimited()) { return !now.isBefore(snapshot.nextAttempt()); }
             return snapshot.lastAttempt() == null || !now.isBefore(snapshot.lastAttempt().plusSeconds(60));
         }
         if (!policy.enabled()) { return false; }
@@ -123,6 +175,12 @@ public final class ReleaseCheck {
         if (!policy.notifyAdmins() || policy.joinRefreshMinutes() == 0) { return false; }
         if (snapshot.lastSuccess() == null || snapshot.failures() > 0) { return !now.isBefore(snapshot.nextAttempt()); }
         return !now.isBefore(snapshot.lastSuccess().plus(Duration.ofMinutes(policy.joinRefreshMinutes())));
+    }
+
+    public synchronized Optional<Status> consoleChange() {
+        if (!status.policy().enabled() || Objects.equals(reportedProblem, status.problem())) { return Optional.empty(); }
+        reportedProblem = status.problem();
+        return Optional.of(status);
     }
 
     public synchronized Optional<Release> notification(String recipient, boolean console) {
@@ -212,7 +270,10 @@ public final class ReleaseCheck {
                     if (status == before) {
                         int count = Math.min(30, before.failures() + 1);
                         long minutes = Math.min(5L << (count - 1), Math.min(360, before.policy().intervalHours() * 60));
-                        status = new Status(before.policy(), before.channel(), now, before.lastSuccess(), clock.instant().plusSeconds(minutes * 60),
+                        Instant finished = clock.instant();
+                        Instant retry = finished.plusSeconds(minutes * 60);
+                        if (failure instanceof HttpFailure http) { retry = http.retryAt(finished, retry); }
+                        status = new Status(before.policy(), before.channel(), now, before.lastSuccess(), retry,
                                 count, Problem.from(failure), before.available());
                     }
                 }
@@ -261,8 +322,9 @@ public final class ReleaseCheck {
             var request = HttpRequest.newBuilder(ENDPOINT).timeout(Duration.ofSeconds(12)).header("User-Agent", "YiyunDomain")
                     .header("Accept", "application/vnd.github+json").GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofByteArray(), 4_194_304L));
-            if (response.statusCode() != 200) { throw new IOException("GitHub HTTP " + response.statusCode()); }
-            return new String(response.body(), StandardCharsets.UTF_8);
+            String body = new String(response.body(), StandardCharsets.UTF_8);
+            if (response.statusCode() != 200) { throw new HttpFailure(response.statusCode(), response.headers(), body); }
+            return body;
         }
     }
 }

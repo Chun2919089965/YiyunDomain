@@ -1,0 +1,74 @@
+schema-version: 1
+size: 54
+title: "Report details"
+frame: admin
+
+items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  entry:
+    type: LIST
+    slots: ["10-16","19-25","28-34","37-43"]
+    source: admin_details
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous"
+    lore: ["<lines>"]
+    actions: { any: "previous", right: "first" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next"
+    lore: ["<lines>"]
+    actions: { any: "next", right: "last" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
+  ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
+  ui.need.permission: "You do not have permission for this action"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.admin_details.empty: "No issues to review"

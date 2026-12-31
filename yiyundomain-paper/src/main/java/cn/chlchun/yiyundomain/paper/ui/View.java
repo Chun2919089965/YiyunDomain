@@ -72,6 +72,9 @@ public interface View {
                        int queue, long commitMillis, List<String> disabled, int offline) { }
     default @Nullable AdminHealth adminHealth() { return null; }
 
+    default boolean automaticBackups() { return false; }
+    default boolean queueWarning(AdminHealth health) { return false; }
+
     /// 能不能使用管理页面。
     boolean isAdmin();
 
@@ -116,6 +119,8 @@ public interface View {
 
     /// 是否处于绕过模式。
     boolean isBypassing();
+
+    default cn.chlchun.yiyundomain.paper.session.BypassState.@Nullable Grant bypassGrant() { return null; }
 
     default cn.chlchun.yiyundomain.paper.session.AccessSettings accessSettings() {
         return cn.chlchun.yiyundomain.paper.session.AccessSettings.DEFAULT;
@@ -230,6 +235,8 @@ public interface View {
     void backFrom(Page page);
 
     void refresh();
+
+    void prompt(Component label, String initial, int maxLength, Consumer<String> answer);
 
     void close();
 

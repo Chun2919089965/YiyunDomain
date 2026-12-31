@@ -1,11 +1,9 @@
 schema-version: 1
-
-# /yd ui preview admin dialog · 按钮与表单各自按书写顺序排列。
-title: "管理员"
+title: "管理面板"
 layout:
   columns: 3
-  button-width: 112
-  body-width: 350
+  button-width: 116
+  body-width: 360
   icons-only: false
   close-with-escape: true
 
@@ -20,66 +18,94 @@ buttons:
     icon: "@icon"
     label: "所有领地"
     tooltip: ["按名称或主人搜索", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   frozen:
     type: BUTTON
     icon: "@icon"
     label: "冻结的领地"
     tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   archived:
     type: BUTTON
     icon: "@icon"
     label: "归档的领地"
     tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   diagnose:
     type: BUTTON
     icon: "@icon"
-    label: "健康检查"
-    tooltip: ["<facts>", "<hints>"]
+    label: "健康监测"
+    tooltip: ["检查服务、数据完整性与保护状态", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   finance:
     type: BUTTON
     icon: "@icon"
     label: "资金对账"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip: ["查看待核对流水与合约押金，不执行退款", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   verify:
     type: BUTTON
     icon: "@icon"
-    label: "验证近期备份"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
-  newer:
-    type: BUTTON
-    icon: "@icon"
-    label: "上一页流水"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
-  older:
-    type: BUTTON
-    icon: "@icon"
-    label: "下一页流水"
-    tooltip: ["<facts>", "<hints>"]
+    label: "备份管理"
+    tooltip: ["浏览并验证本地 ZIP，不会还原数据", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   servers:
     type: BUTTON
     icon: "@icon"
-    label: "服务器"
-    tooltip: ["查看群组里各台服务器的状态", "<facts>", "<hints>"]
+    label: "服务器群"
+    tooltip: ["查看群组中各服务器的状态", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   bypass:
     type: BUTTON
     icon: "@icon"
     label: "绕过模式"
-    tooltip: ["设置分类、范围和有效时间", "<facts>", "<hints>"]
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   reload:
     type: BUTTON
     icon: "@icon"
-    label: "重新加载配置"
-    tooltip: ["有错误时继续使用旧配置", "<facts>", "<hints>"]
+    label: "重载配置"
+    tooltip: ["配置有误时继续使用旧配置", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  disable:
+    type: BUTTON
+    icon: "@icon"
+    label: "关闭绕过"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  runtime:
+    type: BUTTON
+    icon: "@icon"
+    label: "运行状态"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    icon: "@icon"
+    label: "刷新面板"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   extensions:
     type: EXTENSIONS
@@ -89,40 +115,65 @@ buttons:
     actions: { click: "action:self" }
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
 
-# 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.admin.review_reload: "点击查看重载确认"
+  ui.bypass.category.build: "建造"
+  ui.bypass.category.interact: "方块交互"
+  ui.bypass.category.entity: "实体交互"
+  ui.bypass.category.movement: "移动"
+  ui.bypass.category.container: "容器"
+  ui.bypass.category.combat: "战斗"
+  ui.bypass.category.vehicle: "载具"
+  ui.bypass.category.farming: "农耕"
+  ui.bypass.category.item: "物品使用"
+  ui.bypass.category.projectile: "投射物"
+  ui.bypass.category.redstone: "红石"
+  ui.bypass.category.management: "领地管理"
+  ui.bypass.category.limit: "额度"
+  ui.bypass.category.economy: "费用"
+  ui.bypass.category.protected-area: "外部保护区"
+  ui.need.permission: "你没有执行此操作的权限"
+  ui.blocked: "<reason>"
+  ui.hint.click: "查看详情"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "预览模式，操作不会生效"
+  failure.internal: "出了点问题，请告诉管理员"
+  ui.hint.run: "左键 ▸ <gray><action></gray>"
+  ui.page: "第 <page> 页，共 <pages> 页"
+  ui.admin.total: "全服领地"
+  ui.domains.found: "数量"
+  ui.admin.standalone: "当前未连接服务器群"
+  ui.admin.reloading: "正在校验并重载配置…"
+  ui.admin.reload_warning: "此操作影响整台服务器，确认后开始重载"
+  ui.admin.refreshed: "管理面板已刷新"
+  ui.shortcut.backups: "左键 ▸ 浏览备份"
+  ui.shortcut.verify: "右键 ▸ 验证最新备份"
+  ui.shortcut.bypass: "左键 ▸ 配置绕过模式"
+  ui.shortcut.disable: "右键 ▸ 立即关闭"
+  ui.bypass.off: "<gray>● 已关闭 · 遵循正常保护规则</gray>"
+  ui.bypass.active: "<green>● 已开启 · 当前在生效范围内</green>"
+  ui.bypass.outside: "<yellow>● 已开启 · 当前不在生效范围</yellow>"
+  ui.bypass.full: "全部类别"
+  ui.bypass.custom: "自定义绕过"
+  ui.bypass.plan: "当前方案  <name>"
+  ui.bypass.domain_name: "领地  <name>"
+  ui.bypass.world_name: "世界  <name>"
+  ui.bypass.server: "当前服务器"
+  ui.bypass.remaining: "剩余 <minutes> 分 <seconds> 秒"
+  ui.bypass.disabled: "服务器已禁用绕过模式"
+  bypass.disabled: "<green>✔</green> 已关闭绕过模式，保护和限额恢复正常"
   ui.admin.status: "<state> · 写队列 <queue> · 上次提交 <ms> ms"
   ui.admin.state.running: "<green>正常</green>"
   ui.admin.state.read_only: "<red>只读，修改已暂停</red>"
   ui.admin.state.observe_only: "<red>仅观察，不拦截</red>"
   ui.admin.state.degraded: "<yellow>降级运行</yellow>"
   ui.admin.disabled: "<yellow>已关闭保护：<list></yellow>"
-  ui.admin.alerts: "<yellow>配置告警 <warnings> · 回退 <fallback> · 离线节点 <offline></yellow>"
-  ui.admin.backup_failed: "<red>自动备份失败，请检查日志与磁盘空间。</red>"
-  ui.admin.failed: "读取失败，请检查后台日志"
-  ui.admin.no_backup: "没有可验证的本地 ZIP 备份"
-  ui.admin.verified: "<green>已验证副本（未还原）：<file></green>"
-  ui.admin.pending: "<database> · 待结算 <count> · 待投递 <outbox> · 故障锁 <locks>"
-  ui.admin.escrow: "在租 <count> 份 · 合约押金 <amount>"
-  ui.admin.payment: "<yellow><state></yellow> · <kind> <amount> · 手续费 <fee>"
-  ui.admin.review: "仅供核对。用控制台 finance review 登记凭证，不会自动退款"
-  ui.admin.integrity: "数据库领地 <domains> · 世界未加载 <unloaded> · 传送点告警 <teleports>"
-  ui.admin.invalid: "<red>完整性异常，请执行 /yd admin integrity check full</red>"
-  ui.admin.valid: "<green>未发现结构错误</green>"
-  # 页面状态与提示
-  ui.admin.total: "全服领地"
-  # 详情与操作反馈
-  ui.domains.found: "数量"
-  ui.need.permission: "服务器没有开放给你"
-  # 交互提示与数值格式
-  ui.blocked: "<reason>"
-  ui.hint.click: "点击打开"
-  ui.info_line: "<gray><name></gray>  <white><value></white>"
-  ui.notice.done: "✔ <message>"
-  ui.notice.failed: "✘ <message>"
-  ui.preview.not_applied: "预览模式，操作不会生效"
-  # 校验与失败原因
-  failure.internal: "出了点问题，请告诉管理员"
+  ui.admin.alerts: "配置告警 <warnings> · 回退 <fallback> · 离线节点 <offline>"
+  ui.admin.backup_failed: "<red>自动备份失败，请检查日志与磁盘空间</red>"
+  ui.admin.sqlite_only: "本地 ZIP 备份仅适用于 SQLite"

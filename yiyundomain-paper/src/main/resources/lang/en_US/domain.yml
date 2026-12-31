@@ -35,6 +35,7 @@ messages:
   action.separate: "Separate domain"
   action.resize: "resized"
   action.rename: "renamed"
+  action.region.rename: "Renamed a region"
   action.delete: "deleted"
   action.purge: "purged"
   action.teleport: "changed the teleport point"

@@ -26,8 +26,39 @@ import org.junit.jupiter.api.Test;
 class OutlineTest {
 
     private static final GroundPath FLAT = new GroundPath((_, _) -> 64, 64);
+
+    @Test
+    void changedVolumesUseOneInsetDisplayPerPieceAndFlatChangesStayLevel() {
+        List<Overlay.Element> elements = new ArrayList<>();
+        var outline = new Outline(elements, FLAT, 2, 4, 64, 96);
+        var piece = new Cuboid(2, 20, 4, 2, 80, 9);
+        outline.change(piece, false, true);
+        outline.change(piece, true, false);
+        outline.change(new Cuboid(300, 20, 4, 310, 40, 6), false, true);
+        assertEquals(2, elements.size());
+        var growth = (Overlay.Box) elements.getFirst();
+        assertEquals(org.bukkit.Material.LIME_STAINED_GLASS, growth.material());
+        assertTrue(growth.x() > 2 && growth.x() + growth.sizeX() < 3 && growth.sizeY() > 60);
+        var cut = (Overlay.Box) elements.getLast();
+        assertEquals(org.bukkit.Material.ORANGE_STAINED_GLASS, cut.material());
+        assertTrue(cut.y() > 64 && cut.y() + cut.sizeY() < 64.1);
+    }
+
+    @Test
+    void labelsStayNearTheViewerAndYieldToEarlierCaptions() {
+        List<Overlay.Element> elements = new ArrayList<>();
+        var outline = new Outline(elements, FLAT, 2, 4, 64, 96);
+        var plot = new Cuboid(-200, 0, -200, 900, 0, 900);
+        var name = net.kyori.adventure.text.Component.text("orchard");
+        assertTrue(outline.regionName(plot, true, name, true));
+        Overlay.Label label = (Overlay.Label) elements.getFirst();
+        assertTrue(label.x() < 20 && label.z() < 20 && label.y() > 64 && label.scale() > 1);
+        for (int index = 0; index < 8; index++) { outline.regionName(plot, true, name, false); }
+        assertTrue(elements.size() <= 3);
+        assertEquals(elements.size(), elements.stream().map(element -> ((Overlay.Label) element).y()).distinct().count());
+    }
     private static final BorderConfig.Divider DIVIDER = new BorderConfig.Divider(true, org.bukkit.Material.PURPLE_CONCRETE,
-            "#C084FC", 0.04, new BorderConfig.ShowWhen(true, true, true, false), false, true);
+            "#C084FC", 0.04, new BorderConfig.ShowWhen(true, true, true, false), false, true, new BorderConfig.LabelDistances(12, 32, 64));
 
     @Test
     void disabledTerrainKeepsBoxRidgesOrLevelLoopAndEditingHints() {

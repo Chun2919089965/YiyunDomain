@@ -375,6 +375,24 @@ class TradeTest {
                 InactivityPolicy.DISABLED, MailPolicy.DEFAULT, _ -> BigDecimal.ONE));
     }
 
+    @Test
+    void renamingAFlatRegionKeepsThePaidCostAndDoesNotPayOrRefund() {
+        price("1", "1", "1");
+        Domain town = create(ALICE, "town", column(0, 0, 9, 9));
+        balances("900", "1000");
+        price("5", "1", "1");
+        var named = town.shape().rename(1, "Garden");
+        var changed = ok(service.reshape(actor(ALICE), town.id(), named, town.version(), LimitProfile.UNLIMITED,
+                WorldBounds.OVERWORLD, BigDecimal.ZERO));
+        assertEquals(named, changed.shape());
+        assertEquals(Money.of("100"), record(changed).spent());
+        balances("900", "1000");
+        var expanded = named.rename(1, "Shop").resize(1, column(0, 0, 9, 10));
+        assertFalse(service.reshape(actor(ALICE), town.id(), expanded, changed.version(), LimitProfile.UNLIMITED,
+                WorldBounds.OVERWORLD, BigDecimal.ZERO).join().isOk());
+        assertEquals(named, now(town).shape());
+    }
+
     private void resize(Actor actor, Domain domain, Cuboid bounds) {
         ok(service.resize(actor, domain.id(), bounds, null, LimitProfile.UNLIMITED, WorldBounds.OVERWORLD));
     }

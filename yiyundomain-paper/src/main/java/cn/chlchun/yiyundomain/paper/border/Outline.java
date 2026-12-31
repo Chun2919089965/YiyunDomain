@@ -64,6 +64,7 @@ public final class Outline {
     }
 
     private final List<Overlay.Element> out;
+    private final List<Caption> captions = new ArrayList<>();
     private final @Nullable GroundPath path;
     private final double x;
     private final double z;
@@ -225,12 +226,47 @@ public final class Outline {
         }
     }
 
-    public void regionName(Cuboid bounds, Component name) {
-        if (BorderLines.gap(bounds, x, z) > reach) { return; }
-        double east = (bounds.minX() + (double) bounds.maxX() + 1) / 2;
-        double south = (bounds.minZ() + (double) bounds.maxZ() + 1) / 2;
-        double height = Math.clamp(footing + 2.8, bounds.minY() + 0.5, bounds.maxY() + 0.5);
-        out.add(new Overlay.Label(east, height, south, name));
+    public boolean regionName(Cuboid bounds, boolean flat, Component name, boolean focus) {
+        if (!BorderLines.isInside(bounds, x, z) && BorderLines.gap(bounds, x, z) > reach) { return false; }
+        double east = anchor(x, bounds.minX(), bounds.maxX());
+        double south = anchor(z, bounds.minZ(), bounds.maxZ());
+        double ground = path == null ? footing : path.surface(east, south);
+        double level = Math.abs(ground - footing) > 4 && !flat ? footing : ground;
+        double height = flat ? level + 2.8 : Math.clamp(level + 2.8, bounds.minY() + 0.5, bounds.maxY() + 0.5);
+        double distance = Math.hypot(Math.hypot(east - x, south - z), height - footing);
+        float scale = textScale(distance) * (focus ? 1.18F : 1);
+        return caption(east, height, south, name, scale, flat ? Double.POSITIVE_INFINITY : bounds.maxY() + 0.5);
+    }
+
+    private static double anchor(double viewer, int low, int high) {
+        double middle = (low + (double) high + 1) / 2;
+        double near = Math.rint(viewer / 4) * 4;
+        return Math.clamp(Math.clamp(middle, near - 8, near + 8), low + 0.5, high + 0.5);
+    }
+
+    private record Caption(double yaw, double pitch, double radius) {
+        boolean overlaps(Caption other) {
+            double distance = radius + other.radius;
+            double turn = Math.abs(yaw - other.yaw);
+            return Math.abs(pitch - other.pitch) < distance && Math.min(turn, Math.TAU - turn) * Math.cos(pitch) < distance * 3;
+        }
+    }
+
+    private boolean caption(double east, double height, double south, Component name, float scale, double ceiling) {
+        double horizontal = Math.hypot(east - x, south - z);
+        double yaw = Math.atan2(south - z, east - x);
+        for (int step = 0; step <= 2; step++) {
+            double level = height + step * scale * 0.9;
+            if (level > ceiling) { break; }
+            double vertical = level - footing - 1.62;
+            var candidate = new Caption(yaw, Math.atan2(vertical, horizontal),
+                    Math.atan2(scale * 0.36, Math.hypot(horizontal, vertical)));
+            if (captions.stream().anyMatch(candidate::overlaps)) { continue; }
+            captions.add(candidate);
+            out.add(new Overlay.Label(east, level, south, name, scale));
+            return true;
+        }
+        return false;
     }
 
     private void draw(Cuboid b, Paint paint, Frame frame, List<BorderLines.Edge> parts, List<BorderLines.Corner> corners) {
@@ -484,6 +520,21 @@ public final class Outline {
         face(b, face, FACE_REACH);
     }
 
+    public void change(Cuboid piece, boolean flat, boolean added) {
+        double centerX = Math.rint(x / FACE_GRID) * FACE_GRID;
+        double centerY = Math.rint(footing / FACE_GRID) * FACE_GRID;
+        double centerZ = Math.rint(z / FACE_GRID) * FACE_GRID;
+        double west = Math.max(piece.minX() + FACE_OFFSET, centerX - FACE_REACH);
+        double east = Math.min(piece.maxX() + 1.0 - FACE_OFFSET, centerX + FACE_REACH);
+        double north = Math.max(piece.minZ() + FACE_OFFSET, centerZ - FACE_REACH);
+        double south = Math.min(piece.maxZ() + 1.0 - FACE_OFFSET, centerZ + FACE_REACH);
+        double bottom = flat ? footing + FACE_OFFSET : Math.max(piece.minY() + FACE_OFFSET, centerY - FACE_REACH);
+        double top = flat ? bottom + FACE_THICKNESS : Math.min(piece.maxY() + 1.0 - FACE_OFFSET, centerY + FACE_REACH);
+        if (west >= east || bottom >= top || north >= south) { return; }
+        out.add(new Overlay.Box(west, bottom, north, east - west, top - bottom, south - north,
+                added ? Material.LIME_STAINED_GLASS : Material.ORANGE_STAINED_GLASS, -1));
+    }
+
     private void face(Cuboid b, Face face, int reach) {
         double plane = face.direction() > 0 ? b.coordinate(face) + 1.0 - FACE_OFFSET - FACE_THICKNESS : b.coordinate(face) + FACE_OFFSET;
         // 很大的面只画附近的一块，按格取整，走动时不会一直变。
@@ -575,7 +626,7 @@ public final class Outline {
         float scale = textScale(distance);
         double ground = path == null ? footing : path.height(edge, block);
         double level = Math.clamp((Double.isNaN(ground) ? footing : ground) + 1.6 + scale * 0.6, bottom, top);
-        out.add(new Overlay.Label(edge.alongX() ? along : edge.plane(), level, edge.alongX() ? edge.plane() : along, name, scale));
+        caption(edge.alongX() ? along : edge.plane(), level, edge.alongX() ? edge.plane() : along, name, scale, top);
     }
 
     // ———————————————————————— 附属插件的图形 ————————————————————————

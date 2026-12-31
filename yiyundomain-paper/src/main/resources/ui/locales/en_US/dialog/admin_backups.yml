@@ -1,0 +1,85 @@
+schema-version: 1
+title: "Backups"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  latest:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Verify latest"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Refresh list"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "Next", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "You do not have permission for this action"
+  ui.blocked: "<reason>"
+  ui.hint.click: "View details"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.page: "Page <page> of <pages>"
+  ui.report.archives: "Loading backups…"
+  ui.report.verify: "Verifying ZIP without restoring data…"
+  ui.admin.no_backup: "No local ZIP backups available"
+  ui.admin.verified: "<green>Verified: <file> · <time></green>"
+  ui.backups.count: "Found <count> local backups"
+  ui.backups.read_only: "Verify only, never restore or overwrite data"
+  ui.backups.verify: "Verify this backup"
+  ui.admin.sqlite_only: "Local ZIP backups require SQLite"
+  ui.report.busy: "Operation in progress, please wait"
+  ui.report.failed: "<red>Check failed, see the server log and retry</red>"
+  ui.report.idle: "Not checked yet, select refresh"
+  ui.report.updated: "Updated  <time>"
+  ui.report.previous: "Previous results from <time>"
+  ui.report.cooldown: "Try again in <seconds> s"

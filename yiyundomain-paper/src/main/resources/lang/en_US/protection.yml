@@ -12,6 +12,7 @@ messages:
   stop.height: "This is the height limit (<y>)"
   stop.area: "You have used all of your area (<max>)"
   bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
+  bypass.expiring: "<yellow>⚠</yellow> Bypass mode expires in less than a minute"
   bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply to you again"
   bypass.reminder: "<yellow>⚠</yellow> Bypass mode is on"
   flight.granted: "<green>Temporary flight enabled. Double-tap jump to fly.</green>"

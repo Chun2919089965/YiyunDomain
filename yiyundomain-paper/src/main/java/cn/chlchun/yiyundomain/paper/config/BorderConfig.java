@@ -31,9 +31,15 @@ public record BorderConfig(Profile profile, Automatic automatic, Manual manual, 
 
     @ConfigSerializable
     public record Divider(boolean enabled, Material material, String color, double width, ShowWhen showWhen,
-                          boolean showOthers, boolean showRegionNames) {
+                          boolean showOthers, boolean showRegionNames, LabelDistances labelDistances) {
+        public Divider {
+            if (labelDistances == null) { labelDistances = new LabelDistances(12, 32, 64); }
+        }
         public int rgb() { return Integer.parseInt(color.substring(1), 16); }
     }
+
+    @ConfigSerializable
+    public record LabelDistances(int detail, int normal, int maximum) {}
 
     @ConfigSerializable
     public record ShowWhen(boolean holdingTool, boolean manual, boolean editing, boolean automatic) {}
@@ -138,6 +144,9 @@ public record BorderConfig(Profile profile, Automatic automatic, Manual manual, 
                 BORDERS, "region-divider.material", "请使用可显示的方块材质");
         require(regionDivider.color != null && regionDivider.color.matches("#[0-9a-fA-F]{6}"), BORDERS, "region-divider.color", "需要 #RRGGBB 颜色");
         require(regionDivider.width >= 0.01 && regionDivider.width <= 0.12, BORDERS, "region-divider.width", "要在 0.01 到 0.12 之间");
+        var labels = regionDivider.labelDistances;
+        require(labels.detail >= 0 && labels.detail <= labels.normal && labels.normal <= labels.maximum && labels.maximum <= 256,
+                BORDERS, "region-divider.label-distances", "需要 0 ≤ detail ≤ normal ≤ maximum ≤ 256");
         between(BORDERS, "automatic.distance", automatic.distance, 0, 32);
         between(BORDERS, "automatic.duration", automatic.duration, 0, 60);
         between(BORDERS, "automatic.max-domains", automatic.maxDomains, 1, 24);

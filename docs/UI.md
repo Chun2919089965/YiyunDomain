@@ -2,6 +2,13 @@
 
 [配置指南](CONFIGURATION.md) · [命令](COMMANDS.md) · [内置页面](../yiyundomain-paper/src/main/resources/ui) · [附属接入](api/integration.md)
 
+| 想调整的内容 | 对应章节 |
+| --- | --- |
+| 授权、管理和左右键操作 | [成员与授权](#成员与授权) · [管理面板](#管理面板) · [快捷操作](#默认快捷操作) |
+| 从旧菜单升级 | [Beta.10 文件清单](#从-beta10-更新菜单) · [完整升级流程](UPGRADE.md#升级窗口) |
+| 布局、按钮、Lore 与变量 | [箱子菜单](#箱子菜单-v1) · [原生对话框](#原生对话框-v1) · [变量与扩展](#变量和扩展按钮) |
+| 更换文字或翻译 | [模板示例](#文案与模板) · [多语言](#多语言与非界面消息) |
+
 ## 成员与授权
 
 没有领地、成员关系或个人角色册的普通玩家会先看到圈地引导，点击“更多功能”展开团队、分组和授权入口。旧布局没有 `expand` 时继续显示全部入口。主菜单和创建页面的工具图标跟随圈地工具设置。添加成员和快速授权展示破坏、容器等明确授予的能力；管理能力提示只针对直接成员。最终判定请用权限模拟核对。
@@ -17,6 +24,38 @@
 | `grants` | 已有授权、按领地查询、撤销前选择受影响的地和玩家。 |
 | `simulation` | 领主查自己的非出租领地；管理员按辖区查询。可按名称或权限键搜索；结果不含管理员绕过。 |
 | `templates` | 内置模板和我的模板；复制不会建立持续关系。 |
+
+## 管理面板
+
+`admin` 是六行管理面板。`admin_health`、`admin_finance`、`admin_backups` 分别显示健康检查、待核对流水和本地备份，`admin_details` 展示单项详情。`bypass` 显示 `rules/access.yml` 配置的快捷方案，`bypass_custom` 用染料多选类别。修改快捷方案时可用 `icon`、`order`、`description` 调整外观与顺序。操作和权限见[管理与诊断](COMMANDS.md#管理与诊断)。
+
+### 从 Beta.10 更新菜单
+
+> [!WARNING]
+> **即使没有定制菜单，也不能只替换 JAR。** 公开 Beta.10 的默认目录中，三种旧对话框在中英文各有一份。直接换包会提示 6 个文件有错误，相关页面临时使用内置布局。领地保护仍然生效，不需要重建数据库。
+
+按下面的顺序核对。**无需重置整个 `ui/`**，也不要只检查当前显示的语言。
+
+1. 停服并完整备份。检查 `ui/chest/`、`ui/dialog/` 和 `ui/locales/en_US/` 下对应的 `chest/`、`dialog/`。只处理已经存在的文件。
+2. **没有定制**：将下表的八个变更页面移到插件目录外，保留原目录层次，启动时由插件补齐。**有定制**：对照新版[箱子布局](../yiyundomain-paper/src/main/resources/ui/chest)、[对话框布局](../yiyundomain-paper/src/main/resources/ui/dialog)和[英文布局](../yiyundomain-paper/src/main/resources/ui/locales/en_US)合并控件、变量与动作，保留自己的槽位和风格。
+3. 启动后执行 `/yd ui check`，确认没有错误，再分别打开两套界面，检查管理入口、区域改名和个人设置。若在线修正了文件，先用 `/yd ui reload` 重新加载再检查。
+
+| 页面 | 文件 | 核对内容 |
+| --- | --- | --- |
+| 管理入口 | `admin.yml`、`bypass.yml`、`confirm.yml` | 入口、预设和确认按钮。旧首页的 `newer`、`older` 已移到对账页 |
+| 区域与显示 | `create.yml`、`regions.yml`、`preferences.yml` | 世界选区入口、操作提示、悬浮文字偏好 |
+| 操作记录 | `history.yml`、`invoices.yml` | 区域改名与费用记录的显示 |
+| 新页面 | `admin_health.yml`、`admin_finance.yml`、`admin_backups.yml`、`admin_details.yml`、`bypass_custom.yml` | 确认新页面可打开，检查返回和翻页操作 |
+
+自定义对话框报错时，按提示中的字段定位。下列改动同时适用于 `ui/dialog/` 与 `ui/locales/en_US/dialog/`：
+
+| 文件 | 常见报错 | 核对方法 |
+| --- | --- | --- |
+| `admin.yml` | `buttons.newer` 未知 | 对照新版移除旧首页的 `newer`、`older`，分页在 `admin_finance.yml` 中处理 |
+| `preferences.yml` | 缺少 `inputs.labels` | 合并新版的悬浮文字选择项，类型为 `CHOICE` |
+| `regions.yml` | `inputs.name` 未知 | 移除旧的区域名输入项，保留 `inputs.source`。改名现在打开独立输入框 |
+
+如有自定义绕过方案，另按需合并 `rules/access.yml` 中的图标和排序。不要删除 `data/`。
 
 ## 箱子菜单 V1
 
@@ -39,6 +78,7 @@
 | 多选页的玩家或领地 | 选中或取消 | 只看详情，不改变选择 |
 | 成员有效期 / 自定义授权时长 | 下一档 | 上一档；`Shift + 左键` 输入时长 |
 | 调整范围、子领地 | 编辑范围、查看子领地 | 区域管理、创建子领地 |
+| 区域详情的羽毛 | 输入并保存区域名 | 清除区域名，恢复编号显示 |
 | 更多设置、租约 | 设置或租约详情 | 变更历史、合约账单 |
 | 市场挂牌 | 查看报价或管理自己的挂牌 | 领地详情 |
 | 返回、上一页、下一页 | 常规导航 | 主菜单、当前列表首页或末页 |
@@ -65,7 +105,7 @@
 
 箱子也可按阶段设 `variants`，如 `teams.yml` 中的 `variants.create.items` 和 `variants.picker.items`。阶段未写 `items` 时沿用根布局，写出时整块替换；`size` 和 `layout` 都未写时继承根布局的尺寸，`frame`、`title`、`hidden`、`center-rows` 可单独覆盖。所有阶段共用根节点 `texts`。用 `/yd ui preview teams chest create`、`/yd ui preview groups chest picker` 检查布局，`/yd ui inspect teams chest` 查看阶段列表。
 
-Beta.10 不识别或替换旧版默认页面。请在[全新目录](UPGRADE.md#升级窗口)生成布局后重新定制，使用 `/yd ui check` 校验。每页一个文件，`items` 中每个节点控制自己的位置、物品、名称、完整 Lore、状态和点击动作。下面是可独立保存为 `ui/chest/help.yml` 的自定义页。主菜单添加 `open:help` 即可进入，使用 `/yd ui preview help chest` 无副作用预览。
+插件不会自动覆盖已有布局。每页一个文件，`items` 中每个节点控制自己的位置、物品、名称、完整 Lore、状态和点击动作。下面是可独立保存为 `ui/chest/help.yml` 的自定义页。主菜单添加 `open:help` 即可进入，使用 `/yd ui preview help chest` 无副作用预览，再执行 `/yd ui check` 校验。
 
 ```yaml
 schema-version: 1
@@ -108,6 +148,8 @@ items:
 箱子导航还支持 `home`、`first`、`last`，分别返回主菜单、跳至当前列表第一页或最后一页。例如 `actions: { any: "back", right: "home" }`。这些导航动作不用于对话框。
 
 ## 改一个页面
+
+区域管理的 `rename` 和 `separate` 会分别询问区域名和新领地名，不再共用输入项。已定制 `regions.yml` 的服务器需移除箱子页的 `items.name` 和对话框页的 `inputs.name`，并在对话框页加入 `buttons.clear_name`，保留 `action:self`。使用英文布局时同步调整 `ui/locales/en_US/` 下的对应页面。未定制的页面可停服后将旧文件移出插件目录，再启动生成新版。
 
 首次启动即生成两套页面，不需要先导出。以主菜单的“玩家团队”为例，修改箱子只需打开 `ui/chest/main.yml`，找到 `items.teams`，修改其中的名称和说明，保留原有槽位和动作：
 

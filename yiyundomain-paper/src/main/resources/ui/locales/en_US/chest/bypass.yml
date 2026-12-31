@@ -1,11 +1,15 @@
-# /yd ui preview bypass chest  ·  /yd ui reload
-# Slots start at 0, with 9 per row. Edit names and lore here; <label>, <facts> and <hints> are dynamic.
 schema-version: 1
 size: 54
-title: "Temporary bypass"
-frame: default
+title: "Bypass mode"
+frame: admin
 
 items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
   scope:
     type: BUTTON
     slot: 11
@@ -13,42 +17,51 @@ items:
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
   minutes:
     type: BUTTON
     slot: 13
     material: "RECOVERY_COMPASS"
-    name: "Minutes (0 = preset)"
+    name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
   disable:
     type: BUTTON
     slot: 15
     material: "RED_DYE"
-    name: "Disable all bypasses"
-    lore: ["<about>", "<facts>", "<hints>"]
+    name: "Disable bypass"
+    lore: ["<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
-  info:
-    type: INFO
-    slot: 4
-    material: "@icon"
-    name: "<title>"
-    lore: ["<lines>"]
+  custom:
+    type: BUTTON
+    slot: 49
+    material: "COMPARATOR"
+    name: "Custom bypass"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
   entry:
     type: LIST
-    slots: ["19-25", "28-34", "37-43"]
+    slots: [29,31,33,38,40,42]
     source: bypass
     material: "@icon"
     name: "<label>"
     lore: ["<about>", "<options>", "<facts>", "<hints>"]
     states:
-      blocked: { glint: false }
+      blocked: { material: "GRAY_DYE", glint: false }
     actions: { any: "action:self" }
+  presets:
+    type: DECORATION
+    slot: 22
+    material: "BOOK"
+    name: "Presets"
+    lore: ["Choose a preset below or customize categories at the bottom"]
   back:
     type: BACK
     slot: 46
@@ -60,39 +73,35 @@ items:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
-    name: "Previous page"
+    name: "Previous"
     lore: ["<lines>"]
     actions: { any: "previous", right: "first" }
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
-    name: "Next page"
+    name: "Next"
     lore: ["<lines>"]
     actions: { any: "next", right: "last" }
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
-    material: "CYAN_STAINED_GLASS_PANE"
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
     slots: [0, 8, 45, 53]
-    material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+    material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
 
-# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
   ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
   ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
   ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
-  # Page states and messages
-  ui.bypass.hint: "Choose scope and duration, then a category or preset. Billing, quota and protected areas require server scope"
-  ui.bypass.default: "Use preset"
   ui.bypass.category.build: "build"
   ui.bypass.category.interact: "interact"
   ui.bypass.category.entity: "entity"
@@ -108,24 +117,8 @@ texts:
   ui.bypass.category.limit: "limit"
   ui.bypass.category.economy: "economy"
   ui.bypass.category.protected-area: "protected area"
-  ui.bypass.scope: "Scope"
-  ui.bypass.domain: "Current domain"
-  ui.bypass.world: "Current world"
-  ui.bypass.server: "Current server"
-  # Details and action results
-  access.help.bypass: "Cannot enable bypass. Check the scope, duration and your permissions"
-  bypass.enabled: "<yellow>⚠</yellow> Temporary bypass enabled for the selected categories"
-  ui.need.permission: "You don't have access to this"
+  ui.need.permission: "You do not have permission for this action"
   ui.no_choice: "-"
-  # Interaction and formatting
-  time.ago: "<time> ago"
-  time.days: "<days>d"
-  time.days_hours: "<days>d <hours>h"
-  time.hours: "<hours>h"
-  time.hours_minutes: "<hours>h <minutes>m"
-  time.later: "in <time>"
-  time.minutes: "<minutes>m"
-  time.now: "just now"
   ui.back: "Back"
   ui.blocked: "<reason>"
   ui.choice.above: "↑ <count> more above"
@@ -146,5 +139,36 @@ texts:
   ui.page: "Page <page> of <pages>"
   ui.page_of: " (<page>/<pages>)"
   ui.preview.not_applied: "Preview only, nothing is changed"
-  # Validation and failures
   failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.bypass.off: "<gray>● Off · Standard protection applies</gray>"
+  ui.bypass.active: "<green>● On · In scope here</green>"
+  ui.bypass.outside: "<yellow>● On · Outside the active scope</yellow>"
+  ui.bypass.full: "All categories"
+  ui.bypass.custom: "Custom bypass"
+  ui.bypass.plan: "Active plan  <name>"
+  ui.bypass.domain_name: "Domain  <name>"
+  ui.bypass.world_name: "World  <name>"
+  ui.bypass.server: "Local server"
+  ui.bypass.remaining: "Remaining <minutes> min <seconds> s"
+  ui.bypass.disabled: "Bypass mode is disabled on this server"
+  bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply again"
+  ui.bypass.default: "Use preset"
+  ui.bypass.domain: "Current domain"
+  ui.bypass.world: "Current world"
+  ui.bypass.hint: "Choose scope and duration, then a preset or custom categories"
+  ui.bypass.empty: "No presets, use custom bypass"
+  ui.bypass.duration: "<scope> · <minutes> min"
+  ui.bypass.replace: "<yellow>Replaces the current bypass instead of adding to it</yellow>"
+  ui.bypass.confirm: "<yellow>Sensitive permissions, check scope and categories</yellow>"
+  ui.bypass.accept: "Confirm bypass"
+  ui.bypass.enable: "Enable this preset"
+  ui.bypass.review: "Review and confirm"
+  ui.bypass.server_only: "Select local server scope for this plan"
+  ui.bypass.bad_scope: "Unsupported scope, change it or use the preset default"
+  ui.bypass.wilderness: "Stand inside a domain or change the scope"
+  ui.bypass.bad_time: "Duration must be between 1 and <max> minutes"
+  ui.bypass.changed: "Location, preset or authorization changed, please review again"
+  ui.bypass.enabled: "<yellow>Enabled <name> · <target></yellow>"
+  ui.bypass.scope: "Scope"
+  ui.bypass.minutes: "Minutes (0 uses preset)"

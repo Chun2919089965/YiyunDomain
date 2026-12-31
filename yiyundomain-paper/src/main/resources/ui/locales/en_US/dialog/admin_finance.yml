@@ -1,0 +1,131 @@
+schema-version: 1
+title: "Reconciliation"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  pending:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Pending"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  escrow:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Deposits"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  locks:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Journal locks"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  newer:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Previous batch"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  older:
+    type: BUTTON
+    position: AFTER_LIST
+    icon: "@icon"
+    label: "Next batch"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    position: BEFORE_LIST
+    icon: "@icon"
+    label: "Refresh ledger"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 14
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "Next", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "You do not have permission for this action"
+  ui.blocked: "<reason>"
+  ui.hint.click: "View details"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.page: "Page <page> of <pages>"
+  ui.report.finance: "Loading unsettled payments…"
+  ui.admin.review: "Read-only, no refunds or ledger changes"
+  ui.admin.escrow: "Active leases <count> · Deposits <amount>"
+  ui.finance.summary: "Pending <count> · Batch <page>"
+  ui.finance.empty: "No pending payments in this batch"
+  ui.finance.first: "Already at the first batch"
+  ui.finance.last: "No more pending payments"
+  ui.finance.locks: "Open journal locks: <count>"
+  ui.finance.line: "<state> · Amount <amount>"
+  ui.finance.withdrawing: "Withdrawing"
+  ui.finance.committed: "Awaiting settlement"
+  ui.finance.refund_pending: "Refund pending"
+  ui.finance.uncertain: "<red>Uncertain</red>"
+  ui.finance.kind: "<kind> · Fee <fee>"
+  ui.finance.domain: "Domain  <id>"
+  ui.finance.operation: "Operation  <id> / <line>"
+  ui.finance.parties: "Payer <payer> · Payee <payee>"
+  ui.report.busy: "Operation in progress, please wait"
+  ui.report.failed: "<red>Check failed, see the server log and retry</red>"
+  ui.report.idle: "Not checked yet, select refresh"
+  ui.report.updated: "Updated  <time>"
+  ui.report.previous: "Previous results from <time>"
+  ui.report.cooldown: "Try again in <seconds> s"
+  ui.admin.pending: "<database> · Pending <count> · Outbox <outbox> · Locks <locks>"

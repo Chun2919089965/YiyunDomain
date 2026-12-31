@@ -68,6 +68,7 @@ import cn.chlchun.yiyundomain.core.model.Rental;
 import cn.chlchun.yiyundomain.core.service.Actor;
 import cn.chlchun.yiyundomain.core.service.Commit;
 import cn.chlchun.yiyundomain.core.service.CommitGate;
+import cn.chlchun.yiyundomain.core.service.DomainService;
 import cn.chlchun.yiyundomain.core.service.DomainWriter;
 import cn.chlchun.yiyundomain.core.snapshot.ChangeSet;
 import cn.chlchun.yiyundomain.core.snapshot.DomainRecord;
@@ -469,7 +470,7 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
             return isHeard(UpkeepChargingEvent.getHandlerList())
                     ? new UpkeepChargingEvent(domain, context, price(commit), Objects.requireNonNull(charge.from())) : null;
         }
-        if (!next.shape().equals(domain.shape())) {
+        if (!action.equals(DomainService.REGION_RENAME) && !next.shape().equals(domain.shape())) {
             return isHeard(DomainResizingEvent.getHandlerList())
                     ? new DomainResizingEvent(domain, context, price(commit), next.shape()) : null;
         }
@@ -645,7 +646,7 @@ public final class DomainEvents implements DomainOperations, CommitGate, DomainW
             fire(DomainRenamedEvent.getHandlerList(), () -> new DomainRenamedEvent(domain, context, previous.name()));
             told = true;
         }
-        if (!previous.shape().equals(domain.shape())) {
+        if (!commit.history().action().equals(DomainService.REGION_RENAME) && !previous.shape().equals(domain.shape())) {
             fire(DomainResizedEvent.getHandlerList(), () -> new DomainResizedEvent(domain, context, previous.shape()));
             told = true;
         }

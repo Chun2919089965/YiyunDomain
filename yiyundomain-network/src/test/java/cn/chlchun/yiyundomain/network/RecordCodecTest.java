@@ -91,7 +91,7 @@ class RecordCodecTest {
 
     @Test
     void terrainPreferenceSurvivesBroadcast() {
-        var preferences = Preferences.DEFAULT.withTerrain(Preferences.Terrain.OFF).withLanguage("ja_JP");
+        var preferences = Preferences.DEFAULT.withLabels(Preferences.Labels.OFF).withTerrain(Preferences.Terrain.OFF).withLanguage("ja_JP");
         roundTrip(new Message.PreferencesChanged(ALICE, preferences), Message.class);
     }
 

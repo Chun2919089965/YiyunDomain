@@ -31,6 +31,12 @@ inputs:
     description: "Follow the ground. When off, 3D borders keep their wireframe and flat borders stay level"
     width: 270
     options: {}
+  labels:
+    type: CHOICE
+    label: "Floating labels"
+    description: "Domain and region labels only. Selection sizes and warnings stay visible"
+    width: 270
+    options: {}
   greetings:
     type: TOGGLE
     label: "Greetings"
@@ -62,6 +68,9 @@ navigation:
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
+  ui.preferences.labels.full: "Detailed"
+  ui.preferences.labels.compact: "Compact"
+  ui.preferences.labels.off: "Off"
   # Page states and messages
   ui.preferences.info: "Only for you, on every server of the network"
   ui.preferences.ui.auto: "Server default"

@@ -182,6 +182,12 @@ public final class DomainRules {
         return checkResize(snapshot, id, domain.shape().resize(domain.shape().regions().getFirst().id(), bounds), limits, world);
     }
 
+    public List<Failure> checkRegionNames(DomainSnapshot snapshot, Domain domain, DomainShape shape) {
+        List<Failure> failures = checkEditable(snapshot, domain.id());
+        for (DomainConstraint constraint : constraints) { constraint.shape(domain, shape).ifPresent(failures::add); }
+        return failures;
+    }
+
     public List<Failure> checkResize(DomainSnapshot snapshot, DomainId id, DomainShape shape, LimitProfile limits,
                                      WorldBounds world) {
         List<Failure> failures = checkEditable(snapshot, id);

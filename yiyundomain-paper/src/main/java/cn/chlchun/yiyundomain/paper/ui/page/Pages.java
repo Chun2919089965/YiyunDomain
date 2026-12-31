@@ -43,7 +43,7 @@ public final class Pages {
         public boolean needsMore() {
             return switch (id) {
                 case "management", "member", "add_member", "role", "presets", "preset", "request", "confirm", "players", "icons",
-                     "save_template", "options", "draft_exit" -> true;
+                     "save_template", "options", "draft_exit", "admin_details" -> true;
                 default -> false;
             };
         }
@@ -68,6 +68,7 @@ public final class Pages {
         page("teams", _ -> new TeamsPage());
         page("management", subject -> new ManagementPage(subject.role()));
         page("bypass", _ -> new BypassPage());
+        page("bypass_custom", _ -> new BypassPage(true));
         page("groups", _ -> new GroupsPage());
         page("access", _ -> new AccessPage());
         page("grant", _ -> new GrantPage());
@@ -114,6 +115,10 @@ public final class Pages {
         page("nearby", _ -> new NearbyPage());
         page("preferences", _ -> new PreferencesPage());
         page("admin", _ -> new AdminPage());
+        page("admin_health", _ -> new AdminHealthPage());
+        page("admin_finance", _ -> new AdminFinancePage());
+        page("admin_backups", _ -> new AdminBackupsPage());
+        page("admin_details", _ -> new AdminDetailsPage(text("ui.admin_details.title"), List.of()));
         domain("simulation", subject -> new SimulationPage(subject.domain(), subject.player()));
         domain("admin_domain", s -> new AdminDomainPage(s.domain()));
         page("servers", _ -> new ServersPage());

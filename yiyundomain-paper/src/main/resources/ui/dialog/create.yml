@@ -171,6 +171,10 @@ variants:
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
+  ui.regions.apply: "应用选区到草稿"
+  ui.regions.resume: "继续选点"
+  ui.regions.resize: "调整区域范围"
+  ui.regions.stop: "取消本次选区"
   ui.create.map.off: "<gray>公开地图：当前设置不发布此类领地。</gray>"
   ui.create.map.private: "<green>公开地图：默认隐藏，可在外观中主动公开。</green>"
   ui.create.map.owner: "<yellow>公开地图可能展示位置和领主名；可在外观中隐藏名字。</yellow>"

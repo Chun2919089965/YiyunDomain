@@ -304,6 +304,28 @@ class DomainServiceTest {
     }
 
     @Test
+    void onlyRegionNamesUseTheMetadataPathAndStillRequireOwnershipAndTheCurrentVersion() {
+        Domain town = create(ALICE, "town", column(0, 0, 7, 15));
+        var shape = town.shape().add("annex", column(8, 0, 15, 7));
+        Domain expanded = ok(service.reshape(actor(ALICE), town.id(), shape, town.version(), LIMITS, HEIGHT, null));
+        var named = shape.rename(2, " 仓库 ");
+        assertInstanceOf(Failure.NoPermission.class, err(service.reshape(actor(BOB), town.id(), named,
+                expanded.version(), LIMITS, HEIGHT, null)).getFirst());
+        Domain updated = ok(service.reshape(actor(ALICE), town.id(), named, expanded.version(), LIMITS, HEIGHT, null));
+        assertEquals(DomainService.REGION_RENAME, store.history.getLast().action());
+        assertEquals("仓库", service.snapshot().at(WORLD, 9, 0, 5).shape().region(2).name());
+        assertEquals(shape.region(1), updated.shape().region(1));
+        assertEquals(shape.region(2).bounds(), updated.shape().region(2).bounds());
+        assertInstanceOf(Failure.Stale.class, err(service.reshape(actor(ALICE), town.id(), shape,
+                expanded.version(), LIMITS, HEIGHT, null)).getFirst());
+        var cleared = ok(service.reshape(actor(ALICE), town.id(), named.rename(2, ""), updated.version(), LIMITS, HEIGHT, null));
+        assertEquals("", cleared.shape().region(2).name());
+        var changed = named.resize(2, column(8, 0, 15, 8));
+        ok(service.reshape(actor(ALICE), town.id(), changed, cleared.version(), LIMITS, HEIGHT, null));
+        assertEquals("resize", store.history.getLast().action());
+    }
+
+    @Test
     void multipleRegionsShareProtectionButNotTheirEnvelope() {
         Domain town = create(ALICE, "shape", column(0, 0, 7, 15));
         var shape = town.shape().add("annex", column(8, 0, 15, 7));

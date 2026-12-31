@@ -2,6 +2,8 @@
 
 [文档中心](README.md) · [快速开始](GETTING-STARTED.md) · [常见问题](FAQ.md)
 
+[玩家操作](#玩家操作) · [团队与授权](#团队与授权) · [管理与诊断](#管理与诊断) · [权限节点](#权限节点)
+
 尖括号表示必填参数，方括号表示可选参数，输入时不用带括号。可用命令以当前身份的 `/yd help` 为准。
 
 ## 玩家操作
@@ -52,12 +54,18 @@
 
 ## 管理与诊断
 
-从 `/yd` 的管理员入口可查看队列、上次提交耗时、备份失败、配置回退和关闭的保护模块。健康检查异步核对存储、未加载世界和传送点；资金对账按三条一页查看待处理流水，同时汇总未结束合约及押金。单服需要管理权限，联网时需要网络管理权限。SQLite 的近期 ZIP 检查还要求管理权限，只验证、不恢复。资金审核仍须在控制台核对外部凭证，界面不会自动退款。
+从 `/yd` → **管理面板** 查看运行状态。单服检查需要本服管理权限，联网检查需要网络管理权限；验证本地 SQLite ZIP 还需要本服管理权限。灰色不可用按钮会说明原因。
+
+- **健康监测**：打开时异步检查，染料分别表示正常、警告、异常、未检查或检查中。左键查看单项详情，右键重新检查全部；也可用底部按钮查看异常或重新检查。健康扫描和 ZIP 验证各有 3 秒冷却，不随界面刷新重复扫描。
+- **资金对账**：每批最多 14 笔待核对流水，查看交易状态、操作编号、付款人、收款人、手续费、押金和故障锁。只读，不会自动退款；人工审核仍须在控制台核对外部凭证。
+- **备份管理**：左键浏览本地 ZIP，选择文件验证；右键入口直接验证最新一份。只做完整性验证，不会还原、覆盖或删除数据。
+- **绕过模式**：左键选择预设，或进入自定义页面多选类别。时间填 `0` 使用方案默认值。确认前核对范围、时长与类别；重新授权会替换原授权，不叠加。费用、额度和外部保护区只允许本服范围且需要确认。离开指定领地或世界后授权仍保留，但不会对范围外的目标生效。右键入口或在对话框点击“关闭绕过”立即关闭。
+- **重载配置**：确认后再加载；查看返回的错误或警告。刷新面板只更新当前显示，不重载文件。
 
 | 操作 | 命令 |
 |---|---|
 | 领取圈地工具 | `/yd wand` |
-| 查看审计 | `/yd admin audit [YYYY-MM-DD [过滤词]]`（UTC） |
+| 查看审计 | `/yd admin audit [YYYY-MM-DD [过滤词]]`，按 [audit.time-zone](CONFIGURATION.md#审计日志) 分日，默认跟随服务器时区 |
 | 诊断、脱敏报告与依赖 | `/yd admin doctor`、`/yd admin report`、`/yd admin integrations` |
 | [手动检查更新](CONFIGURATION.md#版本检查)、查看状态与已缓存的更新日志 | `/yd admin update check`、`/yd admin update status`、`/yd admin update changelog` |
 | 忽略当前推荐版本，或恢复指定版本（省略时恢复最近一项） | `/yd admin update ignore`、`/yd admin update unignore [版本号]` |
@@ -75,7 +83,7 @@
 | 重载配置、查看在线节点 | `/yd admin reload`、`/yd admin servers` |
 | 查看边界与圈地预览的耗时、缓存、粒子和展示实体发包 | `/yd admin performance border` |
 | 查看玩家的线框锚点交接、实体数量和最近更新原因 | `/yd admin performance border <在线玩家>` |
-| 分类旁路 | `/yd admin bypass <预设或逗号分隔的类别> [分钟] [domain、world 或 server]`，例如 `/yd admin bypass warehouse 5 domain`；`/yd admin bypass off` 关闭 |
+| 分类绕过 | `/yd admin bypass <预设或逗号分隔的类别> [分钟] [domain、world 或 server]`，例如 `/yd admin bypass warehouse 5 domain`；`/yd admin bypass off` 关闭 |
 | 限时追踪 | `/yd admin trace player Alex 30`、`/yd admin trace domain 主城 60`、`/yd admin trace environment 30`；`/yd admin trace show` 或 `stop` 查看或结束 |
 | 查看在线玩家最近 16 次被拒绝的权限、位置、原因和观察状态；实体交互还会显示主副手、鱼钩命中或收竿等动作及目标类型 | `/yd admin inspect <在线玩家>` |
 | 诊断飞行许可、授飞规则、运行策略、能力来源和下落保护 | `/yd admin flight <在线玩家>` |
@@ -109,8 +117,8 @@
 | `yiyundomain.teleport` | 所有人 | 普通领地传送，包括市场看地和附属发起的传送；预热期间撤销会取消传送 |
 | `yiyundomain.wand` | OP | 直接领取工具，不是使用金锄的前提 |
 | `yiyundomain.admin` | OP | 管理本服领地 |
-| `yiyundomain.admin.bypass` | OP | 可启用所有旁路类别；无参数切换本服 15 分钟全类别旁路 |
-| `yiyundomain.admin.bypass.<类别>` | 单独授予 | 只可启用指定类别；无参数打开旁路菜单，不授予其他管理命令；使用预设须同时具备所含全部类别 |
+| `yiyundomain.admin.bypass` | OP | 可启用所有绕过类别；无参数切换本服全类别绕过，时长按 `rules/access.yml` 的 `default-duration`，默认 15 分钟 |
+| `yiyundomain.admin.bypass.<类别>` | 单独授予 | 只可启用指定类别；无参数打开绕过菜单，不授予其他管理命令；使用预设须同时具备所含全部类别 |
 | `yiyundomain.admin.network` | OP | 管理全网及离线代管 |
 | `yiyundomain.admin.server.<标识>` | 单独授予 | 管理指定服务器 |
 

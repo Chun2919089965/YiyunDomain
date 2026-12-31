@@ -1,0 +1,175 @@
+schema-version: 1
+size: 54
+title: "Custom bypass"
+frame: admin
+
+items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  scope:
+    type: BUTTON
+    slot: 38
+    material: "FILLED_MAP"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  minutes:
+    type: BUTTON
+    slot: 40
+    material: "RECOVERY_COMPASS"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  clear:
+    type: BUTTON
+    slot: 42
+    material: "WATER_BUCKET"
+    name: "Clear selection"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  apply:
+    type: BUTTON
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "Review and enable"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  entry:
+    type: LIST
+    slots: ["10-15","19-24",29,31,33]
+    source: bypass_custom
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous"
+    lore: ["<lines>"]
+    actions: { any: "previous", right: "first" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next"
+    lore: ["<lines>"]
+    actions: { any: "next", right: "last" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
+  ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
+  ui.bypass.category.build: "build"
+  ui.bypass.category.interact: "interact"
+  ui.bypass.category.entity: "entity"
+  ui.bypass.category.movement: "movement"
+  ui.bypass.category.container: "container"
+  ui.bypass.category.combat: "combat"
+  ui.bypass.category.vehicle: "vehicle"
+  ui.bypass.category.farming: "farming"
+  ui.bypass.category.item: "item"
+  ui.bypass.category.projectile: "projectile"
+  ui.bypass.category.redstone: "redstone"
+  ui.bypass.category.management: "management"
+  ui.bypass.category.limit: "limit"
+  ui.bypass.category.economy: "economy"
+  ui.bypass.category.protected-area: "protected area"
+  ui.need.permission: "You do not have permission for this action"
+  ui.no_choice: "-"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.choice.above: "↑ <count> more above"
+  ui.choice.below: "↓ <count> more below"
+  ui.choice.title: "<label> <gray>»</gray> <white><value></white>"
+  ui.close: "Close"
+  ui.current: "Now: <value>"
+  ui.empty_value: "<gray>(empty)</gray>"
+  ui.hint.adjust: "Left ▸ <gray>+</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>−</gray>  <#C4B5FD>Shift ×10</#C4B5FD>"
+  ui.hint.cycle: "Left ▸ <gray>Next</gray>  <#5EEAD4>Right ▸ </#5EEAD4><gray>Previous</gray>"
+  ui.hint.options: "<#C4B5FD>Shift+Left ▸ </#C4B5FD><gray>All options</gray>"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.input.amount: "<field> must be between 0 and <max>, with at most two decimals"
+  ui.input.invalid_choice: "Please choose an available option for <field>"
+  ui.input.not_a_number: "<field> must be a number"
+  ui.input.range: "<field> must be between <min> and <max>"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.bypass.pick: "Select categories, changes take effect only after confirmation"
+  ui.bypass.selected: "Selected: <count>"
+  ui.bypass.checked: "<green>Selected</green>"
+  ui.bypass.unchecked: "<red>Not selected</red>"
+  ui.bypass.sensitive: "<yellow>Local server scope only, confirmation required</yellow>"
+  ui.bypass.toggle: "Toggle selection"
+  ui.bypass.none: "Select at least one category"
+  ui.bypass.off: "<gray>● Off · Standard protection applies</gray>"
+  ui.bypass.active: "<green>● On · In scope here</green>"
+  ui.bypass.outside: "<yellow>● On · Outside the active scope</yellow>"
+  ui.bypass.full: "All categories"
+  ui.bypass.custom: "Custom bypass"
+  ui.bypass.plan: "Active plan  <name>"
+  ui.bypass.domain_name: "Domain  <name>"
+  ui.bypass.world_name: "World  <name>"
+  ui.bypass.server: "Local server"
+  ui.bypass.remaining: "Remaining <minutes> min <seconds> s"
+  ui.bypass.disabled: "Bypass mode is disabled on this server"
+  bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply again"
+  ui.bypass.default: "Use preset"
+  ui.bypass.domain: "Current domain"
+  ui.bypass.world: "Current world"
+  ui.bypass.hint: "Choose scope and duration, then a preset or custom categories"
+  ui.bypass.empty: "No presets, use custom bypass"
+  ui.bypass.duration: "<scope> · <minutes> min"
+  ui.bypass.replace: "<yellow>Replaces the current bypass instead of adding to it</yellow>"
+  ui.bypass.confirm: "<yellow>Sensitive permissions, check scope and categories</yellow>"
+  ui.bypass.accept: "Confirm bypass"
+  ui.bypass.enable: "Enable this preset"
+  ui.bypass.review: "Review and confirm"
+  ui.bypass.server_only: "Select local server scope for this plan"
+  ui.bypass.bad_scope: "Unsupported scope, change it or use the preset default"
+  ui.bypass.wilderness: "Stand inside a domain or change the scope"
+  ui.bypass.bad_time: "Duration must be between 1 and <max> minutes"
+  ui.bypass.changed: "Location, preset or authorization changed, please review again"
+  ui.bypass.enabled: "<yellow>Enabled <name> · <target></yellow>"
+  ui.bypass_custom.scope: "Scope"
+  ui.bypass_custom.minutes: "Minutes (0 uses default)"

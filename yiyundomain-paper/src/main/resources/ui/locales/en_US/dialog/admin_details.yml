@@ -1,0 +1,54 @@
+schema-version: 1
+title: "Report details"
+layout:
+  columns: 1
+  button-width: 315
+  body-width: 360
+  icons-only: false
+  close-with-escape: true
+
+body:
+  - type: INFO
+    icon: true
+    lines: ["<info>"]
+
+buttons:
+  extensions:
+    type: EXTENSIONS
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    actions: { click: "action:self" }
+
+list:
+  source: entries
+  page-size: 10
+  empty: ["<label>"]
+  entry:
+    icon: "@icon"
+    label: "<label>"
+    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      'on': { label: "<green><label>" }
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+
+navigation:
+  previous: { icon: "@previous", label: "Previous", width: 150, tooltip: [] }
+  next: { icon: "@next", label: "Next", width: 150, tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
+
+texts:
+  ui.need.permission: "You do not have permission for this action"
+  ui.blocked: "<reason>"
+  ui.hint.click: "View details"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.notice.done: "✔ <message>"
+  ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.page: "Page <page> of <pages>"
+  ui.admin_details.empty: "No issues to review"

@@ -13,6 +13,7 @@
 `scope.onCommit`、`api.events().onCommit` 或 Bukkit 的 `DomainCommittedEvent` 提供一次成功提交的整体视图。只在实际提交的节点通知；远端同步的 `RemoteDomainChangedEvent` 不再重复投递这笔业务。提交前的 `DomainCreatingEvent`、`DomainResizingEvent` 等可用于否决或调整，提交后的 `DomainCreatedEvent`、`DomainResizedEvent`、`DomainDeletedEvent` 等只用于观察。
 
 - `context()` 提供 `operationId`、`actor`、操作名 `action`、执行服 `serverId`、来源服 `origin`、模式 `mode`、时间 `timestamp` 和来源类型 `source`。`isRemote()` 表示跨服发起，和管理员、插件、系统等身份是不同维度。前后事件可按操作 ID 关联；一次提交能产生多个事件，不要把汇总和明细重复计数。
+- 仅修改或清除区域名时，`context().action()` 为 `region.rename`，使用 `DomainModifyingEvent` / `DomainModifiedEvent`，不触发扩缩计价事件。可从 `revision.regionChanges()` 读取同一编号的前后名称。更改领地本身的名称仍是 `rename`。
 - `subject()` 是直接目标，`revisions()` 可能涉及多块领地，也可能为空。创建时没有 `previous`，删除时没有 `current`。`revision.members()` 是生效成员差异，租约切换也可能改变成员；`flags()` 是已有领地的访客、环境、个人显式设置差异，不代表最终权限变化。创建和删除不逐条展开权限。
 - 只关心单项时可监听 `DomainMemberChangedEvent`（加入、移除、身份变化，可判断是否主动离开）、`DomainFlagChangedEvent`、`DomainRoleChangedEvent`。`operation.roleOwners()` 和 `roles()` 分别列出涉及的身份本主人和身份差异。`requests()` 包括本次写入的申请或邀请；`RequestCreatingEvent`、`RequestSubmittedEvent` 和 `RequestResolvedEvent` 均可通过 `request().id()` 关联，`request().status()` 区分同意、拒绝、撤回和过期。
 - 交易与租赁有 `SaleCompletedEvent`、`RentalStartedEvent`、`RentalEndedEvent` 等。用 `context().action()` 进一步区分原因，例如 `rent.expire` 表示租期到期。`payments()` 或 `DomainPaymentEvent` 按提交内的 `index` 区分收支，含用途、付款人、收款人、金额、手续费、扣费后净额及是否允许垫付。付款人或收款人为空表示该方是服务器。`refund()` 标记退款。明细表示领地提交的收支安排，**不是外部经济插件的到账回执**；原价和优惠信息请使用报价接口。

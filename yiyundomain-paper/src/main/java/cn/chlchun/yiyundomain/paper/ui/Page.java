@@ -43,6 +43,8 @@ public abstract class Page {
 
     public abstract Screen render(View view);
 
+    protected boolean refreshOnTick(View view) { return false; }
+
     public final Form form() {
         return form;
     }

@@ -34,6 +34,13 @@ items:
     states:
       blocked: { glint: false }
     actions: { any: "action:self" }
+  labels:
+    type: BUTTON
+    slot: 31
+    material: "NAME_TAG"
+    name: "<label>"
+    lore: ["控制领地和区域的悬浮文字，不影响选区尺寸和冲突提醒", "<options>", "<facts>", "<hints>"]
+    actions: { any: "action:self" }
   greetings:
     type: BUTTON
     slot: 25
@@ -81,6 +88,10 @@ texts:
   ui.preferences.ui.chest: "箱子菜单"
   ui.preferences.ui.dialog: "对话框"
   ui.preferences.chosen: "<green>界面样式：<ui>"
+  ui.preferences.labels: "领地悬浮文字"
+  ui.preferences.labels.full: "详细"
+  ui.preferences.labels.compact: "精简"
+  ui.preferences.labels.off: "关闭"
   ui.preferences.terrain: "地形描边"
   ui.preferences.terrain.auto: "跟随服务器"
   ui.preferences.terrain.on: "始终开启"

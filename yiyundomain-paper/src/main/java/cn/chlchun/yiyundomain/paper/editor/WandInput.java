@@ -247,7 +247,20 @@ public final class WandInput implements Listener {
     ///
     /// @param clicked 客户端报告的方块；点的是空气或实体时为空，按准星计算
     private void corner(Player player, EditorState state, @Nullable Block clicked, boolean first) {
-        if (state.floorParent != null || state.previewing()) { return; }
+        if (state.floorParent != null) { return; }
+        if (state.previewing()) {
+            if (!state.previewCurrent(player.getWorld().getUID(), platform.snapshot())) {
+                state.returnToPage();
+                return;
+            }
+            int target = state.lockedRegion();
+            if (target == 0) {
+                target = Pointer.region(player, platform.settings().main().claim().tool().range(), state.visibleRegions().shape());
+            }
+            if (target == 0) { state.notice(text("wand.pick.aim")); }
+            else { state.pickRegion(target, first); }
+            return;
+        }
         if (!rules.canSelect(state, player.getWorld().getUID())) {
             state.notice(text(state.regions != null && state.regions.operation() == null ? "wand.regions_resume" : "network.on_site"));
             return;

@@ -6,16 +6,23 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.jspecify.annotations.Nullable;
 
-final class BypassState {
+public final class BypassState {
     private static final long MAX_AGE = TimeUnit.MILLISECONDS.toNanos(500);
-    record Grant(Set<String> categories, @Nullable UUID world, @Nullable DomainId domain, long until) {
-        Grant { categories = Set.copyOf(categories); }
+    public record Grant(Set<String> categories, @Nullable UUID world, @Nullable DomainId domain, long until, @Nullable String preset) {
+        public Grant { categories = Set.copyOf(categories); }
+        Grant(Set<String> categories, @Nullable UUID world, @Nullable DomainId domain, long until) {
+            this(categories, world, domain, until, null);
+        }
+        public boolean inRange(UUID at, @Nullable DomainId target) {
+            return (world == null || world.equals(at)) && (domain == null || domain.equals(target));
+        }
         boolean covers(String category, UUID at, @Nullable DomainId target) {
-            return categories.contains(category) && (world == null || world.equals(at)) && (domain == null || domain.equals(target));
+            return categories.contains(category) && inRange(at, target);
         }
     }
     private volatile @Nullable Grant grant;
     private volatile long verified;
+    private boolean warned;
     private final java.util.Map<String, Long> audit = new java.util.HashMap<>();
 
     boolean enabled() { return grant != null; }
@@ -25,8 +32,15 @@ final class BypassState {
         return current != null && now - verified < MAX_AGE && System.currentTimeMillis() < current.until();
     }
     void enable(Grant value, long now) {
+        warned = false;
         verified = now;
         grant = value;
+    }
+    boolean expiring(long now) {
+        var current = grant;
+        if (warned || current == null || current.until() <= now || current.until() - now > 60_000) { return false; }
+        warned = true;
+        return true;
     }
     void set(boolean requested, boolean authorized, long now) {
         if (!requested || !authorized) { grant = null; return; }

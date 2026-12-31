@@ -6,6 +6,7 @@
 package cn.chlchun.yiyundomain.paper.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -87,12 +88,11 @@ class PagesTest {
 
     /// 示例数据里看不到的按钮：定向转让只有指定的买家能拒绝，归档的领地才能恢复和清除。
     private static final Map<String, Set<String>> UNSEEN = Map.ofEntries(
-            Map.entry("admin", Set.of("newer", "older")),
             Map.entry("offer", Set.of("decline")), Map.entry("admin_domain", Set.of("unfreeze", "restore", "purge")),
             Map.entry("child", Set.of("selection")), Map.entry("domain", Set.of("upkeep")),
             Map.entry("create", Set.of("bottom", "bounded", "clip", "extend", "top", "unbounded")),
             Map.entry("floors", Set.of("confirm", "edit", "world")),
-            Map.entry("regions", Set.of("apply", "child", "name", "remove", "rename", "reset", "resize", "resume", "separate", "stop")),
+            Map.entry("regions", Set.of("apply", "resume", "stop")),
             Map.entry("request", Set.of("accept", "approve_everyone", "approve_player")));
 
     @TempDir
@@ -165,6 +165,17 @@ class PagesTest {
     }
 
     private static void extraScreens(Pages.Entry entry, List<Screen> screens, Samples samples, boolean dialog) {
+        if (entry.id().equals("create")) {
+            var navigation = new Navigation(dialog);
+            navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()), null);
+            navigation.work.start(RegionDraft.Operation.ADD, 0);
+            var pending = Pages.of("create").render(navigation);
+            for (String button : List.of("apply", "resume", "stop")) {
+                assertNotNull(pending.find(button));
+                assertFalse(navigation.plain(pending, pending.find(button).label()).contains("yiyundomain."));
+            }
+            screens.add(pending);
+        }
         if (entry.id().equals("access")) {
             var navigation = new Navigation(dialog);
             press(Pages.of("main").render(navigation), "access", Click.LEFT, navigation);
@@ -266,8 +277,15 @@ class PagesTest {
         }
         if (entry.id().equals("regions")) {
             var navigation = new Navigation(dialog);
-            navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()), null);
-            screens.add(new RegionsPage(null).render(navigation));
+            var saved = new RegionsPage(samples.subject("domain").domain());
+            var list = saved.render(navigation);
+            press(list, list.entries().getFirst().id(), Click.LEFT, navigation);
+            screens.add(saved.render(navigation));
+            navigation.work = new RegionDraft(Fixtures.WORLD, null, 0, DomainShape.of(samples.draft("create").draft()).rename(1, "Garden"), null);
+            var draft = new RegionsPage(null);
+            screens.add(draft.render(navigation));
+            press(screens.getLast(), "part_1", Click.LEFT, navigation);
+            screens.add(draft.render(navigation));
         }
     }
 
@@ -334,6 +352,9 @@ class PagesTest {
         private boolean returned;
         private int submissions;
         private Component failure;
+        private Component promptLabel;
+        private String initial;
+        private Consumer<String> answer;
         private cn.chlchun.yiyundomain.core.rules.AccessLimits quotas = cn.chlchun.yiyundomain.core.rules.AccessLimits.MAX;
 
         @Override public void fail(Component message) { failure = message; }
@@ -356,6 +377,11 @@ class PagesTest {
         }
 
         @Override public boolean dialog() { return dialog; }
+        @Override public void prompt(Component label, String value, int maxLength, Consumer<String> callback) {
+            promptLabel = label;
+            initial = value;
+            answer = callback;
+        }
         @Override public void open(Page page) { opened = page; }
         @Override public void replace(Page page) { opened = page; }
         @Override public RegionDraft regions() { return work; }
@@ -369,6 +395,89 @@ class PagesTest {
     private static void press(Screen screen, String id, Click click, View view) {
         Element.Button button = (Element.Button) Objects.requireNonNull(screen.find(id));
         Objects.requireNonNull(button.action()).run(view, click);
+    }
+
+    @Test
+    void adminActionsHaveTheirOwnPagesAndEnforceNetworkAndLocalPermissions() {
+        for (boolean dialog : List.of(false, true)) {
+            var admin = new FakeView(owner.player, owner.samples, true, null, owner.services) {
+                Page opened;
+                boolean network;
+                boolean sqlite = true;
+                @Override public boolean dialog() { return dialog; }
+                @Override public void open(Page page) { opened = page; }
+                @Override public boolean has(String permission) { return !permission.equals("yiyundomain.admin.network"); }
+                @Override public AdminHealth adminHealth() {
+                    return new AdminHealth("RUNNING", network, sqlite, false, 0, 0, 0, 0, List.of(), 0);
+                }
+            };
+            var panel = Pages.of("admin");
+            var screen = panel.render(admin);
+            for (var action : Map.of("diagnose", "admin_health", "finance", "admin_finance", "verify", "admin_backups",
+                    "reload", "confirm", "bypass", "bypass").entrySet()) {
+                press(screen, action.getKey(), Click.LEFT, admin);
+                assertEquals(action.getValue(), admin.opened.id());
+            }
+            admin.sqlite = false;
+            assertNotNull(((Element.Button) panel.render(admin).find("verify")).blocked());
+            assertTrue(Pages.of("admin_backups").render(admin).elements().isEmpty());
+            admin.network = true;
+            for (String id : List.of("diagnose", "finance", "verify")) {
+                assertNotNull(((Element.Button) panel.render(admin).find(id)).blocked());
+            }
+            assertTrue(Pages.of("admin_health").render(admin).elements().isEmpty());
+        }
+    }
+
+    @Test
+    void bypassKeepsSelectionSeparateFromCurrentGrantAndConfirmsEffectiveScope() throws Exception {
+        var policy = cn.chlchun.yiyundomain.paper.session.AccessSettings.load(new ConfigFiles(directory, PagesTest.class.getClassLoader()));
+        for (boolean dialog : List.of(false, true)) {
+            var admin = new FakeView(owner.player, owner.samples, true, null, owner.services) {
+                Page opened;
+                boolean restricted;
+                @Override public boolean dialog() { return dialog; }
+                @Override public void open(Page page) { opened = page; }
+                @Override public boolean has(String permission) { return !restricted || permission.equals("yiyundomain.admin.bypass.build"); }
+                @Override public cn.chlchun.yiyundomain.paper.session.AccessSettings accessSettings() { return policy; }
+                @Override public cn.chlchun.yiyundomain.paper.session.BypassState.Grant bypassGrant() {
+                    return new cn.chlchun.yiyundomain.paper.session.BypassState.Grant(Set.of("movement"), new UUID(9, 2), null,
+                            now().plusSeconds(125).toEpochMilli(), "Patrol");
+                }
+            };
+            var page = Pages.of("bypass");
+            admin.translations = menus.texts(!dialog, "bypass", Locale.US);
+            var presets = page.render(admin);
+            assertEquals(6, presets.entries().size());
+            assertTrue(presets.info().stream().anyMatch(line -> admin.plain(line.text()).contains("Outside")));
+            page.form().set("minutes", "7");
+            page.form().set("scope", "world");
+            var preview = page.render(admin);
+            assertTrue(preview.find("scope_warehouse").facts().stream().map(admin::plain).anyMatch(line -> line.contains("7 min")));
+            press(preview, "scope_warehouse", Click.LEFT, admin);
+            assertEquals("confirm", admin.opened.id());
+            press(preview, "custom", Click.LEFT, admin);
+            var custom = admin.opened;
+            assertEquals("bypass_custom", custom.id());
+            assertEquals("7", custom.form().text("minutes"));
+            assertEquals(15, custom.render(admin).entries().size());
+            press(custom.render(admin), "category_build", Click.LEFT, admin);
+            press(custom.render(admin), "category_economy", Click.LEFT, admin);
+            var selected = custom.render(admin);
+            assertEquals("on", selected.find("category_build").state());
+            assertEquals("on", selected.find("category_economy").state());
+            if (!dialog) { assertNotNull(((Element.Button) selected.find("apply")).blocked()); }
+            custom.form().set("scope", "server");
+            press(custom.render(admin), "apply", Click.LEFT, admin);
+            assertEquals("confirm", admin.opened.id());
+            assertEquals(Set.of("movement"), admin.bypassGrant().categories());
+            admin.restricted = true;
+            var restricted = custom.render(admin);
+            assertEquals("off", restricted.find("category_economy").state());
+            assertNotNull(((Element.Button) restricted.find("category_economy")).blocked());
+            press(restricted, "clear", Click.LEFT, admin);
+            assertNotNull(((Element.Button) custom.render(admin).find("apply")).blocked());
+        }
     }
 
     @Test
@@ -883,6 +992,48 @@ class PagesTest {
             press(review, "apply", Click.LEFT, navigation);
             assertEquals(2, navigation.submissions);
             assertEquals(domain.shape(), navigation.work.shape());
+        }
+    }
+
+    @Test
+    void regionNamesHaveIndependentInputsAndNeverShowAreaFeedback() {
+        var domain = owner.snapshot().domain(owner.samples.subject("domain").domain());
+        for (boolean dialog : List.of(false, true)) {
+            var navigation = new Navigation(dialog);
+            var saved = new RegionsPage(domain.id());
+            var list = saved.render(navigation);
+            press(list, list.entries().getFirst().id(), Click.LEFT, navigation);
+            var details = saved.render(navigation);
+            assertNull(details.find("name"));
+            press(details, "separate", Click.LEFT, navigation);
+            assertEquals("", navigation.initial);
+            assertTrue(navigation.plain(details, navigation.promptLabel).contains("New domain name"));
+            navigation.answer.accept("");
+            assertEquals("Enter a name for the new domain", navigation.plain(details, navigation.failure));
+            var draft = new RegionsPage(null);
+            var shape = domain.shape().rename(1, "Garden");
+            navigation.work = new RegionDraft(domain.world(), null, 0, shape, null);
+            press(draft.render(navigation), "part_1", Click.LEFT, navigation);
+            var named = draft.render(navigation);
+            assertEquals(dialog, named.find("clear_name") != null);
+            assertNull(named.find("separate"));
+            press(named, "rename", Click.LEFT, navigation);
+            assertEquals("Garden", navigation.initial);
+            assertEquals("Name for region #1", navigation.plain(named, navigation.promptLabel));
+            navigation.answer.accept("Garden");
+            assertEquals("The region name has not changed", navigation.plain(named, navigation.failure));
+            assertFalse(navigation.work.canUndo());
+            press(named, "rename", Click.LEFT, navigation);
+            navigation.work.stage(shape.rename(1, "Storage"));
+            navigation.answer.accept("Stale");
+            assertEquals("Storage", navigation.work.shape().region(1).name());
+            assertEquals("Domain changed. Reload before editing", navigation.plain(named, navigation.failure));
+            if (!dialog) {
+                navigation.work.stage(shape.rename(1, ""));
+                press(draft.render(navigation), "rename", Click.RIGHT, navigation);
+                assertEquals("This region has no name to clear", navigation.plain(named, navigation.failure));
+            }
+            assertEquals(0, navigation.submissions);
         }
     }
 

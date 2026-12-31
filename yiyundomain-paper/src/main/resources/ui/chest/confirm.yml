@@ -49,12 +49,12 @@ items:
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:
   # 详情与操作反馈
-  access.help.bypass: "无法启用旁路，请检查范围、时长和所需权限"
+  access.help.bypass: "无法启用绕过模式，请检查范围、时长和所需权限"
   admin.rewound: "<green>✔</green> 已把 <gold><domain></gold> 退回到那次修改之前"
   axis.x: "东西方向"
   axis.y: "上下方向"
   axis.z: "南北方向"
-  bypass.enabled: "<yellow>⚠</yellow> 已临时启用选定类别的旁路"
+  bypass.enabled: "<yellow>⚠</yellow> 已开启临时绕过模式"
   delete.done: "<green>✔</green> 已删除 <gold><domain></gold>"
   edit.committed: "<green>✔</green> <gold><domain></gold> 调整好了：<size>"
   member.added: "<green>✔</green> 已把 <gold><player></gold> 加入 <gold><domain></gold>，角色：<role>"

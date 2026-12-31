@@ -19,38 +19,49 @@ identities: {}
 # 类别仍逐项校验管理员权限。关闭后无法新开绕过，在线会话在复查时撤销。
 bypass:
   enabled: true
-  # 完整旁路权限持有者登录时自动开启全类别、本服范围。一般不建议打开。
+  # 完整绕过权限持有者登录时自动开启全类别、本服范围。一般不建议打开。
   default-enabled: false
   default-duration: 15m
   max-duration: 2h
-  # domain 脚下领地，world 当前世界，server 本服。费用、额度、保护区仅支持 server。
+  # domain 脚下领地，world 当前世界，server 本服。费用、额度、保护区仅支持 server，选择这些类别时必须确认。
   default-scope: domain
   # 自定义方案 ID 不可与类别重名。可添加 description、icon、default-duration、
   # default-scope、allowed-scopes、require-confirmation；删除方案不会影响底层权限节点。
   presets:
     inspect:
       name: "巡查通行"
+      icon: FEATHER
+      order: 10
       categories: [movement]
     builder:
       name: "建筑维护"
+      icon: DIAMOND_PICKAXE
+      order: 20
       categories: [build, interact, entity]
     warehouse:
       name: "仓库检查"
       icon: CHEST
+      order: 30
       description: ["仅容器和交互，不含放置和破坏"]
       categories: [container, interact]
       default-duration: 5m
       allowed-scopes: [domain, world]
     staff:
       name: "领地管理"
+      icon: WRITABLE_BOOK
+      order: 40
       categories: [movement, management]
     land:
       name: "圈地限制"
+      icon: GOLDEN_HOE
+      order: 50
       categories: [limit, protected-area]
       default-scope: server
       require-confirmation: true
     billing:
       name: "经济管理"
+      icon: GOLD_INGOT
+      order: 60
       categories: [economy]
       default-scope: server
       require-confirmation: true

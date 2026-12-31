@@ -1,0 +1,151 @@
+schema-version: 1
+size: 54
+title: "Reconciliation"
+frame: admin
+
+items:
+  info:
+    type: INFO
+    slot: 4
+    material: "@icon"
+    name: "<title>"
+    lore: ["<lines>"]
+  pending:
+    type: BUTTON
+    slot: 11
+    material: "GOLD_INGOT"
+    name: "Pending"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  escrow:
+    type: BUTTON
+    slot: 13
+    material: "CHEST"
+    name: "Deposits"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  locks:
+    type: BUTTON
+    slot: 15
+    material: "TRIPWIRE_HOOK"
+    name: "Journal locks"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  newer:
+    type: BUTTON
+    slot: 39
+    material: "ARROW"
+    name: "Previous batch"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  older:
+    type: BUTTON
+    slot: 41
+    material: "ARROW"
+    name: "Next batch"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  refresh:
+    type: BUTTON
+    slot: 49
+    material: "@icon"
+    name: "Refresh ledger"
+    lore: ["<facts>", "<hints>"]
+    states:
+      blocked: { glint: false }
+    actions: { any: "action:self" }
+  entry:
+    type: LIST
+    slots: ["19-25","28-34"]
+    source: admin_finance
+    material: "@icon"
+    name: "<label>"
+    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    states:
+      blocked: { material: "GRAY_DYE", glint: false }
+    actions: { any: "action:self" }
+  back:
+    type: BACK
+    slot: 46
+    material: "@icon"
+    name: "<label>"
+    lore: ["<lines>"]
+    actions: { any: "back", right: "home" }
+  previous:
+    type: PREVIOUS
+    slot: 48
+    material: "ARROW"
+    name: "Previous"
+    lore: ["<lines>"]
+    actions: { any: "previous", right: "first" }
+  next:
+    type: NEXT
+    slot: 50
+    material: "ARROW"
+    name: "Next"
+    lore: ["<lines>"]
+    actions: { any: "next", right: "last" }
+  border:
+    type: DECORATION
+    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    material: "PURPLE_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+  corner:
+    type: DECORATION
+    slots: [0, 8, 45, 53]
+    material: "MAGENTA_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+    hide-tooltip: true
+
+texts:
+  ui.hint.home: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Main menu</gray>"
+  ui.hint.first: "<#5EEAD4>Right ▸ </#5EEAD4><gray>First page</gray>"
+  ui.hint.last: "<#5EEAD4>Right ▸ </#5EEAD4><gray>Last page</gray>"
+  ui.need.permission: "You do not have permission for this action"
+  ui.back: "Back"
+  ui.blocked: "<reason>"
+  ui.close: "Close"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.info_line: "<gray><name></gray>  <white><value></white>"
+  ui.page: "Page <page> of <pages>"
+  ui.page_of: " (<page>/<pages>)"
+  ui.preview.not_applied: "Preview only, nothing is changed"
+  failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.click: "Left ▸ <gray>View details</gray>"
+  ui.report.finance: "Loading unsettled payments…"
+  ui.admin.review: "Read-only, no refunds or ledger changes"
+  ui.admin.escrow: "Active leases <count> · Deposits <amount>"
+  ui.finance.summary: "Pending <count> · Batch <page>"
+  ui.finance.empty: "No pending payments in this batch"
+  ui.finance.first: "Already at the first batch"
+  ui.finance.last: "No more pending payments"
+  ui.finance.locks: "Open journal locks: <count>"
+  ui.finance.line: "<state> · Amount <amount>"
+  ui.finance.withdrawing: "Withdrawing"
+  ui.finance.committed: "Awaiting settlement"
+  ui.finance.refund_pending: "Refund pending"
+  ui.finance.uncertain: "<red>Uncertain</red>"
+  ui.finance.kind: "<kind> · Fee <fee>"
+  ui.finance.domain: "Domain  <id>"
+  ui.finance.operation: "Operation  <id> / <line>"
+  ui.finance.parties: "Payer <payer> · Payee <payee>"
+  ui.report.busy: "Operation in progress, please wait"
+  ui.report.failed: "<red>Check failed, see the server log and retry</red>"
+  ui.report.idle: "Not checked yet, select refresh"
+  ui.report.updated: "Updated  <time>"
+  ui.report.previous: "Previous results from <time>"
+  ui.report.cooldown: "Try again in <seconds> s"
+  ui.admin.pending: "<database> · Pending <count> · Outbox <outbox> · Locks <locks>"

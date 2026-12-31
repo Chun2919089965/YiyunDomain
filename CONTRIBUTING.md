@@ -37,6 +37,22 @@
 
 报告结果时请区分通过、跳过和未运行。公开 CI 运行构建和回归测试，只上传插件 JAR。涉及游戏行为的修改请在隔离的 Paper 或 Folia 服务器上按[安装与验证](docs/GETTING-STARTED.md#验证与管理)复测。涉及跨服或地图时，另行核对[节点连接](docs/NETWORK.md#连接检查)和[地图显示](docs/MAPS.md#运维与验证)。
 
+### 冻结构建验收
+
+功能冻结期间遵循[兼容边界](docs/VERSIONING.md)，不要改写已发布的 V1 迁移。使用独立检出的工作区、可用的 Docker 和上一公开版本的 API 包或通用 JAR。先核实基准文件来源及摘要，再把示例路径替换为实际路径：
+
+```sh
+./gradlew --no-build-cache --rerun-tasks verifyPublicSources build releaseBundle -PapiBaseline=/path/to/previous.jar
+```
+
+| 检查位置 | 必须确认 |
+| --- | --- |
+| `yiyundomain-storage/build/test-results/test/` | `MysqlStoreTest`、`MariadbStoreTest`、`PostgresqlStoreTest` 均有本轮结果，测试数大于零，失败、错误、跳过均为零 |
+| `yiyundomain-network/build/test-results/test/` | `TransportTest` 的 `redisDeliversToEveryoneAndReconnects` 实际执行并通过 |
+| `build/release/<版本>/` | 逐项核对 `SHA256SUMS`，解压源码到空目录，独立构建通用 JAR 和 API 包 |
+
+保留本轮报告与 JAR 摘要。改动后重新验收；容器结果不能替代[同包实服与升级回退演练](docs/VERSIONING.md#通往首个稳定版)。
+
 ## 代码导览
 
 | 模块 | 职责 |

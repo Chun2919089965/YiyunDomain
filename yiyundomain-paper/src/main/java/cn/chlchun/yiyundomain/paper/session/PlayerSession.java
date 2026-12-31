@@ -41,6 +41,11 @@ public final class PlayerSession {
     public FlightSession flight() { return flight; }
 
     private final Map<String, Long> cooldowns = new HashMap<>();
+    private final java.util.Set<String> adminQueries = new java.util.HashSet<>();
+
+    public boolean beginAdminQuery(String key) { return adminQueries.add(key); }
+    public void endAdminQuery(String key) { adminQueries.remove(key); }
+
     /// 保护检查可能在其他区域的线程上读取它（例如这名玩家射出的箭命中远处）。
     final BypassState bypass = new BypassState();
     private final java.util.Deque<Denial> denials = new java.util.ArrayDeque<>();

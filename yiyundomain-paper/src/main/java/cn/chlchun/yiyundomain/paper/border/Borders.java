@@ -13,6 +13,7 @@ import cn.chlchun.yiyundomain.api.domain.DomainId;
 import cn.chlchun.yiyundomain.api.domain.DomainShape;
 import cn.chlchun.yiyundomain.api.domain.Face;
 import cn.chlchun.yiyundomain.core.model.Domain;
+import cn.chlchun.yiyundomain.core.model.Preferences;
 import cn.chlchun.yiyundomain.core.permission.Role;
 import cn.chlchun.yiyundomain.core.snapshot.DomainSnapshot;
 import cn.chlchun.yiyundomain.nms.Overlay;
@@ -517,7 +518,7 @@ public final class Borders {
         if (!visual.enabled() || visual.maxDomains() == 0) { return List.of(); }
         var view = projection(session, BorderConfig.Scene.HOLDING_TOOL);
         Object key = List.of(snapshot.revision(), platform.names().revision(), view.stamp());
-        if (cues.surroundings == null || !key.equals(cues.surroundingsBasis)) {
+        if (cues.surroundings == null || cues.surroundings.due() || !key.equals(cues.surroundingsBasis)) {
             Cuboid here = new Cuboid(at.getBlockX(), at.getBlockY(), at.getBlockZ(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
             UUID world = at.getWorld().getUID();
             var retained = new java.util.HashSet<DomainId>();
@@ -556,10 +557,11 @@ public final class Borders {
         } else {
             stats.hits.increment();
         }
-        Object labels = new Labels(geometry, scene.titles, platform.messages().locale(player));
+        var preference = session.preferences().labels();
+        Object labels = new Labels(geometry, scene.titles, platform.messages().locale(player), preference);
         if (!labels.equals(cues.linesBasis)) {
             cues.linesBasis = labels;
-            if (scene.titles.isEmpty()) {
+            if (scene.titles.isEmpty() || preference == Preferences.Labels.OFF) {
                 cues.lines = cues.geometry;
             } else {
                 List<Overlay.Element> lines = new ArrayList<>(cues.geometry);
@@ -569,10 +571,7 @@ public final class Borders {
                         .limit(maxNames).forEach(index -> {
                             BorderScene.Shape shape = scene.frames.get(index);
                             BorderScene.Title title = scene.titles.get(index);
-                            Component name = title.display() == null ? Component.text(title.name()) : Texts.playerText(title.display());
-                            name(outline, shape.geometry(), cues.position, platform.messages().render(player, text("border.label",
-                                    arg("domain", name.color(TextColor.color(shape.paint().rgb()))),
-                                    arg("owner", title.owner().equals(player.getUniqueId()) ? text("border.label.own") : Component.text(title.playerName())))));
+                            name(outline, shape.geometry(), cues.position, label(player, title, shape.geometry(), shape.paint(), preference));
                         });
                 cues.lines = lines;
             }
@@ -580,7 +579,28 @@ public final class Borders {
         return cues.lines;
     }
 
-    private record Labels(Object geometry, List<BorderScene.Title> titles, java.util.Locale locale) {}
+    private record Labels(Object geometry, List<BorderScene.Title> titles, java.util.Locale locale, Preferences.Labels preference) {}
+
+    private Component label(Player player, BorderScene.Title title, DomainShape shape, Paint paint, Preferences.Labels preference) {
+        Component name = title.name().color(TextColor.color(paint.rgb()));
+        if (preference == Preferences.Labels.COMPACT) { return name; }
+        var offer = title.offer();
+        var trade = platform.service().policies().trade();
+        Component detail;
+        if (offer != null && offer.period() == null && trade.saleEnabled()) {
+            detail = text("border.label.sale", arg("price", platform.money(offer.price())));
+        } else if (offer != null && offer.period() != null && trade.rentEnabled()) {
+            detail = text("border.label.rent", arg("price", platform.money(offer.price())), arg("period", Texts.duration(offer.period())));
+        } else if (title.parent() != null) {
+            detail = text("border.label.child", arg("parent", title.parent()));
+        } else if (title.owner().equals(player.getUniqueId())) {
+            detail = shape.regions().size() == 1 ? text("border.label.own")
+                    : text("border.label.regions", arg("count", shape.regions().size()));
+        } else {
+            detail = text(paint == Paint.JOINED ? "border.label.joined" : "border.label.guest", arg("name", title.playerName()));
+        }
+        return platform.messages().render(player, text("border.label", arg("domain", name), arg("owner", detail)));
+    }
 
     private void name(Outline outline, DomainShape geometry, Location at, Component label) {
         if (geometry.regions().size() == 1) {
@@ -617,19 +637,23 @@ public final class Borders {
     }
 
     /// 最近的几块领地的名字和主人。
-    public void names(Player player, List<Domain> domains, Outline outline) {
+    public long names(Player player, PlayerSession session, List<Domain> domains, Outline outline) {
         Location at = player.getLocation();
         DomainSnapshot snapshot = platform.snapshot();
         BorderConfig.Manual visual = platform.settings().borders().manual();
-        if (!visual.showNames() || visual.maxNames() == 0) {
-            return;
+        var preference = session.preferences().labels();
+        if (!visual.showNames() || visual.maxNames() == 0 || preference == Preferences.Labels.OFF) {
+            return Long.MAX_VALUE;
         }
-        domains.stream().sorted(Comparator.comparingDouble(domain -> BorderLines.gap(domain.shape().nearestHorizontal(at.getX(), at.getZ()), at.getX(), at.getZ()))).limit(visual.maxNames())
-                .forEach(domain -> name(outline, domain.shape(), at,
-                        platform.messages().render(player, text("border.label",
-                        arg("domain", Texts.domain(domain).color(TextColor.color(Paint.of(snapshot, domain, player.getUniqueId()).rgb()))),
-                        arg("owner", domain.owner().equals(player.getUniqueId()) ? text("border.label.own")
-                                : Component.text(platform.names().name(domain.owner())))))));
+        long refreshAt = Long.MAX_VALUE;
+        var nearest = domains.stream().sorted(Comparator.comparingDouble(domain -> BorderLines.gap(
+                domain.shape().nearestHorizontal(at.getX(), at.getZ()), at.getX(), at.getZ()))).limit(visual.maxNames()).toList();
+        for (var domain : nearest) {
+            var title = BorderScene.title(snapshot, platform.names(), domain, player.getUniqueId());
+            if (title.offer() != null) { refreshAt = Math.min(refreshAt, title.offer().refreshAt()); }
+            name(outline, domain.shape(), at, label(player, title, domain.shape(), Paint.of(snapshot, domain, player.getUniqueId()), preference));
+        }
+        return refreshAt;
     }
 
     private BorderCues.Projection projection(PlayerSession session, BorderConfig.Scene scene) {
@@ -650,6 +674,6 @@ public final class Borders {
     /// 实线由这些决定；和 [#outline] 一起使用。来回走几步、跳起来都不会变。
     public Object outlineBasis(Player player, PlayerSession session) {
         return List.of(platform.snapshot().revision(), platform.messages().locale(player), platform.names().revision(),
-                projection(session, BorderConfig.Scene.EDITING).stamp(), platform.settings().borders().regionDivider());
+                projection(session, BorderConfig.Scene.EDITING).stamp(), platform.settings().borders(), session.preferences().labels());
     }
 }

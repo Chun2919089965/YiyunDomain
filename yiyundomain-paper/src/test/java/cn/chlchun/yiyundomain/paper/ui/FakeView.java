@@ -245,6 +245,10 @@ class FakeView implements View {
     }
 
     @Override
+    public void prompt(Component label, String initial, int maxLength, Consumer<String> answer) {
+    }
+
+    @Override
     public void close() {
     }
 

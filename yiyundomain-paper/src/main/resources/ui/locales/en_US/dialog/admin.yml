@@ -1,11 +1,9 @@
 schema-version: 1
-
-# /yd ui preview admin dialog · Buttons and fields use file order.
 title: "Administration"
 layout:
   columns: 3
-  button-width: 112
-  body-width: 350
+  button-width: 116
+  body-width: 360
   icons-only: false
   close-with-escape: true
 
@@ -20,66 +18,94 @@ buttons:
     icon: "@icon"
     label: "All domains"
     tooltip: ["Search by name or owner", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   frozen:
     type: BUTTON
     icon: "@icon"
     label: "Frozen domains"
     tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   archived:
     type: BUTTON
     icon: "@icon"
     label: "Archived domains"
     tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   diagnose:
     type: BUTTON
     icon: "@icon"
-    label: "Health check"
-    tooltip: ["<facts>", "<hints>"]
+    label: "Health monitor"
+    tooltip: ["Check service, data integrity and protection", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   finance:
     type: BUTTON
     icon: "@icon"
-    label: "Reconcile payments"
-    tooltip: ["<facts>", "<hints>"]
+    label: "Reconciliation"
+    tooltip: ["Review pending payments and deposits without issuing refunds", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   verify:
     type: BUTTON
     icon: "@icon"
-    label: "Verify recent backup"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
-  newer:
-    type: BUTTON
-    icon: "@icon"
-    label: "Previous payments"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
-  older:
-    type: BUTTON
-    icon: "@icon"
-    label: "More payments"
-    tooltip: ["<facts>", "<hints>"]
+    label: "Backups"
+    tooltip: ["Browse and verify local ZIP files without restoring data", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   servers:
     type: BUTTON
     icon: "@icon"
     label: "Servers"
-    tooltip: ["See the state of every server in the network", "<facts>", "<hints>"]
+    tooltip: ["View network server status", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   bypass:
     type: BUTTON
     icon: "@icon"
     label: "Bypass mode"
-    tooltip: ["Choose a category, scope and time limit", "<facts>", "<hints>"]
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   reload:
     type: BUTTON
     icon: "@icon"
-    label: "Reload configuration"
-    tooltip: ["The old configuration stays if there is a mistake", "<facts>", "<hints>"]
+    label: "Reload settings"
+    tooltip: ["Keep the current settings if validation fails", "<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  disable:
+    type: BUTTON
+    icon: "@icon"
+    label: "Disable bypass"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
+    actions: { click: "action:self" }
+  runtime:
+    type: BUTTON
+    icon: "@icon"
+    label: "Runtime status"
+    tooltip: ["<facts>", "<hints>"]
+    actions: { click: "action:self" }
+  refresh:
+    type: BUTTON
+    icon: "@icon"
+    label: "Refresh panel"
+    tooltip: ["<facts>", "<hints>"]
+    states:
+      blocked: { label: "<dark_gray><label>" }
     actions: { click: "action:self" }
   extensions:
     type: EXTENSIONS
@@ -89,40 +115,65 @@ buttons:
     actions: { click: "action:self" }
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
+  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
 
-# Dynamic text for this page only. Keep the variables in angle brackets.
 texts:
-  ui.admin.status: "<state> · Queue <queue> · Last commit <ms> ms"
-  ui.admin.state.running: "<green>Running</green>"
-  ui.admin.state.read_only: "<red>Read only</red>"
-  ui.admin.state.observe_only: "<red>Observe only: no enforcement</red>"
-  ui.admin.state.degraded: "<yellow>Degraded</yellow>"
-  ui.admin.disabled: "<yellow>Disabled protection: <list></yellow>"
-  ui.admin.alerts: "<yellow>Warnings <warnings> · Fallbacks <fallback> · Offline <offline></yellow>"
-  ui.admin.backup_failed: "<red>Scheduled backup failed. Check logs and disk space.</red>"
-  ui.admin.failed: "Could not load this report. Check the server log"
-  ui.admin.no_backup: "No local ZIP backup available"
-  ui.admin.verified: "<green>Verified without restoring: <file></green>"
-  ui.admin.pending: "<database> · Pending <count> · Outbox <outbox> · Incidents <locks>"
-  ui.admin.escrow: "Open contracts <count> · Deposits <amount>"
-  ui.admin.payment: "<yellow><state></yellow> · <kind> <amount> · Fee <fee>"
-  ui.admin.review: "Read only. Log evidence with finance review in console. No automatic refunds"
-  ui.admin.integrity: "Stored <domains> · Unloaded worlds: <unloaded> domains · Teleport warnings <teleports>"
-  ui.admin.invalid: "<red>Integrity errors. Run /yd admin integrity check full</red>"
-  ui.admin.valid: "<green>No structural errors found</green>"
-  # Page states and messages
-  ui.admin.total: "Domains in total"
-  # Details and action results
-  ui.domains.found: "Found"
-  ui.need.permission: "You don't have access to this"
-  # Interaction and formatting
+  ui.admin.review_reload: "Review before reloading"
+  ui.bypass.category.build: "build"
+  ui.bypass.category.interact: "interact"
+  ui.bypass.category.entity: "entity"
+  ui.bypass.category.movement: "movement"
+  ui.bypass.category.container: "container"
+  ui.bypass.category.combat: "combat"
+  ui.bypass.category.vehicle: "vehicle"
+  ui.bypass.category.farming: "farming"
+  ui.bypass.category.item: "item"
+  ui.bypass.category.projectile: "projectile"
+  ui.bypass.category.redstone: "redstone"
+  ui.bypass.category.management: "management"
+  ui.bypass.category.limit: "limit"
+  ui.bypass.category.economy: "economy"
+  ui.bypass.category.protected-area: "protected area"
+  ui.need.permission: "You do not have permission for this action"
   ui.blocked: "<reason>"
-  ui.hint.click: "Click to open"
+  ui.hint.click: "View details"
   ui.info_line: "<gray><name></gray>  <white><value></white>"
   ui.notice.done: "✔ <message>"
   ui.notice.failed: "✘ <message>"
+  ui.page_of: " (<page>/<pages>)"
   ui.preview.not_applied: "Preview only, nothing is changed"
-  # Validation and failures
   failure.internal: "Something went wrong, please tell an admin"
+  ui.hint.run: "Left ▸ <gray><action></gray>"
+  ui.page: "Page <page> of <pages>"
+  ui.admin.total: "Total domains"
+  ui.domains.found: "Count"
+  ui.admin.standalone: "No server network is connected"
+  ui.admin.reloading: "Validating and reloading settings…"
+  ui.admin.reload_warning: "This affects the entire server. Confirm to reload"
+  ui.admin.refreshed: "Panel refreshed"
+  ui.shortcut.backups: "Left ▸ Browse backups"
+  ui.shortcut.verify: "Right ▸ Verify latest backup"
+  ui.shortcut.bypass: "Left ▸ Configure bypass"
+  ui.shortcut.disable: "Right ▸ Disable now"
+  ui.bypass.off: "<gray>● Off · Standard protection applies</gray>"
+  ui.bypass.active: "<green>● On · In scope here</green>"
+  ui.bypass.outside: "<yellow>● On · Outside the active scope</yellow>"
+  ui.bypass.full: "All categories"
+  ui.bypass.custom: "Custom bypass"
+  ui.bypass.plan: "Active plan  <name>"
+  ui.bypass.domain_name: "Domain  <name>"
+  ui.bypass.world_name: "World  <name>"
+  ui.bypass.server: "Local server"
+  ui.bypass.remaining: "Remaining <minutes> min <seconds> s"
+  ui.bypass.disabled: "Bypass mode is disabled on this server"
+  bypass.disabled: "<green>✔</green> Bypass disabled, protection and limits apply again"
+  ui.admin.status: "<state> · Queue <queue> · Last commit <ms> ms"
+  ui.admin.state.running: "<green>Running</green>"
+  ui.admin.state.read_only: "<red>Read-only, writes paused</red>"
+  ui.admin.state.observe_only: "<red>Observe only, not enforcing</red>"
+  ui.admin.state.degraded: "<yellow>Degraded</yellow>"
+  ui.admin.disabled: "<yellow>Disabled protections: <list></yellow>"
+  ui.admin.alerts: "Warnings <warnings> · Fallbacks <fallback> · Offline <offline>"
+  ui.admin.backup_failed: "<red>Automatic backup failed, check logs and disk space</red>"
+  ui.admin.sqlite_only: "Local ZIP backups require SQLite"
