@@ -86,6 +86,7 @@ final class ExplosionModule implements Listener, NewerEvents {
     private int flag(@Nullable Entity source) {
         return switch (source) {
             case TNTPrimed _, ExplosiveMinecart _ -> tnt;
+            case Entity entity when SulfurCubes.isCube(entity) -> tnt;
             case Creeper _ -> creeper;
             case EnderCrystal _ -> crystal;
             case Wither _, WitherSkull _ -> wither;
@@ -175,6 +176,7 @@ final class ExplosionModule implements Listener, NewerEvents {
 
     @Override
     public void registerNewer(Plugin plugin) {
+        SulfurCubes.register(plugin, guard);
         NewerEvents.onEntityBreak(plugin, this, (broken, remover, isExplosion) ->
                 isExplosion && deniesDecoration(broken, remover));
     }

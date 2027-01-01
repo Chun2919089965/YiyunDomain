@@ -10,6 +10,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -25,6 +26,17 @@ import org.jspecify.annotations.Nullable;
 public interface NewerEvents {
 
     void registerNewer(Plugin plugin);
+
+    static void onEntityIgnite(Plugin plugin, Listener listener, Predicate<Entity> denies) {
+        try {
+            var type = Class.forName("io.papermc.paper.event.entity.EntityIgniteEvent").asSubclass(EntityEvent.class);
+            plugin.getServer().getPluginManager().registerEvent(type, listener, EventPriority.LOW, (_, event) -> {
+                if (denies.test(((EntityEvent) event).getEntity())) { ((Cancellable) event).setCancelled(true); }
+            }, plugin, true);
+        } catch (ClassNotFoundException _) {
+            plugin.getSLF4JLogger().warn("当前服务端没有实体点燃事件，硫方怪仅在爆炸前检查 TNT 规则");
+        }
+    }
 
     static void onCollision(Plugin plugin, Listener listener, BiPredicate<Player, Entity> denies) {
         try {

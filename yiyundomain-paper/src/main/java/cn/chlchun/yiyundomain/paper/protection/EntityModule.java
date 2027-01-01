@@ -169,7 +169,11 @@ final class EntityModule implements Listener, NewerEvents {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     void onBucketEntity(PlayerBucketEntityEvent event) {
-        if (guard.denies(event.getPlayer(), event.getEntity().getLocation(), bucket)) {
+        Entity target = event.getEntity();
+        int mapped = actions.bucketMapping(target);
+        UUID player = event.getPlayer().getUniqueId();
+        if (mapped != Interactions.NONE && mapped != bucket && guard.deniesAction(player, target, mapped, "BUCKET")
+                || guard.deniesAction(player, target, bucket, "BUCKET")) {
             event.setCancelled(true);
         }
     }

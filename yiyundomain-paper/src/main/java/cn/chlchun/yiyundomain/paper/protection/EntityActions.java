@@ -82,6 +82,9 @@ final class EntityActions {
 
     int resolve(Player player, Entity target, ItemStack item) {
         Material type = item.getType();
+        if (type == Material.BUCKET && SulfurCubes.isCube(target)) {
+            return Interactions.NONE;
+        }
         Integer custom = custom(target);
         if (custom != null) {
             return custom;
@@ -124,8 +127,7 @@ final class EntityActions {
                 case FALLBACK -> { }
             }
         }
-        if ((type == Material.FLINT_AND_STEEL || type == Material.FIRE_CHARGE) && target instanceof Mob mob
-                && target.getType().name().equals("SULFUR_CUBE") && mob.getEquipment().getItem(EquipmentSlot.BODY).getType() == Material.TNT) {
+        if ((type == Material.FLINT_AND_STEEL || type == Material.FIRE_CHARGE) && SulfurCubes.carriesTnt(target)) {
             return ignite;
         }
         if (target instanceof ChestBoat && player.isSneaking()) {
@@ -183,6 +185,12 @@ final class EntityActions {
 
     static boolean isForeign(Player player, Entity target) {
         return !(target instanceof Tameable pet && player.getUniqueId().equals(pet.getOwnerUniqueId()));
+    }
+
+    int bucketMapping(Entity target) {
+        if (!SulfurCubes.isCube(target)) { return Interactions.NONE; }
+        Integer custom = custom(target);
+        return custom != null ? custom : guard.interactions().entity(target.getType());
     }
 
     static boolean equipment(Entity target, Material type) {

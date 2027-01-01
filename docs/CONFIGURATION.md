@@ -212,6 +212,7 @@ include: [redstone.button, redstone.lever]
 **行为判定**：倒液体与舀取分别使用 `build.liquid.place`、`build.liquid.collect`。水、岩浆分别检查 `fluid.flow.*` 或跨界 `fluid.flow_in.*`。同主父领地向未出租子领地的操作可视为内部操作；遇到异主或租约边界就检查目标。双箱检查两侧；打开后撤权会阻止点击和拖动，在线复核会关闭容器。
 
 - `projectile.*` 限制发射，不代替命中后的战斗、机关及爆炸检查。珍珠使用 `movement.ender_pearl`。`explosion.*` 控制爆炸来源对方块和非敌对实体的影响，`explosion_damage.*` 进一步按目标限制。玩家单独检查玩家爆炸伤害与战斗规则，不会因默认禁止破坏地形而免伤。
+- 硫方怪吞下 TNT 后，点燃时和引信到期时都按它当时的位置检查 `explosion.tnt`。烟花溅射还检查 `explosion.firework`；玩家用烟花或火矢引燃时需要目标位置的 `build.ignite`。用空桶收取硫方怪检查 `entity.bucket`，不需要额外放开 `entity.other`；从桶中放出仍检查 `build.liquid.place`。
 - `advanced/protection.yml` 的 `protection.pvp-mode` 默认 `MUTUAL`，双方在受击点和可确定的来源点均需有权限；`ATTACKER` 只看攻击者，`ZONE` 看两地访客规则。自伤不走 PvP。`harvest-mature-only` 默认开启。命令和外部插件额外的传送权限检查默认关闭；仅能拦截服务端实际报告的传送。
 - `/yd admin inspect <在线玩家>` 查看本次登录的最近 16 次拒绝，含仅观察模式下本应拒绝的操作，退出后清除。
 
