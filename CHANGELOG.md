@@ -26,6 +26,8 @@
 
 ### 兼容与回退
 
+**正式版 · 2027 年 1 月 1 日（北京时间）** · [下载 1.0.1 与核对 SHA-256](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1) · [发行构建](https://github.com/Chun2919089965/YiyunDomain/actions/runs/53118158227)
+
 数据库 V1、领地 JSON 格式 1、配置版本 1、附属 API 级别 1 和跨服协议 1 均不变。硫方怪相关检查仅在支持该实体的服务端启用。
 
 从 [1.0.0 升级](docs/UPGRADE.md#从-100-升级)时保留原目录和数据库。需要回退时，停服并整套还原同一时间点的程序、配置与数据，另行[核对经济流水](docs/UPGRADE.md#资金复核)。更早版本请先[确认升级路径](docs/UPGRADE.md#升级窗口)。

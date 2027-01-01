@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/Stable-1.0.0-227960?style=for-the-badge" alt="Download the 1.0.0 stable release"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/Stable-1.0.1-227960?style=for-the-badge" alt="Download the 1.0.1 stable release"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 
@@ -27,11 +27,12 @@
 </p>
 
 > [!IMPORTANT]
-> **[1.0.0 is the first stable release](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.0).** Back up your server before upgrading. Keep the database and `data/` intact, and follow the instructions for your current version below.
+> **[1.0.1 · Sulfur cube protection fixes](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1).** Fireworks can no longer bypass claim permissions to ignite TNT inside sulfur cubes. Cubes stay visible when a player lacks permission to collect them with a bucket.
 
 | Starting point | What to do |
 | --- | --- |
 | New server | [Install the universal JAR](#installation), then use a non-member account to verify protection. |
+| 1.0.0 server | Stop all nodes, back up your server and replace the universal JAR on every node. No data migration or menu reset is required. |
 | Beta.10 server | Keep the data directory. Follow the [menu checklist (中文)](docs/UI.md#从-beta10-更新菜单) for both languages, even if you use defaults. Move unchanged old pages aside, merge custom ones, then run `/yd ui check`. |
 | Beta.9 or older | Do not replace the JAR in place. Identify the exact build and follow the [upgrade and rollback guide (中文)](docs/UPGRADE.md#升级窗口). |
 
