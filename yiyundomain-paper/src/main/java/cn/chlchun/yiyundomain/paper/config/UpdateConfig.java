@@ -1,5 +1,6 @@
 package cn.chlchun.yiyundomain.paper.config;
 
+import cn.chlchun.yiyundomain.core.config.BlockYaml;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
@@ -43,12 +44,12 @@ public final class UpdateConfig {
         if (!expected.equals(ConfigFiles.map(MAIN, node.node("updates"), UpdatePolicy.class))) {
             throw new ConfigException(MAIN, "updates", "磁盘设置已变化，请先执行 /yd admin reload");
         }
-        String source = original;
+        String source = BlockYaml.expand(original);
         if (missing) {
-            var merge = ConfigText.addMissing(original, "updates:\n  ignore: []\n");
+            var merge = ConfigText.addMissing(source, "updates:\n  ignore: []\n");
             if (merge != null) { source = merge.text(); }
         }
-        String text = replaceIgnore(source, list(updated));
+        String text = replaceIgnore(source, updated.ignore());
         var result = checked(MAIN, text);
         ConfigFiles.fill(result, defaults);
         node.node("updates", "ignore").raw(updated.ignore());
@@ -67,11 +68,7 @@ public final class UpdateConfig {
         return node;
     }
 
-    private static String list(UpdatePolicy policy) {
-        return policy.ignore().stream().map(tag -> "\"" + tag + "\"").collect(Collectors.joining(", ", "[", "]"));
-    }
-
-    private static String replaceIgnore(String source, String replacement) throws ConfigException {
+    private static String replaceIgnore(String source, List<String> versions) throws ConfigException {
         Node root = new Yaml(new LoaderOptions()).compose(new StringReader(source));
         if (root instanceof MappingNode mapping) {
             for (var pair : mapping.getValue()) {
@@ -80,12 +77,24 @@ public final class UpdateConfig {
                 for (var entry : section.getValue()) {
                     if (!(entry.getKeyNode() instanceof ScalarNode name) || !name.getValue().equals("ignore")) { continue; }
                     Node value = entry.getValueNode();
+                    int start = source.offsetByCodePoints(0, value.getStartMark().getIndex());
                     int end = value.getEndMark().getIndex();
                     if (value instanceof SequenceNode sequence && sequence.getFlowStyle() == DumperOptions.FlowStyle.BLOCK) {
                         end = sequence.getValue().getLast().getEndMark().getIndex();
                     }
-                    return new StringBuilder(source).replace(source.offsetByCodePoints(0, value.getStartMark().getIndex()),
-                            source.offsetByCodePoints(0, end), replacement).toString();
+                    end = source.offsetByCodePoints(0, end);
+                    if (section.getFlowStyle() == DumperOptions.FlowStyle.FLOW || source.substring(start, end).contains("#")) {
+                        throw new ConfigException(MAIN, "updates.ignore", "无法安全保留列表内的注释或行内结构，请手动编辑");
+                    }
+                    int afterColon = source.indexOf(':', source.offsetByCodePoints(0, name.getEndMark().getIndex())) + 1;
+                    String newline = source.contains("\r\n") ? "\r\n" : "\n";
+                    String line = newline + " ".repeat(name.getStartMark().getColumn() + 2);
+                    String replacement = versions.isEmpty() ? "[]" : versions.stream().map(tag -> "- \"" + tag + "\"").collect(Collectors.joining(line));
+                    if (source.substring(afterColon, start).isBlank()) {
+                        start = afterColon;
+                        replacement = (versions.isEmpty() ? " " : line) + replacement;
+                    }
+                    return new StringBuilder(source).replace(start, end, replacement).toString();
                 }
             }
         }

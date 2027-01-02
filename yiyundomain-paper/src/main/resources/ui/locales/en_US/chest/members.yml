@@ -11,84 +11,139 @@ items:
     slot: 2
     material: "@icon"
     name: "<label>"
-    lore: ["Search by player name", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Search by player name"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   roles:
     type: BUTTON
     slot: 6
     material: "NAME_TAG"
     name: "Member roles"
-    lore: ["Set what friends, builders and others can do, or create your own. Shared by all your domains", "<facts>", "<hints>"]
+    lore:
+      - "Set what friends, builders and others can do, or create your own. Shared by all your domains"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   add:
     type: BUTTON
     slot: 49
     material: "LIME_DYE"
     name: "Add a member"
-    lore: ["Pick an online player or type a name", "<facts>", "<hints>"]
+    lore:
+      - "Pick an online player or type a name"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   access:
     type: BUTTON
     slot: 7
     material: "SPYGLASS"
     name: "Members & access"
-    lore: ["Grant access here or inspect a player’s permissions", "<facts>", "<hints>"]
+    lore:
+      - "Grant access here or inspect a player’s permissions"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   entry:
     type: LIST
-    slots: ["10-16", "19-25", "28-34", "37-43"]
+    slots:
+      - "10-16"
+      - "19-25"
+      - "28-34"
+      - "37-43"
     source: members
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "Previous page"
-    lore: ["<lines>"]
-    actions: { any: "previous", right: "first" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "previous"
+      right: "first"
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "Next page"
-    lore: ["<lines>"]
-    actions: { any: "next", right: "last" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "next"
+      right: "last"
   border:
     type: DECORATION
-    slots: [1, 3, 5, 9, "17-18", "26-27", "35-36", 44, 47, "51-52"]
+    slots:
+      - 1
+      - 3
+      - 5
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - "51-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

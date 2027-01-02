@@ -11,69 +11,112 @@ items:
     slot: 20
     material: "PAINTING"
     name: "Name and appearance"
-    lore: ["Name, description, greetings, icon", "<facts>", "<hints>"]
+    lore:
+      - "Name, description, greetings, icon"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   set_teleport:
     type: BUTTON
     slot: 22
     material: "LODESTONE"
     name: "Set teleport point"
-    lore: ["Use the place where you are standing", "<facts>", "<hints>"]
+    lore:
+      - "Use the place where you are standing"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   history:
     type: BUTTON
     slot: 24
     material: "RECOVERY_COMPASS"
     name: "Change history"
-    lore: ["Review changes; rollback remains admin only", "<facts>", "<hints>"]
+    lore:
+      - "Review changes; rollback remains admin only"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   leave:
     type: BUTTON
     slot: 49
     material: "@icon"
     name: "Leave domain"
-    lore: ["Stop being a member here", "<facts>", "<hints>"]
+    lore:
+      - "Stop being a member here"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   delete:
     type: BUTTON
     slot: 51
     material: "LAVA_BUCKET"
     name: "Delete domain"
-    lore: ["This cannot be undone", "<facts>", "<hints>"]
+    lore:
+      - "This cannot be undone"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   outline:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

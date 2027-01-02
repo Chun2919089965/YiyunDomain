@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cn.chlchun.yiyundomain.core.flag.BuiltinFlags;
+import cn.chlchun.yiyundomain.paper.border.Paint;
 import java.io.IOException;
 import cn.chlchun.yiyundomain.paper.config.ConfigFiles;
 import cn.chlchun.yiyundomain.paper.config.ConfigException;
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -73,6 +75,26 @@ class LanguageTest {
                 var translated = TextCatalog.page(english, page, files.loadBundled(english));
                 assertEquals(new TreeSet<>(original.keySet()), new TreeSet<>(translated.keySet()), name);
                 original.forEach((key, text) -> assertEquals(arguments(text), arguments(translated.get(key)), name + " : " + key));
+            }
+        }
+    }
+
+    @Test
+    void everyGreetingColourHasANameTemplateInBothNotificationPacks() throws Exception {
+        var files = new ConfigFiles(Path.of("."), LanguageTest.class.getClassLoader());
+        Set<String> colours = new TreeSet<>();
+        colours.add("wilderness");
+        for (Paint paint : Paint.values()) {
+            if (paint != Paint.DRAFT && paint != Paint.BLOCKED && paint != Paint.LIMIT) {
+                colours.add(paint.name().toLowerCase(Locale.ROOT));
+            }
+        }
+        for (String locale : List.of("zh_CN", "en_US")) {
+            String file = "lang/" + locale + "/notifications.yml";
+            var entries = TextCatalog.read(file, files.loadBundled(file).node("messages"));
+            for (String colour : colours) {
+                String key = "greeting.paint." + colour;
+                assertEquals(Set.of("name"), arguments(entries.getOrDefault(key, "")), file + " : " + key);
             }
         }
     }

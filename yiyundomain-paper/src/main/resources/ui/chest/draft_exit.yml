@@ -12,60 +12,92 @@ items:
     slot: 29
     material: "WRITABLE_BOOK"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   keep:
     type: BUTTON
     slot: 31
     material: "OAK_DOOR"
     name: "保留草稿并关闭"
-    lore: ["暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史", "<facts>", "<hints>"]
+    lore:
+      - "暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   continue:
     type: BUTTON
     slot: 33
     material: "FEATHER"
     name: "继续编辑"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   discard:
     type: BUTTON
     slot: 40
     material: "LAVA_BUCKET"
     name: "放弃变更"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 13
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
+    slots:
+      - "1-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

@@ -97,10 +97,12 @@ icons:
 components:
   primary:
     label: "<green><label>"
-    tooltip: ["<lines>"]
+    tooltip:
+      - "<lines>"
   danger:
     label: "<red><label>"
-    tooltip: ["<lines>"]
+    tooltip:
+      - "<lines>"
 buttons: {}
 
 # 写在名称前面的标记，不只靠颜色区分状态

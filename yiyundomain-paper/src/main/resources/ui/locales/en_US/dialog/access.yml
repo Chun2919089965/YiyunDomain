@@ -12,82 +12,129 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   grant:
     type: BUTTON
     icon: "@icon"
     label: "Quick grant"
-    tooltip: ["Gameplay only. Add a direct member to delegate management", "<hints>"]
+    tooltip:
+      - "Gameplay only. Add a direct member to delegate management"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   grants:
     type: BUTTON
     icon: "@icon"
     label: "Review grants"
-    tooltip: ["Review expiry, preview the remaining access or revoke a grant", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Review expiry, preview the remaining access or revoke a grant"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inspect:
     type: BUTTON
     icon: "@icon"
     label: "Check access"
-    tooltip: ["See what allowed or denied a player’s action, layer by layer", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "See what allowed or denied a player’s action, layer by layer"
+      - "<hints>"
+    actions:
+      click: "action:self"
   members:
     type: BUTTON
     icon: "@icon"
     label: "Direct members"
-    tooltip: ["Add members to a domain and set exceptions or management rights", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Add members to a domain and set exceptions or management rights"
+      - "<hints>"
+    actions:
+      click: "action:self"
   teams:
     type: BUTTON
     icon: "@icon"
     label: "Player teams"
-    tooltip: ["Group players. Joining or leaving updates team grants", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Group players. Joining or leaving updates team grants"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "Domain groups"
-    tooltip: ["Group your land. Batch edits run once; ongoing grants follow changes", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Group your land. Batch edits run once; ongoing grants follow changes"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   roles:
     type: BUTTON
     icon: "@icon"
     label: "Permission roles"
-    tooltip: ["Role changes immediately affect all domains using the role", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Role changes immediately affect all domains using the role"
+      - "<hints>"
+    actions:
+      click: "action:self"
   templates:
     type: BUTTON
     icon: "@icon"
     label: "Permission templates"
-    tooltip: ["Rules are copied once. Later template edits do not affect domains", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Rules are copied once. Later template edits do not affect domains"
+      - "<hints>"
+    actions:
+      click: "action:self"
   auto:
     type: BUTTON
     icon: "@icon"
     label: "Automatic grants"
-    tooltip: ["Use server-approved conditions instead of maintaining a roster", "<hints>"]
+    tooltip:
+      - "Use server-approved conditions instead of maintaining a roster"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 variants:
   domain:
     title: "<title>"
-    layout: { columns: 3, button-width: 112 }
+    layout:
+      columns: 3
+      button-width: 112
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

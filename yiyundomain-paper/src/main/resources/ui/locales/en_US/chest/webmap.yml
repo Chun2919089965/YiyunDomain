@@ -11,114 +11,185 @@ items:
     slot: 13
     material: "FEATHER"
     name: "Map label"
-    lore: ["Plain text; leave blank to use the domain display name", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Plain text; leave blank to use the domain display name"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   fill:
     type: BUTTON
     slot: 20
     material: "PAINTING"
     name: "Fill color"
-    lore: ["Example: #55AAFF, or leave blank for the layer default", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Example: #55AAFF, or leave blank for the layer default"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   stroke:
     type: BUTTON
     slot: 22
     material: "GLOWSTONE_DUST"
     name: "Border color"
-    lore: ["Example: #3388FF, or leave blank for the layer default", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Example: #3388FF, or leave blank for the layer default"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   opacity:
     type: BUTTON
     slot: 24
     material: "LADDER"
     name: "Fill opacity"
-    lore: ["0 to 100; -1 uses the layer default", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "0 to 100; -1 uses the layer default"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hidden:
     type: BUTTON
     slot: 37
     material: "FILLED_MAP"
     name: "Hide domain"
-    lore: ["Also removes subdomains and public offers from the map", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Also removes subdomains and public offers from the map"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_owner:
     type: BUTTON
     slot: 39
     material: "GOLDEN_HELMET"
     name: "Hide owner name"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_description:
     type: BUTTON
     slot: 41
     material: "KNOWLEDGE_BOOK"
     name: "Hide description"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_members:
     type: BUTTON
     slot: 43
     material: "TOTEM_OF_UNDYING"
     name: "Hide member count"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   reset:
     type: BUTTON
     slot: 48
     material: "BUCKET"
     name: "Reset style"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   save:
     type: BUTTON
     slot: 50
     material: "WRITABLE_BOOK"
     name: "Save map settings"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 49
+      - "51-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

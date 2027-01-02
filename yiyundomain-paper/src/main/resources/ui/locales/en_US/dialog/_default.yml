@@ -9,19 +9,32 @@ layout:
   close-with-escape: true
 
 body:
-  - { type: INFO, icon: true, lines: ["<info>"] }
+  - type: INFO
+    icon: true
+    lines:
+      - "<info>"
 
 buttons:
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<lines>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<lines>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

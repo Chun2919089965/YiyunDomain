@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 inputs:
   selection:
@@ -41,166 +42,270 @@ buttons:
     position: AFTER_LIST
     icon: "@icon"
     label: "确认选择"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   pick:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "选择领地"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   select_page:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "选中本页"
-    tooltip: ["跳过不可编辑的领地，选至容量上限", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "跳过不可编辑的领地，选至容量上限"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_page:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "取消本页选择"
-    tooltip: ["仅取消本页可编辑的领地", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "仅取消本页可编辑的领地"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   search:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "搜索"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_query:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   create:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "创建分组"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   submit:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "确认创建分组"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   apply:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "保存所属分组"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   save:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "保存分组"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   grant:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "持续授权"
-    tooltip: ["让玩家、团队或自动条件持续跟随本分组", "<facts>", "<hints>"]
+    tooltip:
+      - "让玩家、团队或自动条件持续跟随本分组"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   invite:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "一次性添加成员"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   templates:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "一次性应用访客模板"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   delete:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "删除分组"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   remove:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "一次性移除成员"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green>✓ <label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green>✓ <label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "上一页", tooltip: [] }
-  next: { icon: "@next", label: "下一页", tooltip: [] }
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "上一页"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "下一页"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 variants:
   picker:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   detail:
     title: "<title>"
-    layout: { columns: 1, button-width: 285 }
+    layout:
+      columns: 1
+      button-width: 285
   create:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   membership:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   overview:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   edit:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

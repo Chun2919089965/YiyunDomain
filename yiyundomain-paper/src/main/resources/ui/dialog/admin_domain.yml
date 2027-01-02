@@ -12,73 +12,126 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   freeze:
     type: BUTTON
     icon: "@icon"
     label: "冻结"
-    tooltip: ["保护保留，所有人只能查看", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "保护保留，所有人只能查看"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   assign:
     type: BUTTON
     icon: "@icon"
     label: "过户"
-    tooltip: ["直接转给另一名玩家", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "直接转给另一名玩家"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   history:
     type: BUTTON
     icon: "@icon"
     label: "历史记录"
-    tooltip: ["谁在什么时候改过什么", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "谁在什么时候改过什么"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep_exempt:
     type: BUTTON
     icon: "@icon"
     label: "免维护费"
-    tooltip: ["不再对这块领地收费", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "不再对这块领地收费"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inactive_exempt:
     type: BUTTON
     icon: "@icon"
     label: "不因离线回收"
-    tooltip: ["主人长期不上线也保留", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "主人长期不上线也保留"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   unfreeze:
     type: BUTTON
     icon: "@icon"
     label: "解冻"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   restore:
     type: BUTTON
     icon: "@icon"
     label: "恢复"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   archive:
     type: BUTTON
     icon: "@icon"
     label: "归档"
-    tooltip: ["从世界里移除保护，数据保留，可以恢复", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "从世界里移除保护，数据保留，可以恢复"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   purge:
     type: BUTTON
     icon: "@icon"
     label: "永久清除"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

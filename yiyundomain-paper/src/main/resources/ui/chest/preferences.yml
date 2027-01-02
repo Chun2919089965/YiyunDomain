@@ -12,67 +12,112 @@ items:
     slot: 19
     material: "PAINTING"
     name: "<label>"
-    lore: ["对话框可以直接打字，箱子适合用鼠标快速点", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "对话框可以直接打字，箱子适合用鼠标快速点"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   borders:
     type: BUTTON
     slot: 21
     material: "GLOWSTONE_DUST"
     name: "靠近时显示边界"
-    lore: ["走近别人的领地、穿过边界时，显示几秒流动的边界", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "走近别人的领地、穿过边界时，显示几秒流动的边界"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   terrain:
     type: BUTTON
     slot: 23
     material: "DIRT_PATH"
     name: "<label>"
-    lore: ["让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "让边界沿地面起伏。关闭后，三维领地保留立体线框，平面领地显示水平线"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   labels:
     type: BUTTON
     slot: 31
     material: "NAME_TAG"
     name: "<label>"
-    lore: ["控制领地和区域的悬浮文字，不影响选区尺寸和冲突提醒", "<options>", "<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "控制领地和区域的悬浮文字，不影响选区尺寸和冲突提醒"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   greetings:
     type: BUTTON
     slot: 25
     material: "BELL"
     name: "进出提示"
-    lore: ["进出领地时显示名称和消息", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "进出领地时显示名称和消息"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

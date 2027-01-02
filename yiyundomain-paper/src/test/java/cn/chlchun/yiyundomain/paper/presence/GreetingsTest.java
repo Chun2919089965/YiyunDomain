@@ -13,10 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cn.chlchun.yiyundomain.api.domain.Cuboid;
 import cn.chlchun.yiyundomain.api.domain.DomainId;
+import cn.chlchun.yiyundomain.api.domain.DomainState;
+import cn.chlchun.yiyundomain.api.domain.FreezeReason;
 import cn.chlchun.yiyundomain.api.flag.FlagKey;
 import cn.chlchun.yiyundomain.core.model.Appearance;
 import cn.chlchun.yiyundomain.core.model.Domain;
 import cn.chlchun.yiyundomain.core.model.Member;
+import cn.chlchun.yiyundomain.core.model.Money;
+import cn.chlchun.yiyundomain.core.model.SaleListing;
 import cn.chlchun.yiyundomain.core.model.ServerId;
 import cn.chlchun.yiyundomain.core.permission.WorldRules;
 import cn.chlchun.yiyundomain.core.snapshot.ChangeSet;
@@ -34,9 +38,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -233,6 +239,47 @@ class GreetingsTest {
         Greetings.Greeting painted = moved(BOB, null, red);
         assertNotNull(painted);
         assertEquals(List.of(NamedTextColor.RED), colours(GlobalTranslator.render(painted.title(), Locale.SIMPLIFIED_CHINESE), null).stream().distinct().toList());
+    }
+
+    @Test
+    void frozenDomainsKeepTheirNamesOnEntryReturnAndApproach() {
+        Domain garden = add(plain("花园", ALICE, null).amend(edit -> edit.state(DomainState.FROZEN, Set.of(FreezeReason.ADMIN), null)));
+        Domain store = domain("仓库", ALICE, garden);
+        assertEquals("◆ 花园 · 欢迎回来", line(ALICE, null, garden));
+        assertEquals("◆ 花园 · Alice's domain", english(BOB, null, garden));
+        assertEquals("◆ 花园 · 离开了 仓库", line(ALICE, store, garden));
+        assertEquals("◇ 荒野 · 离开了 花园", line(ALICE, garden, null));
+        assertEquals("附近：花园 · Alice 的领地", plain(greetings(BOB, Locale.CHINA).near(garden), Locale.CHINA));
+        assertEquals("Nearby: 花园 · Alice's domain", plain(greetings(BOB, Locale.US).near(garden), Locale.US));
+        for (UUID viewer : List.of(ALICE, BOB)) {
+            assertEquals(List.of(TextColor.color(Paint.FROZEN.rgb())), firstColour(viewer, garden));
+        }
+    }
+
+    @Test
+    void ownersSeeSubdomainColoursAndVisitorsSeePublicSaleColours() {
+        Domain town = domain("小镇", ALICE, null);
+        Domain shop = domain("商店", ALICE, town);
+        var listing = new SaleListing(town.id(), Money.of("100"), null, false, Fixtures.NOW, null);
+        records.replaceAll(record -> record.domain().equals(town) ? record.withSale(listing) : record);
+        assertEquals("◆ 小镇 › 商店", line(ALICE, town, shop));
+        assertEquals("◆ 小镇 · Alice's domain", english(BOB, null, town));
+        assertEquals(List.of(TextColor.color(Paint.CHILD.rgb())), firstColour(ALICE, shop));
+        assertEquals(List.of(TextColor.color(Paint.SALE.rgb())), firstColour(BOB, town));
+        assertEquals(List.of(TextColor.color(Paint.OWN.rgb())), firstColour(ALICE, town));
+    }
+
+    @Test
+    void missingColourTemplateKeepsTheOriginalNameAndMark() {
+        Domain red = add(plain("Alice_1", ALICE, null).amend(edit -> edit.displayName("<red>红房子")));
+        var greetings = new Greetings(titles(), ALICE, "Alice", component ->
+                component instanceof TranslatableComponent translation && translation.key().startsWith("yiyundomain.greeting.paint.")
+                        ? component : GlobalTranslator.render(component, Locale.CHINA));
+        var greeting = greetings.moved(null, red, true);
+        assertNotNull(greeting);
+        assertEquals("红房子", PlainTextComponentSerializer.plainText().serialize(greeting.title()));
+        assertEquals(List.of(NamedTextColor.RED), colours(greeting.title(), null));
+        assertEquals("◆ 红房子 · 欢迎回来", plain(greeting.line(), Locale.CHINA));
     }
 
     private List<TextColor> firstColour(UUID viewer, Domain domain) {

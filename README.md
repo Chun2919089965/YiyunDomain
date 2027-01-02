@@ -27,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **[1.0.1 正式版 · 硫方怪保护修复](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1)**　修复烟花越权引爆和拒绝装桶后硫方怪消失的问题。[从 1.0.0 升级](docs/UPGRADE.md#从-100-升级)只需停服备份、全网换包，无需迁移数据或重置菜单。更早版本请[按来源版本升级](docs/UPGRADE.md#升级窗口)，Beta.10 仍需[更新中英文页面](docs/UI.md#从-beta10-更新菜单)。
+> **[1.0.1 正式版 · 硫方怪保护修复](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1)**　修复烟花越权引爆和拒绝装桶后硫方怪消失的问题。已有服务器请[按来源版本升级](docs/UPGRADE.md#升级窗口)。
 
 | 我想… | 第一步 | 接下来 |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ boolean allowed = YiyunDomain.paper().check(player, block, Flags.BREAK);
 
 ## 构建
 
-在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.1.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
+在仓库根目录使用 JDK 25 运行 `./gradlew universalJar`，Windows 使用 `.\gradlew.bat universalJar`。当前源码生成 `build/libs/YiyunDomain-1.0.2.jar`。只构建插件无需 Docker；完整测试及公开源码打包见[本地构建](CONTRIBUTING.md#本地构建)。
 
 ## 参与贡献
 

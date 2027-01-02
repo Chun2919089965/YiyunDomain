@@ -356,7 +356,7 @@ class ReleaseCheckTest {
         assertTrue(checker.changeIgnore(files, true, "v1.0.0-beta.2").isEmpty());
         assertEquals("1.0.0-beta.10", checker.changeIgnore(files, true, "").orElseThrow());
         assertEquals("v1.0.0-beta.2", checker.status().available().orElseThrow().tag());
-        assertTrue(Files.readString(config).contains("ignore: [\"1.0.0-beta.10\"]"));
+        assertTrue(Files.readString(config).contains("ignore:\n    - \"1.0.0-beta.10\""));
         assertTrue(checker.changeIgnore(files, false, "v1.0.0-beta.10").isPresent());
         assertEquals(original, Files.readString(config));
         Files.writeString(config, original.replace("channel: AUTO", "channel: RC"));

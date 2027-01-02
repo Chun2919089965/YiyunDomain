@@ -13,109 +13,174 @@ items:
     priority: 3
     material: "BLUE_ICE"
     name: "冻结"
-    lore: ["保护保留，所有人只能查看", "<facts>", "<hints>"]
+    lore:
+      - "保护保留，所有人只能查看"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   unfreeze:
     type: BUTTON
     slot: 11
     priority: 2
     material: "BLUE_ICE"
     name: "解冻"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   restore:
     type: BUTTON
     slot: 11
     priority: 1
     material: "GRASS_BLOCK"
     name: "恢复"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   assign:
     type: BUTTON
     slot: 13
     material: "ENDER_EYE"
     name: "过户"
-    lore: ["直接转给另一名玩家", "<facts>", "<hints>"]
+    lore:
+      - "直接转给另一名玩家"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   history:
     type: BUTTON
     slot: 15
     material: "RECOVERY_COMPASS"
     name: "历史记录"
-    lore: ["谁在什么时候改过什么", "<facts>", "<hints>"]
+    lore:
+      - "谁在什么时候改过什么"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   upkeep_exempt:
     type: BUTTON
     slot: 30
     material: "CLOCK"
     name: "免维护费"
-    lore: ["不再对这块领地收费", "<facts>", "<hints>"]
+    lore:
+      - "不再对这块领地收费"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   inactive_exempt:
     type: BUTTON
     slot: 32
     material: "RECOVERY_COMPASS"
     name: "不因离线回收"
-    lore: ["主人长期不上线也保留", "<facts>", "<hints>"]
+    lore:
+      - "主人长期不上线也保留"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   archive:
     type: BUTTON
     slot: 51
     priority: 2
     material: "BARREL"
     name: "归档"
-    lore: ["从世界里移除保护，数据保留，可以恢复", "<facts>", "<hints>"]
+    lore:
+      - "从世界里移除保护，数据保留，可以恢复"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   purge:
     type: BUTTON
     slot: 51
     priority: 1
     material: "LAVA_BUCKET"
     name: "永久清除"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-50"
+      - 52
     material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []

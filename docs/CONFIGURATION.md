@@ -10,9 +10,11 @@
 | 领地规则 | [管理与自动授权](#管理权限与自动授权) · [保护行为](#权限目录) · [飞行](#领地飞行) · [世界模式](#按世界设置圈地方式) |
 | 计费与展示 | [经济配置](#经济配置) · [菜单交互](#菜单交互) · [CraftEngine](#craftengine-与界面素材) · [占位符](#领地占位符) |
 
-> 本页的缺项补齐只针对 Beta.10 起的目录。更早版本请先[按原版本选择升级路径](UPGRADE.md#升级窗口)。
+> 本页的缺项补齐只针对已经采用 `data/baseline.txt` 的后端目录。更早版本请先[按原版本选择升级路径](UPGRADE.md#升级窗口)。
 
 后端配置位于 `plugins/YiyunDomain/`，可对照[内置默认配置](../yiyundomain-paper/src/main/resources)查看取值和单位。修改后执行 `/yd admin reload`；标注【重启】的设置必须重启后才生效。
+
+默认配置使用两空格缩进，列表每项单独一行。已有行内写法会在启动时[自动备份并展开](UPGRADE.md#配置升级)。空列表请写 `[]`，空映射请写 `{}`；只写冒号会变成空值。
 
 后端根目录只保留三份配置和五个目录。普通单服先看 [config.yml](../yiyundomain-paper/src/main/resources/config.yml) 和 `economy.yml`。`storage.yml` 单独保存连接与凭据，请勿公开。`rules/` 管规则，`advanced/` 管联动与高级参数，`lang/`、`ui/` 管文字和菜单；`data/` 是运行数据，不是配置入口。Velocity 的目录不变。
 
@@ -123,7 +125,7 @@ updates:
 - 没收到提醒时，先执行 `/yd admin update status` 核对通道、开关、最近结果、下次检查时间和忽略列表。检查及重试时间按服务器的 Java 默认时区显示。自动检查连续遇到相同故障只告警一次，原因改变时重新提示，首次成功后记录一次恢复消息。失败不影响领地保护。
 - `/yd admin update check` 可以在关闭自动检查时手动使用，通常在 60 秒内复用最近结果。若 GitHub 限流，手动检查和进服刷新也要等到重试时间；有效的 `Retry-After` 或额度重置时间可能延长等待。通知显示前 3 行摘要；`changelog` 读取已缓存的更新摘要（最多 8 行），它和 `status` 都不发起网络请求。完整日志和下载请打开发行页面。
 - **HTTPS 证书验证失败**：核对服务器时间、代理或加速器是否接管了 `api.github.com`，以及启动服务端的 Java 是否信任证书颁发机构。可先关闭 GitHub 加速再手动检查。不要禁用证书校验，也不要导入来源不明的证书。DNS 解析失败时检查域名解析设置；连接超时则检查服务器能否访问 GitHub。
-- `ignore` 跳过当前推荐版本，`unignore` 恢复最近忽略的版本。也可用 `/yd admin update unignore 1.0.0-beta.3` 指定版本。修改立即生效并备份、写回本机 `config.yml` 的 `updates.ignore`，不会忽略更高版本。手动编辑示例：`ignore: ["1.0.0-beta.3"]`。若已在磁盘上修改更新设置，请先重载再执行命令。
+- `ignore` 跳过当前推荐版本，`unignore` 恢复最近忽略的版本。也可用 `/yd admin update unignore 1.0.0-beta.3` 指定版本。修改立即生效并备份、写回本机 `config.yml` 的 `updates.ignore`，不会忽略更高版本。若已在磁盘上修改更新设置，请先重载再执行命令。
 
 ## 管理权限与自动授权
 
@@ -151,7 +153,16 @@ identities:
 
 行为判定先处理禁用、强制、产权与租约约束，再依次检查个人例外、直接成员角色、个人授权、玩家团队、自动授权、访客、世界与默认值。同层多个独立来源冲突时拒绝优先。直接角色未指定的规则可以继续向下找。见[管理键与命令](COMMANDS.md#团队与授权)。
 
-`config.yml` 的 `grants.durations` 按菜单顺序写，如 `[1h, 1d, 7d, permanent]`。关闭手填时至少保留一个非永久选项。`rules/limitations/` 可按档案限制 `teams`、`domain-groups`、`grants` 和 `templates`。这些额度填 `0` 禁止新增，不允许 `-1`；降低上限不会删掉已有数据。永久授权同时受全服和档案开关限制。
+`config.yml` 的 `grants.durations` 按菜单顺序写。关闭手填时至少保留一个非永久选项。`rules/limitations/` 可按档案限制 `teams`、`domain-groups`、`grants` 和 `templates`。这些额度填 `0` 禁止新增，不允许 `-1`；降低上限不会删掉已有数据。永久授权同时受全服和档案开关限制。
+
+```yaml
+grants:
+  durations:
+    - 1h
+    - 1d
+    - 7d
+    - permanent
+```
 
 `bypass.presets` 定义名称、图标、类别、可选范围、默认时间和二次确认。不建议打开 `bypass.default-enabled`：持有完整旁路权限的管理员会在登录时自动开启全服所有类别。
 
@@ -161,7 +172,15 @@ identities:
 
 ## 交互映射
 
-在 `advanced/interactions.yml` 的 `interact-block`、`use-item-on-block`、`interact-entity` 下，既可写 `minecraft:chest: container.chest`，也可将同类条目合并为 `container.furnace: [minecraft:furnace, minecraft:smoker]`。保留的同名单项优先于批量写法；具体对象优先于标签。删除内置条目会恢复默认，显式写 `none` 才取消检查。用 `/yd admin interaction inspect minecraft:chest` 查询命中对象、映射和权限，或传 `container.chest` 反查。此命令不代表某位玩家最终被允许。
+在 `advanced/interactions.yml` 的 `interact-block`、`use-item-on-block`、`interact-entity` 下，既可写单项，也可按权限合并同类条目。保留的同名单项优先于批量写法；具体对象优先于标签。删除内置条目会恢复默认，显式写 `none` 才取消检查。用 `/yd admin interaction inspect minecraft:chest` 查询命中对象、映射和权限，或传 `container.chest` 反查。此命令不代表某位玩家最终被允许。
+
+```yaml
+interact-block:
+  minecraft:chest: container.chest
+  container.furnace:
+    - minecraft:furnace
+    - minecraft:smoker
+```
 
 ## 权限目录
 
@@ -190,7 +209,8 @@ identities:
 ```yaml
 category:
   name: 机械设施
-  description: [控制机器的操作与维护]
+  description:
+    - 控制机器的操作与维护
   order: 15
   material: PISTON
   visible: true
@@ -202,7 +222,9 @@ flags:
     default: deny
     enabled: true
     force: none
-include: [redstone.button, redstone.lever]
+include:
+  - redstone.button
+  - redstone.lever
 ```
 
 - 类型由目录决定。分类 ID 默认是文件名（不带扩展名），也可用 `category.id` 指定小写英文、数字、短横线或下划线；同类型不得重名，`other` 保留。`visible: false` 只隐藏该菜单入口，不关闭保护。授飞等授予型规则不参与批量编辑。
@@ -332,7 +354,7 @@ wilderness:
   explosion.tnt: deny
 ```
 
-- 逐项查找本世界的当前档案、父档案、`limits`，再查默认世界的相同顺序，最后查 `rules/limitations/` 继承链。要让所有档案（含 VIP）都不得超过三块，可在世界文件顶层加 `caps: {max-domains: 3}`。本世界和默认世界的硬上限取较严者；还可限制各轴最大长度、子领地深度和数量、每块地的成员数。
+- 逐项查找本世界的当前档案、父档案、`limits`，再查默认世界的相同顺序，最后查 `rules/limitations/` 继承链。要让所有档案（含 VIP）都不得超过三块，可在世界文件顶层的 `caps` 下写 `max-domains: 3`。本世界和默认世界的硬上限取较严者；还可限制各轴最大长度、子领地深度和数量、每块地的成员数。
 - 活动由 `promotion.enabled` 开启，`promotion.multiplier` 只影响新建和扩地。`start`、`end` 填带时区的时间，含开始、不含结束，留空表示对应端不限制。
 - `rules/flags/` 各分类中 `enabled: false` 是不检查、隐藏该项，并非禁止。默认禁止用 `default: deny`；禁止领主自行放开用 `force: deny`。强制规则包含领主，不改变荒野或数据库中的原设置。图标可用原版材质、物品模型或 CraftEngine 物品。
 - 执行 `/yd admin limits check` 检查，再用 `/yd admin reload` 生效。用 `/yd admin limits 玩家名 world_nether` 核对名额、折扣、传送费用和取值来源。

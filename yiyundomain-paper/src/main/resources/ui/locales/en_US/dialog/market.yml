@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 inputs:
   query:
@@ -46,76 +47,135 @@ buttons:
     position: BEFORE_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   world:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "This world only"
-    tooltip: ["<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   search:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Apply filters"
-    tooltip: ["<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_query:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   invoices:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Contract invoices"
-    tooltip: ["Rent charged to you or payable to you", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Rent charged to you or payable to you"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   leases:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "My leases"
-    tooltip: ["View the domains you rent", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "View the domains you rent"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   lettings:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "My rental properties"
-    tooltip: ["Manage vacant units, contracts and upcoming expirations", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Manage vacant units, contracts and upcoming expirations"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green><label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green><label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "Previous page"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "Next page"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

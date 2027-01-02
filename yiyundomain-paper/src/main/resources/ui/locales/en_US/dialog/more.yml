@@ -12,85 +12,143 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   appearance:
     type: BUTTON
     icon: "@icon"
     label: "Name and appearance"
-    tooltip: ["Name, description, greetings, icon", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Name, description, greetings, icon"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   set_teleport:
     type: BUTTON
     icon: "@icon"
     label: "Set teleport point"
-    tooltip: ["Use the place where you are standing", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Use the place where you are standing"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   subdomains:
     type: BUTTON
     icon: "@icon"
     label: "Subdomains"
-    tooltip: ["Areas inside this domain with their own settings", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Areas inside this domain with their own settings"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   history:
     type: BUTTON
     icon: "@icon"
     label: "Change history"
-    tooltip: ["Review changes; rollback remains admin only", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Review changes; rollback remains admin only"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   border:
     type: BUTTON
     icon: "@icon"
     label: "Show border"
-    tooltip: ["Close the menu and show the border and name in the world", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Close the menu and show the border and name in the world"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   sell:
     type: BUTTON
     icon: "@icon"
     label: "Sell or give away"
-    tooltip: ["Sell to anyone, or to one player only", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Sell to anyone, or to one player only"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep:
     type: BUTTON
     icon: "@icon"
     label: "Upkeep"
-    tooltip: ["When it is due next, and paying what is owed", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "When it is due next, and paying what is owed"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   regions:
     type: BUTTON
     icon: "@icon"
     label: "Manage regions"
-    tooltip: ["Add, resize, split or cut regions", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Add, resize, split or cut regions"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   rent_out:
     type: BUTTON
     icon: "@icon"
     label: "Rent out"
-    tooltip: ["Set the rent and period, and list it on the market", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Set the rent and period, and list it on the market"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   delete:
     type: BUTTON
     icon: "@icon"
     label: "Delete domain"
-    tooltip: ["This cannot be undone", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "This cannot be undone"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   leave:
     type: BUTTON
     icon: "@icon"
     label: "Leave domain"
-    tooltip: ["Stop being a member here", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Stop being a member here"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

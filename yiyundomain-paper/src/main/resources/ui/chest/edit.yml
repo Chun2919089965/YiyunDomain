@@ -5,7 +5,13 @@ schema-version: 1
 size: 54
 title: "<title>"
 frame: default
-hidden: [north, south, west, east, up, down]
+hidden:
+  - north
+  - south
+  - west
+  - east
+  - up
+  - down
 
 items:
   push_north:
@@ -13,141 +19,236 @@ items:
     slot: 11
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   push_up:
     type: BUTTON
     slot: 15
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   push_west:
     type: BUTTON
     slot: 19
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   push_east:
     type: BUTTON
     slot: 21
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   world:
     type: BUTTON
     slot: 23
     material: "BLAZE_ROD"
     name: "回到世界里调整"
-    lore: ["潜行 + 滚轮推拉，潜行 + 右键回到这里；潜行 + Q 撤销，没有可撤销的步骤时返回菜单", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "潜行 + 滚轮推拉，潜行 + 右键回到这里；潜行 + Q 撤销，没有可撤销的步骤时返回菜单"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   push_south:
     type: BUTTON
     slot: 29
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   push_down:
     type: BUTTON
     slot: 33
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   max:
     type: BUTTON
     slot: 39
     material: "SLIME_BALL"
     name: "扩到最大"
-    lore: ["各个方向均匀扩展，直到碰到限制", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "各个方向均匀扩展，直到碰到限制"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   height:
     type: BUTTON
     slot: 41
     material: "LADDER"
     name: "高度拉满"
-    lore: ["从允许的最低处到最高处", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "从允许的最低处到最高处"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   undo:
     type: BUTTON
     slot: 47
     material: "BONE_MEAL"
     name: "撤销"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   redo:
     type: BUTTON
     slot: 48
     material: "SUGAR"
     name: "重做"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   confirm:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "<label>"
-    lore: ["应用填写的坐标并保存", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "应用填写的坐标并保存"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   cancel:
     type: BUTTON
     slot: 51
     material: "LAVA_BUCKET"
     name: "取消调整"
-    lore: ["放弃本次范围调整，不影响之前已应用的区域", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "放弃本次范围调整，不影响之前已应用的区域"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 50
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

@@ -11,9 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cn.chlchun.yiyundomain.core.config.BlockYaml;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -30,6 +33,16 @@ class ConfigTextTest {
     private static String bundled(String name) throws IOException {
         try (InputStream in = ConfigTextTest.class.getResourceAsStream("/" + name)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    @Test
+    void bundledConfigurationAlreadyUsesBlockStyle() throws IOException {
+        try (var files = Files.walk(Path.of("src/main/resources"))) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".yml")).toList()) {
+                String text = Files.readString(file);
+                assertEquals(text, BlockYaml.expand(text), file.toString());
+            }
         }
     }
 
@@ -53,8 +66,13 @@ class ConfigTextTest {
             boolean comments = random.nextBoolean();
             List<String> left = new ArrayList<>();
             int removed = 0;
+            int listIndent = Integer.MAX_VALUE;
             for (String line : lines) {
-                if (OPTION.matcher(line).matches() && random.nextInt(6) == 0) {
+                String content = line.stripLeading();
+                int indent = line.length() - content.length();
+                if (content.startsWith("- ")) { listIndent = Math.min(listIndent, indent); }
+                else if (!content.isEmpty() && !content.startsWith("#") && indent <= listIndent) { listIndent = Integer.MAX_VALUE; }
+                if (listIndent == Integer.MAX_VALUE && OPTION.matcher(line).matches() && random.nextInt(6) == 0) {
                     removed++;
                     while (comments && !left.isEmpty() && (left.getLast().isBlank() || left.getLast().strip().startsWith("#"))
                             && !OPTION.matcher(left.getLast()).matches()) {
@@ -69,6 +87,14 @@ class ConfigTextTest {
                 assertEquals(defaults, add(own, defaults), name + " seed " + seed + " " + comments);
             }
         }
+    }
+
+    @Test
+    void explicitListItemsAreNotTemplatesForMissingFields() {
+        String own = "body:\n  - type: INFO\n    lines:\n      - '<info>'\n";
+        String defaults = own.replace("    lines:", "    icon: true\n    lines:");
+        assertNull(ConfigText.addMissing(own, defaults));
+        assertEquals(own + "other: 1\n", add(own, defaults + "other: 1\n"));
     }
 
     @Test

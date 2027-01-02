@@ -12,120 +12,203 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   teleport:
     type: BUTTON
     icon: "@icon"
     label: "传送过去"
-    tooltip: ["传送到领地的传送点", "<facts>", "<hints>"]
+    tooltip:
+      - "传送到领地的传送点"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   members:
     type: BUTTON
     icon: "@icon"
     label: "成员"
-    tooltip: ["添加朋友，调整每个人能做什么", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "添加朋友，调整每个人能做什么"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   permissions:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["管理访客行为与领地环境保护", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "管理访客行为与领地环境保护"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   resize:
     type: BUTTON
     icon: "@icon"
     label: "调整范围"
-    tooltip: ["推拉六个面，确认之前不会生效", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "推拉六个面，确认之前不会生效"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "所属分组"
-    tooltip: ["选择这块领地所属的分组，保存前可核对授权变化", "<facts>", "<hints>"]
+    tooltip:
+      - "选择这块领地所属的分组，保存前可核对授权变化"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   more:
     type: BUTTON
     icon: "@icon"
     label: "更多"
-    tooltip: ["名称和外观、传送点、子领地、买卖出租、删除", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "名称和外观、传送点、子领地、买卖出租、删除"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   border:
     type: BUTTON
     icon: "@icon"
     label: "显示边界"
-    tooltip: ["关闭菜单，在世界里显示边界和名字", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "关闭菜单，在世界里显示边界和名字"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   ask:
     type: BUTTON
     icon: "@icon"
     label: "申请权限"
-    tooltip: ["只申请需要的某一项", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "只申请需要的某一项"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   lease:
     type: BUTTON
     icon: "@icon"
     label: "租约"
-    tooltip: ["到期时间、续租、收回", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "到期时间、续租、收回"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   mine:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "我在此处的权限"
-    tooltip: ["只查看我能做什么，不会更改权限", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "只查看我能做什么，不会更改权限"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   join:
     type: BUTTON
     icon: "@icon"
     label: "申请加入"
-    tooltip: ["请主人把你加为成员", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "请主人把你加为成员"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   offer:
     type: BUTTON
     icon: "@icon"
     label: "查看报价"
-    tooltip: ["查看价格和条件", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "查看价格和条件"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   admin:
     type: BUTTON
     icon: "@icon"
     label: "管理员操作"
-    tooltip: ["冻结、归档、过户、豁免", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "冻结、归档、过户、豁免"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep:
     type: BUTTON
     icon: "@icon"
     label: "维护费"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   environment:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   leave:
     type: BUTTON
     icon: "@icon"
     label: "退出领地"
-    tooltip: ["不再是这里的成员", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "不再是这里的成员"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

@@ -12,39 +12,62 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   save:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   keep:
     type: BUTTON
     icon: "@icon"
     label: "保留草稿并关闭"
-    tooltip: ["暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "暂不提交或扣费。手持圈地工具潜行 + 右键继续；下线不保留临时区域选点、表单和历史"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   continue:
     type: BUTTON
     icon: "@icon"
     label: "继续编辑"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   discard:
     type: BUTTON
     icon: "@icon"
     label: "放弃变更"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

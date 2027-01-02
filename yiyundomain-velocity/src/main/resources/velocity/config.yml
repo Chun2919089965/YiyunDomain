@@ -4,6 +4,9 @@
 schema-version: 1
 
 # 仅守卫列表中的后端，名称须对应后端节点标识。空列表关闭，保留未守卫的维护入口。
+# guarded-servers:
+#   - survival
+#   - plots
 guarded-servers: []
 # 正常、降级允许接入。只读默认拒绝；仅观察、启动中、失联、状态未知始终拒绝。
 guard-allow-read-only: false

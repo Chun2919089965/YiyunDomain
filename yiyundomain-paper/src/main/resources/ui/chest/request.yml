@@ -12,92 +12,145 @@ items:
     slot: 22
     material: "@icon"
     name: "<label>"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   accept:
     type: BUTTON
     slot: 29
     priority: 3
     material: "@icon"
     name: "接受邀请"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   approve:
     type: BUTTON
     slot: 29
     priority: 2
     material: "@icon"
     name: "同意"
-    lore: ["按上面选的角色加入", "<facts>", "<hints>"]
+    lore:
+      - "按上面选的角色加入"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   approve_player:
     type: BUTTON
     slot: 29
     priority: 1
     material: "@icon"
     name: "只给这个人"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   approve_everyone:
     type: BUTTON
     slot: 33
     material: "@icon"
     name: "对所有访客开放"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   deny:
     type: BUTTON
     slot: 51
     priority: 2
     material: "@icon"
     name: "拒绝"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   withdraw:
     type: BUTTON
     slot: 51
     priority: 1
     material: "@icon"
     name: "撤回申请"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-50"
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

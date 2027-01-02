@@ -12,82 +12,129 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   grant:
     type: BUTTON
     icon: "@icon"
     label: "快速授权"
-    tooltip: ["只授予游戏行为权限。委派管理请先添加直接成员", "<hints>"]
+    tooltip:
+      - "只授予游戏行为权限。委派管理请先添加直接成员"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   grants:
     type: BUTTON
     icon: "@icon"
     label: "查看已有授权"
-    tooltip: ["查看时限、预览撤销后的权限、解除授权", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "查看时限、预览撤销后的权限、解除授权"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inspect:
     type: BUTTON
     icon: "@icon"
     label: "权限查询"
-    tooltip: ["逐层查看某位玩家最终为何允许或拒绝", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "逐层查看某位玩家最终为何允许或拒绝"
+      - "<hints>"
+    actions:
+      click: "action:self"
   members:
     type: BUTTON
     icon: "@icon"
     label: "直接成员"
-    tooltip: ["按领地添加成员，设置个人例外和管理权限", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "按领地添加成员，设置个人例外和管理权限"
+      - "<hints>"
+    actions:
+      click: "action:self"
   teams:
     type: BUTTON
     icon: "@icon"
     label: "玩家团队"
-    tooltip: ["整理一批玩家。入队和离队会自动更新团队授权", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "整理一批玩家。入队和离队会自动更新团队授权"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "领地分组"
-    tooltip: ["整理自己的领地。批量修改只执行一次，持续授权会跟随分组变化", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "整理自己的领地。批量修改只执行一次，持续授权会跟随分组变化"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   roles:
     type: BUTTON
     icon: "@icon"
     label: "权限角色"
-    tooltip: ["修改角色后，所有使用该角色的领地都会同步更新", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "修改角色后，所有使用该角色的领地都会同步更新"
+      - "<hints>"
+    actions:
+      click: "action:self"
   templates:
     type: BUTTON
     icon: "@icon"
     label: "权限模板"
-    tooltip: ["只复制一次，修改模板不会改变已应用的领地", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "只复制一次，修改模板不会改变已应用的领地"
+      - "<hints>"
+    actions:
+      click: "action:self"
   auto:
     type: BUTTON
     icon: "@icon"
     label: "自动授权"
-    tooltip: ["按服主开放的条件自动判定，不用维护名单", "<hints>"]
+    tooltip:
+      - "按服主开放的条件自动判定，不用维护名单"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 variants:
   domain:
     title: "<title>"
-    layout: { columns: 3, button-width: 112 }
+    layout:
+      columns: 3
+      button-width: 112
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

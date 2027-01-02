@@ -8,7 +8,8 @@ schema-version: 1
 #     enabled: true
 #     source: luckperms:vip
 #     name: "赞助玩家"
-#     description: ["拥有 VIP 权限组的玩家"]
+#     description:
+#       - "拥有 VIP 权限组的玩家"
 #     icon: GOLD_INGOT
 #     order: 10
 # source 可用 permission:server.builder、luckperms:vip（有效 group.vip 权限）或附属身份 guild:builders。
@@ -32,36 +33,50 @@ bypass:
       name: "巡查通行"
       icon: FEATHER
       order: 10
-      categories: [movement]
+      categories:
+        - movement
     builder:
       name: "建筑维护"
       icon: DIAMOND_PICKAXE
       order: 20
-      categories: [build, interact, entity]
+      categories:
+        - build
+        - interact
+        - entity
     warehouse:
       name: "仓库检查"
       icon: CHEST
       order: 30
-      description: ["仅容器和交互，不含放置和破坏"]
-      categories: [container, interact]
+      description:
+        - "仅容器和交互，不含放置和破坏"
+      categories:
+        - container
+        - interact
       default-duration: 5m
-      allowed-scopes: [domain, world]
+      allowed-scopes:
+        - domain
+        - world
     staff:
       name: "领地管理"
       icon: WRITABLE_BOOK
       order: 40
-      categories: [movement, management]
+      categories:
+        - movement
+        - management
     land:
       name: "圈地限制"
       icon: GOLDEN_HOE
       order: 50
-      categories: [limit, protected-area]
+      categories:
+        - limit
+        - protected-area
       default-scope: server
       require-confirmation: true
     billing:
       name: "经济管理"
       icon: GOLD_INGOT
       order: 60
-      categories: [economy]
+      categories:
+        - economy
       default-scope: server
       require-confirmation: true

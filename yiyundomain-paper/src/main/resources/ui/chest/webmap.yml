@@ -12,114 +12,185 @@ items:
     slot: 13
     material: "FEATHER"
     name: "地图标注"
-    lore: ["纯文本；留空跟随领地显示名", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "纯文本；留空跟随领地显示名"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   fill:
     type: BUTTON
     slot: 20
     material: "PAINTING"
     name: "填充颜色"
-    lore: ["例如 #55AAFF，留空使用默认颜色", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "例如 #55AAFF，留空使用默认颜色"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   stroke:
     type: BUTTON
     slot: 22
     material: "GLOWSTONE_DUST"
     name: "边框颜色"
-    lore: ["例如 #3388FF，留空使用默认颜色", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "例如 #3388FF，留空使用默认颜色"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   opacity:
     type: BUTTON
     slot: 24
     material: "LADDER"
     name: "填充不透明度"
-    lore: ["0 到 100，-1 跟随图层默认值", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "0 到 100，-1 跟随图层默认值"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hidden:
     type: BUTTON
     slot: 37
     material: "FILLED_MAP"
     name: "隐藏整块领地"
-    lore: ["子领地和公开挂牌也会从地图移除", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "子领地和公开挂牌也会从地图移除"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_owner:
     type: BUTTON
     slot: 39
     material: "GOLDEN_HELMET"
     name: "隐藏领主名字"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_description:
     type: BUTTON
     slot: 41
     material: "KNOWLEDGE_BOOK"
     name: "隐藏简介"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   hide_members:
     type: BUTTON
     slot: 43
     material: "TOTEM_OF_UNDYING"
     name: "隐藏成员数量"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   reset:
     type: BUTTON
     slot: 48
     material: "BUCKET"
     name: "恢复默认样式"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   save:
     type: BUTTON
     slot: 50
     material: "WRITABLE_BOOK"
     name: "保存地图设置"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 49, "51-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 49
+      - "51-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

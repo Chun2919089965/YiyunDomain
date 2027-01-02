@@ -22,6 +22,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.jspecify.annotations.Nullable;
 
 /// 进出、靠近领地时写什么。只拼文字，什么时候显示由调用的人决定。
@@ -100,7 +101,9 @@ public record Greetings(Titles titles, UUID viewer, String name, UnaryOperator<C
     }
 
     private Component painted(String paint, Component called) {
-        return text("greeting.paint." + paint, arg("name", render.apply(called)));
+        Component original = render.apply(called);
+        Component styled = render.apply(text("greeting.paint." + paint, arg("name", original)));
+        return styled instanceof TranslatableComponent ? original : styled;
     }
 
     /// 前面已经写着上级领地时的称呼。

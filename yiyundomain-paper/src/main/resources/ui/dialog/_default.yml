@@ -9,19 +9,32 @@ layout:
   close-with-escape: true
 
 body:
-  - { type: INFO, icon: true, lines: ["<info>"] }
+  - type: INFO
+    icon: true
+    lines:
+      - "<info>"
 
 buttons:
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<lines>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<lines>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

@@ -10,107 +10,165 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   service:
     type: BUTTON
     icon: "@icon"
     label: "Service"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   database:
     type: BUTTON
     icon: "@icon"
     label: "Database"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   queue:
     type: BUTTON
     icon: "@icon"
     label: "Write queue"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   domains:
     type: BUTTON
     icon: "@icon"
     label: "Domain data"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   worlds:
     type: BUTTON
     icon: "@icon"
     label: "Worlds"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   teleports:
     type: BUTTON
     icon: "@icon"
     label: "Teleports"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   payments:
     type: BUTTON
     icon: "@icon"
     label: "Transactions"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   backup:
     type: BUTTON
     icon: "@icon"
     label: "Auto-backups"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   protection:
     type: BUTTON
     icon: "@icon"
     label: "Protection"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   issues:
     type: BUTTON
     icon: "@icon"
     label: "View issues"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   refresh:
     type: BUTTON
     icon: "@icon"
     label: "Check again"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 150, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 150, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 150
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 150
+    tooltip: []
 
 texts:
   ui.need.permission: "You do not have permission for this action"

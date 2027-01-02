@@ -12,78 +12,127 @@ items:
     slot: 19
     material: "GOLD_INGOT"
     name: "价格"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   buyer:
     type: BUTTON
     slot: 21
     material: "@icon"
     name: "卖给谁"
-    lore: ["指定一个人后，价格填 0 就是赠送", "<facts>", "<hints>"]
+    lore:
+      - "指定一个人后，价格填 0 就是赠送"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   keep_members:
     type: BUTTON
     slot: 23
     material: "TOTEM_OF_UNDYING"
     name: "保留现有成员"
-    lore: ["关闭时新主人从空白开始", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "关闭时新主人从空白开始"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lifetime:
     type: BUTTON
     slot: 25
     material: "RECOVERY_COMPASS"
     name: "挂牌有效期"
-    lore: ["留空使用默认值，0 永久，例如 6h、7d、2w", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "留空使用默认值，0 永久，例如 6h、7d、2w"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   list:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "挂牌出售"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   withdraw:
     type: BUTTON
     slot: 51
     material: "RED_DYE"
     name: "撤下"
-    lore: ["不再出售", "<facts>", "<hints>"]
+    lore:
+      - "不再出售"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

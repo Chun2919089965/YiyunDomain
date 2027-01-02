@@ -10,113 +10,180 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   all:
     type: BUTTON
     icon: "@icon"
     label: "所有领地"
-    tooltip: ["按名称或主人搜索", "<facts>", "<hints>"]
+    tooltip:
+      - "按名称或主人搜索"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   frozen:
     type: BUTTON
     icon: "@icon"
     label: "冻结的领地"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   archived:
     type: BUTTON
     icon: "@icon"
     label: "归档的领地"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   diagnose:
     type: BUTTON
     icon: "@icon"
     label: "健康监测"
-    tooltip: ["检查服务、数据完整性与保护状态", "<facts>", "<hints>"]
+    tooltip:
+      - "检查服务、数据完整性与保护状态"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   finance:
     type: BUTTON
     icon: "@icon"
     label: "资金对账"
-    tooltip: ["查看待核对流水与合约押金，不执行退款", "<facts>", "<hints>"]
+    tooltip:
+      - "查看待核对流水与合约押金，不执行退款"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   verify:
     type: BUTTON
     icon: "@icon"
     label: "备份管理"
-    tooltip: ["浏览并验证本地 ZIP，不会还原数据", "<facts>", "<hints>"]
+    tooltip:
+      - "浏览并验证本地 ZIP，不会还原数据"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   servers:
     type: BUTTON
     icon: "@icon"
     label: "服务器群"
-    tooltip: ["查看群组中各服务器的状态", "<facts>", "<hints>"]
+    tooltip:
+      - "查看群组中各服务器的状态"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   bypass:
     type: BUTTON
     icon: "@icon"
     label: "绕过模式"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   reload:
     type: BUTTON
     icon: "@icon"
     label: "重载配置"
-    tooltip: ["配置有误时继续使用旧配置", "<facts>", "<hints>"]
+    tooltip:
+      - "配置有误时继续使用旧配置"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   disable:
     type: BUTTON
     icon: "@icon"
     label: "关闭绕过"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   runtime:
     type: BUTTON
     icon: "@icon"
     label: "运行状态"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   refresh:
     type: BUTTON
     icon: "@icon"
     label: "刷新面板"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 150, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 150, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 150
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 150
+    tooltip: []
 
 texts:
   ui.admin.review_reload: "点击查看重载确认"

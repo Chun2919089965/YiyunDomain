@@ -6,9 +6,12 @@ share-database: true
 # 每个插件只列一次，不授权时保留 plugins: {}。示例（替换最后一行）：
 # plugins:
 #   MyDomainRewards:
-#     abilities: [POLICY]
+#     abilities:
+#       - POLICY
 #   MyDomainAdmin:
-#     abilities: [ADMINISTRATION, TRUSTED_CREATION]
+#     abilities:
+#       - ADMINISTRATION
+#       - TRUSTED_CREATION
 # TRUSTED_CREATION：免费且不受尺寸限制地创建领地。
 # ADMINISTRATION：跨服过户、恢复及跳过检查等高风险管理操作。
 # POLICY：调整价格、额外额度和临时飞行能力。

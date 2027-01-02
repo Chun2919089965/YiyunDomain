@@ -12,226 +12,367 @@ items:
     slot: 21
     material: "GOLDEN_HOE"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   apply:
     type: BUTTON
     slot: 22
     priority: 2
     material: "LIME_DYE"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   stop:
     type: BUTTON
     slot: 23
     material: "RED_DYE"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   radius:
     type: BUTTON
     slot: 20
     priority: 2
     material: "COMPASS"
     name: "半径"
-    lore: ["从你脚下往四周各多少格", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "从你脚下往四周各多少格"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   name:
     type: BUTTON
     slot: 20
     priority: 1
     material: "FEATHER"
     name: "名称"
-    lore: ["以后可以改", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "以后可以改"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   use:
     type: BUTTON
     slot: 22
     priority: 1
     material: "BOOKSHELF"
     name: "<label>"
-    lore: ["决定访客一开始能做什么", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "决定访客一开始能做什么"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   wand:
     type: BUTTON
     slot: 24
     priority: 2
     material: "@icon"
     name: "<label>"
-    lore: ["左键第一个角，右键第二个角，潜行 + 右键确认", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "左键第一个角，右键第二个角，潜行 + 右键确认"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   adjust:
     type: BUTTON
     slot: 24
     priority: 1
     material: "PISTON"
     name: "调整范围"
-    lore: ["推拉各个面，或填写坐标", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "推拉各个面，或填写坐标"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   regions:
     type: BUTTON
     slot: 28
     material: "GLOWSTONE_DUST"
     name: "管理区域草稿"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   add:
     type: BUTTON
     slot: 29
     material: "LIME_DYE"
     name: "继续添加区域"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   cut:
     type: BUTTON
     slot: 30
     material: "RED_DYE"
     name: "切除一块区域"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   clip:
     type: BUTTON
     slot: 31
     material: "IRON_BARS"
     name: "裁掉父领地以外的部分（可撤销）"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   bottom:
     type: BUTTON
     slot: 32
     material: "LADDER"
     name: "三维子领地下界 Y（含）"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   top:
     type: BUTTON
     slot: 33
     material: "LADDER"
     name: "三维子领地上界 Y（含）"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   extend:
     type: BUTTON
     slot: 34
     material: "GLOWSTONE_DUST"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   undo:
     type: BUTTON
     slot: 38
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   bounded:
     type: BUTTON
     slot: 40
     priority: 2
     material: "@icon"
     name: "按填写的高度改为三维子领地"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   unbounded:
     type: BUTTON
     slot: 40
     priority: 1
     material: "@icon"
     name: "改为平面子领地（高度不限）"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   redo:
     type: BUTTON
     slot: 42
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   around:
     type: BUTTON
     slot: 49
     priority: 2
     material: "SLIME_BALL"
     name: "圈这块地"
-    lore: ["从脚下向上、向下预留高度，下一步可调整范围并确认价格和名称", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "从脚下向上、向下预留高度，下一步可调整范围并确认价格和名称"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   create:
     type: BUTTON
     slot: 49
     priority: 1
     material: "EMERALD_BLOCK"
     name: "<label>"
-    lore: ["用上面的名称和用途创建", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "用上面的名称和用途创建"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   discard:
     type: BUTTON
     slot: 51
     material: "BUCKET"
     name: "重新选"
-    lore: ["确认后放弃整份创建草稿", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "确认后放弃整份创建草稿"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

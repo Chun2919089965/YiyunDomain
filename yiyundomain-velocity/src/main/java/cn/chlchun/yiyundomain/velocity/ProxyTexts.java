@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.velocity;
 
+import cn.chlchun.yiyundomain.core.config.BlockYaml;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import java.io.IOException;
@@ -45,7 +46,7 @@ final class ProxyTexts {
             if (Files.isSymbolicLink(file)) { throw new IOException("语言包不能是符号链接: " + file); }
             if (Files.notExists(file)) { Files.writeString(file, defaults, java.nio.file.StandardOpenOption.CREATE_NEW); }
             Map<String, String> texts = parse(defaults);
-            texts.putAll(parse(Files.readString(file)));
+            texts.putAll(load(file));
             store.registerAll(locale, texts);
             // 同一语言的其他地区（例如 zh_TW、en_GB）也使用它。
             store.registerAll(Locale.of(locale.getLanguage()), texts);
@@ -54,7 +55,7 @@ final class ProxyTexts {
             for (Path file : files.filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)).toList()) {
                 String name = file.getFileName().toString();
                 if (!name.matches("[a-z]{2,3}_[A-Z]{2}\\.yml") || name.equals("zh_CN.yml") || name.equals("en_US.yml")) { continue; }
-                store.registerAll(Locale.forLanguageTag(name.substring(0, name.length() - 4).replace('_', '-')), parse(Files.readString(file)));
+                store.registerAll(Locale.forLanguageTag(name.substring(0, name.length() - 4).replace('_', '-')), load(file));
             }
         }
         GlobalTranslator.translator().addSource(store);
@@ -64,6 +65,16 @@ final class ProxyTexts {
         try (var input = Objects.requireNonNull(ProxyTexts.class.getResourceAsStream("/velocity/" + locale + ".yml"))) {
             return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    static Map<String, String> load(Path file) throws IOException {
+        String original = Files.readString(file);
+        var values = parse(original);
+        String expanded = BlockYaml.expand(original);
+        if (!expanded.equals(original) && values.equals(parse(expanded))) {
+            ProxyConfig.replace(file, original, expanded, file.getFileName() + "-format-");
+        }
+        return values;
     }
 
     static Map<String, String> parse(String source) throws IOException {

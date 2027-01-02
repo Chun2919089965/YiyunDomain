@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   all:
@@ -20,34 +21,64 @@ buttons:
     position: AFTER_LIST
     icon: "@icon"
     label: "全部领地"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green><label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green><label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "上一页", tooltip: [] }
-  next: { icon: "@next", label: "下一页", tooltip: [] }
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "上一页"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "下一页"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

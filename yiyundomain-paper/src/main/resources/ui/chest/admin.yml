@@ -9,123 +9,202 @@ items:
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   all:
     type: BUTTON
     slot: 11
     material: "GRASS_BLOCK"
     name: "所有领地"
-    lore: ["按名称或主人搜索", "<facts>", "<hints>"]
+    lore:
+      - "按名称或主人搜索"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   frozen:
     type: BUTTON
     slot: 13
     material: "BLUE_ICE"
     name: "冻结的领地"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   archived:
     type: BUTTON
     slot: 15
     material: "BARREL"
     name: "归档的领地"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   diagnose:
     type: BUTTON
     slot: 20
     material: "SPYGLASS"
     name: "健康监测"
-    lore: ["检查服务、数据完整性与保护状态", "<facts>", "<hints>"]
+    lore:
+      - "检查服务、数据完整性与保护状态"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   finance:
     type: BUTTON
     slot: 22
     material: "GOLD_INGOT"
     name: "资金对账"
-    lore: ["查看待核对流水与合约押金，不执行退款", "<facts>", "<hints>"]
+    lore:
+      - "查看待核对流水与合约押金，不执行退款"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   verify:
     type: BUTTON
     slot: 24
     material: "CLOCK"
     name: "备份管理"
-    lore: ["浏览并验证本地 ZIP，不会还原数据", "<facts>", "<hints>"]
+    lore:
+      - "浏览并验证本地 ZIP，不会还原数据"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   servers:
     type: BUTTON
     slot: 29
     material: "BEACON"
     name: "服务器群"
-    lore: ["查看群组中各服务器的状态", "<facts>", "<hints>"]
+    lore:
+      - "查看群组中各服务器的状态"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   bypass:
     type: BUTTON
     slot: 31
     material: "BLAZE_ROD"
     name: "绕过模式"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      'on': { material: "LIME_DYE", glint: true }
-      'off': { material: "RED_DYE" }
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      'on':
+        material: "LIME_DYE"
+        glint: true
+      'off':
+        material: "RED_DYE"
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   reload:
     type: BUTTON
     slot: 33
     material: "SUGAR"
     name: "重载配置"
-    lore: ["配置有误时继续使用旧配置", "<facts>", "<hints>"]
+    lore:
+      - "配置有误时继续使用旧配置"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   runtime:
     type: BUTTON
     slot: 40
     material: "@icon"
     name: "运行状态"
-    lore: ["<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   refresh:
     type: BUTTON
     slot: 49
     material: "NETHER_STAR"
     name: "刷新面板"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 51
+      - 52
     material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []

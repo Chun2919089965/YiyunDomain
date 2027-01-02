@@ -12,39 +12,62 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   save:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   keep:
     type: BUTTON
     icon: "@icon"
     label: "Keep draft and close"
-    tooltip: ["No charge. Sneak + right-click with the tool to resume. Logout clears temporary region picks, forms and history", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "No charge. Sneak + right-click with the tool to resume. Logout clears temporary region picks, forms and history"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   continue:
     type: BUTTON
     icon: "@icon"
     label: "Continue editing"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   discard:
     type: BUTTON
     icon: "@icon"
     label: "Discard draft changes"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

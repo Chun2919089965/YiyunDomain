@@ -12,96 +12,154 @@ items:
     slot: 11
     material: "GRASS_BLOCK"
     name: "名称"
-    lore: ["用在命令里，不能重复", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "用在命令里，不能重复"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   display_name:
     type: BUTTON
     slot: 13
     material: "FEATHER"
     name: "显示名"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   description:
     type: BUTTON
     slot: 15
     material: "KNOWLEDGE_BOOK"
     name: "简介"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   enter_message:
     type: BUTTON
     slot: 30
     material: "BELL"
     name: "进入时的消息"
-    lore: ["可以用 {player} {owner} {domain}", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "可以用 {player} {owner} {domain}"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   leave_message:
     type: BUTTON
     slot: 32
     material: "OAK_DOOR"
     name: "离开时的消息"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   icon:
     type: BUTTON
     slot: 39
     material: "@icon"
     name: "图标"
-    lore: ["显示在领地列表里", "<facts>", "<hints>"]
+    lore:
+      - "显示在领地列表里"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   webmap:
     type: BUTTON
     slot: 41
     material: "FILLED_MAP"
     name: "网页地图"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   save:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "保存"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", "50-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - "50-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

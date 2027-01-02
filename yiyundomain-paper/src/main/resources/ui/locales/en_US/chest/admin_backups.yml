@@ -9,66 +9,109 @@ items:
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   latest:
     type: BUTTON
     slot: 12
     material: "SPYGLASS"
     name: "Verify latest"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   refresh:
     type: BUTTON
     slot: 14
     material: "@icon"
     name: "Refresh list"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   entry:
     type: LIST
-    slots: ["19-25","28-34","37-43"]
+    slots:
+      - "19-25"
+      - "28-34"
+      - "37-43"
     source: admin_backups
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "Previous"
-    lore: ["<lines>"]
-    actions: { any: "previous", right: "first" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "previous"
+      right: "first"
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "Next"
-    lore: ["<lines>"]
-    actions: { any: "next", right: "last" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "next"
+      right: "last"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 51
+      - 52
     material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []

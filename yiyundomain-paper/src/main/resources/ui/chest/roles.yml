@@ -12,66 +12,117 @@ items:
     slot: 49
     material: "LIME_DYE"
     name: "新建角色"
-    lore: ["起个名字，从现有的角色开始调整", "<facts>", "<hints>"]
+    lore:
+      - "起个名字，从现有的角色开始调整"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   restore:
     type: BUTTON
     slot: 51
     material: "BUCKET"
     name: "恢复自带角色"
-    lore: ["按服务器预设还原默认角色，自己新建的不变", "<facts>", "<hints>"]
+    lore:
+      - "按服务器预设还原默认角色，自己新建的不变"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   entry:
     type: LIST
-    slots: [10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32, 34]
+    slots:
+      - 10
+      - 12
+      - 14
+      - 16
+      - 19
+      - 21
+      - 23
+      - 25
+      - 28
+      - 30
+      - 32
+      - 34
     source: roles
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "上一页"
-    lore: ["<lines>"]
-    actions: { any: "previous", right: "first" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "previous"
+      right: "first"
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "下一页"
-    lore: ["<lines>"]
-    actions: { any: "next", right: "last" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "next"
+      right: "last"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

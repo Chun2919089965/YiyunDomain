@@ -22,7 +22,7 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    compileOnly("cn.chlchun.yiyundomain:yiyundomain-api:1.0.1")
+    compileOnly("cn.chlchun.yiyundomain:yiyundomain-api:1.0.2")
 }
 ```
 
@@ -34,11 +34,11 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    compileOnly 'cn.chlchun.yiyundomain:yiyundomain-api:1.0.1'
+    compileOnly 'cn.chlchun.yiyundomain:yiyundomain-api:1.0.2'
 }
 ```
 
-也可以只复制 API 主 JAR 到接入方的 `libs/`，将上面的依赖替换为 `compileOnly(files("libs/yiyundomain-api-1.0.1.jar"))`。不要复制 `-sources` 或 `-javadoc` 文件作为编译依赖。
+也可以只复制 API 主 JAR 到接入方的 `libs/`，将上面的依赖替换为 `compileOnly(files("libs/yiyundomain-api-1.0.2.jar"))`。不要复制 `-sources` 或 `-javadoc` 文件作为编译依赖。
 
 ### Maven
 
@@ -55,7 +55,7 @@ dependencies {
   <dependency>
     <groupId>cn.chlchun.yiyundomain</groupId>
     <artifactId>yiyundomain-api</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>

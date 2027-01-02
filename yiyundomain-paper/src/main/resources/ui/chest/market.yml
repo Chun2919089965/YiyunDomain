@@ -5,7 +5,8 @@ schema-version: 1
 size: 54
 title: "<title>"
 frame: trade
-hidden: [search]
+hidden:
+  - search
 
 items:
   kind:
@@ -13,138 +14,224 @@ items:
     slot: 1
     material: "@icon"
     name: "<label>"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   sort:
     type: BUTTON
     slot: 2
     material: "REPEATER"
     name: "<label>"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   query:
     type: BUTTON
     slot: 3
     material: "@icon"
     name: "<label>"
-    lore: ["输入领地名、服名或领主名的一部分", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "输入领地名、服名或领主名的一部分"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   mine:
     type: BUTTON
     slot: 5
     material: "TOTEM_OF_UNDYING"
     name: "我的挂牌"
-    lore: ["只显示自己发布的挂牌", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "只显示自己发布的挂牌"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   max_price:
     type: BUTTON
     slot: 6
     material: "IRON_BARS"
     name: "最高售价或日租"
-    lore: ["留空表示不限", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "留空表示不限"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   min_area:
     type: BUTTON
     slot: 7
     material: "PISTON"
     name: "最小面积"
-    lore: ["留空表示不限", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "留空表示不限"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   invoices:
     type: BUTTON
     slot: 47
     material: "RECOVERY_COMPASS"
     name: "合约账单"
-    lore: ["查看本人租入、出租的历次账单", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "查看本人租入、出租的历次账单"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   world:
     type: BUTTON
     slot: 49
     material: "FILLED_MAP"
     name: "只看这个世界"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   leases:
     type: BUTTON
     slot: 51
     material: "EMERALD"
     name: "我的租约"
-    lore: ["查看正在租用的领地", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "查看正在租用的领地"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lettings:
     type: BUTTON
     slot: 52
     material: "GRASS_BLOCK"
     name: "我的出租"
-    lore: ["管理空置单元、现有合约与即将到期的出租", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "管理空置单元、现有合约与即将到期的出租"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   entry:
     type: LIST
-    slots: ["10-16", "19-25", "28-34", "37-43"]
+    slots:
+      - "10-16"
+      - "19-25"
+      - "28-34"
+      - "37-43"
     source: market
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "上一页"
-    lore: ["<lines>"]
-    actions: { any: "previous", right: "first" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "previous"
+      right: "first"
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "下一页"
-    lore: ["<lines>"]
-    actions: { any: "next", right: "last" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "next"
+      right: "last"
   border:
     type: DECORATION
-    slots: [9, "17-18", "26-27", "35-36", 44]
+    slots:
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

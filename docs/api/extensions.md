@@ -12,11 +12,14 @@
 share-database: false
 plugins:
   MyClaimTool:
-    abilities: [TRUSTED_CREATION]
+    abilities:
+      - TRUSTED_CREATION
   MyDomainAdmin:
-    abilities: [ADMINISTRATION]
+    abilities:
+      - ADMINISTRATION
   MyRewards:
-    abilities: [POLICY]
+    abilities:
+      - POLICY
 ```
 
 - `TRUSTED_CREATION`：允许用 `scope.editor()` 提交 `DomainEditor.Options.of(getName()).chargePrice(false).ignoreSizeLimit(true)`。不等于管理员权限；仍检查冲突、数量、世界高度等。未授权返回 `Failure.NoPermission`。

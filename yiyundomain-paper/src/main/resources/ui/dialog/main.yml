@@ -12,93 +12,148 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   domains:
     type: BUTTON
     icon: "@icon"
     label: "我的领地"
-    tooltip: ["你拥有、管理、加入和租用的领地", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "你拥有、管理、加入和租用的领地"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   create:
     type: BUTTON
     icon: "@icon"
     label: "创建领地"
-    tooltip: ["以自己为中心快速圈地，或自己点两个角", "<hints>"]
+    tooltip:
+      - "以自己为中心快速圈地，或自己点两个角"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   nearby:
     type: BUTTON
     icon: "@icon"
     label: "这里和附近"
-    tooltip: ["脚下和周围都是谁的地", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "脚下和周围都是谁的地"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   expand:
     type: BUTTON
     icon: "@icon"
     label: "更多功能"
-    tooltip: ["玩家团队、领地分组和成员授权", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "玩家团队、领地分组和成员授权"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "领地分组"
-    tooltip: ["把多块领地放在一起，批量修改或持续授权", "<facts>", "<hints>"]
+    tooltip:
+      - "把多块领地放在一起，批量修改或持续授权"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   access:
     type: BUTTON
     icon: "@icon"
     label: "成员与授权"
-    tooltip: ["管理直接成员、授予权限或查询权限来源", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "管理直接成员、授予权限或查询权限来源"
+      - "<hints>"
+    actions:
+      click: "action:self"
   teams:
     type: BUTTON
     icon: "@icon"
     label: "玩家团队"
-    tooltip: ["维护一份玩家名单，团队授权随成员进出自动更新", "<facts>", "<hints>"]
+    tooltip:
+      - "维护一份玩家名单，团队授权随成员进出自动更新"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   market:
     type: BUTTON
     icon: "@icon"
     label: "领地市场"
-    tooltip: ["购买或租用别人的领地", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "购买或租用别人的领地"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inbox:
     type: BUTTON
     icon: "@icon"
     label: "消息中心"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      unread: { label: "<yellow><label>" }
-    actions: { click: "action:self" }
+      unread:
+        label: "<yellow><label>"
+    actions:
+      click: "action:self"
   preferences:
     type: BUTTON
     icon: "@icon"
     label: "个人设置"
-    tooltip: ["界面样式、边界显示、进出提示", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "界面样式、边界显示、进出提示"
+      - "<hints>"
+    actions:
+      click: "action:self"
   admin:
     type: BUTTON
     icon: "@icon"
     label: "管理面板"
-    tooltip: ["全服领地、绕过模式、重新加载", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "全服领地、绕过模式、重新加载"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

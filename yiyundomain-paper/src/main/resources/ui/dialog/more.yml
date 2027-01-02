@@ -12,85 +12,143 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   appearance:
     type: BUTTON
     icon: "@icon"
     label: "名称和外观"
-    tooltip: ["名称、简介、进出消息、图标", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "名称、简介、进出消息、图标"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   set_teleport:
     type: BUTTON
     icon: "@icon"
     label: "设置传送点"
-    tooltip: ["把传送点设在你现在站的位置", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "把传送点设在你现在站的位置"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   subdomains:
     type: BUTTON
     icon: "@icon"
     label: "子领地"
-    tooltip: ["在领地里划出单独管理的区域", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "在领地里划出单独管理的区域"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   history:
     type: BUTTON
     icon: "@icon"
     label: "变更历史"
-    tooltip: ["查看领地变更，回滚仍需要管理员权限", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "查看领地变更，回滚仍需要管理员权限"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   border:
     type: BUTTON
     icon: "@icon"
     label: "显示边界"
-    tooltip: ["关闭菜单，在世界里显示边界和名字", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "关闭菜单，在世界里显示边界和名字"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   sell:
     type: BUTTON
     icon: "@icon"
     label: "出售或转让"
-    tooltip: ["公开出售，或只卖给、送给某个人", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "公开出售，或只卖给、送给某个人"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep:
     type: BUTTON
     icon: "@icon"
     label: "维护费"
-    tooltip: ["下次扣费的时间，补缴欠费", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "下次扣费的时间，补缴欠费"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   regions:
     type: BUTTON
     icon: "@icon"
     label: "区域管理"
-    tooltip: ["添加、调整、拆分或切除区域", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "添加、调整、拆分或切除区域"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   rent_out:
     type: BUTTON
     icon: "@icon"
     label: "出租"
-    tooltip: ["设置租金和租期，挂到租赁市场", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "设置租金和租期，挂到租赁市场"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   delete:
     type: BUTTON
     icon: "@icon"
     label: "删除领地"
-    tooltip: ["删除后不能撤销", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "删除后不能撤销"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   leave:
     type: BUTTON
     icon: "@icon"
     label: "退出领地"
-    tooltip: ["不再是这里的成员", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "不再是这里的成员"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "返回", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "关闭", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "返回"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "关闭"
+    width: 160
+    tooltip: []
 
 # 以下文案仅在本页生效。修改时请保留尖括号中的数据变量。
 texts:

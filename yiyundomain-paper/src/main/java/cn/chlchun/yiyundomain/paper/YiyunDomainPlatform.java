@@ -294,11 +294,11 @@ public final class YiyunDomainPlatform implements Listener {
         try {
             List<String> changes = files.addNewOptions();
             if (!changes.isEmpty()) {
-                plugin.getSLF4JLogger().info("已自动更新 {} 项配置，原文件备份见 data/backups/", changes.size());
+                plugin.getSLF4JLogger().info("已自动更新 {} 个配置文件（展开行内配置或补齐缺项），原文件备份见 data/backups/", changes.size());
             }
             return changes;
         } catch (ConfigException | IOException e) {
-            plugin.getSLF4JLogger().warn("没能把新选项加进配置文件，先用默认值：{}", e.getMessage());
+            plugin.getSLF4JLogger().warn("未能自动更新配置文件，继续加载现有配置：{}", e.getMessage());
             return List.of();
         }
     }

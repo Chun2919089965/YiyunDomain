@@ -4,7 +4,8 @@ schema-version: 1
 size: 54
 title: "<title>"
 frame: trade
-hidden: [search]
+hidden:
+  - search
 
 items:
   kind:
@@ -12,138 +13,224 @@ items:
     slot: 1
     material: "@icon"
     name: "<label>"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   sort:
     type: BUTTON
     slot: 2
     material: "REPEATER"
     name: "<label>"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   query:
     type: BUTTON
     slot: 3
     material: "@icon"
     name: "<label>"
-    lore: ["Part of a domain, server ID or owner name", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Part of a domain, server ID or owner name"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   mine:
     type: BUTTON
     slot: 5
     material: "TOTEM_OF_UNDYING"
     name: "My listings"
-    lore: ["Only show your listings", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Only show your listings"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   max_price:
     type: BUTTON
     slot: 6
     material: "IRON_BARS"
     name: "Max sale price or daily rent"
-    lore: ["Empty for no limit", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Empty for no limit"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   min_area:
     type: BUTTON
     slot: 7
     material: "PISTON"
     name: "Minimum area"
-    lore: ["Empty for no limit", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Empty for no limit"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   invoices:
     type: BUTTON
     slot: 47
     material: "RECOVERY_COMPASS"
     name: "Contract invoices"
-    lore: ["Rent charged to you or payable to you", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Rent charged to you or payable to you"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   world:
     type: BUTTON
     slot: 49
     material: "FILLED_MAP"
     name: "This world only"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   leases:
     type: BUTTON
     slot: 51
     material: "EMERALD"
     name: "My leases"
-    lore: ["View the domains you rent", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "View the domains you rent"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lettings:
     type: BUTTON
     slot: 52
     material: "GRASS_BLOCK"
     name: "My rental properties"
-    lore: ["Manage vacant units, contracts and upcoming expirations", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Manage vacant units, contracts and upcoming expirations"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   entry:
     type: LIST
-    slots: ["10-16", "19-25", "28-34", "37-43"]
+    slots:
+      - "10-16"
+      - "19-25"
+      - "28-34"
+      - "37-43"
     source: market
     material: "@icon"
     name: "<label>"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   previous:
     type: PREVIOUS
     slot: 48
     material: "ARROW"
     name: "Previous page"
-    lore: ["<lines>"]
-    actions: { any: "previous", right: "first" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "previous"
+      right: "first"
   next:
     type: NEXT
     slot: 50
     material: "ARROW"
     name: "Next page"
-    lore: ["<lines>"]
-    actions: { any: "next", right: "last" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "next"
+      right: "last"
   border:
     type: DECORATION
-    slots: [9, "17-18", "26-27", "35-36", 44]
+    slots:
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

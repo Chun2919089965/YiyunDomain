@@ -7,6 +7,7 @@ velocity-api = "4.4.1"
 # 工具与库
 jspecify = "1.0.1"
 configurate = "4.2.0"
+snakeyaml = "2.6"
 junit = "5.14.5"
 jqwik = "1.10.2"
 archunit = "1.5.1"
@@ -44,6 +45,7 @@ placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholder
 miniplaceholders = { module = "io.github.miniplaceholders:miniplaceholders-api", version.ref = "miniplaceholders" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

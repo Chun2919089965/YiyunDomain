@@ -32,9 +32,8 @@
 | Starting point | What to do |
 | --- | --- |
 | New server | [Install the universal JAR](#installation), then use a non-member account to verify protection. |
-| 1.0.0 server | Stop all nodes, back up your server and replace the universal JAR on every node. No data migration or menu reset is required. |
-| Beta.10 server | Keep the data directory. Follow the [menu checklist (中文)](docs/UI.md#从-beta10-更新菜单) for both languages, even if you use defaults. Move unchanged old pages aside, merge custom ones, then run `/yd ui check`. |
-| Beta.9 or older | Do not replace the JAR in place. Identify the exact build and follow the [upgrade and rollback guide (中文)](docs/UPGRADE.md#升级窗口). |
+| 1.0.0 or 1.0.1 | Stop all nodes, back up your server and replace the universal JAR on every node. No data migration or menu reset is required. |
+| Earlier builds | Identify the exact build and follow the [upgrade and rollback guide (中文)](docs/UPGRADE.md#升级窗口) before replacing the JAR. |
 
 ## Features
 
@@ -66,7 +65,7 @@ For a [Velocity 4.x network](docs/NETWORK.md), use the same JAR on the proxy and
 
 ## Developer API
 
-To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.1.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
+To build from source, use JDK 25 and run `./gradlew universalJar` (`.\gradlew.bat universalJar` on Windows). This checkout builds `build/libs/YiyunDomain-1.0.2.jar`. For API artifacts, follow the [local Maven build guide](docs/api/getting-started.md).
 
 Use [yiyundomain-api](yiyundomain-api/README.md) as a compile-only dependency. To check whether a player can break a block, call this on a thread allowed to access both Bukkit objects:
 

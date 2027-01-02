@@ -9,105 +9,160 @@ items:
     slot: 11
     material: "LIME_DYE"
     name: "快速授权"
-    lore: ["只授予游戏行为权限。委派管理请先添加直接成员", "<hints>"]
+    lore:
+      - "只授予游戏行为权限。委派管理请先添加直接成员"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   grants:
     type: BUTTON
     slot: 13
     material: "WRITABLE_BOOK"
     name: "查看已有授权"
-    lore: ["查看时限、预览撤销后的权限、解除授权", "<hints>"]
+    lore:
+      - "查看时限、预览撤销后的权限、解除授权"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   inspect:
     type: BUTTON
     slot: 15
     material: "SPYGLASS"
     name: "权限查询"
-    lore: ["逐层查看某位玩家最终为何允许或拒绝", "<hints>"]
+    lore:
+      - "逐层查看某位玩家最终为何允许或拒绝"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   members:
     type: BUTTON
     slot: 20
     material: "PLAYER_HEAD"
     name: "直接成员"
-    lore: ["按领地添加成员，设置个人例外和管理权限", "<hints>"]
+    lore:
+      - "按领地添加成员，设置个人例外和管理权限"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   teams:
     type: BUTTON
     slot: 22
     material: "TOTEM_OF_UNDYING"
     name: "玩家团队"
-    lore: ["整理一批玩家。入队和离队会自动更新团队授权", "<facts>", "<hints>"]
+    lore:
+      - "整理一批玩家。入队和离队会自动更新团队授权"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   groups:
     type: BUTTON
     slot: 24
     material: "CHEST"
     name: "领地分组"
-    lore: ["整理自己的领地。批量修改只执行一次，持续授权会跟随分组变化", "<facts>", "<hints>"]
+    lore:
+      - "整理自己的领地。批量修改只执行一次，持续授权会跟随分组变化"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   roles:
     type: BUTTON
     slot: 29
     material: "NAME_TAG"
     name: "权限角色"
-    lore: ["修改角色后，所有使用该角色的领地都会同步更新", "<hints>"]
+    lore:
+      - "修改角色后，所有使用该角色的领地都会同步更新"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   templates:
     type: BUTTON
     slot: 31
     material: "BOOKSHELF"
     name: "权限模板"
-    lore: ["只复制一次，修改模板不会改变已应用的领地", "<hints>"]
+    lore:
+      - "只复制一次，修改模板不会改变已应用的领地"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   auto:
     type: BUTTON
     slot: 33
     material: "OBSERVER"
     name: "自动授权"
-    lore: ["按服主开放的条件自动判定，不用维护名单", "<hints>"]
+    lore:
+      - "按服主开放的条件自动判定，不用维护名单"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 49
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "46-48", "50-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "46-48"
+      - "50-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

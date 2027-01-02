@@ -11,35 +11,55 @@ items:
     slot: 39
     material: "BUCKET"
     name: "Cancel"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   confirm:
     type: BUTTON
     slot: 41
     material: "EMERALD_BLOCK"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 22
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   border:
     type: DECORATION
-    slots: ["1-7", 9, "17-18", "26-27", "35-36", 44, "46-52"]
+    slots:
+      - "1-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "46-52"
     material: "RED_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "BLACK_STAINED_GLASS_PANE"
     name: " "
     lore: []

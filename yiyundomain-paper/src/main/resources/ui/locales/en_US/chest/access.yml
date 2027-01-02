@@ -11,105 +11,160 @@ items:
     slot: 11
     material: "LIME_DYE"
     name: "Quick grant"
-    lore: ["Gameplay only. Add a direct member to delegate management", "<hints>"]
+    lore:
+      - "Gameplay only. Add a direct member to delegate management"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   grants:
     type: BUTTON
     slot: 13
     material: "WRITABLE_BOOK"
     name: "Review grants"
-    lore: ["Review expiry, preview the remaining access or revoke a grant", "<hints>"]
+    lore:
+      - "Review expiry, preview the remaining access or revoke a grant"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   inspect:
     type: BUTTON
     slot: 15
     material: "SPYGLASS"
     name: "Check access"
-    lore: ["See what allowed or denied a player’s action, layer by layer", "<hints>"]
+    lore:
+      - "See what allowed or denied a player’s action, layer by layer"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   members:
     type: BUTTON
     slot: 20
     material: "PLAYER_HEAD"
     name: "Direct members"
-    lore: ["Add members to a domain and set exceptions or management rights", "<hints>"]
+    lore:
+      - "Add members to a domain and set exceptions or management rights"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   teams:
     type: BUTTON
     slot: 22
     material: "TOTEM_OF_UNDYING"
     name: "Player teams"
-    lore: ["Group players. Joining or leaving updates team grants", "<facts>", "<hints>"]
+    lore:
+      - "Group players. Joining or leaving updates team grants"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   groups:
     type: BUTTON
     slot: 24
     material: "CHEST"
     name: "Domain groups"
-    lore: ["Group your land. Batch edits run once; ongoing grants follow changes", "<facts>", "<hints>"]
+    lore:
+      - "Group your land. Batch edits run once; ongoing grants follow changes"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   roles:
     type: BUTTON
     slot: 29
     material: "NAME_TAG"
     name: "Permission roles"
-    lore: ["Role changes immediately affect all domains using the role", "<hints>"]
+    lore:
+      - "Role changes immediately affect all domains using the role"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   templates:
     type: BUTTON
     slot: 31
     material: "BOOKSHELF"
     name: "Permission templates"
-    lore: ["Rules are copied once. Later template edits do not affect domains", "<hints>"]
+    lore:
+      - "Rules are copied once. Later template edits do not affect domains"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   auto:
     type: BUTTON
     slot: 33
     material: "OBSERVER"
     name: "Automatic grants"
-    lore: ["Use server-approved conditions instead of maintaining a roster", "<hints>"]
+    lore:
+      - "Use server-approved conditions instead of maintaining a roster"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 49
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "46-48", "50-52"]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "46-48"
+      - "50-52"
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

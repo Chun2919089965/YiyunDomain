@@ -221,7 +221,12 @@ public record UiConfig(ChestTheme chestTheme, DialogTheme dialogTheme, Map<Local
                     size: 9
                     title: "<title>"
                     items:
-                      back: { type: BACK, slot: 4, material: ARROW, name: "<label>", lore: [] }
+                      back:
+                        type: BACK
+                        slot: 4
+                        material: ARROW
+                        name: "<label>"
+                        lore: []
                     texts:
                       ui.back: "返回"
                       ui.close: "关闭"
@@ -229,14 +234,24 @@ public record UiConfig(ChestTheme chestTheme, DialogTheme dialogTheme, Map<Local
                     schema-version: 1
                     type: CUSTOM
                     title: "<title>"
-                    layout: { columns: 1, button-width: 180, body-width: 320 }
+                    layout:
+                      columns: 1
+                      button-width: 180
+                      body-width: 320
                     body:
-                      - { type: TEXT, text: "<player>" }
+                      - type: TEXT
+                        text: "<player>"
                     buttons:
-                      main: { type: CUSTOM, label: "主菜单", actions: { click: "open:main" } }
+                      main:
+                        type: CUSTOM
+                        label: "主菜单"
+                        actions:
+                          click: "open:main"
                     navigation:
-                      back: { label: "返回" }
-                      close: { label: "关闭" }
+                      back:
+                        label: "返回"
+                      close:
+                        label: "关闭"
                     """;
             if ((kind.equals("chest") ? chest : dialog) && files.export(file, template)) {
                 written.add(file);

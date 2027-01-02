@@ -169,7 +169,9 @@ promotion:
 #     name: "新手优惠"
 #     multiplier: 0.5
 #     stack: false
-#     worlds: [world]
-#     profiles: [default]
+#     worlds:
+#       - world
+#     profiles:
+#       - default
 #     max-owned-domains: 1
 promotions: {}

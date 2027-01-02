@@ -12,80 +12,130 @@ items:
     slot: 21
     material: "RECOVERY_COMPASS"
     name: "租几期"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   auto_renew:
     type: BUTTON
     slot: 23
     material: "SUGAR"
     name: "自动续租"
-    lore: ["到期时自动扣租金，随时可以关闭", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "到期时自动扣租金，随时可以关闭"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   visit:
     type: BUTTON
     slot: 31
     material: "ENDER_PEARL"
     name: "先去看看"
-    lore: ["传送到领地", "<facts>", "<hints>"]
+    lore:
+      - "传送到领地"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   buy:
     type: BUTTON
     slot: 49
     priority: 2
     material: "EMERALD_BLOCK"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   rent:
     type: BUTTON
     slot: 49
     priority: 1
     material: "EMERALD_BLOCK"
     name: "租用"
-    lore: ["<about>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   decline:
     type: BUTTON
     slot: 51
     material: "RED_DYE"
     name: "拒绝"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

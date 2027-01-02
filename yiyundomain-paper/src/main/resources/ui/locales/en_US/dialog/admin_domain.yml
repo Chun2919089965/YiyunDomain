@@ -12,73 +12,126 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   freeze:
     type: BUTTON
     icon: "@icon"
     label: "Freeze"
-    tooltip: ["Protection stays, nobody can use it", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Protection stays, nobody can use it"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   assign:
     type: BUTTON
     icon: "@icon"
     label: "Transfer"
-    tooltip: ["Give it to another player at once", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Give it to another player at once"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   history:
     type: BUTTON
     icon: "@icon"
     label: "History"
-    tooltip: ["Who changed what and when", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Who changed what and when"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep_exempt:
     type: BUTTON
     icon: "@icon"
     label: "No upkeep"
-    tooltip: ["This domain is never charged", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "This domain is never charged"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inactive_exempt:
     type: BUTTON
     icon: "@icon"
     label: "Keep when inactive"
-    tooltip: ["Stays even if the owner is away for long", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Stays even if the owner is away for long"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   unfreeze:
     type: BUTTON
     icon: "@icon"
     label: "Unfreeze"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   restore:
     type: BUTTON
     icon: "@icon"
     label: "Restore"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   archive:
     type: BUTTON
     icon: "@icon"
     label: "Archive"
-    tooltip: ["Removes the protection but keeps the data, can be restored", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Removes the protection but keeps the data, can be restored"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   purge:
     type: BUTTON
     icon: "@icon"
     label: "Purge"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

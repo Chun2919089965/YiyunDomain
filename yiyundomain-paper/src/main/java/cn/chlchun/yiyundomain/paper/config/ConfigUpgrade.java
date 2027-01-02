@@ -1,12 +1,15 @@
 package cn.chlchun.yiyundomain.paper.config;
 
+import cn.chlchun.yiyundomain.core.config.BlockYaml;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 
 public final class ConfigUpgrade {
@@ -85,14 +88,25 @@ public final class ConfigUpgrade {
         }
     }
 
-    void plan(String name, String original, String defaults) throws ConfigException {
+    void plan(String name, String original, @Nullable String defaults) throws ConfigException {
+        String text = BlockYaml.expand(original);
+        if (defaults == null && text.equals(original)) { return; }
         var lines = ConfigText.parse(name, original);
         if (!lines.duplicates().isEmpty()) { throw new ConfigException(name, lines.duplicates().getFirst(), "重复的配置项"); }
         var keys = new ArrayList<String>();
         var node = ConfigFiles.parse(name, original);
         if (!node.isMap() || node.childrenMap().isEmpty()) { throw new ConfigException(name, "", "空文件或非映射配置不能自动升级"); }
         validate(name, node);
-        String text = original;
+        if (!text.equals(original)) {
+            if (!Objects.equals(node.raw(), ConfigFiles.parse(name, text).raw())) {
+                throw new ConfigException(name, "", "展开前后配置不一致，已跳过");
+            }
+            keys.add("展开行内配置");
+        }
+        if (defaults == null) {
+            changes.add(new Change(name, original, text, List.copyOf(keys)));
+            return;
+        }
         if (node.node("schema-version").virtual()) {
             text = "schema-version: " + SCHEMA + (original.contains("\r\n") ? "\r\n" : "\n") + text;
             keys.add("schema-version");

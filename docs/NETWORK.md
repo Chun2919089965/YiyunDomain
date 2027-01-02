@@ -13,7 +13,15 @@
 
 可以在后端 `storage.yml` 用 `database.password-env`、`network.secret-env`、`network.redis.password-env`，在代理 `config.yml` 用 `secret-env`、`redis.password-env`。值是启动进程可读的环境变量名，例如 `YD_NETWORK_SECRET`，不是密钥本身。对应明文字段必须清空，尤其是代理首启生成的 `secret`。变量名无效、未定义、内容为空或两种来源同时填写时拒绝启动。各节点必须读取同一网络密钥；改动后重启，不要将凭据粘贴到诊断报告。
 
-代理 `config.yml` 使用 `schema-version: 1`，已有 V1 配置不重写。为未标记文件补写版本号前，在同目录保存 `config-unversioned-*.bak`，其中含敏感凭据。`guarded-servers: [survival, plots]` 指定需要守卫的 Velocity 服务器，默认空列表关闭。服务器名应与后端节点标识一致。仅列入通过代理中转或 Redis 与此代理通信的后端，保留独立的大厅或维护入口。修改后重启代理。
+代理 `config.yml` 使用 `schema-version: 1`。启动时自动展开配置和语言文件中的行内集合，改写前在同目录保存 `config-format-*.bak` 或 `<地区>.yml-format-*.bak`；同时补写版本号时只备份一次，文件名为 `config-unversioned-*.bak`。配置备份含敏感凭据，请妥善保管。
+
+`guarded-servers` 指定需要守卫的 Velocity 服务器，默认空列表 `[]` 关闭。服务器名应与后端节点标识一致。仅列入通过代理中转或 Redis 与此代理通信的后端，保留独立的大厅或维护入口。修改后重启代理。
+
+```yaml
+guarded-servers:
+  - survival
+  - plots
+```
 
 代理连接正常且收发时间都在有效期内才接受在线心跳。`RUNNING` 和 `DEGRADED` 放行；`READ_ONLY` 仅在 `guard-allow-read-only: true` 时放行，默认拒绝；`STARTING`、`OBSERVE_ONLY`、`UNKNOWN`、停机及离线均拒绝。旧心跳缺少状态时按 `UNKNOWN` 处理。守卫只控制新接入，不踢出已有玩家，也不能替代后端权限检查或防火墙。
 

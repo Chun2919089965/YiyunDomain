@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   delegate:
@@ -20,36 +21,70 @@ buttons:
     position: AFTER_LIST
     icon: "@icon"
     label: "Delegable role"
-    tooltip: ["Only roles with no management powers can be delegated", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Only roles with no management powers can be delegated"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 8
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      allow: { label: "<green><label>" }
-      deny: { label: "<red><label>" }
-      inherit: { label: "<gray><label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      allow:
+        label: "<green><label>"
+      deny:
+        label: "<red><label>"
+      inherit:
+        label: "<gray><label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "Previous page"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "Next page"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

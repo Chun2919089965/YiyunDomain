@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,14 +60,14 @@ public final class ConfigFiles {
         if (restoreFlags) {
             return restoredCategories.stream().filter(name -> name.startsWith(directoryName + "/")).toList();
         }
-        Path folder = directory.resolve(directoryName);
+        Path folder = checkedPath(directoryName);
         if (Files.notExists(folder)) { return List.of(); }
         try (var paths = Files.walk(folder, directoryName.endsWith("addons") ? 2 : 1)) {
             return paths.filter(path -> Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     .filter(path -> !path.getFileName().toString().startsWith(".") && path.toString().endsWith(".yml"))
                     .map(path -> directory.relativize(path).toString().replace('\\', '/')).sorted().toList();
         } catch (IOException failure) {
-            throw new ConfigException(directoryName, "", "无法列出权限分类：" + failure.getMessage());
+            throw new ConfigException(directoryName, "", "无法列出配置文件：" + failure.getMessage());
         }
     }
 
@@ -444,11 +445,12 @@ public final class ConfigFiles {
     public ConfigUpgrade upgrade(boolean strict) throws ConfigException {
         checkStorageLayout();
         ConfigUpgrade plan = new ConfigUpgrade(directory);
-        for (String name : updatedFiles()) {
+        List<String> updated = updatedFiles();
+        for (String name : managedFiles(updated)) {
             Path file = directory.resolve(name);
             if (Files.notExists(file)) { continue; }
             try {
-                plan.plan(name, readOwn(name), bundledText(name));
+                plan.plan(name, readOwn(name), updated.contains(name) ? bundledText(name) : null);
             } catch (ConfigException invalid) {
                 if (strict) { throw invalid; }
             }
@@ -468,6 +470,35 @@ public final class ConfigFiles {
         return updated;
     }
 
+    private Set<String> managedFiles(List<String> updated) throws ConfigException {
+        var names = new LinkedHashSet<>(updated);
+        names.addAll(List.of("rules/access.yml", "rules/roles.yml", INTERACTIONS));
+        for (String folder : List.of("rules/limitations", "rules/worlds", "rules/flags/privilege", "rules/flags/environment",
+                "rules/flags/addons", "ui/chest", "ui/dialog")) {
+            names.addAll(categories(folder));
+        }
+        for (String folder : List.of("lang", "ui/locales")) {
+            Path root = checkedPath(folder);
+            if (Files.notExists(root)) { continue; }
+            try (var paths = Files.list(root)) {
+                for (Path path : paths.filter(child -> Files.isDirectory(child, java.nio.file.LinkOption.NOFOLLOW_LINKS)).sorted().toList()) {
+                    String locale = path.getFileName().toString();
+                    if (!locale.matches("[a-z]{2,3}_[A-Z]{2}")) { continue; }
+                    String prefix = folder + "/" + locale + "/";
+                    if (folder.equals("lang")) {
+                        for (String module : bundled("lang/index.txt")) { names.add(prefix + module + ".yml"); }
+                    } else {
+                        names.addAll(categories(prefix + "chest"));
+                        names.addAll(categories(prefix + "dialog"));
+                    }
+                }
+            } catch (IOException failure) {
+                throw new ConfigException(folder, "", "无法列出语言配置：" + failure.getMessage());
+            }
+        }
+        return names;
+    }
+
     public List<String> check(cn.chlchun.yiyundomain.core.flag.FlagTable flags) throws ConfigException, IOException {
         return check(flags, new ConfigUpgrade(directory));
     }
@@ -480,18 +511,7 @@ public final class ConfigFiles {
         }
         var plan = new ConfigUpgrade(directory);
         var source = new ConfigFiles(path, resources);
-        var names = new java.util.LinkedHashSet<>(updatedFiles());
-        names.addAll(List.of("rules/access.yml", "rules/roles.yml", INTERACTIONS));
-        for (String kind : List.of("chest", "dialog")) {
-            for (String page : bundled("ui/" + kind + "/index.txt")) {
-                String layout = kind + "/" + page + ".yml";
-                names.add("ui/" + layout);
-                if (isBundled("ui/locales/en_US/" + layout)) { names.add("ui/locales/en_US/" + layout); }
-            }
-        }
-        names.addAll(source.categories("rules/limitations"));
-        names.addAll(source.categories("rules/worlds"));
-        for (String name : names) {
+        for (String name : source.managedFiles(updatedFiles())) {
             if (Files.isRegularFile(path.resolve(name), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 String old = source.readOwn(name);
                 String current = readOwn(name);

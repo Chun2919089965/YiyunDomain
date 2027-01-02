@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 inputs:
   periods:
@@ -45,62 +46,109 @@ buttons:
     position: AFTER_LIST
     icon: "@icon"
     label: "Review renewal"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   save_limit:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Save renewal settings"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   add_guest:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Add a guest"
-    tooltip: ["They get the same permissions as you", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "They get the same permissions as you"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   reclaim:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Take back early"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   quit:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Move out"
-    tooltip: ["Leave right now", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Leave right now"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green><label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green><label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "Previous page"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "Next page"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 inputs:
   source:
@@ -26,176 +27,297 @@ buttons:
     position: BEFORE_LIST
     icon: "@icon"
     label: "Undo"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   redo:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Redo"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   preview:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Select a region in the world"
-    tooltip: ["Aim with your tool to preview. Left-click to lock or unlock, right-click for details", "Sneak + right-click or sneak + Q to return without editing", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Aim with your tool to preview. Left-click to lock or unlock, right-click for details"
+      - "Sneak + right-click or sneak + Q to return without editing"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   save:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   pick_add:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Add with the claim tool"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   pick_cut:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Cut with the claim tool"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   optimize:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Optimize unnamed regions"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   combine:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Absorb another domain"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   add:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Add selection"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   cut:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Subtract selection"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   resume:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   rename:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Rename region"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_name:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Clear region name"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   apply:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   resize:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Adjust region"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   separate:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Separate into a domain"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   child:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Create child here"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   discard:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Discard region draft"
-    tooltip: ["<about>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   stop:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Cancel this selection"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   remove:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Remove region"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   reset:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Return to regions"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green><label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green><label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "Previous page"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "Next page"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

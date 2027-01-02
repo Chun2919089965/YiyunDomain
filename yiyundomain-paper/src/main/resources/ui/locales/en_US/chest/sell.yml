@@ -11,78 +11,127 @@ items:
     slot: 19
     material: "GOLD_INGOT"
     name: "Price"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   buyer:
     type: BUTTON
     slot: 21
     material: "@icon"
     name: "Sell to"
-    lore: ["With one player chosen, a price of 0 makes it a gift", "<facts>", "<hints>"]
+    lore:
+      - "With one player chosen, a price of 0 makes it a gift"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   keep_members:
     type: BUTTON
     slot: 23
     material: "TOTEM_OF_UNDYING"
     name: "Keep current members"
-    lore: ["When off, the new owner starts fresh", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "When off, the new owner starts fresh"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lifetime:
     type: BUTTON
     slot: 25
     material: "RECOVERY_COMPASS"
     name: "Listing duration"
-    lore: ["Blank for default, 0 forever, or enter 6h, 7d, 2w", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Blank for default, 0 forever, or enter 6h, 7d, 2w"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   list:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "List for sale"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   withdraw:
     type: BUTTON
     slot: 51
     material: "RED_DYE"
     name: "Withdraw"
-    lore: ["Stop selling it", "<facts>", "<hints>"]
+    lore:
+      - "Stop selling it"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

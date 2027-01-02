@@ -7,7 +7,9 @@ description = "YiyunDomain 领域核心：模型、不变量、空间索引、�
 
 dependencies {
     api(project(":yiyundomain-api"))
+    compileOnly(libs.snakeyaml)
 
     testFixturesCompileOnly(libs.jspecify)
     testImplementation(libs.jqwik)
+    testImplementation(libs.snakeyaml)
 }

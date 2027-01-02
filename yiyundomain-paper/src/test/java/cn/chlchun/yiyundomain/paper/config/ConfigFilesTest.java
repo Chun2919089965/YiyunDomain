@@ -346,6 +346,63 @@ class ConfigFilesTest {
     }
 
     @Test
+    void formatOnlyUpgradesCustomPagesAndRulesWithoutAddingKeysAndCanRestoreThem() throws Exception {
+        var originals = Map.of(
+                "ui/chest/main.yml", "# 自定义\r\nitems: {only: {name: '🎯', lore: ['[消息]', '<facts>'], actions: {any: 'action:self'}}} # keep\r\n",
+                "ui/locales/zh_TW/dialog/main.yml", "buttons: {only: {label: '確定', tooltip: []}}\n",
+                "ui/dialog/custom.yml", "body:\n  - {type: TEXT, text: '[x] {name}'}\n",
+                "rules/roles.yml", "roles: {custom: {permissions: {build: deny}}}\n",
+                "rules/flags/privilege/custom.yml", "flags: {custom.example: {enabled: true}}\n",
+                "rules/flags/addons/example/bonus.yml", "include: [custom.example]\n",
+                "rules/worlds/mine.yml", "caps: {max-domains: 2}\n",
+                "lang/zh_TW/common.yml", "messages: {prefix: '領地'}\n",
+                "advanced/interactions.yml", "interact-block:\n  none: [minecraft:chest, minecraft:barrel]\n");
+        for (var entry : originals.entrySet()) { write(entry.getKey(), entry.getValue()); }
+        write("other.yml", "other: [a]\n");
+        write("data/cache/config.yml", "other: [a]\n");
+        var plan = files().upgrade(true);
+        assertEquals(originals.size(), plan.summary().size());
+        assertTrue(plan.summary().stream().allMatch(line -> line.endsWith("展开行内配置")));
+        for (var entry : originals.entrySet()) { assertEquals(entry.getValue(), text(entry.getKey())); }
+        assertEquals(plan.summary(), files().addNewOptions());
+        assertTrue(text("ui/chest/main.yml").startsWith("# 自定义\r\nitems: # keep\r\n  only:\r\n"));
+        assertTrue(text("ui/chest/main.yml").contains("lore:\r\n      - '[消息]'\r\n      - '<facts>'"));
+        assertEquals("other: [a]\n", text("other.yml"));
+        assertEquals("other: [a]\n", text("data/cache/config.yml"));
+        assertTrue(files().addNewOptions().isEmpty());
+        String backup;
+        try (var backups = Files.list(directory.resolve("data/backups"))) {
+            var copies = backups.toList();
+            assertEquals(1, copies.size());
+            backup = copies.getFirst().getFileName().toString();
+        }
+        for (var entry : originals.entrySet()) {
+            String name = entry.getKey();
+            assertEquals(entry.getValue(), text("data/backups/" + backup + "/" + name));
+            assertEquals(ConfigFiles.parse(name, entry.getValue()).raw(), ConfigFiles.parse(name, text(name)).raw());
+        }
+        files().restore(backup).apply();
+        for (var entry : originals.entrySet()) { assertEquals(entry.getValue(), text(entry.getKey())); }
+    }
+
+    @Test
+    void expandsBeforeMergingAndSkipsBrokenOrFutureFiles() throws Exception {
+        write("config.yml", "schema-version: 1\nupdates: {enabled: false, ignore: ['1.0.1']} # keep\n");
+        write("ui/chest/broken.yml", "items: [oops\n");
+        write("ui/chest/future.yml", "schema-version: 2\nitems: {button: {slot: 1}}\n");
+        write("rules/access.yml", "identities: {vip: {}, vip: {}}\n");
+        assertEquals(1, files().addNewOptions().size());
+        assertTrue(text("config.yml").contains("updates: # keep\n  enabled: false"));
+        assertTrue(text("config.yml").contains("ignore:\n    - '1.0.1'"));
+        assertTrue(text("config.yml").contains("channel: AUTO"));
+        assertFalse(main(files()).updates().enabled());
+        assertEquals("items: [oops\n", text("ui/chest/broken.yml"));
+        assertEquals("schema-version: 2\nitems: {button: {slot: 1}}\n", text("ui/chest/future.yml"));
+        assertEquals("identities: {vip: {}, vip: {}}\n", text("rules/access.yml"));
+        assertTrue(files().addNewOptions().isEmpty());
+    }
+
+    @Test
     void addingOptionsNeverConsumesOtherFilesOrReplacesMenuPages() throws Exception {
         String menu = "schema-version: 1\nitems: {}\n";
         write("ui/chest/domain.yml", menu);

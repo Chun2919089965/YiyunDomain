@@ -46,10 +46,12 @@ display:
 
 # 隐私限制在公开 API 和所有地图之前执行，只能进一步隐藏，不能放宽 display 和玩家设置。
 # worlds 用 UUID，支持 publish、owner、description、member-count、market。false 隐藏。
-# 例如 worlds: {"00000000-0000-0000-0000-00000000aaaa": {publish: false}}
 privacy:
   # PUBLIC 遵循显示开关；NORMAL 额外隐藏领主、描述和成员数；PRIVATE 需现任领主主动公开。
   mode: PUBLIC
+  # worlds:
+  #   "00000000-0000-0000-0000-00000000aaaa":
+  #     publish: false
   worlds: {}
   frozen: {}
 

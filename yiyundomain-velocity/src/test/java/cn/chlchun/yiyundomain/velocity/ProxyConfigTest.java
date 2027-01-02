@@ -77,7 +77,7 @@ class ProxyConfigTest {
     void marksUnversionedConfigOnceAndRefusesUnknownVersions() throws IOException {
         Path file = directory.resolve("config.yml");
         String original = "# keep\r\nsecret: '" + "a".repeat(64) + "'\r\nguarded-servers: [Lobby]\r\n";
-        String marked = "schema-version: 1\r\n" + original;
+        String marked = "schema-version: 1\r\n" + original.replace("guarded-servers: [Lobby]", "guarded-servers:\r\n  - Lobby");
         Files.writeString(file, original);
         assertEquals(Set.of("lobby"), ProxyConfig.load(directory).guardedServers());
         assertEquals(marked, Files.readString(file));
@@ -91,6 +91,27 @@ class ProxyConfigTest {
             Files.writeString(file, invalid);
             assertThrows(IOException.class, () -> ProxyConfig.load(directory));
             assertEquals(invalid, Files.readString(file));
+        }
+    }
+
+    @Test
+    void expandsVersionedConfigAndMessagesWithOneBackupEach() throws IOException {
+        Path config = directory.resolve("config.yml");
+        Path messages = directory.resolve("en_US.yml");
+        String original = "schema-version: 1\nsecret: '" + "a".repeat(64) + "'\nguarded-servers: [Lobby] # keep\nproxy: {port: 25581}\n";
+        String language = "schema-version: 1\nmessages: {welcome: 'Hello [player] {name}'}\n";
+        Files.writeString(config, original);
+        Files.writeString(messages, language);
+        for (int pass = 0; pass < 2; pass++) {
+            assertEquals(Set.of("lobby"), ProxyConfig.load(directory).guardedServers());
+            assertTrue(Files.readString(config).endsWith("guarded-servers: # keep\n  - Lobby\nproxy:\n  port: 25581\n"));
+            assertEquals(ProxyTexts.parse(language), ProxyTexts.load(messages));
+            assertTrue(Files.readString(messages).contains("messages:\n  welcome: 'Hello [player] {name}'"));
+        }
+        try (var files = Files.list(directory)) {
+            var backups = files.filter(path -> path.toString().endsWith(".bak")).toList();
+            assertEquals(2, backups.size());
+            assertEquals(Set.of(original, language), Set.of(Files.readString(backups.getFirst()), Files.readString(backups.getLast())));
         }
     }
 

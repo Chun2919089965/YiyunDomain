@@ -5,7 +5,7 @@
 | 想调整的内容 | 对应章节 |
 | --- | --- |
 | 授权、管理和左右键操作 | [成员与授权](#成员与授权) · [管理面板](#管理面板) · [快捷操作](#默认快捷操作) |
-| 从旧菜单升级 | [Beta.10 文件清单](#从-beta10-更新菜单) · [完整升级流程](UPGRADE.md#升级窗口) |
+| 从旧菜单升级 | [文件清单](#更新旧版菜单) · [完整升级流程](UPGRADE.md#升级窗口) |
 | 布局、按钮、Lore 与变量 | [箱子菜单](#箱子菜单-v1) · [原生对话框](#原生对话框-v1) · [变量与扩展](#变量和扩展按钮) |
 | 更换文字或翻译 | [模板示例](#文案与模板) · [多语言](#多语言与非界面消息) |
 
@@ -29,10 +29,10 @@
 
 `admin` 是六行管理面板。`admin_health`、`admin_finance`、`admin_backups` 分别显示健康检查、待核对流水和本地备份，`admin_details` 展示单项详情。`bypass` 显示 `rules/access.yml` 配置的快捷方案，`bypass_custom` 用染料多选类别。修改快捷方案时可用 `icon`、`order`、`description` 调整外观与顺序。操作和权限见[管理与诊断](COMMANDS.md#管理与诊断)。
 
-### 从 Beta.10 更新菜单
+### 更新旧版菜单
 
 > [!WARNING]
-> **即使没有定制菜单，也不能只替换 JAR。** 公开 Beta.10 的默认目录中，三种旧对话框在中英文各有一份。直接换包会提示 6 个文件有错误，相关页面临时使用内置布局。领地保护仍然生效，不需要重建数据库。
+> **仅适用于仍在使用早期候选版菜单的服务器。** 三种旧对话框在中英文各有一份。直接换包会提示 6 个文件有错误，相关页面临时使用内置布局。领地保护仍然生效，不需要重建数据库。已使用正式版菜单的服务器无需重置页面。
 
 按下面的顺序核对。**无需重置整个 `ui/`**，也不要只检查当前显示的语言。
 
@@ -91,7 +91,7 @@
 
 快速授权和权限申请按分类浏览，单项图标来自 `rules/flags/`。在权限选择页输入中文、英文、分类名或标识（如 `container.chest`）可跨分类搜索。申请只提交点选的单项，同一领地有待处理的权限申请时不可重复提交。已有授权可以筛选永久、限时、24 小时内到期或已过期。分组编辑支持选中状态筛选和本页批选，切换搜索和翻页不丢失选择。对话框用搜索和清除按钮，团队成员操作可在下拉框中切换。
 
-金锄查看他人的领地时，访客和普通成员可打开“我在此处的权限”，只显示自己的生效结果，不能切换玩家或查看判定来源。交易、退出和租约入口按身份与实际状态出现。`ui/chest/domain.yml` 的 `center-rows: [2, 3, 4, 5]` 指定从 1 开始的行号；每行内部七格仅包含 1～4 个可见按钮时，按原顺序居中，边框、信息和导航不参与移动。删除该项可使用固定槽位。
+金锄查看他人的领地时，访客和普通成员可打开“我在此处的权限”，只显示自己的生效结果，不能切换玩家或查看判定来源。交易、退出和租约入口按身份与实际状态出现。`ui/chest/domain.yml` 的 `center-rows` 列表指定从 1 开始的行号，默认第 2～5 行；每行内部七格仅包含 1～4 个可见按钮时，按原顺序居中，边框、信息和导航不参与移动。删除该项可使用固定槽位。
 
 ### 六行创建与批量选择
 
@@ -114,7 +114,9 @@ title: "<dark_aqua>领地帮助"
 items:
   edges:
     type: DECORATION
-    slots: ["0-8", "18-26"]
+    slots:
+      - "0-8"
+      - "18-26"
     material: CYAN_STAINED_GLASS_PANE
     name: " "
     lore: []
@@ -124,9 +126,13 @@ items:
     slot: 13
     material: COMPASS
     name: "<gold><player> 的设置"
-    lore: ["<gray>左键调整显示", "<aqua>右键打开团队"]
+    lore:
+      - "<gray>左键调整显示"
+      - "<aqua>右键打开团队"
     actions:
-      left: ["sound:minecraft:ui.button.click", "open:preferences"]
+      left:
+        - "sound:minecraft:ui.button.click"
+        - "open:preferences"
       right: "open:teams"
       shift-left: "player:yd help"
       shift-right: "message:<yellow>输入 /yd team 管理团队"
@@ -136,7 +142,8 @@ items:
     material: ARROW
     name: "<yellow>返回"
     lore: []
-    actions: { any: back }
+    actions:
+      any: back
 ```
 
 - `size` 为 9～54 的 9 的倍数。`slot` 从 0 开始；`slots` 接受数字和闭区间，按书写顺序填充列表。可以改用 `layout` 字符行，每行 9 格，物品用 `symbol: "#"` 选中同字符的所有位置。没有保留字符，空格可以留空。三种定位方式互斥。
@@ -145,7 +152,7 @@ items:
 - 普通 Lore 可以直接写静态文字，或按需组合 `<about>`、`<options>`、`<facts>`、`<hints>`。`lore: []` 清空说明，不会从默认菜单补回。关键确认与费用页必须保留无条件显示的 `INFO`，系统保留真实摘要。配置只能调用当前页面已有的业务动作，不能越权或省略业务确认。
 - `actions` 支持 `any`、`left`、`right`、`shift-left`、`shift-right`。允许 `sound:`、`message:` 以及最后一个终止动作：`action:self`、`action:按钮ID`、`open:页面ID`、`back`、`close`、`refresh`、`previous`、`next`、`player:命令`。每次最多 8 步，玩家命令不加斜杠、不插值、不提权，预览不执行。`action:按钮ID` 只能转发到本页当前可见的 `BUTTON` 的 `source`（默认是物品 ID），被禁用的按钮仍然不可操作。需要领地、成员或实时查询上下文的页面（如 `groups`、`invoices`）请使用原业务按钮进入。
 
-箱子导航还支持 `home`、`first`、`last`，分别返回主菜单、跳至当前列表第一页或最后一页。例如 `actions: { any: "back", right: "home" }`。这些导航动作不用于对话框。
+箱子导航还支持 `home`、`first`、`last`，分别返回主菜单、跳至当前列表第一页或最后一页。例如在 `actions` 下分别写 `any: "back"` 和 `right: "home"`。这些导航动作不用于对话框。
 
 ## 改一个页面
 
@@ -199,7 +206,9 @@ items:
   entry:
     type: LIST
     source: regions
-    slots: ["19-25", "28-34"]
+    slots:
+      - "19-25"
+      - "28-34"
     extends: region_card
     lore:
       - when: has_name
@@ -207,7 +216,9 @@ items:
       - "<gray><minimum> → <maximum>"
       - "<green>占地 <area>"
       - when: "!is_flat"
-        lines: ["<aqua>高度 <height>", "<aqua>体积 <volume>"]
+        lines:
+          - "<aqua>高度 <height>"
+          - "<aqua>体积 <volume>"
       - when: blocked
         text: "<red><reason>"
   back:
@@ -233,29 +244,54 @@ items:
 schema-version: 1
 type: CUSTOM
 title: "<gold>领地入门"
-layout: { columns: 2, button-width: 145, body-width: 320, close-with-escape: true }
+layout:
+  columns: 2
+  button-width: 145
+  body-width: 320
+  close-with-escape: true
 body:
-  - { type: TEXT, text: "<yellow><player>，先选择一块地，再邀请朋友。" }
-  - { type: ITEM, material: GOLDEN_SHOVEL, width: 24, height: 24, name: "圈地工具", description: "先选两个角" }
+  - type: TEXT
+    text: "<yellow><player>，先选择一块地，再邀请朋友。"
+  - type: ITEM
+    material: GOLDEN_SHOVEL
+    width: 24
+    height: 24
+    name: "圈地工具"
+    description: "先选两个角"
 buttons:
   start:
     type: CUSTOM
     label: "<green>创建领地"
     icon: "@add"
-    tooltip: ["<gray>选择范围并确认价格"]
-    actions: { click: "open:create" }
+    tooltip:
+      - "<gray>选择范围并确认价格"
+    actions:
+      click: "open:create"
   access:
     type: CUSTOM
     label: "成员与授权"
     icon: "@members"
     tooltip: []
-    actions: { click: "open:access" }
+    actions:
+      click: "open:access"
 navigation:
-  back: { label: "返回", width: 160 }
-  close: { label: "关闭", width: 160 }
+  back:
+    label: "返回"
+    width: 160
+  close:
+    label: "关闭"
+    width: 160
 ```
 
-在 `ui/dialog/main.yml` 的 `buttons` 中加入 `tutorial: { type: CUSTOM, label: "新手教程", actions: { click: "open:tutorial" } }`。跳转目标必须存在且不需要额外业务上下文。自定义页面提供说明、插图和安全导航，不注册新的业务权限或任意表单处理器。
+在 `ui/dialog/main.yml` 的 `buttons` 中加入以下入口。跳转目标必须存在且不需要额外业务上下文。自定义页面提供说明、插图和安全导航，不注册新的业务权限或任意表单处理器。
+
+```yaml
+tutorial:
+  type: CUSTOM
+  label: "新手教程"
+  actions:
+    click: "open:tutorial"
+```
 
 ### 正文与按钮
 
@@ -265,7 +301,7 @@ navigation:
 - `icon` 可填 `@icon`（业务图标）、`@members` 等主题键、`minecraft:items/item/arrow`、`craftengine:命名空间:物品` 或空字符串。按钮用平面贴图；展示立体物品请使用正文插图。
 - `tooltip` 省略时继承，`[]` 清空普通提示。单独一行 `<lines>` 展开全部，`<about>`、`<options>`、`<facts>`、`<hints>` 按需分段。禁用原因用 `<reason>`；点击禁用按钮仍会反馈原因。
 - `ui/dialog/theme.yml` 的 `components` 定义共享样式，使用 `extends` 引用，也可在本页写全。禁用状态优先于普通状态，页面显式值覆盖组件，再回退到主题和业务默认。`states` 只改外观，不更换动作。YAML 的 `"on"`、`"off"` 需要加引号。
-- 两种菜单都支持 `visible-when: "!blocked"` 和 `conditions: [is_owner, { permission: "myserver.feature" }]`，条件须全部满足。条件只读变量和玩家权限，不执行脚本，也不能替代实际权限检查。
+- 两种菜单都支持 `visible-when: "!blocked"` 和 `conditions` 列表，例如把 `is_owner` 和 `permission: "myserver.feature"` 分别列为两项。条件须全部满足，只读变量和玩家权限，不执行脚本，也不能替代实际权限检查。
 
 ### 列表和表单
 
@@ -275,27 +311,45 @@ navigation:
 list:
   source: entries
   page-size: 8
-  empty: ["<gray><label>"]
+  empty:
+    - "<gray><label>"
   entry:
     label: "<gold>#<id> <name>"
     width: 220
     tooltip:
       - "<minimum> → <maximum>"
-      - { when: "!is_flat", text: "体积：<volume>" }
+      - when: "!is_flat"
+        text: "体积：<volume>"
       - "<facts>"
     states:
-      blocked: { label: "<red><label>", tooltip: ["<reason>"] }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<red><label>"
+        tooltip:
+          - "<reason>"
+    actions:
+      click: "action:self"
 navigation:
-  previous: { label: "上一页" }
-  next: { label: "下一页" }
-  back: { label: "返回" }
-  close: { label: "关闭" }
+  previous:
+    label: "上一页"
+  next:
+    label: "下一页"
+  back:
+    label: "返回"
+  close:
+    label: "关闭"
 ```
 
 `inputs` 的 ID 必须对应业务字段。支持 `AUTO`、`TEXT`、`MULTILINE`、`NUMBER`、`SLIDER`、`AMOUNT`、`CHOICE` 和 `TOGGLE`。可改 `label`、`description`、`width`、`read-only`，多行框可改 `rows` 和 `height`。原生开关无宽度设置。数值跨度或步长不合适时回退为文本框，金额按十进制校验。`options` 是选项值到显示名称的映射，不改变可提交的选项。单一选项和只读字段显示在正文，不接收客户端改值。
 
-`initial` 仅用于搜索词、圈地半径、授权分钟、附近范围和申请留言。首次展示按业务约束校验，无效则保留业务默认值，重绘不覆盖已填写内容。例：在 `grant.yml` 的 `inputs` 中写 `minutes: { type: NUMBER, label: "授权时长（分钟）", initial: 60, width: 240 }`。
+`initial` 仅用于搜索词、圈地半径、授权分钟、附近范围和申请留言。首次展示按业务约束校验，无效则保留业务默认值，重绘不覆盖已填写内容。例：在 `grant.yml` 的 `inputs` 中写：
+
+```yaml
+minutes:
+  type: NUMBER
+  label: "授权时长（分钟）"
+  initial: 60
+  width: 240
+```
 
 ### 分步页面与验收
 
@@ -326,8 +380,10 @@ navigation:
     slot: 40
     material: BOOK
     name: "<aqua>领地帮助"
-    lore: ["<gray>查看团队和菜单设置"]
-    actions: { any: "open:help" }
+    lore:
+      - "<gray>查看团队和菜单设置"
+    actions:
+      any: "open:help"
 ```
 
 Dialog 使用 `buttons` 下的 `CUSTOM` 节点添加入口，业务扩展参见[附属 API](api/integration.md)。
@@ -355,10 +411,14 @@ items:
 ```yaml
 presentation:
   groups:
-    wand: { channel: actionbar, cooldown-ms: 500 }
+    wand:
+      channel: actionbar
+      cooldown-ms: 500
   messages:
     wand.given:
-      channels: [chat, title]
+      channels:
+        - chat
+        - title
       prefix: false
       cooldown-ms: 0
       sound: minecraft:entity.player.levelup

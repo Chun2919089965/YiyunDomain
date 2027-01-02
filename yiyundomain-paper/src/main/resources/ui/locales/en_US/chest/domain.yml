@@ -4,7 +4,11 @@ schema-version: 1
 size: 54
 title: "<title>"
 frame: default
-center-rows: [2, 3, 4, 5]
+center-rows:
+  - 2
+  - 3
+  - 4
+  - 5
 
 items:
   mine:
@@ -13,107 +17,158 @@ items:
     priority: 1
     material: "WRITABLE_BOOK"
     name: "My permissions here"
-    lore: ["Read-only list of what you can do here", "<options>", "<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "Read-only list of what you can do here"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   teleport:
     type: BUTTON
     slot: 11
     material: "ENDER_PEARL"
     name: "Teleport"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   members:
     type: BUTTON
     slot: 20
     priority: 2
     material: "TOTEM_OF_UNDYING"
     name: "Members"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   join:
     type: BUTTON
     slot: 20
     priority: 1
     material: "LIME_DYE"
     name: "Ask to join"
-    lore: ["Ask the owner to add you as a member", "<facts>", "<hints>"]
+    lore:
+      - "Ask the owner to add you as a member"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   permissions:
     type: BUTTON
     slot: 22
     priority: 2
     material: "IRON_DOOR"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   ask:
     type: BUTTON
     slot: 22
     priority: 1
     material: "IRON_DOOR"
     name: "Ask for a permission"
-    lore: ["Ask for just the one you need", "<facts>", "<hints>"]
+    lore:
+      - "Ask for just the one you need"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   resize:
     type: BUTTON
     slot: 15
     priority: 2
     material: "PISTON"
     name: "Resize"
-    lore: ["Changes apply after confirmation", "<facts>", "<hints>"]
+    lore:
+      - "Changes apply after confirmation"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   border:
     type: BUTTON
     slot: 13
     priority: 1
     material: "GLOWSTONE_DUST"
     name: "Show border"
-    lore: ["Show the outline in the world", "<facts>", "<hints>"]
+    lore:
+      - "Show the outline in the world"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   groups:
     type: BUTTON
     slot: 24
     priority: 2
     material: "CHEST"
     name: "Group membership"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   more:
     type: BUTTON
     slot: 33
     priority: 2
     material: "NETHER_STAR"
     name: "More settings"
-    lore: ["Appearance, teleport point and history", "<facts>", "<hints>"]
+    lore:
+      - "Appearance, teleport point and history"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   leave:
     type: BUTTON
     slot: 24
     priority: 1
     material: "OAK_DOOR"
     name: "Leave domain"
-    lore: ["Stop being a member here", "<facts>", "<hints>"]
+    lore:
+      - "Stop being a member here"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   visitor_offer:
     source: offer
     visible-when: "!managing"
@@ -122,10 +177,15 @@ items:
     priority: 3
     material: "@icon"
     name: "View offer"
-    lore: ["See the price and terms", "<facts>", "<hints>"]
+    lore:
+      - "See the price and terms"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   offer:
     type: BUTTON
     visible-when: managing
@@ -133,10 +193,15 @@ items:
     priority: 2
     material: "@icon"
     name: "View offer"
-    lore: ["See the price and terms", "<facts>", "<hints>"]
+    lore:
+      - "See the price and terms"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   visitor_lease:
     source: lease
     visible-when: "!managing"
@@ -145,10 +210,15 @@ items:
     priority: 4
     material: "EMERALD"
     name: "Lease details"
-    lore: ["End date, renewal, taking it back", "<facts>", "<hints>"]
+    lore:
+      - "End date, renewal, taking it back"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lease:
     type: BUTTON
     visible-when: managing
@@ -156,89 +226,140 @@ items:
     priority: 2
     material: "EMERALD"
     name: "Lease details"
-    lore: ["End date, renewal, taking it back", "<facts>", "<hints>"]
+    lore:
+      - "End date, renewal, taking it back"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   upkeep:
     type: BUTTON
     slot: 42
     material: "CLOCK"
     name: "Upkeep"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   admin:
     type: BUTTON
     slot: 51
     material: "COMMAND_BLOCK"
     name: "Administration"
-    lore: ["Freeze, archive, transfer, exempt", "<facts>", "<hints>"]
+    lore:
+      - "Freeze, archive, transfer, exempt"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   subdomains:
     type: BUTTON
     slot: 29
     material: "OAK_FENCE"
     name: "Subdomains"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   regions:
     type: BUTTON
     slot: 31
     material: "MAP"
     name: "Manage regions"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   sell:
     type: BUTTON
     slot: 38
     priority: 1
     material: "GOLD_INGOT"
     name: "Sell or give away"
-    lore: ["Sell to anyone, or to one player only", "<facts>", "<hints>"]
+    lore:
+      - "Sell to anyone, or to one player only"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   rent_out:
     type: BUTTON
     slot: 40
     priority: 1
     material: "EMERALD"
     name: "Rent out"
-    lore: ["Set the rent and period, and list it on the market", "<facts>", "<hints>"]
+    lore:
+      - "Set the rent and period, and list it on the market"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   outline:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-50", 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-50"
+      - 52
     material: "CYAN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIGHT_BLUE_STAINED_GLASS_PANE"
     name: " "
     lore: []

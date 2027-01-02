@@ -12,7 +12,8 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 inputs:
   selection:
@@ -41,166 +42,270 @@ buttons:
     position: AFTER_LIST
     icon: "@icon"
     label: "Use selection"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   pick:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Choose domains"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   select_page:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Select this page"
-    tooltip: ["Skip locked domains and stop at the capacity limit", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Skip locked domains and stop at the capacity limit"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_page:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Clear this page"
-    tooltip: ["Deselect editable domains on this page only", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Deselect editable domains on this page only"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   search:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Search"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   clear_query:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   create:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Create group"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   submit:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Create group"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   apply:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Save membership"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   save:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Save group"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   grant:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Ongoing grant"
-    tooltip: ["Link a player, team or condition to this group", "<facts>", "<hints>"]
+    tooltip:
+      - "Link a player, team or condition to this group"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   invite:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Add members once"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   templates:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "Apply guest template once"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   delete:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Delete group"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   remove:
     type: BUTTON
     position: AFTER_LIST
     icon: "@icon"
     label: "Remove members once"
-    tooltip: ["<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     position: AFTER_LIST
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 list:
   source: entries
   page-size: 10
-  empty: ["<label>"]
+  empty:
+    - "<label>"
   entry:
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      selected: { label: "<green>✓ <label>" }
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      selected:
+        label: "<green>✓ <label>"
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
 
 navigation:
-  previous: { icon: "@previous", label: "Previous page", tooltip: [] }
-  next: { icon: "@next", label: "Next page", tooltip: [] }
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  previous:
+    icon: "@previous"
+    label: "Previous page"
+    tooltip: []
+  next:
+    icon: "@next"
+    label: "Next page"
+    tooltip: []
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 variants:
   picker:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   detail:
     title: "<title>"
-    layout: { columns: 1, button-width: 285 }
+    layout:
+      columns: 1
+      button-width: 285
   create:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   membership:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   overview:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
   edit:
     title: "<title>"
-    layout: { columns: 2, button-width: 150 }
+    layout:
+      columns: 2
+      button-width: 150
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

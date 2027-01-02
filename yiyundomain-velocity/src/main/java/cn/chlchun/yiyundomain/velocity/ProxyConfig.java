@@ -5,6 +5,7 @@
  */
 package cn.chlchun.yiyundomain.velocity;
 
+import cn.chlchun.yiyundomain.core.config.BlockYaml;
 import cn.chlchun.yiyundomain.core.console.StartupBanner;
 import cn.chlchun.yiyundomain.network.EnvelopeCodec;
 import cn.chlchun.yiyundomain.network.RedisTransport;
@@ -57,28 +58,38 @@ record ProxyConfig(String secret, @Nullable InetSocketAddress relay, RedisTransp
         }
         var field = root.node("schema-version");
         String version = field.virtual() ? "1" : field.getString("");
+        String expanded = BlockYaml.expand(original);
         var key = java.util.regex.Pattern.compile("(?m)^(?:['\"]?schema-version['\"]?)[ \\t]*:");
-        if (key.matcher(original).results().count() != (field.virtual() ? 0 : 1) || !version.equals("1")) {
+        if (key.matcher(expanded).results().count() != (field.virtual() ? 0 : 1) || !version.equals("1")) {
             throw new IOException("config.yml: schema-version 无效、重复或来自更新版本");
         }
-        ProxyConfig config = read(root);
-        if (field.virtual()) {
+        ProxyConfig config = read(root.copy());
+        boolean unversioned = field.virtual();
+        if (unversioned || !expanded.equals(original)) {
             String newline = original.contains("\r\n") ? "\r\n" : "\n";
-            String updated = "schema-version: 1" + newline + original;
+            String updated = unversioned ? "schema-version: 1" + newline + expanded : expanded;
             var verified = YamlConfigurationLoader.builder().source(() -> new java.io.BufferedReader(new java.io.StringReader(updated))).build().load();
-            if (!config.equals(read(verified)) || verified.node("schema-version").getInt() != 1) { throw new IOException("升级校验失败"); }
-            Path backup = Files.createTempFile(directory, "config-unversioned-", ".bak");
-            Path pending = Files.createTempFile(directory, "config-", ".tmp");
-            try {
-                restrict(backup);
-                restrict(pending);
-                Files.writeString(backup, original);
-                Files.writeString(pending, updated);
-                if (!original.equals(Files.readString(file))) { throw new IOException("配置文件已改变"); }
-                Files.move(pending, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            } finally { Files.deleteIfExists(pending); }
+            if (unversioned) { field.raw(1); }
+            if (!Objects.equals(root.raw(), verified.raw()) || !config.equals(read(verified)) || verified.node("schema-version").getInt() != 1) {
+                throw new IOException("升级校验失败");
+            }
+            replace(file, original, updated, unversioned ? "config-unversioned-" : "config-format-");
         }
         return config;
+    }
+
+    static void replace(Path file, String original, String updated, String prefix) throws IOException {
+        Path backup = Files.createTempFile(file.getParent(), prefix, ".bak");
+        Path pending = Files.createTempFile(file.getParent(), prefix, ".tmp");
+        try {
+            restrict(backup);
+            restrict(pending);
+            Files.writeString(backup, original);
+            Files.writeString(pending, updated);
+            if (!original.equals(Files.readString(backup)) || !updated.equals(Files.readString(pending))) { throw new IOException("升级校验失败"); }
+            if (Files.isSymbolicLink(file) || !original.equals(Files.readString(file))) { throw new IOException("配置文件已改变"); }
+            Files.move(pending, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally { Files.deleteIfExists(pending); }
     }
 
     /// 文件里有密钥，只让运行代理的用户读取。不支持这种权限的系统（Windows）上不处理。

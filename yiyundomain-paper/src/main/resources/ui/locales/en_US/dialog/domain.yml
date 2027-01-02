@@ -12,120 +12,203 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   teleport:
     type: BUTTON
     icon: "@icon"
     label: "Teleport"
-    tooltip: ["Go to the teleport point", "<facts>", "<hints>"]
+    tooltip:
+      - "Go to the teleport point"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   members:
     type: BUTTON
     icon: "@icon"
     label: "Members"
-    tooltip: ["Add friends and decide what each of them can do", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Add friends and decide what each of them can do"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   permissions:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["Manage guest access and environment rules", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Manage guest access and environment rules"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   resize:
     type: BUTTON
     icon: "@icon"
     label: "Resize"
-    tooltip: ["Push and pull the six faces, nothing changes until you confirm", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Push and pull the six faces, nothing changes until you confirm"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "Group membership"
-    tooltip: ["Choose groups for this domain and review access changes before saving", "<facts>", "<hints>"]
+    tooltip:
+      - "Choose groups for this domain and review access changes before saving"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   more:
     type: BUTTON
     icon: "@icon"
     label: "More"
-    tooltip: ["Name and looks, teleport point, subdomains, trade, delete", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Name and looks, teleport point, subdomains, trade, delete"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   border:
     type: BUTTON
     icon: "@icon"
     label: "Show border"
-    tooltip: ["Close the menu and show the border and name in the world", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Close the menu and show the border and name in the world"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   ask:
     type: BUTTON
     icon: "@icon"
     label: "Ask for a permission"
-    tooltip: ["Ask for just the one you need", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Ask for just the one you need"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   lease:
     type: BUTTON
     icon: "@icon"
     label: "Lease"
-    tooltip: ["End date, renewal, taking it back", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "End date, renewal, taking it back"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   mine:
     type: BUTTON
     position: BEFORE_LIST
     icon: "@icon"
     label: "My permissions here"
-    tooltip: ["Read-only list of what you can do here", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Read-only list of what you can do here"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   join:
     type: BUTTON
     icon: "@icon"
     label: "Ask to join"
-    tooltip: ["Ask the owner to add you as a member", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Ask the owner to add you as a member"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   offer:
     type: BUTTON
     icon: "@icon"
     label: "View offer"
-    tooltip: ["See the price and terms", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "See the price and terms"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   admin:
     type: BUTTON
     icon: "@icon"
     label: "Administration"
-    tooltip: ["Freeze, archive, transfer, exempt", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Freeze, archive, transfer, exempt"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   upkeep:
     type: BUTTON
     icon: "@icon"
     label: "Upkeep"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   environment:
     type: BUTTON
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   leave:
     type: BUTTON
     icon: "@icon"
     label: "Leave domain"
-    tooltip: ["Stop being a member here", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Stop being a member here"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

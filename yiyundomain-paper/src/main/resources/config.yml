@@ -63,7 +63,11 @@ grants:
   allow-custom-duration: true
   max-duration: 30d
   # 顺序即菜单顺序。permanent 表示永久。可设 [] 只允许手填。
-  durations: [1h, 1d, 7d, permanent]
+  durations:
+    - 1h
+    - 1d
+    - 7d
+    - permanent
 
 # ── 05 · 进出领地提示 ──────────────────────────────────────
 greetings:
@@ -102,11 +106,16 @@ presentation:
   # 只复用同文件里的样式，不引用任何语言文件。示例：
   # styles:
   #   success:
-  #     channels: [chat, title]
+  #     channels:
+  #       - chat
+  #       - title
   #     stay-ticks: 2s
   #     sound: minecraft:entity.player.levelup
   #     volume: 0.6
-  # 例如 messages 下写 create.done: { style: success, prefix: false }。
+  # 在 messages 下引用样式：
+  #   create.done:
+  #     style: success
+  #     prefix: false
   # 时长可写 800ms、1.5s、20t；纯数字仍按键名单位，标题时长需为整刻。
   styles: {}
   groups: {}
@@ -116,7 +125,9 @@ presentation:
   #     channel: actionbar
   #     cooldown-ms: 800
   #   create.done:
-  #     channels: [chat, title]
+  #     channels:
+  #       - chat
+  #       - title
   #     prefix: false
   #     sound: minecraft:entity.player.levelup
   #     volume: 0.6
@@ -209,7 +220,10 @@ updates:
   join-refresh-minutes: 60
   # 同一管理员、同一版本的自动提醒最小间隔（1～720 小时，0 每次开服只提醒一次）。新版本不受影响。
   remind-hours: 12
-  # 只跳过指定版本，不影响后续版本。示例：["1.0.0-beta.3", "1.0.0-rc.1"]
+  # 只跳过指定版本，不影响后续版本。示例：
+  # ignore:
+  #   - "1.0.0-beta.3"
+  #   - "1.0.0-rc.1"
   # /yd admin update ignore 忽略本次更新，unignore 恢复最近忽略的版本。命令会保存到此列表。
   ignore: []
 

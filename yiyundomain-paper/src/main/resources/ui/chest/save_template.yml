@@ -9,7 +9,11 @@ frame: rules
 items:
   accent:
     type: DECORATION
-    slots: [12, 14, 30, 32]
+    slots:
+      - 12
+      - 14
+      - 30
+      - 32
     material: "YELLOW_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -19,48 +23,88 @@ items:
     slot: 4
     material: "WRITABLE_BOOK"
     name: "<aqua><title></aqua>"
-    lore: ["保存当前权限，同名模板会被更新"]
+    lore:
+      - "保存当前权限，同名模板会被更新"
   name:
     type: BUTTON
     slot: 22
     material: "NAME_TAG"
     name: "模板名称"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 40
     material: "WRITTEN_BOOK"
     name: "<aqua>✦ 确认前预览</aqua>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   save:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "确认保存模板"
-    lore: ["<about>", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: [1, 2, 3, 5, 6, 7, 9, 17, 18, 26, 27, 35, 36, 44, 47, 48, 50, 51, 52]
+    slots:
+      - 1
+      - 2
+      - 3
+      - 5
+      - 6
+      - 7
+      - 9
+      - 17
+      - 18
+      - 26
+      - 27
+      - 35
+      - 36
+      - 44
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
     material: "YELLOW_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "ORANGE_STAINED_GLASS_PANE"
     name: " "
     lore: []

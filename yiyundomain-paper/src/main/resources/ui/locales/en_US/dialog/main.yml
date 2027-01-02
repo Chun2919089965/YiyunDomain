@@ -12,93 +12,148 @@ layout:
 body:
   - type: INFO
     icon: true
-    lines: ["<info>"]
+    lines:
+      - "<info>"
 
 buttons:
   domains:
     type: BUTTON
     icon: "@icon"
     label: "My domains"
-    tooltip: ["Domains you own, manage, joined or rent", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Domains you own, manage, joined or rent"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   create:
     type: BUTTON
     icon: "@icon"
     label: "Create a domain"
-    tooltip: ["Claim the land around you, or pick two corners yourself", "<hints>"]
+    tooltip:
+      - "Claim the land around you, or pick two corners yourself"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   nearby:
     type: BUTTON
     icon: "@icon"
     label: "Here and nearby"
-    tooltip: ["Whose land is under your feet and around you", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Whose land is under your feet and around you"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
   expand:
     type: BUTTON
     icon: "@icon"
     label: "More tools"
-    tooltip: ["Teams, domain groups and access", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Teams, domain groups and access"
+      - "<hints>"
+    actions:
+      click: "action:self"
   groups:
     type: BUTTON
     icon: "@icon"
     label: "Domain groups"
-    tooltip: ["Organize land for one-time edits or ongoing grants", "<facts>", "<hints>"]
+    tooltip:
+      - "Organize land for one-time edits or ongoing grants"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   access:
     type: BUTTON
     icon: "@icon"
     label: "Members & access"
-    tooltip: ["Manage members, grant access or inspect permissions", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Manage members, grant access or inspect permissions"
+      - "<hints>"
+    actions:
+      click: "action:self"
   teams:
     type: BUTTON
     icon: "@icon"
     label: "Player teams"
-    tooltip: ["Grant access to a roster that follows joins and departures", "<facts>", "<hints>"]
+    tooltip:
+      - "Grant access to a roster that follows joins and departures"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { label: "<dark_gray><label>" }
-    actions: { click: "action:self" }
+      blocked:
+        label: "<dark_gray><label>"
+    actions:
+      click: "action:self"
   market:
     type: BUTTON
     icon: "@icon"
     label: "Market"
-    tooltip: ["Buy or rent domains from other players", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Buy or rent domains from other players"
+      - "<hints>"
+    actions:
+      click: "action:self"
   inbox:
     type: BUTTON
     icon: "@icon"
     label: "Inbox"
-    tooltip: ["<facts>", "<hints>"]
+    tooltip:
+      - "<facts>"
+      - "<hints>"
     states:
-      unread: { label: "<yellow><label>" }
-    actions: { click: "action:self" }
+      unread:
+        label: "<yellow><label>"
+    actions:
+      click: "action:self"
   preferences:
     type: BUTTON
     icon: "@icon"
     label: "Preferences"
-    tooltip: ["Interface style, borders, greetings", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "Interface style, borders, greetings"
+      - "<hints>"
+    actions:
+      click: "action:self"
   admin:
     type: BUTTON
     icon: "@icon"
     label: "Admin panel"
-    tooltip: ["All domains, bypass mode, reload", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "All domains, bypass mode, reload"
+      - "<hints>"
+    actions:
+      click: "action:self"
   extensions:
     type: EXTENSIONS
     icon: "@icon"
     label: "<label>"
-    tooltip: ["<about>", "<options>", "<facts>", "<hints>"]
-    actions: { click: "action:self" }
+    tooltip:
+      - "<about>"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
+    actions:
+      click: "action:self"
 
 navigation:
-  back: { icon: "@back", label: "Back", width: 160, tooltip: [] }
-  close: { icon: "@close", label: "Close", width: 160, tooltip: [] }
+  back:
+    icon: "@back"
+    label: "Back"
+    width: 160
+    tooltip: []
+  close:
+    icon: "@close"
+    label: "Close"
+    width: 160
+    tooltip: []
 
 # Dynamic text for this page only. Keep the variables in angle brackets.
 texts:

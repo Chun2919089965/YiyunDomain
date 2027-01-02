@@ -9,123 +9,202 @@ items:
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   all:
     type: BUTTON
     slot: 11
     material: "GRASS_BLOCK"
     name: "All domains"
-    lore: ["Search by name or owner", "<facts>", "<hints>"]
+    lore:
+      - "Search by name or owner"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   frozen:
     type: BUTTON
     slot: 13
     material: "BLUE_ICE"
     name: "Frozen domains"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   archived:
     type: BUTTON
     slot: 15
     material: "BARREL"
     name: "Archived domains"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   diagnose:
     type: BUTTON
     slot: 20
     material: "SPYGLASS"
     name: "Health monitor"
-    lore: ["Check service, data integrity and protection", "<facts>", "<hints>"]
+    lore:
+      - "Check service, data integrity and protection"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   finance:
     type: BUTTON
     slot: 22
     material: "GOLD_INGOT"
     name: "Reconciliation"
-    lore: ["Review pending payments and deposits without issuing refunds", "<facts>", "<hints>"]
+    lore:
+      - "Review pending payments and deposits without issuing refunds"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   verify:
     type: BUTTON
     slot: 24
     material: "CLOCK"
     name: "Backups"
-    lore: ["Browse and verify local ZIP files without restoring data", "<facts>", "<hints>"]
+    lore:
+      - "Browse and verify local ZIP files without restoring data"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   servers:
     type: BUTTON
     slot: 29
     material: "BEACON"
     name: "Servers"
-    lore: ["View network server status", "<facts>", "<hints>"]
+    lore:
+      - "View network server status"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   bypass:
     type: BUTTON
     slot: 31
     material: "BLAZE_ROD"
     name: "Bypass mode"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      'on': { material: "LIME_DYE", glint: true }
-      'off': { material: "RED_DYE" }
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      'on':
+        material: "LIME_DYE"
+        glint: true
+      'off':
+        material: "RED_DYE"
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   reload:
     type: BUTTON
     slot: 33
     material: "SUGAR"
     name: "Reload settings"
-    lore: ["Keep the current settings if validation fails", "<facts>", "<hints>"]
+    lore:
+      - "Keep the current settings if validation fails"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { material: "GRAY_DYE", glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        material: "GRAY_DYE"
+        glint: false
+    actions:
+      any: "action:self"
   runtime:
     type: BUTTON
     slot: 40
     material: "@icon"
     name: "Runtime status"
-    lore: ["<facts>", "<hints>"]
-    actions: { any: "action:self" }
+    lore:
+      - "<facts>"
+      - "<hints>"
+    actions:
+      any: "action:self"
   refresh:
     type: BUTTON
     slot: 49
     material: "NETHER_STAR"
     name: "Refresh panel"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, 47, 51, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - 47
+      - 51
+      - 52
     material: "PURPLE_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "MAGENTA_STAINED_GLASS_PANE"
     name: " "
     lore: []

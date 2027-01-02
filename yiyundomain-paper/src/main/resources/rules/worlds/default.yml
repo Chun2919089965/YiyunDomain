@@ -35,9 +35,18 @@ claim:
 # 不限制请省略，不接受 -1。仅支持下列项目，不会删除已有领地。
 # caps:
 #   max-domains: 6
-#   size: {x: {max: 128}, y: {max: 256}, z: {max: 128}}
-#   subdomains: {max-depth: 3, max-count: 10}
-#   members: {max-members: 20}
+#   size:
+#     x:
+#       max: 128
+#     y:
+#       max: 256
+#     z:
+#       max: 128
+#   subdomains:
+#     max-depth: 3
+#     max-count: 10
+#   members:
+#     max-members: 20
 # 用 /yd admin config explain max-domains 玩家名 世界名 查看生效位置。
 #
 # 荒野里没写的普通行为默认允许，授予型权限默认不授予。权限名见 rules/flags/。

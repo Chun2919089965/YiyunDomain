@@ -11,186 +11,306 @@ items:
     slot: 11
     material: "GOLD_INGOT"
     name: "Rent per period"
-    lore: ["<options>", "<facts>", "<hints>"]
+    lore:
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   period:
     type: BUTTON
     slot: 13
     material: "RECOVERY_COMPASS"
     name: "Billing period"
-    lore: ["Examples: 30m, 6h, 7d, 2w. Server minimum applies", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Examples: 30m, 6h, 7d, 2w. Server minimum applies"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   max_periods:
     type: BUTTON
     slot: 15
     material: "IRON_BARS"
     name: "Maximum periods"
-    lore: ["The remaining prepaid time after renewal must also fit this cap", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "The remaining prepaid time after renewal must also fit this cap"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   minimum:
     type: BUTTON
     slot: 19
     material: "IRON_BARS"
     name: "Minimum initial periods"
-    lore: ["Applies to signing, not renewal", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Applies to signing, not renewal"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   contract_cap:
     type: BUTTON
     slot: 20
     material: "IRON_BARS"
     name: "Lifetime period cap"
-    lore: ["From signing; 0 means unlimited", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "From signing; 0 means unlimited"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   stop_at:
     type: BUTTON
     slot: 21
     material: "RECOVERY_COMPASS"
     name: "Hard deadline"
-    lore: ["Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Optional, e.g. 2027-06-01T12:00:00+08:00. Full periods only"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   lifetime:
     type: BUTTON
     slot: 22
     material: "RECOVERY_COMPASS"
     name: "Listing duration"
-    lore: ["Try 12h or 7d; 0 never expires. Signed leases are unaffected", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Try 12h or 7d; 0 never expires. Signed leases are unaffected"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   renewable:
     type: BUTTON
     slot: 23
     material: "SUGAR"
     name: "Renewable"
-    lore: ["Disable both manual and automatic renewals for a fixed term", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Disable both manual and automatic renewals for a fixed term"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   target:
     type: BUTTON
     slot: 24
     material: "@icon"
     name: "Designated tenant"
-    lore: ["Click again to clear. Private offers are not relisted", "<facts>", "<hints>"]
+    lore:
+      - "Click again to clear. Private offers are not relisted"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   permissions:
     type: BUTTON
     slot: 29
     material: "BOOKSHELF"
     name: "<label>"
-    lore: ["Your own templates can be used", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Your own templates can be used"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   guests:
     type: BUTTON
     slot: 31
     material: "TOTEM_OF_UNDYING"
     name: "Guests"
-    lore: ["How many friends the tenant may add", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "How many friends the tenant may add"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   auto_renew:
     type: BUTTON
     slot: 33
     material: "SUGAR"
     name: "Allow automatic renewal"
-    lore: ["The rent is charged when a period ends", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "The rent is charged when a period ends"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   deposit:
     type: BUTTON
     slot: 37
     material: "GOLD_INGOT"
     name: "Refundable deposit"
-    lore: ["Held by the server and returned in full when closed. Zero disables it", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Held by the server and returned in full when closed. Zero disables it"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   compensation:
     type: BUTTON
     slot: 39
     material: "GOLD_INGOT"
     name: "Early repossession compensation"
-    lore: ["Paid by the landlord on top of the unused rent for early repossession", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "Paid by the landlord on top of the unused rent for early repossession"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   relist:
     type: BUTTON
     slot: 41
     material: "BUCKET"
     name: "List again afterwards"
-    lore: ["It returns to the market when a lease ends", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "It returns to the market when a lease ends"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   reclaim:
     type: BUTTON
     slot: 43
     material: "RED_DYE"
     name: "Allow early repossession"
-    lore: ["If off, only the tenant can end early. Administrative overrides remain possible", "<options>", "<facts>", "<hints>"]
+    lore:
+      - "If off, only the tenant can end early. Administrative overrides remain possible"
+      - "<options>"
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   list:
     type: BUTTON
     slot: 49
     material: "EMERALD_BLOCK"
     name: "<label>"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   withdraw:
     type: BUTTON
     slot: 51
     material: "RED_DYE"
     name: "Stop renting out"
-    lore: ["<facts>", "<hints>"]
+    lore:
+      - "<facts>"
+      - "<hints>"
     states:
-      blocked: { glint: false }
-    actions: { any: "action:self" }
+      blocked:
+        glint: false
+    actions:
+      any: "action:self"
   info:
     type: INFO
     slot: 4
     material: "@icon"
     name: "<title>"
-    lore: ["<lines>"]
+    lore:
+      - "<lines>"
   back:
     type: BACK
     slot: 46
     material: "@icon"
     name: "<label>"
-    lore: ["<lines>"]
-    actions: { any: "back", right: "home" }
+    lore:
+      - "<lines>"
+    actions:
+      any: "back"
+      right: "home"
   border:
     type: DECORATION
-    slots: ["1-3", "5-7", 9, "17-18", "26-27", "35-36", 44, "47-48", 50, 52]
+    slots:
+      - "1-3"
+      - "5-7"
+      - 9
+      - "17-18"
+      - "26-27"
+      - "35-36"
+      - 44
+      - "47-48"
+      - 50
+      - 52
     material: "GREEN_STAINED_GLASS_PANE"
     name: " "
     lore: []
     hide-tooltip: true
   corner:
     type: DECORATION
-    slots: [0, 8, 45, 53]
+    slots:
+      - 0
+      - 8
+      - 45
+      - 53
     material: "LIME_STAINED_GLASS_PANE"
     name: " "
     lore: []

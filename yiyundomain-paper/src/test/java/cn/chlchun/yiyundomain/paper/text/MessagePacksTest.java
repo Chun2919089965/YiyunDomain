@@ -53,6 +53,22 @@ class MessagePacksTest {
     }
 
     @Test
+    void upgradesOldNotificationColoursOnceWithoutOverwritingCustomTemplates() throws Exception {
+        var files = files();
+        String path = "lang/zh_CN/notifications.yml";
+        Path notifications = files.ensure(path);
+        Files.writeString(notifications, "messages:\n  greeting.paint.own: '<gold><name>'\n");
+        assertTrue(files.addNewOptions().stream().anyMatch(change -> change.startsWith(path + "：")));
+        String upgraded = Files.readString(notifications);
+        assertTrue(upgraded.contains("greeting.paint.own: '<gold><name>'"));
+        for (String colour : Set.of("child", "sale", "frozen")) {
+            assertTrue(upgraded.contains("greeting.paint." + colour + ":"), colour);
+        }
+        assertTrue(files.addNewOptions().isEmpty());
+        assertEquals(upgraded, Files.readString(notifications));
+    }
+
+    @Test
     void overridesAreSafeAndBadReloadKeepsCurrentTranslations() throws Exception {
         var messages = new Messages(getClass().getClassLoader(), directory);
         var file = directory.resolve("lang/ja_JP/common.yml");
