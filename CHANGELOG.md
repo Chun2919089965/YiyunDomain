@@ -40,6 +40,8 @@ channels:
 
 ### 兼容与回退
 
+**正式版 · 2027 年 1 月 2 日（北京时间）** · [下载 1.0.2 与核对 SHA-256](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.2) · [发行构建](https://github.com/Chun2919089965/YiyunDomain/actions/runs/53269151305)
+
 数据库 V1、领地 JSON 格式 1、配置版本 1、附属 API 级别 1 和跨服协议 1 均不变。已使用正式版的服务器无需重建数据库或重置菜单。
 
 详见[升级步骤](docs/UPGRADE.md#从-101-升级)与[配置恢复](docs/UPGRADE.md#配置升级)。需要回退时，停服并整套还原同一时间点的程序、配置与数据，另行[核对经济流水](docs/UPGRADE.md#资金复核)。

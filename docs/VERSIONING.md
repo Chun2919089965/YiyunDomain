@@ -3,7 +3,7 @@
 [文档中心](README.md) · [更新记录](../CHANGELOG.md) · [备份与迁移](STORAGE.md#启用与备份) · [附属接入](API.md#开发库变更)
 
 > [!IMPORTANT]
-> **[1.0.1 · 硫方怪保护修复](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1)** 已发布。[从 1.0.0 升级](UPGRADE.md#从-100-升级)无需迁移数据或重置菜单。请以发行页的通用 JAR 和 SHA-256 为准。[源码版本](../gradle.properties) 可能先于发行版更新。
+> **[1.0.2 · 领地提示修复与配置自动展开](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.2)** 已发布。[从 1.0.1 升级](UPGRADE.md#从-101-升级)无需迁移数据或重置菜单。请以发行页的通用 JAR 和 SHA-256 为准。[源码版本](../gradle.properties) 可能先于发行版更新。
 
 | 1.0.x 维护范围 | 允许的改动 | 暂缓的改动 |
 | --- | --- | --- |

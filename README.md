@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/正式版-1.0.1-227960?style=for-the-badge" alt="下载 1.0.1 正式版"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/正式版-1.0.2-227960?style=for-the-badge" alt="下载 1.0.2 正式版"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/查看全部版本-31577d?style=for-the-badge" alt="查看全部版本与发行日志"></a>
 </p>
 
@@ -27,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **[1.0.1 正式版 · 硫方怪保护修复](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1)**　修复烟花越权引爆和拒绝装桶后硫方怪消失的问题。已有服务器请[按来源版本升级](docs/UPGRADE.md#升级窗口)。
+> **[1.0.2 正式版 · 领地提示修复与配置自动展开](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.2)**　冻结领地、自己的子领地和公开出售的领地都能正常显示名称。首次启动会[备份并展开行内配置](docs/UPGRADE.md#配置升级)，保留自定义设置。[从 1.0.1 升级](docs/UPGRADE.md#从-101-升级)无需迁移数据或重置菜单。
 
 | 我想… | 第一步 | 接下来 |
 | --- | --- | --- |

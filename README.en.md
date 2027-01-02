@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/Stable-1.0.1-227960?style=for-the-badge" alt="Download the 1.0.1 stable release"></a>
+  <a href="https://github.com/Chun2919089965/YiyunDomain/releases/latest"><img src="https://img.shields.io/badge/Stable-1.0.2-227960?style=for-the-badge" alt="Download the 1.0.2 stable release"></a>
   <a href="https://github.com/Chun2919089965/YiyunDomain/releases"><img src="https://img.shields.io/badge/All_releases-31577d?style=for-the-badge" alt="All releases and release notes"></a>
 </p>
 
@@ -27,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **[1.0.1 · Sulfur cube protection fixes](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.1).** Fireworks can no longer bypass claim permissions to ignite TNT inside sulfur cubes. Cubes stay visible when a player lacks permission to collect them with a bucket.
+> **[1.0.2 · Claim greetings and readable YAML](https://github.com/Chun2919089965/YiyunDomain/releases/tag/v1.0.2).** Greetings now show names instead of translation keys for frozen claims, your own subclaims and public listings. On startup, the plugin backs up affected files and expands inline YAML lists and maps without changing your settings.
 
 | Starting point | What to do |
 | --- | --- |
